@@ -86,10 +86,21 @@ router.delete('/:messageId', wrap((req) => {
 // Migration one-shot du localStorage vers le serveur. Les IDs inaccessibles
 // ou deja bookmarkes sont silencieusement ignores (INSERT OR IGNORE).
 router.post('/import', validate(importSchema), wrap((req) => {
+  // Meme controle d'acces que POST /api/bookmarks, message par message :
+  // sans ce filtre, importer un id puis lister ses signets permettait de
+  // lire n'importe quel message (autres promos, DM).
+  const accessible = req.body.messageIds.filter((messageId) => {
+    try {
+      assertMessageAccess(req.user, messageId)
+      return true
+    } catch {
+      return false
+    }
+  })
   return queries.importBookmarks({
     userId:     req.user.id,
     userType:   req.user.type,
-    messageIds: req.body.messageIds,
+    messageIds: accessible,
   })
 }))
 

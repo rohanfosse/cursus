@@ -2,7 +2,7 @@
  * Socket.io setup : authentification, presence, rooms, typing.
  * Extrait de server/index.js pour separation des responsabilites.
  */
-const jwt = require('jsonwebtoken')
+const { verifyUserToken } = require('../utils/authToken')
 const log = require('../utils/logger')
 
 module.exports = function setupSocket(io, queries, SECRET) {
@@ -11,7 +11,7 @@ module.exports = function setupSocket(io, queries, SECRET) {
     const token = socket.handshake.auth?.token
     if (!token) return next(new Error('Non authentifié'))
     try {
-      socket.user = jwt.verify(token, SECRET)
+      socket.user = verifyUserToken(token, SECRET)
       next()
     } catch {
       next(new Error('Token invalide'))
@@ -96,7 +96,7 @@ module.exports = function setupSocket(io, queries, SECRET) {
     // ── Helper : re-valider le JWT sur les events critiques ──────────────
     function checkTokenValid() {
       try {
-        jwt.verify(socket.handshake.auth?.token, SECRET)
+        verifyUserToken(socket.handshake.auth?.token, SECRET)
         return true
       } catch {
         socket.emit('auth:expired')

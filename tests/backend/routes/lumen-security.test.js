@@ -142,14 +142,14 @@ describe('Lumen visibility filtering — student vs teacher', () => {
 
 describe('userKey() — type safety via routes', () => {
   // userKey() retourne null si req.user.id n'est pas un nombre fini.
-  // On verifie indirectement : un JWT avec id non-numerique tombe sur une
-  // route qui appelle userKey via /github/me (qui retourne connected:false).
-  it('JWT avec id non-numerique → connected: false (pas de crash)', async () => {
+  // Depuis verifyUserToken (server/utils/authToken.js), un JWT avec id
+  // non-numerique est rejete des le middleware d'auth : il n'atteint plus
+  // la route. On verifie le refus propre (401, pas de crash).
+  it('JWT avec id non-numerique → 401 (rejete par le middleware)', async () => {
     const badToken = jwt.sign({ id: 'string-id', name: 'X', type: 'student', promo_id: 1 }, JWT_SECRET)
     const res = await request(app).get('/api/lumen/github/me').set('Authorization', `Bearer ${badToken}`)
-    // userKey return null → la route renvoie connected: false sans crash
-    expect(res.status).toBe(200)
-    expect(res.body.data?.connected).toBe(false)
+    expect(res.status).toBe(401)
+    expect(res.body.ok).toBe(false)
   })
 
   it('JWT teacher id negatif → userKey OK', async () => {

@@ -5,7 +5,7 @@ const express    = require('express')
 const http       = require('http')
 const { Server } = require('socket.io')
 const cors       = require('cors')
-const jwt        = require('jsonwebtoken')
+const { verifyUserToken } = require('./utils/authToken')
 const queries    = require('./db/index')
 const log        = require('./utils/logger')
 
@@ -282,7 +282,7 @@ app.use('/uploads', (req, res, next) => {
   if (!token) return res.status(401).json({ ok: false, error: 'Non authentifié' })
   let user
   try {
-    user = jwt.verify(token, SECRET, { algorithms: ['HS256'] })
+    user = verifyUserToken(token, SECRET)
   } catch {
     return res.status(401).json({ ok: false, error: 'Token invalide' })
   }

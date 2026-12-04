@@ -13,7 +13,7 @@
  */
 const { Server } = require('@hocuspocus/server')
 const { WebSocketServer } = require('ws')
-const jwt = require('jsonwebtoken')
+const { verifyUserToken } = require('../utils/authToken')
 const Y = require('yjs')
 const queries = require('../db/index')
 const log = require('../utils/logger')
@@ -54,7 +54,7 @@ function buildHocuspocusServer(opts = {}) {
       if (!token) throw new Error('Token manquant')
       let decoded
       try {
-        decoded = jwt.verify(token, jwtSecret)
+        decoded = verifyUserToken(token, jwtSecret)
       } catch {
         throw new Error('Token invalide ou expire')
       }

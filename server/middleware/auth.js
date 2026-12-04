@@ -1,5 +1,5 @@
 // ─── Middleware JWT ────────────────────────────────────────────────────────────
-const jwt = require('jsonwebtoken')
+const { verifyUserToken } = require('../utils/authToken')
 
 function authMiddleware(req, res, next) {
   const header = req.headers['authorization']
@@ -9,7 +9,7 @@ function authMiddleware(req, res, next) {
   const token = header.slice(7)
   try {
     const secret = req.app.get('jwtSecret')
-    req.user = jwt.verify(token, secret)
+    req.user = verifyUserToken(token, secret)
     next()
   } catch (err) {
     const message = err.name === 'TokenExpiredError'

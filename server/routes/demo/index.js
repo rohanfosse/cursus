@@ -23,6 +23,7 @@ const rateLimit = require('express-rate-limit')
 const { getDemoDb, purgeExpiredSessions } = require('../../db/demo-connection')
 const { seedTenant } = require('../../db/demo-seed')
 const { demoMode } = require('../../middleware/demoMode')
+const { demoSecret, ALGORITHMS } = require('../../utils/authToken')
 
 const SESSION_TTL_HOURS = 24
 
@@ -72,11 +73,12 @@ router.post('/start', startLimiter, (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?)`
   ).run(sessionId, tenantId, role, currentUser.id, currentUser.name, expiresAt)
 
-  const secret = req.app.get('jwtSecret')
+  // Secret derive : un jeton demo ne doit jamais valider sur l'API de prod.
+  const secret = demoSecret(req.app.get('jwtSecret'))
   const token  = 'demo-' + jwt.sign(
     { scope: 'demo', sessionId, tenantId, role },
     secret,
-    { expiresIn: SESSION_TTL_HOURS + 'h' },
+    { expiresIn: SESSION_TTL_HOURS + 'h', algorithm: ALGORITHMS[0] },
   )
 
   // Warm-up bots : declenche un tick ~8s apres l'arrivee du visiteur pour

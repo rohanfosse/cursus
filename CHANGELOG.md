@@ -1,5 +1,35 @@
 # Changelog
 
+## v2.341.0 (2026-12-04)
+
+### Securite : 4 failles critiques de controle d'acces
+
+Audit du 04/12/2026, avant la mise en production.
+
+- **Jetons demo** : `/api/demo/start` (public) rendait un JWT signe avec le
+  secret de prod ; sans le prefixe `demo-`, il passait le middleware d'auth
+  avec `type` indefini, traite comme un enseignant. Nouveau module
+  `server/utils/authToken.js` : `verifyUserToken` exige `id` entier, `type`
+  connu, pas de `scope`, HS256 ; utilise par le middleware HTTP, `/uploads`,
+  Socket.io et Hocuspocus. Les jetons demo sont signes avec un secret derive
+  (`demoSecret`). Les sessions demo en cours sont invalidees.
+- **Signets** : `POST /api/bookmarks/import` n'appliquait pas le controle
+  d'acces ; importer un id puis lister ses signets lisait n'importe quel
+  message (autres promos, DM). Filtre par `assertMessageAccess`.
+- **Inscription** : `POST /api/auth/register` creait un etudiant dans
+  n'importe quelle promo. Nouvelle variable `REGISTER_ALLOWED_DOMAINS`
+  (liste de domaines, ou `*`) ; absente, l'inscription est fermee en
+  production.
+- **Admin utilisateurs** : un enseignant pouvait reinitialiser le mot de
+  passe de l'admin (et le recevoir en clair), modifier ou supprimer tout
+  compte. Garde `checkCanManage` : un compte enseignant n'est gere que par un
+  role strictement superieur (ou l'admin), un etudiant par un enseignant
+  responsable de sa promo (ancienne et nouvelle en cas de changement).
+
+Tests de non-regression dans `auth.test.js`, `bookmarks-routes.test.js`,
+`auth-register.test.js`, `admin-users.test.js` (18 echouent sans le
+correctif).
+
 ## v2.340.0 (2026-05-13)
 
 ### Admin : barre d'onglets > sidebar verticale
