@@ -1,5 +1,25 @@
 # Changelog
 
+## v2.342.0 (2026-12-04)
+
+### Retrait des cahiers collaboratifs
+
+Invisibles depuis le pilote CESI 2026 mais toujours branches : le serveur
+Hocuspocus (WebSocket `/collaboration`) demarrait avec l'API, la route
+`/api/cahiers` restait montee. Le contenu pedagogique vit desormais dans
+Page vive ; Cursus n'en heberge plus.
+
+- Supprimes : composants, store et composables `cahier`, `WidgetCahier`,
+  route et modele `cahiers`, `server/yjs/hocuspocus.js`,
+  `services/cahierAccess.js`, IPC Electron, methodes preload et shim web.
+- Detaches : sante admin (plus de compteur de documents Yjs), middleware
+  `requireCahierAccess`, type d'upload `cahier`.
+- Migration v95 : `DROP TABLE cahiers`.
+- Dependances retirees : `@hocuspocus/*`, `@tiptap/*` (5), `yjs`,
+  `y-prosemirror`, `y-protocols`.
+- Le test de la vue SQL `users` (v70, utilisee aussi par les rendez-vous)
+  est garde sous `tests/backend/db/users-view.test.js`.
+
 ## v2.341.0 (2026-12-04)
 
 ### Securite : 4 failles critiques de controle d'acces

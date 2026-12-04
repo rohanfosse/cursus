@@ -2,7 +2,7 @@
  * useSlashFocusSearch - raccourci '/' pour focaliser un champ de recherche.
  *
  * Convention partagee entre les vues principales (devoirs, documents, fichiers,
- * messages, cahier...) pour offrir une UX clavier homogene. Ignore les frappes
+ * messages...) pour offrir une UX clavier homogene. Ignore les frappes
  * deja dans un input, la composition IME et les combinaisons avec Ctrl/Meta/Alt.
  *
  * Usage :

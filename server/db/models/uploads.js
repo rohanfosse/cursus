@@ -20,7 +20,6 @@ const VALID_KINDS = new Set([
   'document',           // doc dans Documents
   'photo-profile',      // photo de profil
   'signature',          // signature scannee
-  'cahier',             // cahier collaboratif
   'image-paste',        // collage d'image dans un message
   'audio',              // memo vocal
   'attachment',         // generique fallback

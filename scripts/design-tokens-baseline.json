@@ -1,8 +1,4 @@
 [
-  "src/renderer/src/components/cahier/CahierEditor.vue::token-fallback",
-  "src/renderer/src/components/cahier/CahierEditorHeader.vue::token-fallback",
-  "src/renderer/src/components/cahier/CahierList.vue::accent-rgba",
-  "src/renderer/src/components/cahier/CahierList.vue::danger-rgba",
   "src/renderer/src/components/chat/MessageBubble.vue::success-rgba",
   "src/renderer/src/components/chat/MessageInputToolbar.vue::token-fallback",
   "src/renderer/src/components/dashboard/DashboardStudent.vue::accent-rgba",

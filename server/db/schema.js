@@ -1,6 +1,6 @@
 const { getDb } = require('./connection');
 
-const CURRENT_VERSION = 94;
+const CURRENT_VERSION = 95;
 
 // ─── Schema initial ───────────────────────────────────────────────────────────
 // Crée toutes les tables avec leur schéma complet (colonnes UTC, toutes colonnes incluses).
@@ -2195,6 +2195,12 @@ function runMigrations(db) {
       tryAlter(db, "ALTER TABLE error_reports ADD COLUMN meta_json TEXT");
       db.exec('CREATE INDEX IF NOT EXISTS idx_error_reports_source ON error_reports(source, created_at DESC)');
       db.exec('CREATE INDEX IF NOT EXISTS idx_error_reports_level ON error_reports(level, created_at DESC)');
+    },
+
+    // v95 : retrait des cahiers collaboratifs (Yjs/Hocuspocus), invisibles
+    // depuis le pilote CESI 2026. Le contenu pedagogique vit dans Page vive.
+    (db) => {
+      db.exec('DROP TABLE IF EXISTS cahiers');
     },
   ];
 

@@ -48,7 +48,7 @@ const upload = multer({
 //
 // Le client peut passer en form-data les meta de scope :
 //   kind          : 'message-attachment' | 'dm-attachment' | 'depot' |
-//                   'document' | 'photo-profile' | 'signature' | 'cahier' |
+//                   'document' | 'photo-profile' | 'signature' |
 //                   'image-paste' | 'audio' | 'attachment' (defaut)
 //   channelId     : id du canal (pour message-attachment / document)
 //   dmPeerId      : id du peer (pour dm-attachment)

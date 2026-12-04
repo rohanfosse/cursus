@@ -257,7 +257,6 @@ app.use('/api/engagement',      require('./routes/engagement'))
 app.use('/api/signatures',      require('./routes/signatures'))
 app.use('/api/projects',        require('./routes/projects'))
 app.use('/api/lumen',           require('./routes/lumen'))
-app.use('/api/cahiers',         require('./routes/cahiers'))
 app.use('/api/live-v2',         require('./routes/live-unified'))
 app.use('/api/bookings',        require('./routes/bookings'))
 app.use('/api/calendar',        require('./routes/calendar'))
@@ -455,12 +454,6 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ ok: false, error: message })
 })
 
-// ── Hocuspocus (Yjs) pour cahiers collaboratifs temps reel ──────────────────
-const { attachHocuspocus } = require('./yjs/hocuspocus')
-const hocuspocus = attachHocuspocus(server, { jwtSecret: SECRET })
-// Expose pour /api/admin/health qui veut le nb de docs Yjs ouverts.
-app.set('hocuspocus', hocuspocus)
-
 // ── Démarrage ─────────────────────────────────────────────────────────────────
 // Skip le listen() quand le module est require() (ex. tests Vitest qui ont
 // besoin de l'app Express sans serveur HTTP attache).
@@ -485,16 +478,6 @@ async function shutdown() {
   _backup.stop()
   // Notifier les clients WebSocket avant l'arret
   io.emit('server:maintenance', { message: 'Le serveur redémarre, reconnexion automatique dans quelques secondes.' })
-
-  // Flush Hocuspocus (force onStoreDocument pour tous les docs ouverts)
-  try {
-    await Promise.race([
-      hocuspocus.destroy(),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('hocuspocus_destroy_timeout')), 5_000)),
-    ])
-  } catch (err) {
-    log.warn('hocuspocus_destroy_failed', { error: err.message })
-  }
 
   // Drain period : laisser les requetes en cours se terminer (max 10s)
   server.close(() => {

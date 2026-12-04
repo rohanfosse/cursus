@@ -91,7 +91,7 @@ function collectDb(errors) {
     const walFrames = db.pragma('wal_checkpoint(passive)', { simple: false })
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().length
     const rowsByTable = {}
-    for (const tbl of ['students', 'teachers', 'messages', 'depots', 'channels', 'promotions', 'cahiers', 'error_reports', 'audit_log', 'page_visits']) {
+    for (const tbl of ['students', 'teachers', 'messages', 'depots', 'channels', 'promotions', 'error_reports', 'audit_log', 'page_visits']) {
       try { rowsByTable[tbl] = db.prepare(`SELECT COUNT(*) AS c FROM ${tbl}`).get().c } catch { /* table absente */ }
     }
     return {
@@ -134,16 +134,11 @@ function collectBackup(errors) {
   }
 }
 
-function collectSockets(io, hocuspocus, errors) {
-  const out = { socketIo: null, hocuspocus: null }
+function collectSockets(io, errors) {
+  const out = { socketIo: null }
   try {
     out.socketIo = { clients: io?.engine?.clientsCount ?? 0 }
   } catch (err) { errors.push({ section: 'socketio', error: err.message }) }
-  try {
-    if (hocuspocus?.documents) {
-      out.hocuspocus = { openDocs: hocuspocus.documents.size ?? Object.keys(hocuspocus.documents).length }
-    }
-  } catch (err) { errors.push({ section: 'hocuspocus', error: err.message }) }
   return out
 }
 
@@ -242,7 +237,6 @@ function collectActivity(errors) {
  *
  * @param {object} ctx
  * @param {import('socket.io').Server} [ctx.io]
- * @param {object} [ctx.hocuspocus]
  */
 function buildHealthSnapshot(ctx = {}) {
   const errors = []
@@ -252,7 +246,7 @@ function buildHealthSnapshot(ctx = {}) {
     disk: collectDisk(errors),
     db: collectDb(errors),
     backup: collectBackup(errors),
-    sockets: collectSockets(ctx.io, ctx.hocuspocus, errors),
+    sockets: collectSockets(ctx.io, errors),
     scheduler: collectScheduler(errors),
     modules: collectModules(errors),
     smtp: collectSmtp(),

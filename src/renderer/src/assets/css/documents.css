@@ -1067,5 +1067,3 @@
 /* ── Stats accent ── */
 .docs-stat-value--accent { color: var(--accent); }
 
-/* ── Cahier section ── */
-.docs-cahier-section { padding: 12px 20px 0; flex-shrink: 0; }

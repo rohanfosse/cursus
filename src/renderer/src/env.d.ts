@@ -181,14 +181,6 @@ declare global {
       searchDocuments(promoId: number, q: string): Promise<IpcResponse<AppDocument[]>>
       linkDocumentToTravail(docId: number, travailId: number | null): Promise<IpcResponse<unknown>>
 
-      // Cahiers (notebooks collaboratifs)
-      getCahiers(promoId: number, project?: string | null): Promise<IpcResponse<import('./stores/cahier').Cahier[]>>
-      getCahierById(id: number): Promise<IpcResponse<import('./stores/cahier').Cahier>>
-      getCahierYjsState(id: number): Promise<IpcResponse<string | null>>
-      saveCahierYjsState(id: number, base64State: string): Promise<IpcResponse<unknown>>
-      createCahier(payload: Record<string, unknown> & { promoId: number; title: string }): Promise<IpcResponse<{ id: number }>>
-      renameCahier(id: number, title: string): Promise<IpcResponse<unknown>>
-      deleteCahier(id: number): Promise<IpcResponse<unknown>>
 
       // Messages épinglés
       getPinnedMessages(channelId: number): Promise<IpcResponse<Message[]>>
@@ -365,7 +357,7 @@ declare global {
         disk: { rootDisk: { totalGB: number; usedGB: number; availGB: number; usedPct: number } | null; dbBytes: number | null; uploads: { bytes: number | null; count: number | null }; backups: { bytes: number | null; count: number | null } }
         db: { ok: boolean; migrationVersion?: number; tables?: number; rowsByTable?: Record<string, number>; error?: string }
         backup: { configured: boolean; total?: number; lastBackup: { name: string; mtime: string; bytes: number } | null; lastBackupAgeHours: number | null; stale?: boolean; error?: string }
-        sockets: { socketIo: { clients: number } | null; hocuspocus: { openDocs: number } | null }
+        sockets: { socketIo: { clients: number } | null }
         scheduler: { pendingMessages: number | null; nextScheduledAt?: string | null }
         modules: Record<string, boolean>
         smtp: { configured: boolean; host: string | null; port: number; fromConfigured: boolean; adminNotifyEmail: boolean }

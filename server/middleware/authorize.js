@@ -389,30 +389,6 @@ function requireResourceOwner(req, res, next) {
   next()
 }
 
-const { canAccessCahier } = require('../services/cahierAccess')
-const CAHIER_ERROR_MESSAGES = {
-  no_user:             'Non authentifie.',
-  bad_cahier_id:       'ID cahier manquant.',
-  cahier_not_found:    'Cahier introuvable.',
-  wrong_promo:         'Ce cahier n\'appartient pas a votre promotion.',
-  not_in_group:        'Ce cahier est reserve aux membres du groupe.',
-  not_teacher_of_promo:'Ce cahier n\'appartient pas a vos promotions.',
-}
-
-/**
- * Verifie l'acces au cahier (promo + groupe).
- * Delegue a services/cahierAccess.js pour partager la logique avec le serveur Yjs.
- */
-function requireCahierAccess(req, res, next) {
-  const cahierId = Number(req.params.id)
-  const result = canAccessCahier(req.user, cahierId)
-  if (result.ok) return next()
-  return res.status(result.status || 403).json({
-    ok: false,
-    error: CAHIER_ERROR_MESSAGES[result.reason] || 'Acces refuse.',
-  })
-}
-
 /**
  * Vérifie que le rappel appartient à une promo gérée par l'enseignant (via promo_tag).
  * Les admins passent toujours.
@@ -456,5 +432,4 @@ module.exports = {
   requireGroupOwner,
   requireResourceOwner,
   requireReminderOwner,
-  requireCahierAccess,
 }

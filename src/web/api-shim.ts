@@ -1190,19 +1190,6 @@ const apiImpl = {
     del(`/api/projects/${projectId}/tas/${teacherId}`),
   getTaProjects:           (teacherId: number) => get(`/api/projects/ta/${teacherId}`),
 
-  // ── Cahiers collaboratifs (Yjs) ────────────────────────────────────────
-  getCahiers: (promoId: number, project?: string | null) => {
-    const qs = new URLSearchParams()
-    qs.set('promoId', String(promoId))
-    if (project) qs.set('project', project)
-    return get(`/api/cahiers?${qs.toString()}`)
-  },
-  getCahierById:      (id: number) => get(`/api/cahiers/${id}`),
-  createCahier:       (payload: unknown) => post('/api/cahiers', payload),
-  renameCahier:       (id: number, title: string) => patch(`/api/cahiers/${id}`, { title }),
-  deleteCahier:       (id: number) => del(`/api/cahiers/${id}`),
-  getCahierYjsState:  (id: number) => get(`/api/cahiers/${id}/state`),
-  saveCahierYjsState: (id: number, base64State: string) => patch(`/api/cahiers/${id}/state`, { state: base64State }),
 
   // ── Live V2 (sessions unified) — toute l'API CRUD ──────────────────────
   createLiveV2Session:       (payload: unknown) => post('/api/live-v2/sessions', payload),

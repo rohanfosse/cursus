@@ -1,5 +1,5 @@
 // ─── Verification centralisee des JWT utilisateur ─────────────────────────────
-// Tous les points d'entree authentifies (HTTP, /uploads, Socket.io, Hocuspocus)
+// Tous les points d'entree authentifies (HTTP, /uploads, Socket.io)
 // passent par verifyUserToken. Un jeton n'est accepte que s'il porte une
 // identite emise par /auth/login ou /auth/refresh : id entier + type connu.
 //
