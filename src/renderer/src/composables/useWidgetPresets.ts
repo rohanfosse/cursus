@@ -27,7 +27,7 @@ export const STUDENT_PRESETS: LayoutPreset[] = [
     description: '4 widgets : echeances, projet, cours, semaine',
     config: {
       order: ['echeances', 'project', 'weekplanner'],
-      hidden: ['live', 'exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'grades', 'bookmarks', 'countdown', 'group', 'streak'],
+      hidden: ['exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'grades', 'bookmarks', 'countdown', 'group', 'streak'],
       sizes: {
         echeances: '2x2', project: '2x1', weekplanner: '2x1',
       },
@@ -40,7 +40,7 @@ export const STUDENT_PRESETS: LayoutPreset[] = [
     description: 'Tous les widgets essentiels + notes et streak',
     config: {
       order: ['echeances', 'project', 'weekplanner', 'grades', 'streak', 'feedback'],
-      hidden: ['live', 'exams', 'livrables', 'soutenances', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'bookmarks', 'countdown', 'group'],
+      hidden: ['exams', 'livrables', 'soutenances', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'bookmarks', 'countdown', 'group'],
       sizes: {
         echeances: '2x2', project: '2x1',
         weekplanner: '2x1', grades: '2x1', streak: '1x1', feedback: '2x1',
@@ -54,7 +54,7 @@ export const STUDENT_PRESETS: LayoutPreset[] = [
     description: 'Projet en grand, echeances et notes',
     config: {
       order: ['project', 'echeances', 'grades'],
-      hidden: ['live', 'exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'bookmarks', 'countdown', 'group', 'streak', 'weekplanner'],
+      hidden: ['exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'bookmarks', 'countdown', 'group', 'streak', 'weekplanner'],
       sizes: {
         project: '2x2', echeances: '2x2', grades: '2x1',
       },

@@ -11,9 +11,6 @@
 import type { Socket } from 'socket.io-client'
 import type {
   MsgNewPayload, PresenceEntry, TypingPayload, PollUpdatePayload, StatusChangePayload,
-  LiveActivityPushedPayload, LiveActivityClosedPayload, LiveResultsUpdatePayload,
-  LiveSessionStartedPayload, LiveSessionEndedPayload, LiveInvitePayload, LiveScoresUpdatePayload,
-  LiveCodeUpdatePayload, LiveBoardUpdatePayload, LiveConfusionUpdatePayload, LiveSelfPacedPayload,
   BookingNewPayload, BookingCancelledPayload,
   GradeNewPayload, SignatureUpdatePayload, DocumentNewPayload, AssignmentNewPayload,
 } from './socketTypes'
@@ -48,19 +45,6 @@ export const socketState = createChannel<boolean>()
 // ── Auth expired (401 HTTP ou socket `auth:expired`) ───────────────────────
 export const authExpired = createChannel<void>()
 
-// ── Live ───────────────────────────────────────────────────────────────────
-export const liveActivityPushed = createChannel<LiveActivityPushedPayload>()
-export const liveActivityClosed = createChannel<LiveActivityClosedPayload>()
-export const liveResultsUpdate  = createChannel<LiveResultsUpdatePayload>()
-export const liveSessionStarted = createChannel<LiveSessionStartedPayload>()
-export const liveSessionEnded   = createChannel<LiveSessionEndedPayload>()
-export const liveInvite         = createChannel<LiveInvitePayload>()
-export const liveScoresUpdate   = createChannel<LiveScoresUpdatePayload>()
-export const liveCodeUpdate     = createChannel<LiveCodeUpdatePayload>()
-export const liveBoardUpdate    = createChannel<LiveBoardUpdatePayload>()
-export const liveConfusion      = createChannel<LiveConfusionUpdatePayload>()
-export const liveSelfPaced      = createChannel<LiveSelfPacedPayload>()
-
 // ── Booking ────────────────────────────────────────────────────────────────
 export const bookingNew       = createChannel<BookingNewPayload>()
 export const bookingCancelled = createChannel<BookingCancelledPayload>()
@@ -81,18 +65,6 @@ export function bindSocketEvents(socket: Socket): void {
   socket.on('presence:update',       (data: PresenceEntry[]) => presenceUpdate.emit(data))
   socket.on('status:change',         (data: StatusChangePayload) => statusChange.emit(data))
   socket.on('typing',                (data: TypingPayload) => typing.emit(data))
-
-  socket.on('live:activity-pushed',  (data: LiveActivityPushedPayload) => liveActivityPushed.emit(data))
-  socket.on('live:activity-closed',  (data: LiveActivityClosedPayload) => liveActivityClosed.emit(data))
-  socket.on('live:results-update',   (data: LiveResultsUpdatePayload) => liveResultsUpdate.emit(data))
-  socket.on('live:session-started',  (data: LiveSessionStartedPayload) => liveSessionStarted.emit(data))
-  socket.on('live:session-ended',    (data: LiveSessionEndedPayload) => liveSessionEnded.emit(data))
-  socket.on('live:invite',           (data: LiveInvitePayload) => liveInvite.emit(data))
-  socket.on('live:scores-update',    (data: LiveScoresUpdatePayload) => liveScoresUpdate.emit(data))
-  socket.on('live:code-update',      (data: LiveCodeUpdatePayload) => liveCodeUpdate.emit(data))
-  socket.on('live:board-update',     (data: LiveBoardUpdatePayload) => liveBoardUpdate.emit(data))
-  socket.on('live:confusion-update', (data: LiveConfusionUpdatePayload) => liveConfusion.emit(data))
-  socket.on('live:self-paced-update', (data: LiveSelfPacedPayload) => liveSelfPaced.emit(data))
 
   socket.on('booking:new',           (data: BookingNewPayload) => bookingNew.emit(data))
   socket.on('booking:cancelled',     (data: BookingCancelledPayload) => bookingCancelled.emit(data))

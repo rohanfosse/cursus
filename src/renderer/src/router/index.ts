@@ -40,7 +40,6 @@ const router = createRouter({
     { path: '/devoirs',    component: DevoirsView,    name: 'devoirs'    },
     { path: '/travaux',    redirect: '/devoirs' },
     { path: '/documents',  component: DocumentsView,  name: 'documents'  },
-    { path: '/live',       component: () => import('@/views/LiveView.vue'),   name: 'live',   meta: { requiredModule: 'live' }  },
     { path: '/agenda',     component: () => import('@/views/AgendaView.vue'), name: 'agenda' },
     { path: '/booking',    component: () => import('@/views/BookingView.vue'), name: 'booking', meta: { requiredRole: 'teacher' } },
     { path: '/jeux',           component: () => import('@/views/GamesView.vue'),          name: 'jeux',           meta: { requiredModule: 'games' } },
@@ -71,7 +70,7 @@ const { isEnabled, loadModules } = useModules()
 /**
  * Modules opt-in : le prof peut toujours y acceder (preview / admin)
  * meme quand le module est desactive pour les etudiants. Les autres
- * modules (lumen, live, kanban...) gardent la regle stricte : si l'admin
+ * modules (kanban, frise...) gardent la regle stricte : si l'admin
  * coupe, plus personne n'y accede.
  */
 const TEACHER_BYPASS_MODULES = new Set<string>(['games'])

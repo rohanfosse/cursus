@@ -758,7 +758,7 @@ const WELCOME_DM_LINES = [
   'Salut ! T\'es nouveau/nouvelle ici ? On bosse sur le projet web cette semaine, dis-moi si tu veux qu\'on coordonne.',
   'Yo ! J\'ai vu que tu venais d\'ouvrir Cursus, bienvenue. Si t\'as des questions sur les TPs en cours, je suis dispo.',
   'Coucou ! Pret(e) pour le TP4 sur les AVL ? J\'ai commence hier, je peux te filer un coup de main si besoin.',
-  'Hello ! Tu rejoins la session ? On a un Live AVL cette semaine, code AVL-2026 si jamais.',
+  'Hello ! Tu as vu le quiz AVL sur Page vive ? Je l\'ai fait hier, il est pas mal pour reviser.',
 ]
 function sendWelcomeDm(db, tenantId, visitorId) {
   // Le bot DM est choisi par affinite envers le visiteur : si Emma joue

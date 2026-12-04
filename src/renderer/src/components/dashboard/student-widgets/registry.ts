@@ -5,7 +5,7 @@
  */
 import type { WidgetDef } from '@/types/widgets'
 import {
-  Zap, FolderOpen, Award, FileText, Mic,
+  FolderOpen, Award, FileText, Mic,
   MessageSquare, FileBox, Activity, ListChecks,
   Clock, Quote, CalendarDays, TrendingUp, Bookmark, Timer,
   Hourglass, Users, Flame, LayoutGrid, Target,
@@ -21,7 +21,6 @@ export const STUDENT_WIDGETS: WidgetDef[] = [
   { id: 'project',       label: 'Projet en cours',     icon: FolderOpen,    description: 'Progression du projet actif',               category: 'tracking',       sizes: ['1x1', '2x1', '2x2'],         defaultSize: '2x1', defaultEnabled: true,  role: 'student' },
   { id: 'weekplanner',   label: 'Planning semaine',    icon: LayoutGrid,    description: 'Vue semaine avec deadlines et events',      category: 'essential',      sizes: ['2x1', '2x2', '4x1'],         defaultSize: '2x1', defaultEnabled: true,  role: 'student' },
   // ── Widgets optionnels ──
-  { id: 'live',          label: 'Live',               icon: Zap,            description: 'Session interactive en cours',              category: 'essential',      sizes: ['2x1', '4x1'],                defaultSize: '2x1', defaultEnabled: true,  role: 'student' },
   { id: 'exams',         label: 'Prochaines epreuves', icon: Award,         description: 'CCTLs et etudes de cas a venir',            category: 'essential',      sizes: ['1x1', '2x1'],                defaultSize: '2x1', defaultEnabled: false, role: 'student' },
   { id: 'livrables',     label: 'Prochains livrables', icon: FileText,      description: 'Livrables a rendre',                        category: 'essential',      sizes: ['1x1', '2x1'],                defaultSize: '1x1', defaultEnabled: false, role: 'student' },
   { id: 'soutenances',   label: 'Soutenances',         icon: Mic,           description: 'Presentations a venir',                     category: 'essential',      sizes: ['1x1', '2x1'],                defaultSize: '1x1', defaultEnabled: false, role: 'student' },

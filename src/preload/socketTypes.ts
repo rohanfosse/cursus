@@ -28,20 +28,6 @@ export type PollUpdatePayload = {
   poll_votes: { totals: number[]; voters: Record<string, number[]> }
 }
 
-// ── Live Quiz / Live v2 ────────────────────────────────────────────────────
-export type LiveActivityPushedPayload = { activity: unknown }
-export type LiveActivityClosedPayload = { activityId: number }
-export type LiveResultsUpdatePayload  = { activityId: number; data: unknown }
-export type LiveSessionStartedPayload = { sessionId: number }
-export type LiveSessionEndedPayload   = { sessionId: number }
-export type LiveInvitePayload         = { sessionId: number; title: string; joinCode: string; teacherName: string }
-export type LiveScoresUpdatePayload   = { sessionId: number; activityId: number; leaderboard: unknown[] }
-
-export type LiveCodeUpdatePayload  = { activityId: number; content: string; language: string | null }
-export type LiveBoardUpdatePayload = { activityId: number; action: 'add' | 'delete' | 'vote' | 'update' | 'hide'; card?: unknown; cardId?: number; votes?: number; hidden?: boolean }
-export type LiveConfusionUpdatePayload = { sessionId: number; count: number }
-export type LiveSelfPacedPayload = { sessionId: number; selfPaced: boolean }
-
 // ── Booking ────────────────────────────────────────────────────────────────
 export type BookingNewPayload       = { bookingId: number; tutorName: string; studentName: string; eventTitle: string; startDatetime: string }
 export type BookingCancelledPayload = { bookingId: number; tutorName: string; eventTitle: string }

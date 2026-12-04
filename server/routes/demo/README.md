@@ -50,19 +50,6 @@ Pour qu'un endpoint **modifie** le tenant (ex: nouveau message), passer par `rea
 
 Pour qu'un endpoint **ecrive un etat ephemere** sans table dediee (ex: signet pose par le visiteur), passer par `interactive.js` qui utilise les Maps en memoire.
 
-## V2 aliases (api-shim.ts)
-
-Le `liveStore` cote front utilise systematiquement les variantes `/api/live-v2/...` qui n'existent pas en demo (le seed ne contient pas les tables `live_*_v2`). On les redirige sur les routes V1 dans `src/web/api-shim.ts` :
-
-```ts
-getLiveV2Session:        (id) => get(`/api/live/sessions/${id}`),
-submitLiveV2Response:    (aid, p) => post(`/api/live/activities/${aid}/respond`, p),
-getActiveLiveV2Session:  (pid) => get(`/api/live/sessions/promo/${pid}/active`),
-// ... etc.
-```
-
-Sans ces aliases, chaque appel V2 tombe dans `makeWebFallback` qui retourne `[]` et l'onglet Live reste fige sur "Rejoindre une session".
-
 ## Algos demo (demoBotsAlgo.js)
 
 3 sous-systemes algorithmiques pour rendre les bots "vivants" :
@@ -71,9 +58,8 @@ Sans ces aliases, chaque appel V2 tombe dans `makeWebFallback` qui retourne `[]`
 2. **Processus de Hawkes** (`getIntensity`, `recordEvent`) : auto-excitation -> les PROB.* du tick sont multipliees par lambda. Reproduit les rafales naturelles.
 3. **Topic scoring** (`topicVector`, `pickByTopic`) : TF-IDF light sur 6 topics + tags par template. Le visiteur tape "AVL" -> les bots gravitent vers les phrases tagees `algo`.
 
-Plus 2 simulateurs cote prof :
+Plus un simulateur cote prof :
 
-- `simulateLiveResults` : sigmoid + multinomial pour le compteur de reponses qui monte sur l'ecran "Resultats"
 - `getSimulatedSubmissions` : courbe de remises selon distance a deadline + diligence des etudiants
 
 ## DEMO_STRICT
@@ -88,7 +74,7 @@ Voir `tests/backend/demo/` :
 - `seed.test.js` — seedTenant : volumes, isolation par tenant, reactions au format enrichi
 - `bots.test.js` — actions individuelles des bots (post/reply/react/edit) avec mockRandom
 - `interactive.test.js` — bookmarks, pin/reactions/edit/delete (ownership), welcome DM, recent-dm-contacts
-- `live-student.test.js` — active session shape (qcm+JSON options), join code, respond (live + replay), past sessions, notif/typing feed
+- `feeds.test.js` — notification feed (bots + DMs), typing feed
 - `student-journey.test.js` — smoke test end-to-end happy path : 1 test qui parcourt tout le journey sans 4xx/5xx
 
 99 tests verts au moment de l'ecriture (cf. `demo-hardening-4` tag).

@@ -61,11 +61,11 @@ const ACTIONS_CATALOG: ReadonlyArray<{
     targetRoute: '/devoirs',
   },
   {
-    id: 'live_or_booking',
-    label: 'Rejoindre un Live ou un RDV',
-    hint: 'Quiz en direct ou prise de rendez-vous tuteur.',
-    routeMatcher: (p) => p.startsWith('/live') || p.startsWith('/booking') || p.startsWith('/agenda'),
-    targetRoute: '/live',
+    id: 'booking',
+    label: 'Prendre un rendez-vous',
+    hint: 'Prise de rendez-vous avec un tuteur, ou l\'agenda de la promo.',
+    routeMatcher: (p) => p.startsWith('/booking') || p.startsWith('/agenda'),
+    targetRoute: '/booking',
   },
 ]
 

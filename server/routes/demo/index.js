@@ -8,7 +8,7 @@
  *    demo_* (promotions, channels, messages, students, presence, status)
  *  - mocks.js  : endpoints fictifs (lecture vide ou hardcoded) pour les
  *    features prod non couvertes par le seed (booking, documents avances,
- *    live history, kanban, etc.). Le wildcard 404-fallback est ici.
+ *    kanban, etc.). Le wildcard 404-fallback est ici.
  *
  * Tout passe derriere `demoMode` middleware sauf POST /start (la session
  * n'existe pas encore au moment du start).
@@ -142,7 +142,6 @@ router.post('/end', (req, res) => {
   try { require('./interactive')._clearState?.(tenantId) } catch { /* */ }
   try {
     const algo = require('../../services/demoBotsAlgo')
-    algo.resetLiveSim({ tenantId })
     algo.resetSubmissionSim(tenantId)
     algo.resetHawkes(tenantId)
   } catch { /* */ }

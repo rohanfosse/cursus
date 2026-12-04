@@ -13,7 +13,6 @@ import { useContextMenu, type ContextMenuItem } from '@/composables/useContextMe
 import { useAppStore } from '@/stores/app'
 import { useModalsStore } from '@/stores/modals'
 import { useTravauxStore } from '@/stores/travaux'
-import { useLiveStore } from '@/stores/live'
 import { useStatusesStore } from '@/stores/statuses'
 import { useToast } from '@/composables/useToast'
 import { useNavRailOrder } from '@/composables/useNavRailOrder'
@@ -33,7 +32,6 @@ const emit = defineEmits<{ 'toggle-sidebar': [] }>()
 const appStore      = useAppStore()
 const modals        = useModalsStore()
 const travauxStore  = useTravauxStore()
-const liveStore     = useLiveStore()
 const statusesStore = useStatusesStore()
 const { showToast } = useToast()
 const { items: navItemsList, itemById: navItemsById } = useNavItems()
@@ -67,14 +65,13 @@ const msgBadgeCount = counts.messagesBadge
 // Mode demo : pulse "A essayer" sur les onglets pas encore visites. Disparait
 // au 1er clic (la mission s'auto-coche au passage sur la route). Seul affichage
 // du bord visuel — pas de texte intrusif. Mappe les nav-item ids aux ids de
-// la mission (live_or_booking couvre live et booking, le reste matche 1:1).
+// la mission (booking couvre aussi l'agenda, le reste matche 1:1).
 const demoMission = useDemoMission()
 const NAV_TO_MISSION: Record<string, string> = {
   messages: 'messages',
   devoirs:  'devoirs',
-  live:     'live_or_booking',
-  booking:  'live_or_booking',
-  agenda:   'live_or_booking',
+  booking:  'booking',
+  agenda:   'booking',
 }
 function showDemoDot(itemId: string): boolean {
   if (!demoMission.isActive.value) return false
@@ -419,12 +416,6 @@ function openAvatarContextMenu(ev: MouseEvent) {
       >
         <div class="nav-progress-fill" :style="{ width: devoirProgress + '%' }" />
       </div>
-      <!-- Dot live (étudiant, session active) -->
-      <span
-        v-if="item.id === 'live' && !appStore.isStaff && liveStore.currentSession"
-        class="nav-live-dot"
-        aria-label="Live en cours"
-      />
       <!-- Dot "A essayer" du mode demo (route pas encore visitee) -->
       <span
         v-if="showDemoDot(item.id)"
@@ -828,23 +819,9 @@ function openAvatarContextMenu(ev: MouseEvent) {
   transform: translateX(-4px) scale(.98);
 }
 
-/* ── Live dot ────────────────────────────────────────────────────────── */
-.nav-live-dot {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-danger);
-  border: 2px solid var(--bg-primary);
-  animation: pulse-dot 2s infinite;
-}
-
 /* ── Dot "A essayer" en mode demo ────────────────────────────────────── */
 /* Pulse subtil sur les onglets pas encore visites par le visiteur. Disparait
-   au 1er clic via la mission auto-cochee. Couleur accent (vert) pour eviter
-   la confusion avec le live-dot rouge. */
+   au 1er clic via la mission auto-cochee. Couleur accent (vert). */
 .nav-demo-dot {
   position: absolute;
   top: 8px;
@@ -922,13 +899,11 @@ function openAvatarContextMenu(ev: MouseEvent) {
 .nav-btn[data-tour="messages"].active  :deep(svg) { color: var(--color-chat); }
 .nav-btn[data-tour="devoirs"].active   :deep(svg) { color: var(--color-devoirs); }
 .nav-btn[data-tour="documents"].active :deep(svg) { color: var(--color-docs); }
-.nav-btn[data-tour="live"].active      :deep(svg) { color: var(--color-live); }
 .nav-btn[data-tour="dashboard"].active :deep(svg) { color: var(--color-dashboard); }
 
 .nav-btn[data-tour="messages"].active  :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-chat) 45%, transparent)); }
 .nav-btn[data-tour="devoirs"].active   :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-devoirs) 45%, transparent)); }
 .nav-btn[data-tour="documents"].active :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-docs) 45%, transparent)); }
-.nav-btn[data-tour="live"].active      :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-live) 45%, transparent)); }
 .nav-btn[data-tour="dashboard"].active :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-dashboard) 45%, transparent)); }
 
 /* ── Séparateur de groupes (main nav / utilitaires) ──────────────────── */
@@ -1064,7 +1039,6 @@ function openAvatarContextMenu(ev: MouseEvent) {
   .nav-btn:hover :deep(svg) { transform: none !important; }
   .nav-logo-btn:hover .nav-logo-img { transform: none !important; }
   .nav-status-dot,
-  .nav-live-dot,
   .nav-demo-dot,
   .nav-offline-banner,
   .nav-avatar-status,

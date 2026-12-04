@@ -16,14 +16,14 @@
 import { computed, type Component, type ComputedRef } from 'vue'
 import {
   LayoutDashboard, MessageSquare, Bookmark, BookOpen,
-  FileText, Paperclip, Calendar, CalendarCheck, Zap, Gamepad2, Shield,
+  FileText, Paperclip, Calendar, CalendarCheck, Gamepad2, Shield,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useModules } from '@/composables/useModules'
 
 export type NavItemId =
   | 'dashboard' | 'messages' | 'signets' | 'devoirs'
-  | 'documents' | 'fichiers' | 'agenda'  | 'booking' | 'live' | 'jeux'
+  | 'documents' | 'fichiers' | 'agenda'  | 'booking' | 'jeux'
   | 'admin'
 
 export interface NavItemSpec {
@@ -69,7 +69,6 @@ export function useNavItems(): {
     { id: 'fichiers',  label: 'Fichiers',      title: 'Fichiers partages par les etudiants',             icon: Paperclip,       visible: appStore.isTeacher && !isDemoTeacher() },
     { id: 'agenda',    label: 'Calendrier',    title: 'Calendrier',                                       icon: Calendar,        visible: !isDemo() },
     { id: 'booking',   label: 'RDV',           title: 'Rendez-vous (mini-Calendly + campagnes)',          icon: CalendarCheck,   visible: appStore.isTeacher },
-    { id: 'live',      label: 'Live',          title: 'Live (quiz, feedback, code, tableau)',             icon: Zap,             visible: isEnabled('live') },
     { id: 'jeux',      label: 'Jeux',          title: 'Jeux (TypeRace, Snake, Space Invaders, ...)',      icon: Gamepad2,        visible: (appStore.isTeacher || isEnabled('games')) && !isDemoTeacher(), activeRoutes: ['jeux', 'typerace', 'snake', 'space-invaders'] },
     { id: 'admin',     label: 'Administration', title: 'Administration',                                  icon: Shield,          visible: appStore.isAdmin },
   ])

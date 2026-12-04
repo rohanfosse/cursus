@@ -39,7 +39,6 @@ function defaultPrefs(): BentoPrefs {
 // STUDENT_WIDGETS).
 const DEMO_STUDENT_ORDER = [
   'echeances',     // 3 devoirs avec deadlines (2x2)
-  'live',          // session Live "Quiz Algo" en cours (2x1)
   'messages',      // DMs + mentions (2x1)
   'countdown',     // TP AVL dans 3j (1x1)
   'promoActivity', // presence simulee (4x1)
@@ -52,7 +51,6 @@ export function demoStudentPrefs(): BentoPrefs {
     hidden: allIds.filter(id => !DEMO_STUDENT_ORDER.includes(id)),
     sizes: {
       echeances: '2x2',
-      live: '2x1',
       messages: '2x1',
       countdown: '1x1',
       promoActivity: '4x1',

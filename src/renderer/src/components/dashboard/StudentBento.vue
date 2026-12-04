@@ -19,7 +19,6 @@ import type { StudentProjectCard } from '@/composables/useDashboardStudent'
 import WidgetShell from './WidgetShell.vue'
 import WidgetPicker from './WidgetPicker.vue'
 
-import WidgetLive from './student-widgets/WidgetLive.vue'
 import WidgetProject from './student-widgets/WidgetProject.vue'
 import WidgetExams from './student-widgets/WidgetExams.vue'
 import WidgetLivrables from './student-widgets/WidgetLivrables.vue'
@@ -105,7 +104,7 @@ const nextLivrables = computed(() => nextUpcoming(props.urgentActions, ['livrabl
 const nextSoutenances = computed(() => nextUpcoming(props.urgentActions, ['soutenance'], Date.now(), 2))
 
 const widgetComponents: Record<string, Component> = {
-  live: WidgetLive, project: WidgetProject, echeances: WidgetEcheances, exams: WidgetExams,
+  project: WidgetProject, echeances: WidgetEcheances, exams: WidgetExams,
   livrables: WidgetLivrables, soutenances: WidgetSoutenances,
   feedback: WidgetLastFeedback, recentDoc: WidgetRecentDoc,
   dailyGoal: WidgetDailyGoal, promoActivity: WidgetPromoActivity,
@@ -124,7 +123,7 @@ const calendarDeadlines = computed(() =>
 )
 
 const widgetProps = computed<Record<string, Record<string, unknown>>>(() => ({
-  live: {}, project: { project: activeProject.value },
+  project: { project: activeProject.value },
   echeances: { exams: nextExams.value, livrables: nextLivrables.value, soutenances: nextSoutenances.value },
   exams: { exams: nextExams.value }, livrables: { livrables: nextLivrables.value },
   soutenances: { soutenances: nextSoutenances.value },
@@ -158,9 +157,9 @@ const overdueCount = computed(() => props.urgentActions.filter(a => a.isOverdue)
 // Focus : only show if overdue (critical)
 const showFocusAlert = computed(() => overdueCount.value > 0)
 
-// Drag-and-drop : liste reordonnee des widgets visibles (hors live/promoActivity)
-const draggableWidgets = ref(visibleWidgets.value.filter(w => w.id !== 'live' && w.id !== 'promoActivity'))
-watch(visibleWidgets, (v) => { draggableWidgets.value = v.filter(w => w.id !== 'live' && w.id !== 'promoActivity') })
+// Drag-and-drop : liste reordonnee des widgets visibles (hors promoActivity)
+const draggableWidgets = ref(visibleWidgets.value.filter(w => w.id !== 'promoActivity'))
+watch(visibleWidgets, (v) => { draggableWidgets.value = v.filter(w => w.id !== 'promoActivity') })
 function onDragEnd() { reorderWidgets(draggableWidgets.value) }
 
 function onToggle(id: string) {

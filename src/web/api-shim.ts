@@ -23,22 +23,6 @@ const typingCallbacks: Array<(data: { channelId: number; userName: string }) => 
 type PresenceEntry = { id: number; name: string; role: string }
 const presenceCallbacks: Array<(data: PresenceEntry[]) => void> = []
 
-// Live quiz callbacks
-type LiveActivityPushedPayload = { activity: unknown }
-type LiveActivityClosedPayload = { activityId: number }
-type LiveResultsUpdatePayload  = { activityId: number; data: unknown }
-type LiveSessionStartedPayload = { sessionId: number }
-type LiveSessionEndedPayload   = { sessionId: number }
-type LiveInvitePayload         = { sessionId: number; title: string; joinCode: string; teacherName: string }
-type LiveScoresUpdatePayload   = { sessionId: number; activityId: number; leaderboard: unknown[] }
-const liveActivityPushedCallbacks: Array<(data: LiveActivityPushedPayload) => void> = []
-const liveActivityClosedCallbacks: Array<(data: LiveActivityClosedPayload) => void> = []
-const liveResultsUpdateCallbacks:  Array<(data: LiveResultsUpdatePayload) => void> = []
-const liveSessionStartedCallbacks: Array<(data: LiveSessionStartedPayload) => void> = []
-const liveSessionEndedCallbacks:   Array<(data: LiveSessionEndedPayload) => void> = []
-const liveInviteCallbacks:         Array<(data: LiveInvitePayload) => void> = []
-const liveScoresUpdateCallbacks:   Array<(data: LiveScoresUpdatePayload) => void> = []
-
 // Grade notification callbacks
 type GradeNewPayload = { devoirTitle: string; note: string | null; feedback: string | null; devoirId: number; category: string | null }
 const gradeNewCallbacks: Array<(data: GradeNewPayload) => void> = []
@@ -66,13 +50,6 @@ function connectSocket(token: string): void {
   socket.on('msg:new', (data: MsgNewPayload) => msgCallbacks.forEach(cb => cb(data)))
   socket.on('typing', (data: { channelId: number; userName: string }) => typingCallbacks.forEach(cb => cb(data)))
   socket.on('presence:update', (data: PresenceEntry[]) => presenceCallbacks.forEach(cb => cb(data)))
-  socket.on('live:activity-pushed', (data: LiveActivityPushedPayload) => liveActivityPushedCallbacks.forEach(cb => cb(data)))
-  socket.on('live:activity-closed', (data: LiveActivityClosedPayload) => liveActivityClosedCallbacks.forEach(cb => cb(data)))
-  socket.on('live:results-update',  (data: LiveResultsUpdatePayload) => liveResultsUpdateCallbacks.forEach(cb => cb(data)))
-  socket.on('live:session-started', (data: LiveSessionStartedPayload) => liveSessionStartedCallbacks.forEach(cb => cb(data)))
-  socket.on('live:session-ended',   (data: LiveSessionEndedPayload) => liveSessionEndedCallbacks.forEach(cb => cb(data)))
-  socket.on('live:invite',          (data: LiveInvitePayload) => liveInviteCallbacks.forEach(cb => cb(data)))
-  socket.on('live:scores-update',  (data: LiveScoresUpdatePayload) => liveScoresUpdateCallbacks.forEach(cb => cb(data)))
   socket.on('grade:new',           (data: GradeNewPayload) => gradeNewCallbacks.forEach(cb => cb(data)))
   socket.on('booking:new',         (data: BookingNewPayload) => bookingNewCallbacks.forEach(cb => cb(data)))
   socket.on('booking:cancelled',   (data: BookingCancelledPayload) => bookingCancelledCallbacks.forEach(cb => cb(data)))
@@ -121,7 +98,7 @@ function rewriteDemoPath(path: string): string {
  * mais on garde le guard par precaution) et pour /demo/start/end ou
  * la rapidite est preferable.
  */
-const LATENCY_PATHS = /\/api\/(demo\/)?(messages|bookmarks|live\/activities\/[^/]+\/respond|depots)/
+const LATENCY_PATHS = /\/api\/(demo\/)?(messages|bookmarks|depots)/
 const LATENCY_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 async function maybeSimulateLatency(path: string, method: string | undefined): Promise<void> {
   if (!jwtToken?.startsWith('demo-')) return
@@ -582,88 +559,6 @@ const apiImpl = {
   deleteRubric:   (travailId: number) => del(`/api/rubrics/${travailId}`),
   getDepotScores: (depotId: number)   => get(`/api/rubrics/scores/${depotId}`),
   setDepotScores: (payload: unknown)  => post('/api/rubrics/scores', payload),
-
-  // ── Live Quiz ──────────────────────────────────────────────────────────────
-  createLiveSession:       (payload: unknown)  => post('/api/live/sessions', payload),
-  getLiveSession:          (id: number)         => get(`/api/live/sessions/${id}`),
-  getLiveSessionByCode:    (code: string)       => get(`/api/live/sessions/code/${code}`),
-  getActiveLiveSession:    (promoId: number)    => get(`/api/live/sessions/promo/${promoId}/active`),
-  updateLiveSessionStatus: (id: number, status: string) => patch(`/api/live/sessions/${id}/status`, { status }),
-  addLiveActivity:         (sessionId: number, payload: unknown) => post(`/api/live/sessions/${sessionId}/activities`, payload),
-  deleteLiveActivity:      (id: number)         => del(`/api/live/activities/${id}`),
-  setLiveActivityStatus:   (id: number, status: string) => patch(`/api/live/activities/${id}/status`, { status }),
-  submitLiveResponse:      (activityId: number, payload: unknown) => post(`/api/live/activities/${activityId}/respond`, payload),
-  getLiveActivityResults:   (activityId: number) => get(`/api/live/activities/${activityId}/results`),
-  getLiveLeaderboard:       (sessionId: number)  => get(`/api/live/sessions/${sessionId}/leaderboard`),
-  exportLiveSessionCsv:     (sessionId: number)  => get(`/api/live/sessions/${sessionId}/export-csv`),
-  getLiveHistoryForPromo:   (promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }) => {
-    const qs = new URLSearchParams()
-    if (params?.search)   qs.set('search', params.search)
-    if (params?.dateFrom) qs.set('dateFrom', params.dateFrom)
-    if (params?.dateTo)   qs.set('dateTo', params.dateTo)
-    const q = qs.toString()
-    return get(`/api/live/sessions/promo/${promoId}/history${q ? '?' + q : ''}`)
-  },
-  getLiveStatsForPromo:     (promoId: number) => get(`/api/live/sessions/promo/${promoId}/stats`),
-
-  // V2 alias : le live store (cf. stores/live.ts) utilise systematiquement
-  // les variantes /api/live-v2/ qui n'existent pas en demo. On les redirige
-  // sur les routes /api/live/ (V1) que les mocks implementent. Sans ca,
-  // chaque appel V2 tombe dans makeWebFallback qui retourne [], donc
-  // currentSession reste null et l'onglet Live reste figé sur l'ecran
-  // "Rejoindre une session".
-  // Lecture
-  getLiveV2Session:           (id: number)             => get(`/api/live/sessions/${id}`),
-  getActiveLiveV2Session:     (promoId: number)        => get(`/api/live/sessions/promo/${promoId}/active`),
-  getLiveV2SessionByCode:     (code: string)           => get(`/api/live/sessions/code/${code}`),
-  getLiveV2SessionsForPromo:  (promoId: number)        => get(`/api/live/sessions/promo/${promoId}`),
-  getLiveV2ActivityResults:   (activityId: number)     => get(`/api/live/activities/${activityId}/results`),
-  getLiveV2Leaderboard:       (sessionId: number)      => get(`/api/live/sessions/${sessionId}/leaderboard`),
-  getLiveV2StatsForPromo:     (promoId: number)        => get(`/api/live/sessions/promo/${promoId}/stats`),
-  getLiveV2HistoryForPromo:   (promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }) => {
-    const qs = new URLSearchParams()
-    if (params?.search)   qs.set('search', params.search)
-    if (params?.dateFrom) qs.set('dateFrom', params.dateFrom)
-    if (params?.dateTo)   qs.set('dateTo', params.dateTo)
-    const q = qs.toString()
-    return get(`/api/live/sessions/promo/${promoId}/history${q ? '?' + q : ''}`)
-  },
-  // Ecriture (utilisees principalement par le prof — en demo on accepte
-  // mais les routes mockees peuvent ne pas exister, makeWebFallback
-  // catchera silencieusement)
-  submitLiveV2Response:       (activityId: number, payload: unknown) => post(`/api/live/activities/${activityId}/respond`, payload),
-
-  emitLiveJoin(promoId: number)  { socket?.emit('live:join', { promoId }) },
-  emitLiveLeave(promoId: number) { socket?.emit('live:leave', { promoId }) },
-
-  onLiveActivityPushed(cb: (data: LiveActivityPushedPayload) => void) {
-    liveActivityPushedCallbacks.push(cb)
-    return () => { const i = liveActivityPushedCallbacks.indexOf(cb); if (i !== -1) liveActivityPushedCallbacks.splice(i, 1) }
-  },
-  onLiveActivityClosed(cb: (data: LiveActivityClosedPayload) => void) {
-    liveActivityClosedCallbacks.push(cb)
-    return () => { const i = liveActivityClosedCallbacks.indexOf(cb); if (i !== -1) liveActivityClosedCallbacks.splice(i, 1) }
-  },
-  onLiveResultsUpdate(cb: (data: LiveResultsUpdatePayload) => void) {
-    liveResultsUpdateCallbacks.push(cb)
-    return () => { const i = liveResultsUpdateCallbacks.indexOf(cb); if (i !== -1) liveResultsUpdateCallbacks.splice(i, 1) }
-  },
-  onLiveSessionStarted(cb: (data: LiveSessionStartedPayload) => void) {
-    liveSessionStartedCallbacks.push(cb)
-    return () => { const i = liveSessionStartedCallbacks.indexOf(cb); if (i !== -1) liveSessionStartedCallbacks.splice(i, 1) }
-  },
-  onLiveSessionEnded(cb: (data: LiveSessionEndedPayload) => void) {
-    liveSessionEndedCallbacks.push(cb)
-    return () => { const i = liveSessionEndedCallbacks.indexOf(cb); if (i !== -1) liveSessionEndedCallbacks.splice(i, 1) }
-  },
-  onLiveInvite(cb: (data: LiveInvitePayload) => void) {
-    liveInviteCallbacks.push(cb)
-    return () => { const i = liveInviteCallbacks.indexOf(cb); if (i !== -1) liveInviteCallbacks.splice(i, 1) }
-  },
-  onLiveScoresUpdate(cb: (data: LiveScoresUpdatePayload) => void) {
-    liveScoresUpdateCallbacks.push(cb)
-    return () => { const i = liveScoresUpdateCallbacks.indexOf(cb); if (i !== -1) liveScoresUpdateCallbacks.splice(i, 1) }
-  },
 
   // ── Booking (mini-Calendly) ─────────────────────────────────────────────
   // Toutes les routes booking : sans elles, page Rendez-vous + agenda
@@ -1147,50 +1042,6 @@ const apiImpl = {
   getTaProjects:           (teacherId: number) => get(`/api/projects/ta/${teacherId}`),
 
 
-  // ── Live V2 (sessions unified) — toute l'API CRUD ──────────────────────
-  createLiveV2Session:       (payload: unknown) => post('/api/live-v2/sessions', payload),
-  cloneLiveV2Session:        (id: number, payload: unknown) => post(`/api/live-v2/sessions/${id}/clone`, payload),
-  reorderLiveV2Activities:   (sessionId: number, order: number[]) =>
-    patch(`/api/live-v2/sessions/${sessionId}/activities/reorder`, { order }),
-  updateLiveV2SessionStatus: (id: number, status: string) => patch(`/api/live-v2/sessions/${id}/status`, { status }),
-  deleteLiveV2Session:       (id: number) => del(`/api/live-v2/sessions/${id}`),
-  addLiveV2Activity:         (sessionId: number, payload: unknown) =>
-    post(`/api/live-v2/sessions/${sessionId}/activities`, payload),
-  updateLiveV2Activity:      (id: number, payload: unknown) => patch(`/api/live-v2/activities/${id}`, payload),
-  deleteLiveV2Activity:      (id: number) => del(`/api/live-v2/activities/${id}`),
-  setLiveV2ActivityStatus:   (id: number, status: string, extra?: unknown) =>
-    patch(`/api/live-v2/activities/${id}/status`, { status, ...(extra as object || {}) }),
-  toggleLiveV2Pin:           (responseId: number, pinned: boolean) =>
-    post(`/api/live-v2/responses/${responseId}/pin`, { pinned }),
-  saveLiveV2CodeSnapshot:    (activityId: number, content: string) =>
-    patch(`/api/live-v2/activities/${activityId}/code-snapshot`, { content }),
-  exportLiveV2SessionCsv:    (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/export-csv`),
-  // Board (cartes interactives — pour le mode collab live)
-  getLiveV2BoardCards:   (activityId: number) => get(`/api/live-v2/activities/${activityId}/cards`),
-  addLiveV2BoardCard:    (activityId: number, payload: unknown) => post(`/api/live-v2/activities/${activityId}/cards`, payload),
-  updateLiveV2BoardCard: (cardId: number, payload: unknown) => patch(`/api/live-v2/cards/${cardId}`, payload),
-  deleteLiveV2BoardCard: (cardId: number) => del(`/api/live-v2/cards/${cardId}`),
-  voteLiveV2BoardCard:   (cardId: number, vote: boolean) => post(`/api/live-v2/cards/${cardId}/vote`, { vote }),
-  hideLiveV2BoardCard:   (cardId: number, hidden: boolean) => patch(`/api/live-v2/cards/${cardId}/hide`, { hidden }),
-  // Self-paced + launch + progress
-  toggleLiveV2SelfPaced: (sessionId: number, selfPaced: boolean) =>
-    patch(`/api/live-v2/sessions/${sessionId}/self-paced`, { selfPaced }),
-  launchAllLiveV2:       (sessionId: number) => post(`/api/live-v2/sessions/${sessionId}/launch-all`, {}),
-  getLiveV2Progress:     (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/progress`),
-  getLiveV2MyResponses:  (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/my-responses`),
-
-  // ── Live sessions (CRUD prof) ──────────────────────────────────────────
-  getLiveSessionsForPromo: (promoId: number) => get(`/api/live/sessions/promo/${promoId}`),
-  cloneLiveSession:        (id: number, payload: unknown) => post(`/api/live/sessions/${id}/clone`, payload),
-  deleteLiveSession:       (id: number) => del(`/api/live/sessions/${id}`),
-  updateLiveActivity:      (id: number, payload: unknown) => patch(`/api/live/activities/${id}`, payload),
-  reorderLiveActivities:   (sessionId: number, order: number[]) =>
-    patch(`/api/live/sessions/${sessionId}/activities/reorder`, { order }),
-
-  // Confusion + poll (signaux live)
-  getConfusionCount:   (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/confused`),
-  sendConfusionSignal: (sessionId: number, active: boolean) =>
-    post(`/api/live-v2/sessions/${sessionId}/confused`, { active }),
   voteOnPoll: (messageId: number, options: number[]) =>
     post(`/api/messages/${messageId}/vote`, { options }),
 

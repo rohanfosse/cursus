@@ -15,13 +15,11 @@
   import SidebarDocProjects from './SidebarDocProjects.vue'
   import SidebarAgenda      from './SidebarAgenda.vue'
   import SidebarFichiers    from './SidebarFichiers.vue'
-  import SidebarLive        from './SidebarLive.vue'
   import SidebarBooking     from './SidebarBooking.vue'
   import SidebarDmList      from './SidebarDmList.vue'
   import SidebarArchivedChannels from './SidebarArchivedChannels.vue'
   import SidebarGames       from './SidebarGames.vue'
   import SkeletonLoader     from '@/components/ui/SkeletonLoader.vue'
-  import { useLiveStore }   from '@/stores/live'
   import { useFichiersStore } from '@/stores/fichiers'
 
   import { useSidebarData }     from '@/composables/useSidebarData'
@@ -42,15 +40,9 @@
 
   const appStore   = useAppStore()
   const modals     = useModalsStore()
-  const liveStore     = useLiveStore()
   const fichiersStore = useFichiersStore()
   const route      = useRoute()
   const router     = useRouter()
-
-  function onSelectLiveSession(s: { id: number; promo_id: number }) {
-    liveStore.fetchSession(s.id)
-    window.api.emitLiveJoin(s.promo_id)
-  }
 
   // ── Composables ───────────────────────────────────────────────────────────
   const {
@@ -245,14 +237,6 @@
           :selected-student-id="fichiersStore.selectedStudentId"
           @select-student="(id: number | null) => fichiersStore.selectStudent(id)"
           @filter-type="(t: 'all' | 'images' | 'docs') => fichiersStore.setFilterType(t)"
-        />
-      </template>
-
-      <!-- Live (sidebar brouillons + navigation) -->
-      <template v-else-if="route.name === 'live' && appStore.isStaff">
-        <SidebarLive
-          @select-session="onSelectLiveSession"
-          @tab="(t) => router.push({ name: 'live', query: { tab: t } })"
         />
       </template>
 

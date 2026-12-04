@@ -51,15 +51,7 @@ module.exports = function setupSocket(io, queries, SECRET) {
 
   // Limites de taille sur les payloads socket — evite qu un client malveillant
   // ou bugue bloque la room avec un blob enorme dans le buffer io.
-  const MAX_LIVE_CODE_LEN    = 200_000
-  const MAX_LIVE_LANG_LEN    = 32
   const MAX_TYPING_NAME_LEN  = 120
-
-  function isValidLiveCode(content, language) {
-    if (typeof content !== 'string' || content.length > MAX_LIVE_CODE_LEN) return false
-    if (language != null && (typeof language !== 'string' || language.length > MAX_LIVE_LANG_LEN)) return false
-    return true
-  }
 
   io.on('connection', (socket) => {
     const name = socket.user?.name ?? socket.id
@@ -104,25 +96,6 @@ module.exports = function setupSocket(io, queries, SECRET) {
         return false
       }
     }
-
-    // Live quiz
-    socket.on('live:join', ({ promoId }) => {
-      if (promoId && checkTokenValid()) socket.join(`live:${promoId}`)
-    })
-    socket.on('live:leave', ({ promoId }) => {
-      if (promoId) socket.leave(`live:${promoId}`)
-    })
-
-    // Live code broadcast (prof seulement)
-    socket.on('live:code-update', (payload) => {
-      if (!checkTokenValid()) return
-      if (socket.user?.role !== 'teacher' && socket.user?.role !== 'admin') return
-      if (!payload || typeof payload !== 'object') return
-      const { activityId, promoId, content, language } = payload
-      if (!Number.isInteger(activityId) || !Number.isInteger(promoId)) return
-      if (!isValidLiveCode(content, language)) return
-      io.to(`live:${promoId}`).emit('live:code-update', { activityId, content, language: language ?? null })
-    })
 
     // Indicateur de frappe — diffuse UNIQUEMENT a la room concernee pour
     // eviter la fuite cross-promo. Pour un channel, on resout sa promo et

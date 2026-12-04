@@ -10,12 +10,11 @@
  * liste statique pour rester operationnel offline - a synchroniser manuellement ici.
  */
 
-const MODULE_KEYS = ['kanban', 'frise', 'live', 'signatures', 'games']
+const MODULE_KEYS = ['kanban', 'frise', 'signatures', 'games']
 
 const MODULE_META = {
   kanban:     { label: 'Kanban projet',        desc: 'Tableau kanban pour la gestion de projet en groupe' },
   frise:      { label: 'Frise chronologique',  desc: 'Vue timeline des evenements et jalons' },
-  live:       { label: 'Quiz interactif',      desc: 'Quiz en direct type Kahoot pour les cours' },
   signatures: { label: 'Signature PDF',        desc: 'Demandes de signature electronique de documents' },
   games:      { label: 'Jeux',                 desc: 'Mini-jeux (TypeRace, etc.) avec leaderboard — opt-in' },
 }

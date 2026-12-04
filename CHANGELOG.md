@@ -1,5 +1,35 @@
 # Changelog
 
+## v2.344.0 (2026-12-04)
+
+### Retrait de Live
+
+Les quiz en classe vivent dans Page vive (`/animer`, `/jouer/<code>`). Live
+(v1 et v2 : quiz, sondages, code partage, tableau, signal de confusion) est
+retire de Cursus ; la banniere "Quiz en cours" de Page vive le remplacera
+(etape C5 du pont).
+
+- Supprimes : vue `/live`, composants `live/*` et `rex/*`, store `live`,
+  composables `useLive*`, utilitaires `liveActivity*`, onglet Live des
+  tableaux de bord etudiant et enseignant, widget Live, barre laterale Live,
+  invitation Live, pastilles "Live en cours" (barre de navigation, mobile),
+  routes `/api/live` et `/api/live-v2`, modeles, methodes preload et shim web,
+  evenements socket `live:*`.
+- Securite : la salle socket `live:<promo>` acceptait n'importe quel
+  utilisateur connecte, sans verifier son appartenance a la promo (faille 8
+  de l'audit du 04/12/2026) ; elle disparait avec le module. Les points v2
+  qui pointaient vers les tables v1 (cle etrangere cassee) aussi.
+- Module `live` retire des modules activables et du menu. Mission de la demo
+  "Live ou RDV" devenue "Prendre un rendez-vous".
+- Export RGPD : la rubrique `quiz_responses` (reponses Live v1) est retiree
+  avec ses tables.
+- Migration v97 : `DROP TABLE` des tables `live_*` (v1, v2) et `rex_*`
+  (mortes depuis la fusion dans Live v2). Test de montee depuis une base v96
+  peuplee, et montee verifiee sur une vraie base v96 au demarrage du serveur.
+- Mode demo : endpoints Live, simulateur de resultats et alias V2 retires ;
+  les tests du fil de notifications sont gardes (`tests/backend/demo/feeds.test.js`).
+- Dependances retirees : `codemirror` et les 13 paquets `@codemirror/*`.
+
 ## v2.343.0 (2026-12-04)
 
 ### Retrait de Lumen

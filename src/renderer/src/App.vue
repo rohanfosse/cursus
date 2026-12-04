@@ -6,7 +6,6 @@
   import { useUiStore }       from '@/stores/ui'
   import { storeToRefs }      from 'pinia'
   import { useMessagesStore } from '@/stores/messages'
-  import { useLiveStore }     from '@/stores/live'
   import { useBookmarksStore } from '@/stores/bookmarks'
   import { useStatusesStore } from '@/stores/statuses'
   import { useScheduledStore } from '@/stores/scheduled'
@@ -26,7 +25,7 @@
   import { useUnreadCounts } from '@/composables/useUnreadCounts'
   import { resolveStartRoute } from '@/router'
   import { reportError, isBenignError }    from '@/utils/errorReporter'
-  import { MessageSquare, FileText, Camera, Lock, Trash2, Download, UserX, Download as DownloadIcon, RefreshCw, Shield, Scale, Clock, Mail, Globe, Eye, Pencil, ChevronDown, Server, Zap } from 'lucide-vue-next'
+  import { MessageSquare, FileText, Camera, Lock, Trash2, Download, UserX, Download as DownloadIcon, RefreshCw, Shield, Scale, Clock, Mail, Globe, Eye, Pencil, ChevronDown, Server } from 'lucide-vue-next'
   import Toast        from '@/components/ui/Toast.vue'
   import ConfirmModal from '@/components/ui/ConfirmModal.vue'
   import NavRail    from '@/components/layout/NavRail.vue'
@@ -67,7 +66,6 @@
 
   const appStore = useAppStore()
   const modals   = useModalsStore()
-  const liveStore = useLiveStore()
   const bookmarksStore = useBookmarksStore()
   const statusesStore = useStatusesStore()
   const scheduledStore = useScheduledStore()
@@ -77,15 +75,7 @@
   const { loadModules } = useModules()
 
   // ── Listeners extraits dans useAppListeners ────────────────────────────────
-  const { initListeners, cleanupListeners, liveInvite, updateState, updateVersion, dismissLiveInvite } = useAppListeners()
-
-  async function acceptLiveInvite() {
-    if (!liveInvite.value) return
-    const code = liveInvite.value.joinCode
-    dismissLiveInvite()
-    await liveStore.joinByCode(code)
-    router.push('/live')
-  }
+  const { initListeners, cleanupListeners, updateState, updateVersion } = useAppListeners()
 
   const promoCreatedKey = ref(0)
   function onPromoCreated() { promoCreatedKey.value++ }
@@ -252,7 +242,6 @@
     messages: 'Messages',
     devoirs: 'Devoirs',
     documents: 'Documents',
-    live: 'Live',
   }
 
   const { taskbarBadge: totalUnreadBadge } = useUnreadCounts()
@@ -380,7 +369,7 @@
     })
     onUnmounted(() => { try { offStatusChange() } catch { /* ignore */ } })
 
-    // Tous les listeners IPC sont geres par useAppListeners (liveInvite, updater, grade, signature, document, assignment)
+    // Tous les listeners IPC sont geres par useAppListeners (updater, grade, signature, document, assignment)
   })
 
   onUnmounted(() => {
@@ -395,25 +384,6 @@
   <Toast />
   <!-- Modal de confirmation global -->
   <ConfirmModal />
-
-  <!-- Invitation Live (étudiants) - flottante en haut à droite -->
-  <Transition name="live-invite-slide">
-    <div v-if="liveInvite" class="live-invite-popup">
-      <div class="live-invite-content">
-        <div class="live-invite-header">
-          <Zap :size="16" class="live-invite-icon" />
-          <span class="live-invite-dot" />
-          <strong>{{ liveInvite.teacherName }}</strong> vous invite a une session Live
-        </div>
-        <div class="live-invite-title">{{ liveInvite.title }}</div>
-        <div class="live-invite-code">Code : <strong>{{ liveInvite.joinCode }}</strong></div>
-        <div class="live-invite-actions">
-          <button class="live-invite-btn live-invite-join" @click="acceptLiveInvite">Rejoindre</button>
-          <button class="live-invite-btn live-invite-dismiss" @click="dismissLiveInvite">Ignorer</button>
-        </div>
-      </div>
-    </div>
-  </Transition>
 
   <!-- Pages publiques (booking) — pas de login requis -->
   <template v-if="$route.meta?.public">
@@ -1120,102 +1090,4 @@
   .fab-modal-fade-leave-active { transition: opacity var(--t-fast) ease, transform var(--t-fast) ease; }
   .fab-modal-fade-enter-from { opacity: 0; transform: translateY(8px); }
   .fab-modal-fade-leave-to   { opacity: 0; transform: translateY(8px); }
-
-  /* ── Live Invite Popup ── */
-  .live-invite-popup {
-    position: fixed;
-    top: calc(var(--titlebar-height, 32px) + 12px);
-    right: 16px;
-    z-index: calc(var(--z-overlay, 9999) + 1);
-    width: 340px;
-    max-width: calc(100vw - 32px);
-  }
-  .live-invite-content {
-    background: var(--bg-modal);
-    border: 2px solid var(--accent);
-    border-radius: var(--radius-lg);
-    padding: 16px;
-    box-shadow: 0 12px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(var(--accent-rgb),.15);
-  }
-  .live-invite-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--text-primary);
-    margin-bottom: 8px;
-    line-height: 1.4;
-  }
-  .live-invite-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: var(--radius-full);
-    background: var(--color-danger);
-    flex-shrink: 0;
-    animation: live-invite-pulse 2s infinite;
-  }
-  @keyframes live-invite-pulse {
-    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239,68,68,.4); }
-    50% { opacity: .7; box-shadow: 0 0 0 4px rgba(239,68,68,0); }
-  }
-  .live-invite-icon {
-    color: var(--accent);
-    flex-shrink: 0;
-  }
-  .live-invite-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 4px;
-    padding-left: 16px;
-  }
-  .live-invite-code {
-    font-size: 12px;
-    color: var(--text-muted);
-    padding-left: 16px;
-    margin-bottom: 12px;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
-    letter-spacing: 1px;
-  }
-  .live-invite-code strong {
-    color: var(--accent);
-  }
-  .live-invite-actions {
-    display: flex;
-    gap: 8px;
-  }
-  .live-invite-btn {
-    flex: 1;
-    padding: 8px 14px;
-    border-radius: var(--radius);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition: all var(--t-base);
-    font-family: var(--font);
-  }
-  .live-invite-join {
-    background: var(--accent);
-    color: #fff;
-  }
-  .live-invite-join:hover {
-    filter: brightness(1.1);
-    transform: translateY(-1px);
-  }
-  .live-invite-dismiss {
-    background: var(--bg-active);
-    color: var(--text-muted);
-  }
-  .live-invite-dismiss:hover {
-    background: var(--bg-active);
-    color: var(--text-primary);
-  }
-  .live-invite-btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-
-  /* Slide-in from right */
-  .live-invite-slide-enter-active { transition: opacity var(--t-slow) ease, transform var(--t-slow) cubic-bezier(.34,1.56,.64,1); }
-  .live-invite-slide-leave-active { transition: opacity var(--t-base) ease, transform var(--t-base) ease; }
-  .live-invite-slide-enter-from { opacity: 0; transform: translateX(60px); }
-  .live-invite-slide-leave-to   { opacity: 0; transform: translateX(60px); }
 </style>

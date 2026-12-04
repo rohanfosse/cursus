@@ -85,7 +85,6 @@ const localStorageMock = {
 Object.defineProperty(globalThis, 'localStorage', { value: localStorageMock, writable: true })
 
 // ── window.api mock ─────────────────────────────────────────────────────────
-const onLiveInviteCb: Array<(data: unknown) => void> = []
 const onUpdaterAvailableCb: Array<(version: string) => void> = []
 const onUpdaterDownloadedCb: Array<(version: string) => void> = []
 const onGradeNewCb: Array<(data: unknown) => void> = []
@@ -96,7 +95,6 @@ const apiMock = {
   onNewMessage: vi.fn(() => vi.fn()),
   onPresenceUpdate: vi.fn(() => vi.fn()),
   getTeacherChannels: vi.fn().mockResolvedValue({ ok: true, data: [] }),
-  onLiveInvite: vi.fn((cb: (data: unknown) => void) => { onLiveInviteCb.push(cb); return vi.fn() }),
   onUpdaterAvailable: vi.fn((cb: (v: string) => void) => { onUpdaterAvailableCb.push(cb); return vi.fn() }),
   onUpdaterDownloaded: vi.fn((cb: (v: string) => void) => { onUpdaterDownloadedCb.push(cb); return vi.fn() }),
   onGradeNew: vi.fn((cb: (data: unknown) => void) => { onGradeNewCb.push(cb); return vi.fn() }),
@@ -119,7 +117,6 @@ beforeEach(() => {
   setActivePinia(createPinia())
   localStorageMock.clear()
   vi.clearAllMocks()
-  onLiveInviteCb.length = 0
   onUpdaterAvailableCb.length = 0
   onUpdaterDownloadedCb.length = 0
   onGradeNewCb.length = 0
@@ -211,11 +208,6 @@ describe('useAppListeners', () => {
 
   // ── Reactive state ────────────────────────────────────────────────────────
 
-  it('exposes liveInvite as null initially', () => {
-    const listeners = useAppListeners()
-    expect(listeners.liveInvite.value).toBeNull()
-  })
-
   it('exposes updateState as idle initially', () => {
     const listeners = useAppListeners()
     expect(listeners.updateState.value).toBe('idle')
@@ -224,15 +216,6 @@ describe('useAppListeners', () => {
   it('exposes updateVersion as empty string initially', () => {
     const listeners = useAppListeners()
     expect(listeners.updateVersion.value).toBe('')
-  })
-
-  // ── dismissLiveInvite ─────────────────────────────────────────────────────
-
-  it('dismissLiveInvite clears liveInvite', () => {
-    const listeners = useAppListeners()
-    listeners.liveInvite.value = { sessionId: 1, title: 'Test', joinCode: 'ABC', teacherName: 'Prof' }
-    listeners.dismissLiveInvite()
-    expect(listeners.liveInvite.value).toBeNull()
   })
 
   // ── Store listeners are initialized ───────────────────────────────────────
@@ -261,15 +244,6 @@ describe('useAppListeners', () => {
     const listeners = useAppListeners()
     listeners.initListeners()
     expect(mockInitTypingListener).toHaveBeenCalled()
-    listeners.cleanupListeners()
-  })
-
-  // ── IPC: live invite ──────────────────────────────────────────────────────
-
-  it('registers onLiveInvite IPC listener', () => {
-    const listeners = useAppListeners()
-    listeners.initListeners()
-    expect(apiMock.onLiveInvite).toHaveBeenCalled()
     listeners.cleanupListeners()
   })
 

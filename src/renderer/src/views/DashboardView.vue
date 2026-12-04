@@ -41,8 +41,8 @@ function goToProject(key: string) {
 }
 
 // ── Tabs ────────────────────────────────────────────────────────────────────
-type DashTab = 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'live' | 'suivi' | 'engagement' | 'projets' | 'notes' | 'planning' | 'quiz'
-const VALID_TABS: DashTab[] = ['accueil', 'promotions', 'frise', 'analytique', 'reglages', 'live', 'suivi', 'engagement', 'projets', 'notes', 'planning']
+type DashTab = 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'projets' | 'notes' | 'planning'
+const VALID_TABS: DashTab[] = ['accueil', 'promotions', 'frise', 'analytique', 'reglages', 'suivi', 'engagement', 'projets', 'notes', 'planning']
 
 // Migration legacy v2.252.x : l'onglet "booking" du dashboard est devenu une
 // page top-level (/booking). On redirige les liens sauvegardes/bookmarks
@@ -204,7 +204,7 @@ onUnmounted(() => {
       :this-week-reminders="thisWeekReminders"
       :done-this-week="doneThisWeek"
       :total-this-week="totalThisWeek"
-      :dash-tab="dashTab as 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'live' | 'suivi' | 'engagement'"
+      :dash-tab="dashTab as 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement'"
       :analytics-stats="analyticsStats"
       :grade-distribution="gradeDistribution"
       :submission-rates="submissionRates"

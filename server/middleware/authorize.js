@@ -251,25 +251,6 @@ function requireProject(getProjectId) {
 }
 
 /**
- * Vérifie que l'enseignant est le créateur de la session.
- * Les admins passent toujours.
- * @param {string} table — ex. 'live_sessions' ou 'live_sessions_v2'
- */
-function requireSessionOwner(table) {
-  return (req, res, next) => {
-    if (isAdmin(req)) return next()
-    const sessionId = Number(req.params.id)
-    if (!sessionId) return res.status(400).json({ ok: false, error: 'ID session manquant.' })
-    const session = getDb().prepare(`SELECT teacher_id FROM ${table} WHERE id = ?`).get(sessionId)
-    if (!session) return res.status(404).json({ ok: false, error: 'Session introuvable.' })
-    if (Math.abs(session.teacher_id) !== getTeacherId(req)) {
-      return res.status(403).json({ ok: false, error: 'Vous ne pouvez modifier que vos propres sessions.' })
-    }
-    next()
-  }
-}
-
-/**
  * Vérifie que le devoir appartient à une promo gérée par l'enseignant.
  * Les admins passent toujours.
  * Supporte :id et :travailId comme paramètre.
@@ -312,28 +293,6 @@ function requireDepotOwner(req, res, next) {
     return res.status(403).json({ ok: false, error: 'Ce dépôt n\'appartient pas à vos promotions.' })
   }
   next()
-}
-
-/**
- * Vérifie que l'activité appartient à une session créée par l'enseignant.
- * Les admins passent toujours.
- * @param {string} activityTable — ex. 'live_activities'
- * @param {string} sessionTable — ex. 'live_sessions'
- */
-function requireActivityOwner(activityTable, sessionTable) {
-  return (req, res, next) => {
-    if (isAdmin(req)) return next()
-    const activityId = Number(req.params.id)
-    if (!activityId) return res.status(400).json({ ok: false, error: 'ID activité manquant.' })
-    const row = getDb().prepare(
-      `SELECT s.teacher_id FROM ${activityTable} a JOIN ${sessionTable} s ON s.id = a.session_id WHERE a.id = ?`
-    ).get(activityId)
-    if (!row) return res.status(404).json({ ok: false, error: 'Activité introuvable.' })
-    if (Math.abs(row.teacher_id) !== getTeacherId(req)) {
-      return res.status(403).json({ ok: false, error: 'Vous ne pouvez modifier que vos propres activités.' })
-    }
-    next()
-  }
 }
 
 /**
@@ -424,10 +383,8 @@ module.exports = {
   requireMessageOwner,
   requireDmParticipant,
   requireProject,
-  requireSessionOwner,
   requireTravailOwner,
   requireDepotOwner,
-  requireActivityOwner,
   requireProjectOwner,
   requireGroupOwner,
   requireResourceOwner,

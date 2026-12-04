@@ -6,9 +6,6 @@ import {
 } from './httpClient'
 import type {
   MsgNewPayload, PresenceEntry, TypingPayload, PollUpdatePayload, StatusChangePayload,
-  LiveActivityPushedPayload, LiveActivityClosedPayload, LiveResultsUpdatePayload,
-  LiveSessionStartedPayload, LiveSessionEndedPayload, LiveInvitePayload, LiveScoresUpdatePayload,
-  LiveCodeUpdatePayload, LiveBoardUpdatePayload, LiveConfusionUpdatePayload, LiveSelfPacedPayload,
   BookingNewPayload, BookingCancelledPayload,
   GradeNewPayload, SignatureUpdatePayload, DocumentNewPayload, AssignmentNewPayload,
 } from './socketTypes'
@@ -374,90 +371,6 @@ contextBridge.exposeInMainWorld('api', {
   getDepotScores: (depotId: number)   => get(`/api/rubrics/scores/${depotId}`),
   setDepotScores: (payload: unknown)  => post('/api/rubrics/scores', payload),
 
-  // ── Live Quiz ──────────────────────────────────────────────────────────────
-  createLiveSession:       (payload: unknown)  => post('/api/live/sessions', payload),
-  getLiveSession:          (id: number)         => get(`/api/live/sessions/${id}`),
-  getLiveSessionByCode:    (code: string)       => get(`/api/live/sessions/code/${code}`),
-  getActiveLiveSession:    (promoId: number)    => get(`/api/live/sessions/promo/${promoId}/active`),
-  getLiveSessionsForPromo: (promoId: number)    => get(`/api/live/sessions/promo/${promoId}`),
-  cloneLiveSession:        (id: number, payload: unknown) => post(`/api/live/sessions/${id}/clone`, payload),
-  reorderLiveActivities:   (sessionId: number, order: number[]) => patch(`/api/live/sessions/${sessionId}/activities/reorder`, { order }),
-  updateLiveSessionStatus: (id: number, status: string) => patch(`/api/live/sessions/${id}/status`, { status }),
-  deleteLiveSession:       (id: number)         => del(`/api/live/sessions/${id}`),
-  addLiveActivity:         (sessionId: number, payload: unknown) => post(`/api/live/sessions/${sessionId}/activities`, payload),
-  updateLiveActivity:      (id: number, payload: unknown) => patch(`/api/live/activities/${id}`, payload),
-  deleteLiveActivity:      (id: number)         => del(`/api/live/activities/${id}`),
-  setLiveActivityStatus:   (id: number, status: string) => patch(`/api/live/activities/${id}/status`, { status }),
-  submitLiveResponse:      (activityId: number, payload: unknown) => post(`/api/live/activities/${activityId}/respond`, payload),
-  getLiveActivityResults:   (activityId: number) => get(`/api/live/activities/${activityId}/results`),
-  getLiveLeaderboard:       (sessionId: number)  => get(`/api/live/sessions/${sessionId}/leaderboard`),
-  exportLiveSessionCsv:     (sessionId: number)  => get(`/api/live/sessions/${sessionId}/export-csv`),
-  getLiveHistoryForPromo:   (promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }) => {
-    const qs = new URLSearchParams()
-    if (params?.search)   qs.set('search', params.search)
-    if (params?.dateFrom) qs.set('dateFrom', params.dateFrom)
-    if (params?.dateTo)   qs.set('dateTo', params.dateTo)
-    const q = qs.toString()
-    return get(`/api/live/sessions/promo/${promoId}/history${q ? '?' + q : ''}`)
-  },
-  getLiveStatsForPromo:     (promoId: number) => get(`/api/live/sessions/promo/${promoId}/stats`),
-
-  emitLiveJoin:  (promoId: number) => { socket?.emit('live:join', { promoId }) },
-  emitLiveLeave: (promoId: number) => { socket?.emit('live:leave', { promoId }) },
-
-  onLiveActivityPushed: (cb: (data: LiveActivityPushedPayload) => void) => sockEv.liveActivityPushed.add(cb),
-  onLiveActivityClosed: (cb: (data: LiveActivityClosedPayload) => void) => sockEv.liveActivityClosed.add(cb),
-  onLiveResultsUpdate:  (cb: (data: LiveResultsUpdatePayload) => void) => sockEv.liveResultsUpdate.add(cb),
-  onLiveSessionStarted: (cb: (data: LiveSessionStartedPayload) => void) => sockEv.liveSessionStarted.add(cb),
-  onLiveSessionEnded:   (cb: (data: LiveSessionEndedPayload) => void) => sockEv.liveSessionEnded.add(cb),
-  onLiveInvite:         (cb: (data: LiveInvitePayload) => void) => sockEv.liveInvite.add(cb),
-  onLiveScoresUpdate:   (cb: (data: LiveScoresUpdatePayload) => void) => sockEv.liveScoresUpdate.add(cb),
-
-  // ── Live v2 unifie (Spark + Pulse + Code + Board) ─────────────────────────
-  createLiveV2Session:       (payload: unknown) => post('/api/live-v2/sessions', payload),
-  getLiveV2Session:          (id: number) => get(`/api/live-v2/sessions/${id}`),
-  getLiveV2SessionByCode:    (code: string) => get(`/api/live-v2/sessions/code/${code}`),
-  getActiveLiveV2Session:    (promoId: number) => get(`/api/live-v2/sessions/promo/${promoId}/active`),
-  getLiveV2SessionsForPromo: (promoId: number) => get(`/api/live-v2/sessions/promo/${promoId}`),
-  cloneLiveV2Session:        (id: number, payload: unknown) => post(`/api/live-v2/sessions/${id}/clone`, payload),
-  reorderLiveV2Activities:   (sessionId: number, order: number[]) => patch(`/api/live-v2/sessions/${sessionId}/activities/reorder`, { order }),
-  updateLiveV2SessionStatus: (id: number, status: string) => patch(`/api/live-v2/sessions/${id}/status`, { status }),
-  deleteLiveV2Session:       (id: number) => del(`/api/live-v2/sessions/${id}`),
-  addLiveV2Activity:         (sessionId: number, payload: unknown) => post(`/api/live-v2/sessions/${sessionId}/activities`, payload),
-  updateLiveV2Activity:      (id: number, payload: unknown) => patch(`/api/live-v2/activities/${id}`, payload),
-  deleteLiveV2Activity:      (id: number) => del(`/api/live-v2/activities/${id}`),
-  setLiveV2ActivityStatus:   (id: number, status: string, extra?: unknown) => patch(`/api/live-v2/activities/${id}/status`, { status, ...(extra as object || {}) }),
-  submitLiveV2Response:      (activityId: number, payload: unknown) => post(`/api/live-v2/activities/${activityId}/respond`, payload),
-  getLiveV2ActivityResults:  (activityId: number) => get(`/api/live-v2/activities/${activityId}/results`),
-  getLiveV2Leaderboard:      (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/leaderboard`),
-  toggleLiveV2Pin:           (responseId: number, pinned: boolean) => post(`/api/live-v2/responses/${responseId}/pin`, { pinned }),
-  saveLiveV2CodeSnapshot:    (activityId: number, content: string) => patch(`/api/live-v2/activities/${activityId}/code-snapshot`, { content }),
-  exportLiveV2SessionCsv:    (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/export-csv`),
-  getLiveV2HistoryForPromo:  (promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }) => {
-    const qs = new URLSearchParams()
-    if (params?.search)   qs.set('search', params.search)
-    if (params?.dateFrom) qs.set('dateFrom', params.dateFrom)
-    if (params?.dateTo)   qs.set('dateTo', params.dateTo)
-    const q = qs.toString()
-    return get(`/api/live-v2/sessions/promo/${promoId}/history${q ? '?' + q : ''}`)
-  },
-  getLiveV2StatsForPromo:    (promoId: number) => get(`/api/live-v2/sessions/promo/${promoId}/stats`),
-  // Board
-  getLiveV2BoardCards:  (activityId: number) => get(`/api/live-v2/activities/${activityId}/cards`),
-  addLiveV2BoardCard:   (activityId: number, payload: unknown) => post(`/api/live-v2/activities/${activityId}/cards`, payload),
-  updateLiveV2BoardCard: (cardId: number, payload: unknown) => patch(`/api/live-v2/cards/${cardId}`, payload),
-  deleteLiveV2BoardCard:(cardId: number) => del(`/api/live-v2/cards/${cardId}`),
-  voteLiveV2BoardCard:  (cardId: number, vote: boolean) => post(`/api/live-v2/cards/${cardId}/vote`, { vote }),
-  hideLiveV2BoardCard:  (cardId: number, hidden: boolean) => patch(`/api/live-v2/cards/${cardId}/hide`, { hidden }),
-  // Self-paced
-  toggleLiveV2SelfPaced: (sessionId: number, selfPaced: boolean) => patch(`/api/live-v2/sessions/${sessionId}/self-paced`, { selfPaced }),
-  launchAllLiveV2:       (sessionId: number) => post(`/api/live-v2/sessions/${sessionId}/launch-all`, {}),
-  getLiveV2Progress:     (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/progress`),
-  getLiveV2MyResponses:  (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/my-responses`),
-  // Confusion signal
-  sendConfusionSignal:   (sessionId: number, active: boolean) => post(`/api/live-v2/sessions/${sessionId}/confused`, { active }),
-  getConfusionCount:     (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/confused`),
-
   // ── Booking (mini-Calendly) ─────────────────────────────────────────────
   getBookingEventTypes:      ()                          => get('/api/bookings/event-types'),
   createBookingEventType:    (payload: unknown)          => post('/api/bookings/event-types', payload),
@@ -542,14 +455,6 @@ contextBridge.exposeInMainWorld('api', {
     return get(`/api/games/${gameId}/leaderboard?${params.toString()}`)
   },
   gameMyStats:     (gameId: string)                      => get(`/api/games/${gameId}/me`),
-
-  emitLiveCodeUpdate: (activityId: number, promoId: number, content: string, language: string | null) => {
-    socket?.emit('live:code-update', { activityId, promoId, content, language })
-  },
-  onLiveCodeUpdate:      (cb: (data: LiveCodeUpdatePayload) => void) => sockEv.liveCodeUpdate.add(cb),
-  onLiveBoardUpdate:     (cb: (data: LiveBoardUpdatePayload) => void) => sockEv.liveBoardUpdate.add(cb),
-  onLiveConfusionUpdate: (cb: (data: LiveConfusionUpdatePayload) => void) => sockEv.liveConfusion.add(cb),
-  onLiveSelfPacedUpdate: (cb: (data: LiveSelfPacedPayload) => void) => sockEv.liveSelfPaced.add(cb),
 
   // ── Booking real-time ────────────────────────────────────────────────────────
   onBookingNew:       (cb: (data: BookingNewPayload) => void) => sockEv.bookingNew.add(cb),

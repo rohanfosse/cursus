@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { Kanban, Calendar, Zap, PenTool, Gamepad2, type LucideIcon } from 'lucide-vue-next'
+import { Kanban, Calendar, PenTool, Gamepad2, type LucideIcon } from 'lucide-vue-next'
 import { useModules, type ModuleName } from '@/composables/useModules'
 import { useToast } from '@/composables/useToast'
 
@@ -16,7 +16,6 @@ interface ModuleMeta {
 const MODULE_META: Record<ModuleName, ModuleMeta> = {
   kanban:     { id: 'kanban',     icon: Kanban,    description: 'Tableau kanban par projet et par groupe.' },
   frise:      { id: 'frise',      icon: Calendar,  description: 'Frise chronologique de projet (phases, jalons).' },
-  live:       { id: 'live',       icon: Zap,       description: 'Sessions Live (quiz, sondage, code partage, tableau).' },
   signatures: { id: 'signatures', icon: PenTool,   description: 'Signature electronique de documents PDF.' },
   games:      { id: 'games',      icon: Gamepad2,  description: 'Jeux (TypeRace, Snake, Space Invaders). Opt-in etudiants, toujours visible pour les profs.' },
 }

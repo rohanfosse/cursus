@@ -1,6 +1,6 @@
 const { getDb } = require('./connection');
 
-const CURRENT_VERSION = 96;
+const CURRENT_VERSION = 97;
 
 // ─── Schema initial ───────────────────────────────────────────────────────────
 // Crée toutes les tables avec leur schéma complet (colonnes UTC, toutes colonnes incluses).
@@ -2216,6 +2216,29 @@ function runMigrations(db) {
         DROP TABLE IF EXISTS lumen_github_auth;
       `);
       tryAlter(db, 'ALTER TABLE promotions DROP COLUMN github_org');
+    },
+
+    // v97 : retrait de Live (v1 et v2) et des tables REX mortes. Les quiz en
+    // classe vivent dans Page vive. Enfants avant parents (cles etrangeres).
+    (db) => {
+      db.exec(`
+        DROP TABLE IF EXISTS live_board_votes;
+        DROP TABLE IF EXISTS live_board_cards;
+        DROP TABLE IF EXISTS live_responses_v2_new;
+        DROP TABLE IF EXISTS live_responses_v2;
+        DROP TABLE IF EXISTS live_confusion_signals;
+        DROP TABLE IF EXISTS live_scores_new;
+        DROP TABLE IF EXISTS live_scores;
+        DROP TABLE IF EXISTS live_activities_v2;
+        DROP TABLE IF EXISTS live_sessions_v2;
+        DROP TABLE IF EXISTS live_responses;
+        DROP TABLE IF EXISTS live_activities;
+        DROP TABLE IF EXISTS live_sessions;
+        DROP TABLE IF EXISTS rex_responses;
+        DROP TABLE IF EXISTS rex_activities_new;
+        DROP TABLE IF EXISTS rex_activities;
+        DROP TABLE IF EXISTS rex_sessions;
+      `);
     },
   ];
 

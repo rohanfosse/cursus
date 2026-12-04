@@ -3,7 +3,7 @@
 import type {
   User, Promotion, Channel, Message, Devoir, Depot,
   AppDocument, Ressource, Group, Student, SendMessagePayload,
-  Rubric, RubricScore, LiveSession, LiveActivity, LiveResults,
+  Rubric, RubricScore,
 } from './types'
 
 // ─── Typage du pont IPC (window.api exposé par preload.ts) ──────────────────
@@ -441,68 +441,6 @@ declare global {
       updateStudentPhoto(payload: { studentId: number; photoData: string | null }): Promise<IpcResponse<number>>
       updateTeacherPhoto(payload: { teacherId: number; photoData: string | null }): Promise<IpcResponse<number>>
 
-      // Live Quiz
-      createLiveSession(payload: unknown): Promise<IpcResponse<LiveSession>>
-      getLiveSession(id: number): Promise<IpcResponse<LiveSession>>
-      getLiveSessionByCode(code: string): Promise<IpcResponse<LiveSession>>
-      getActiveLiveSession(promoId: number): Promise<IpcResponse<LiveSession>>
-      updateLiveSessionStatus(id: number, status: string): Promise<IpcResponse<LiveSession>>
-      addLiveActivity(sessionId: number, payload: unknown): Promise<IpcResponse<LiveActivity>>
-      deleteLiveActivity(id: number): Promise<IpcResponse<null>>
-      setLiveActivityStatus(id: number, status: string): Promise<IpcResponse<LiveActivity>>
-      submitLiveResponse(activityId: number, payload: unknown): Promise<IpcResponse<unknown>>
-      getLiveActivityResults(activityId: number): Promise<IpcResponse<LiveResults>>
-      getLiveLeaderboard(sessionId: number): Promise<IpcResponse<unknown>>
-      exportLiveSessionCsv(sessionId: number): Promise<IpcResponse<string>>
-      getLiveHistoryForPromo(promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }): Promise<IpcResponse<import('./types').LiveSessionWithStats[]>>
-      getLiveStatsForPromo(promoId: number): Promise<IpcResponse<import('./types').LiveStats>>
-      emitLiveJoin(promoId: number): void
-      emitLiveLeave(promoId: number): void
-      onLiveActivityPushed(cb: (data: { activity: unknown }) => void): () => void
-      onLiveActivityClosed(cb: (data: { activityId: number; leaderboard?: unknown[] }) => void): () => void
-      onLiveResultsUpdate(cb: (data: { activityId: number; data: unknown }) => void): () => void
-      onLiveSessionStarted(cb: (data: { sessionId: number }) => void): () => void
-      onLiveSessionEnded(cb: (data: { sessionId: number }) => void): () => void
-      onLiveInvite(cb: (data: { sessionId: number; title: string; joinCode: string; teacherName: string }) => void): () => void
-      onLiveScoresUpdate(cb: (data: { sessionId: number; activityId: number; leaderboard: unknown[] }) => void): () => void
-      // Live v2 (Spark + Pulse + Code + Board unifie)
-      createLiveV2Session(payload: unknown): Promise<IpcResponse<import('./types').LiveV2Session>>
-      getLiveV2Session(id: number): Promise<IpcResponse<import('./types').LiveV2Session>>
-      getLiveV2SessionByCode(code: string): Promise<IpcResponse<import('./types').LiveV2Session>>
-      getActiveLiveV2Session(promoId: number): Promise<IpcResponse<import('./types').LiveV2Session | null>>
-      getLiveV2SessionsForPromo(promoId: number): Promise<IpcResponse<import('./types').LiveV2Session[]>>
-      cloneLiveV2Session(id: number, payload: unknown): Promise<IpcResponse<import('./types').LiveV2Session>>
-      reorderLiveV2Activities(sessionId: number, order: number[]): Promise<IpcResponse<import('./types').LiveV2Session>>
-      updateLiveV2SessionStatus(id: number, status: string): Promise<IpcResponse<import('./types').LiveV2Session>>
-      deleteLiveV2Session(id: number): Promise<IpcResponse<null>>
-      addLiveV2Activity(sessionId: number, payload: unknown): Promise<IpcResponse<import('./types').LiveV2Activity>>
-      updateLiveV2Activity(id: number, payload: unknown): Promise<IpcResponse<import('./types').LiveV2Activity>>
-      deleteLiveV2Activity(id: number): Promise<IpcResponse<null>>
-      setLiveV2ActivityStatus(id: number, status: string, extra?: unknown): Promise<IpcResponse<import('./types').LiveV2Activity>>
-      submitLiveV2Response(activityId: number, payload: unknown): Promise<IpcResponse<{ id: number; answer: string; isCorrect?: boolean | null; points?: number; rank?: number | null; streak?: number }>>
-      getLiveV2ActivityResults(activityId: number): Promise<IpcResponse<unknown>>
-      getLiveV2Leaderboard(sessionId: number): Promise<IpcResponse<unknown[]>>
-      toggleLiveV2Pin(responseId: number, pinned: boolean): Promise<IpcResponse<unknown>>
-      saveLiveV2CodeSnapshot(activityId: number, content: string): Promise<IpcResponse<unknown>>
-      exportLiveV2SessionCsv(sessionId: number): Promise<IpcResponse<string>>
-      getLiveV2HistoryForPromo(promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }): Promise<IpcResponse<LiveSessionWithStats[]>>
-      getLiveV2StatsForPromo(promoId: number): Promise<IpcResponse<LiveStats>>
-      getLiveV2BoardCards(activityId: number): Promise<IpcResponse<import('./types').BoardCard[]>>
-      addLiveV2BoardCard(activityId: number, payload: unknown): Promise<IpcResponse<import('./types').BoardCard>>
-      updateLiveV2BoardCard(cardId: number, payload: { content?: string; columnName?: string }): Promise<IpcResponse<import('./types').BoardCard>>
-      deleteLiveV2BoardCard(cardId: number): Promise<IpcResponse<null>>
-      voteLiveV2BoardCard(cardId: number, vote: boolean): Promise<IpcResponse<{ voted: boolean }>>
-      hideLiveV2BoardCard(cardId: number, hidden: boolean): Promise<IpcResponse<unknown>>
-      // Self-paced
-      toggleLiveV2SelfPaced(sessionId: number, selfPaced: boolean): Promise<IpcResponse<{ selfPaced: boolean }>>
-      launchAllLiveV2(sessionId: number): Promise<IpcResponse<{ launched: number }>>
-      getLiveV2Progress(sessionId: number): Promise<IpcResponse<{ id: number; title: string; type: string; category: string; responseCount: number }[]>>
-      getLiveV2MyResponses(sessionId: number): Promise<IpcResponse<number[]>>
-      // Confusion signal
-      sendConfusionSignal(sessionId: number, active: boolean): Promise<IpcResponse<{ active: boolean; count: number }>>
-      getConfusionCount(sessionId: number): Promise<IpcResponse<{ count: number }>>
-      onLiveConfusionUpdate(cb: (data: { sessionId: number; count: number }) => void): () => void
-      onLiveSelfPacedUpdate(cb: (data: { sessionId: number; selfPaced: boolean }) => void): () => void
       // Booking (mini-Calendly)
       getBookingEventTypes(): Promise<IpcResponse<{ id: number; title: string; slug: string; description?: string; duration_minutes: number; buffer_minutes: number; timezone: string; color: string; fallback_visio_url?: string; is_active: number; is_public: number; use_jitsi: number; created_at: string }[]>>
       createBookingEventType(payload: unknown): Promise<IpcResponse<unknown>>
@@ -581,15 +519,6 @@ declare global {
       // Booking real-time
       onBookingNew(cb: (data: { bookingId: number; tutorName: string; studentName: string; eventTitle: string; startDatetime: string }) => void): () => void
       onBookingCancelled(cb: (data: { bookingId: number; tutorName: string; eventTitle: string }) => void): () => void
-
-      emitLiveCodeUpdate(activityId: number, promoId: number, content: string, language: string | null): void
-      onLiveCodeUpdate(cb: (data: { activityId: number; content: string; language: string | null }) => void): () => void
-      onLiveBoardUpdate(cb: (data: { activityId: number; action: 'add' | 'delete' | 'vote' | 'update' | 'hide'; card?: unknown; cardId?: number; votes?: number; hidden?: boolean }) => void): () => void
-      getLiveSessionsForPromo(promoId: number): Promise<IpcResponse<LiveSession[]>>
-      cloneLiveSession(id: number, payload: unknown): Promise<IpcResponse<LiveSession>>
-      reorderLiveActivities(sessionId: number, order: number[]): Promise<IpcResponse<LiveSession>>
-      deleteLiveSession(id: number): Promise<IpcResponse<null>>
-      updateLiveActivity(id: number, payload: unknown): Promise<IpcResponse<LiveActivity>>
 
       // Fichiers partagés en DM (prof uniquement)
       getDmFiles(): Promise<IpcResponse<{ message_id: number; student_id: number; student_name: string; file_name: string; file_url: string; is_image: boolean; file_size: number | null; sent_at: string; created_at: string }[]>>
