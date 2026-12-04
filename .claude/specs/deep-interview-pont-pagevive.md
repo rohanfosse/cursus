@@ -43,6 +43,12 @@ Ces changements touchent les principes de Page vive : chacun merite sa fiche
 dans `docs/decisions/`, et le travail se fait dans une session pagevive (ses
 conventions, son crochet, `/verifier`).
 
+**Precise par `brief-pagevive-p1-p7.md`** (04/12/2026, apres lecture du code
+de Page vive) : contrat d'API, lots, criteres d'acceptation. En cas d'ecart,
+le brief fait foi. Changements principaux : P6 sans cookies tiers (jeton
+d'espace en en-tete), P7 deja en place, prenom et passe dans l'ancre de
+l'URL, acces Cursus dispense du delai de 24 h.
+
 - **P1. Mode integre.** `/espace/**` et `/jouer/**` acceptent d'etre affiches
   par Cursus : `frame-ancestors` ouvert a `https://app.cursus.school` (et a
   l'origine de dev), plus de `X-Frame-Options: DENY` sur ces chemins ;
@@ -62,16 +68,20 @@ conventions, son crochet, `/verifier`).
   passage a usage unique et de courte duree (2 min) pour un espace ; Page vive
   rend une URL qui pose le meme acces que le mot de passe (`jetonDAcces`) puis
   redirige vers l'espace. Rien ne dit qui est l'eleve. La regle "jeton de
-  moins de 24 h, pas d'XP" continue de s'appliquer.
+  moins de 24 h, pas d'XP" ne s'applique pas aux acces par laissez-passer
+  (decision de Rohan du 04/12/2026 : Cursus a verifie l'appartenance a la
+  promo ; sinon un eleve passe par Cursus ne gagnerait jamais d'XP en solo).
+  L'entree par mot de passe la garde.
 - **P5. Pseudo prerempli.** `/jouer/<code>?pseudo=<prenom>` remplit le champ,
   modifiable, filtre comme aujourd'hui. Le prenom ne transite que pendant la
   partie : a ecrire dans la fiche, car c'est une donnee personnelle.
-- **P6. Cookies en mode integre.** Dans un cadre, les cookies `SameSite=Lax`
+- **P6. Cookies en mode integre** (remplace par le brief : jeton d'espace
+  en en-tete, pas de cookies tiers ; le joueur n'a pas de cookie). Dans un cadre, les cookies `SameSite=Lax`
   ne partent pas : passer les cookies d'espace et de joueur en
   `SameSite=None; Secure` sur ces chemins. **Risque** : Safari (iPhone) bloque
   les cookies tiers ; prevoir un jeton porte en en-tete pour le mode integre
   si la version web mobile doit marcher sur iOS.
-- **P7. Apercus de liens.** Verifier que chapitres et exercices sortent des
+- **P7. Apercus de liens** (deja en place, `metaPage` : a verifier seulement). Verifier que chapitres et exercices sortent des
   balises `og:title` / `og:description` dans le HTML serveur ; sinon les
   ajouter (aujourd'hui `openGraph` n'est declare que dans `layout.tsx`).
 
