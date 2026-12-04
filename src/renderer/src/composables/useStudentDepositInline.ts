@@ -36,6 +36,11 @@ export function displayDepotName(pathOrUrl: string): string {
 
 export function useStudentDepositInline(isExpired: (deadline: string) => boolean) {
   const appStore = useAppStore()
+
+  /** Rendu : lisible par son auteur, son groupe et l'equipe (pas la promo). */
+  function depotScope() {
+    return { kind: 'depot' as const, travailId: depositingDevoirId.value }
+  }
   const travauxStore = useTravauxStore()
   const { showToast } = useToast()
 
@@ -92,7 +97,7 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
     uploading.value = true
     uploadProgress.value = 0
     try {
-      const uploadRes = await window.api.uploadFile(localPath, (p) => { uploadProgress.value = p })
+      const uploadRes = await window.api.uploadFile(localPath, (p) => { uploadProgress.value = p }, depotScope())
       if (uploadRes?.ok && uploadRes.data) {
         file.value = uploadRes.data.url
         fileName.value = localName
@@ -151,7 +156,7 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
     uploading.value = true
     uploadProgress.value = 0
     try {
-      const uploadRes = await window.api.uploadFile(filePath, (p) => { uploadProgress.value = p })
+      const uploadRes = await window.api.uploadFile(filePath, (p) => { uploadProgress.value = p }, depotScope())
       if (uploadRes?.ok && uploadRes.data) {
         file.value = uploadRes.data.url
         fileName.value = dropped.name

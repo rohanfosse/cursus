@@ -6,6 +6,7 @@ import { ref, onUnmounted, getCurrentInstance } from 'vue'
 import { useAppStore } from '@/stores/app'
 import { useToast } from '@/composables/useToast'
 import { getAuthToken } from '@/utils/auth'
+import { appendUploadScope } from '@/utils/uploadScope'
 import { fetchWithTimeout, isAbortError, DEFAULT_UPLOAD_TIMEOUT_MS } from '@/utils/fetchWithTimeout'
 
 export interface DroppedFile {
@@ -96,6 +97,8 @@ export function useFileDrop(options: FileDropOptions = {}) {
     try {
       const formData = new FormData()
       formData.append('file', file, file.name)
+      // Document de promo : lisible par la promo et son equipe.
+      appendUploadScope(formData, { kind: 'document', promoId: appStore.activePromoId ?? appStore.currentUser?.promo_id ?? null })
       const SERVER_URL = window.location.origin
       const token = getAuthToken()
       const response = await fetchWithTimeout(`${SERVER_URL}/api/files/upload`, {

@@ -1,5 +1,14 @@
 // ─── Domaine métier ─────────────────────────────────────────────────────────
 
+/** Portee d'un fichier envoye : dit au serveur qui peut le lire. */
+export interface UploadScope {
+  kind?: 'message-attachment' | 'dm-attachment' | 'depot' | 'document' | 'signature'
+  channelId?: number | null
+  dmPeerId?: number | null
+  travailId?: number | null
+  promoId?: number | null
+}
+
 export interface User {
   id: number
   name: string

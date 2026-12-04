@@ -4,7 +4,8 @@ const multer = require('multer')
 const path   = require('path')
 const fs     = require('fs')
 const crypto = require('crypto')
-const { recordUpload } = require('../db/models/uploads')
+const { recordUpload, getUpload, setUploadScope } = require('../db/models/uploads')
+const { signFileToken } = require('../utils/authToken')
 
 // Dossier de stockage - configurable via UPLOAD_DIR dans .env
 const UPLOAD_DIR = process.env.UPLOAD_DIR
@@ -44,6 +45,31 @@ const upload = multer({
   },
 })
 
+/** Entier strictement non nul, sinon null (champ de formulaire ou JSON). */
+function idOrNull(v) {
+  const n = Number(v)
+  return Number.isInteger(n) && n !== 0 ? n : null
+}
+
+/** Portee declaree par le client (form-data ou JSON). */
+function parseScope(body) {
+  return {
+    kind:      typeof body?.kind === 'string' ? body.kind : undefined,
+    channelId: idOrNull(body?.channelId),
+    dmPeerId:  idOrNull(body?.dmPeerId),
+    travailId: idOrNull(body?.travailId),
+    promoId:   idOrNull(body?.promoId),
+  }
+}
+
+/** '/uploads/<nom>' ou 'https://hote/uploads/<nom>?...' -> '<nom>' */
+function filenameFromUrl(url) {
+  if (typeof url !== 'string') return null
+  const m = url.match(/\/uploads\/([^/?#]+)/)
+  if (!m) return null
+  try { return decodeURIComponent(m[1]) } catch { return null }
+}
+
 // POST /api/files/upload
 //
 // Le client peut passer en form-data les meta de scope :
@@ -52,7 +78,8 @@ const upload = multer({
 //                   'image-paste' | 'audio' | 'attachment' (defaut)
 //   channelId     : id du canal (pour message-attachment / document)
 //   dmPeerId      : id du peer (pour dm-attachment)
-//   travailId     : id du devoir (pour depot)
+//   travailId     : id du devoir (depot, ressource)
+//   promoId       : id de la promo (document de promo)
 //
 // Sans meta : `kind=attachment` et aucun scope. Le fichier reste accessible
 // par son owner uniquement (et admin). Les anciens upload sans meta n'auront
@@ -70,10 +97,7 @@ router.post('/upload', (req, res) => {
         filename:     req.file.filename,
         ownerId:      req.user?.id,
         ownerType:    req.user?.type ?? 'student',
-        kind:         req.body?.kind,
-        channelId:    req.body?.channelId ? Number(req.body.channelId) : null,
-        dmPeerId:     req.body?.dmPeerId  ? Number(req.body.dmPeerId)  : null,
-        travailId:    req.body?.travailId ? Number(req.body.travailId) : null,
+        ...parseScope(req.body),
         fileSize:     req.file.size,
         originalName: req.file.originalname,
       })
@@ -84,6 +108,27 @@ router.post('/upload', (req, res) => {
 
     res.json({ ok: true, data: `/uploads/${req.file.filename}`, file_size: req.file.size })
   })
+})
+
+// POST /api/files/scope  body: { url, kind, channelId?, dmPeerId?, travailId?, promoId? }
+// Portee d'un fichier deja envoye : dans la version web, la fenetre de choix
+// envoie le fichier avant de savoir a quoi il servira. Reservee a l'auteur ;
+// declarer une portee n'ouvre jamais que ses propres fichiers.
+router.post('/scope', (req, res) => {
+  const filename = filenameFromUrl(req.body?.url)
+  const row = filename ? getUpload(filename) : null
+  if (!row) return res.status(404).json({ ok: false, error: 'Fichier introuvable.' })
+  if (row.owner_id !== Math.abs(Number(req.user.id)) || row.owner_type !== req.user.type) {
+    return res.status(403).json({ ok: false, error: "Seul l'auteur du fichier peut en fixer la portée." })
+  }
+  setUploadScope(filename, parseScope(req.body))
+  res.json({ ok: true, data: null })
+})
+
+// GET /api/files/token : jeton de lecture des fichiers, a passer en ?ft= dans
+// les adresses /uploads (voir middleware/uploadsAuth).
+router.get('/token', (req, res) => {
+  res.json({ ok: true, data: signFileToken(req.user, req.app.get('jwtSecret')) })
 })
 
 module.exports = router

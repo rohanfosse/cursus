@@ -16,6 +16,10 @@ vi.mock('@/utils/auth', () => ({
   getAuthToken: () => 'test-token',
 }))
 
+vi.mock('@/stores/app', () => ({
+  useAppStore: () => ({ activePromoId: 1, currentUser: { id: -1, promo_id: null } }),
+}))
+
 const openFileDialog = vi.fn()
 
 vi.stubGlobal('window', {

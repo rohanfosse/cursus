@@ -143,7 +143,8 @@ function openFile(f: DmFile) {
   }
 }
 function downloadFile(f: DmFile) { window.api.openPath(authUrl(f.file_url)) }
-function copyFileLink(f: DmFile) { navigator.clipboard.writeText(authUrl(f.file_url)) }
+// Lien sans jeton : il ne s'ouvre que pour qui a le droit de lire le fichier.
+function copyFileLink(f: DmFile) { navigator.clipboard.writeText(f.file_url) }
 function downloadLightbox()       { if (lightboxUrl.value) window.api.openPath(authUrl(lightboxUrl.value)) }
 
 function toggleCollapse(studentId: number) {

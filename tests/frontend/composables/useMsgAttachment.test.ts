@@ -10,6 +10,14 @@ vi.mock('@/composables/useToast', () => ({
   useToast: () => ({ showToast: mockShowToast }),
 }))
 
+const appState = {
+  activeChannelId: 12 as number | null,
+  activeDmStudentId: null as number | null,
+  activeDmPeerId: null as number | null,
+  currentUser: { id: 3 } as { id: number } | null,
+}
+vi.mock('@/stores/app', () => ({ useAppStore: () => appState }))
+
 const mockOpenFileDialog = vi.fn()
 const mockUploadFile = vi.fn()
 
@@ -45,6 +53,16 @@ describe('useMsgAttachment', () => {
       await attachFile()
 
       expect(content.value).toBe('![photo.png](/uploads/photo.png#size=1024)')
+    })
+
+    it('declares the open channel as the file scope', async () => {
+      mockOpenFileDialog.mockResolvedValue({ ok: true, data: ['/path/to/photo.png'] })
+      mockUploadFile.mockResolvedValue({ ok: true, data: { url: '/uploads/photo.png', file_size: 1 } })
+
+      const { attachFile } = createAttachment('')
+      await attachFile()
+
+      expect(mockUploadFile).toHaveBeenCalledWith('/path/to/photo.png', undefined, { kind: 'message-attachment', channelId: 12 })
     })
 
     it('uploads non-image and inserts file link', async () => {

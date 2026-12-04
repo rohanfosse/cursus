@@ -3,6 +3,7 @@
 // en remplaçant les appels IPC par fetch + socket.io + APIs browser natives.
 
 import { io, Socket } from 'socket.io-client'
+import { createFileTokenCache, makeIsServerUpload, appendUploadScope, type UploadScope } from '../preload/fileToken'
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 const SERVER_URL: string = import.meta.env.VITE_SERVER_URL
@@ -138,6 +139,7 @@ async function apiFetch(path: string, options: RequestInit = {}, retries = MAX_R
           return { ok: false, error: 'Action non disponible en mode demo.' }
         }
         jwtToken = null
+        fileTokens.clear()
         socket?.disconnect()
         window.dispatchEvent(new CustomEvent('cursus:auth-expired'))
         return { ok: false, error: 'Session expirée. Veuillez vous reconnecter.' }
@@ -160,6 +162,10 @@ async function apiFetch(path: string, options: RequestInit = {}, retries = MAX_R
 }
 
 const get  = (p: string)              => apiFetch(p)
+// Jeton de fichier : ajoute aux adresses /uploads (img, liens, nouvel onglet).
+const isServerUpload = makeIsServerUpload([SERVER_URL, window.location.origin])
+const fileTokens = createFileTokenCache(() => get('/api/files/token'), isServerUpload)
+const absoluteUpload = (url: string) => url.startsWith('/uploads/') ? `${SERVER_URL}${url}` : url
 const post = (p: string, b: unknown)  => apiFetch(p, { method: 'POST',   body: JSON.stringify(b) })
 const put  = (p: string, b: unknown)  => apiFetch(p, { method: 'PUT',    body: JSON.stringify(b) })
 const patch = (p: string, b: unknown) => apiFetch(p, { method: 'PATCH',  body: JSON.stringify(b) })
@@ -359,6 +365,7 @@ const apiImpl = {
   // ── Auth / session ──────────────────────────────────────────────────────────
   setToken(token: string) {
     jwtToken = token
+    fileTokens.clear()
     // Skip socket.io en mode demo : pas de presence/typing temps reel en
     // MVP (cf. V3 du brief), le middleware socket.io rejetterait de toute
     // facon le JWT demo car son auth attend req.user.id reel.
@@ -393,6 +400,7 @@ const apiImpl = {
     const res = await post('/api/auth/login', { email, password: pwd }) as { ok: boolean; data?: { token?: string; [k: string]: unknown }; error?: string }
     if (res?.ok && res.data?.token) {
       jwtToken = res.data.token as string
+      fileTokens.clear()
       connectSocket(jwtToken)
     }
     return res
@@ -719,10 +727,19 @@ const apiImpl = {
   // ── Admin ────────────────────────────────────────────────────────────────────
   resetAndSeed: () => post('/api/admin/reset-seed', {}),
 
+  // ── Fichiers servis par le serveur : jeton de lecture, portee ──────────────
+  async getFileToken() {
+    const t = await fileTokens.get()
+    return t ? { ok: true, data: t } : { ok: false, error: 'Jeton de fichier indisponible.' }
+  },
+  signFileUrl: (url: string) => fileTokens.sign(url),
+  setFileScope: (url: string, scope: UploadScope) => post('/api/files/scope', { url, ...scope }),
+
   // ── Upload fichier vers le serveur ────────────────────────────────────────────
-  async uploadFile(filePath: string) {
-    // Si c'est déjà une URL serveur (uploadé via openFileDialog), retourner directement
+  async uploadFile(filePath: string, _onProgress?: (percent: number) => void, scope?: UploadScope) {
+    // Deja envoye (fenetre de choix web) : on fixe seulement sa portee.
     if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+      if (scope) await post('/api/files/scope', { url: filePath, ...scope })
       return { ok: true, data: { url: filePath } }
     }
     // Legacy : pseudo-path __web__ (ancien format, garde la compat)
@@ -732,6 +749,7 @@ const apiImpl = {
     const blob  = new Blob([bytes], { type: cached.mime })
     const formData = new FormData()
     formData.append('file', blob, cached.name)
+    appendUploadScope(formData, scope)
     try {
       const res  = await fetch(`${SERVER_URL}/api/files/upload`, {
         method: 'POST',
@@ -797,7 +815,8 @@ const apiImpl = {
     }
     if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
       try {
-        const headers: Record<string, string> = jwtToken ? { Authorization: `Bearer ${jwtToken}` } : {}
+        // Jeton de session seulement vers ce serveur, jamais vers un site tiers.
+        const headers: Record<string, string> = jwtToken && isServerUpload(filePath) ? { Authorization: `Bearer ${jwtToken}` } : {}
         const res  = await fetch(filePath, { headers })
         const blob = await res.blob()
         const ext  = filePath.split('/').pop()?.split('.').pop()?.toLowerCase() ?? 'bin'
@@ -849,7 +868,8 @@ const apiImpl = {
     }
     if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
       try {
-        const res  = await fetch(filePath)
+        const headers: Record<string, string> = jwtToken && isServerUpload(filePath) ? { Authorization: `Bearer ${jwtToken}` } : {}
+        const res  = await fetch(filePath, { headers })
         const blob = await res.blob()
         const name = filePath.split('/').pop()?.replace(/^\d+_[a-f0-9]+_/, '') ?? 'fichier'
         triggerDownload(blob, name)
@@ -871,12 +891,12 @@ const apiImpl = {
   // ── Shell → browser ──────────────────────────────────────────────────────────
   // Open synchronously to avoid popup blocker (must be in user gesture call stack)
   openPath(url: string) {
-    const w = window.open(url, '_blank', 'noopener,noreferrer')
+    const w = window.open(fileTokens.sign(absoluteUpload(url)), '_blank', 'noopener,noreferrer')
     if (!w) return Promise.resolve({ ok: false, error: 'Popup bloqué par le navigateur. Autorisez les popups pour ce site.' })
     return Promise.resolve({ ok: true, data: null })
   },
   openExternal(url: string) {
-    const w = window.open(url, '_blank', 'noopener,noreferrer')
+    const w = window.open(fileTokens.sign(absoluteUpload(url)), '_blank', 'noopener,noreferrer')
     if (!w) return Promise.resolve({ ok: false, error: 'Popup bloqué par le navigateur. Autorisez les popups pour ce site.' })
     return Promise.resolve({ ok: true, data: null })
   },
@@ -1058,7 +1078,13 @@ const apiImpl = {
   // ════════════════════════════════════════════════════════════════════════
 
   setTheme:               (_theme: string) => Promise.resolve({ ok: true, data: null }),
-  clearAuth:              () => { setJwtToken(null) },
+  clearAuth:              () => {
+    jwtToken = null
+    fileTokens.clear()
+    socket?.removeAllListeners()
+    socket?.disconnect()
+    socket = null
+  },
   openLogsFolder:         () => Promise.resolve({ ok: false, error: 'Logs accessibles via la console du navigateur (DevTools).' }),
   offlineRead:            (_key: string) => Promise.resolve({ ok: false, error: 'Cache offline indisponible en web.' }),
   offlineClear:           () => Promise.resolve({ ok: true, data: null }),

@@ -13,6 +13,8 @@
 import { ref, computed } from 'vue'
 import { useToast }     from '@/composables/useToast'
 import { getAuthToken } from '@/utils/auth'
+import { useAppStore }  from '@/stores/app'
+import { appendUploadScope } from '@/utils/uploadScope'
 import { fetchWithTimeout, isAbortError, DEFAULT_UPLOAD_TIMEOUT_MS } from '@/utils/fetchWithTimeout'
 
 // Miroir de server/routes/documents.js : toute modif doit etre synchronisee.
@@ -39,6 +41,7 @@ function isExtensionAllowed(fileName: string): boolean {
 
 export function useDocumentsFileUpload() {
   const api = window.api
+  const appStore = useAppStore()
   const { showToast } = useToast()
 
   const addFiles = ref<PendingFile[]>([])
@@ -138,6 +141,8 @@ export function useDocumentsFileUpload() {
       const token = getAuthToken()
       const formData = new FormData()
       formData.append('file', file, file.name)
+      // Document de promo : lisible par la promo et son equipe.
+      appendUploadScope(formData, { kind: 'document', promoId: appStore.activePromoId ?? appStore.currentUser?.promo_id ?? null })
       try {
         const response = await fetchWithTimeout(`${serverUrl}/api/files/upload`, {
           method: 'POST',

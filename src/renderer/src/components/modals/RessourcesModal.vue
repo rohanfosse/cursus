@@ -190,7 +190,8 @@
     try {
       let pathOrUrl: string | null = addType.value === 'link' ? addLink.value.trim() : addFile.value
       if (addType.value === 'file' && addFile.value) {
-        const uploadRes = await window.api.uploadFile(addFile.value)
+        // Ressource du devoir : lisible par la promo du devoir.
+        const uploadRes = await window.api.uploadFile(addFile.value, undefined, { kind: 'document', travailId: selectedTravailId.value })
         if (!uploadRes?.ok || !uploadRes.data) { showToast('Erreur lors de l\'upload.', 'error'); return }
         pathOrUrl = uploadRes.data.url
       }

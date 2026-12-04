@@ -4,6 +4,8 @@
  */
 import { ref, watch, nextTick, type Ref } from 'vue'
 import { useToast } from '@/composables/useToast'
+import { useAppStore } from '@/stores/app'
+import { messageUploadScope } from '@/utils/uploadScope'
 
 // ── Singleton : injection externe de markdown (ex. DnD depuis MessagesView) ──
 const _pendingMd = ref<string | null>(null)
@@ -18,6 +20,7 @@ export function useMsgAttachment(
   autoResize: () => void,
 ) {
   const { showToast } = useToast()
+  const appStore = useAppStore()
   const attaching = ref(false)
   const uploadProgress = ref<number | null>(null)
 
@@ -40,7 +43,7 @@ export function useMsgAttachment(
       const firstPath = filePaths[0]
       if (!firstPath) return
       uploadProgress.value = 30
-      const uploadRes = await window.api.uploadFile(firstPath)
+      const uploadRes = await window.api.uploadFile(firstPath, undefined, messageUploadScope(appStore))
       uploadProgress.value = 80
       if (!uploadRes?.ok || !uploadRes.data) {
         showToast('Erreur lors du chargement du fichier.', 'error')

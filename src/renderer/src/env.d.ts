@@ -3,7 +3,7 @@
 import type {
   User, Promotion, Channel, Message, Devoir, Depot,
   AppDocument, Ressource, Group, Student, SendMessagePayload,
-  Rubric, RubricScore,
+  Rubric, RubricScore, UploadScope,
 } from './types'
 
 // ─── Typage du pont IPC (window.api exposé par preload.ts) ──────────────────
@@ -152,7 +152,12 @@ declare global {
 
       // Upload fichier vers le serveur → URL publique + taille
       // onProgress optionnel : callback appele avec pourcentage 0-100 pendant l'upload
-      uploadFile(localPath: string, onProgress?: (percent: number) => void): Promise<IpcResponse<{ url: string; file_size?: number }>>
+      uploadFile(localPath: string, onProgress?: (percent: number) => void, scope?: UploadScope): Promise<IpcResponse<{ url: string; file_size?: number }>>
+      /** Jeton de lecture des fichiers /uploads (?ft=), mis en cache par le pont. */
+      getFileToken(): Promise<IpcResponse<{ token: string; expiresAt: number }>>
+      /** Ajoute ?ft= a une adresse /uploads du serveur ; les autres passent telles quelles. */
+      signFileUrl(url: string): string
+      setFileScope(url: string, scope: UploadScope): Promise<IpcResponse<null>>
 
       // Shell
       openPath(filePath: string): Promise<IpcResponse<null>>

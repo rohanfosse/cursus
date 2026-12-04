@@ -16,6 +16,7 @@ import { useApi } from '@/composables/useApi'
 import { fetchWithTimeout, DEFAULT_UPLOAD_TIMEOUT_MS } from '@/utils/fetchWithTimeout'
 import { injectMd } from '@/composables/useMsgAttachment'
 import { getAuthToken } from '@/utils/auth'
+import { messageUploadScope, appendUploadScope } from '@/utils/uploadScope'
 
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|bmp)$/i
 
@@ -54,13 +55,14 @@ export function useMessagesDragDrop(onAfterDmUpload?: () => void) {
     // window.api.getPathForFile (preload webUtils) qui renvoie '' en web.
     const electronPath = window.api.getPathForFile?.(file) || ''
     if (electronPath) {
-      const res = await window.api.uploadFile(electronPath) as { ok: boolean; data?: { url: string; file_size?: number } } | null
+      const res = await window.api.uploadFile(electronPath, undefined, messageUploadScope(appStore)) as { ok: boolean; data?: { url: string; file_size?: number } } | null
       if (res?.ok && res.data) return { url: res.data.url, fileSize: res.data.file_size || 0 }
       return null
     }
     // Web : upload direct via FormData
     const formData = new FormData()
     formData.append('file', file, file.name)
+    appendUploadScope(formData, messageUploadScope(appStore))
     const token = getAuthToken()
     const resp = await fetchWithTimeout('/api/files/upload', {
       method: 'POST',

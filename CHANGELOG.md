@@ -1,5 +1,45 @@
 # Changelog
 
+## v2.346.0 (2026-12-04)
+
+### Securite : acces aux fichiers envoyes
+
+Suite de l'audit du 04/12/2026, prealable a l'etape C4 du pont Page vive.
+
+- **Fichiers illisibles** : les images, apercus et liens vers `/uploads`
+  portaient `?token=<jeton de session>`, que le serveur refusait (401, meme
+  pour l'auteur). Ils portent maintenant `?ft=<jeton de fichier>` : jeton
+  d'une heure (`GET /api/files/token`), signe avec un secret derive, limite
+  a la lecture des fichiers et refuse par l'API. Le jeton de session ne va
+  plus jamais dans une adresse, et le jeton de fichier n'est ajoute qu'aux
+  adresses du serveur Cursus (`src/preload/fileToken.ts`, partage par le
+  preload et le shim web). Le cache de rendu des messages se refait a chaque
+  nouveau jeton. Le lien copie depuis Fichiers est l'adresse nue.
+- **Portee des fichiers** : l'application ne disait jamais a quoi servait un
+  fichier, donc qui pouvait le lire ; chaque envoi n'etait lisible que par
+  son auteur. Chaque envoi la declare : canal ou interlocuteur du DM pour
+  une piece jointe, devoir pour un rendu ou une ressource, promo pour un
+  document. Dans la version web, ou le fichier part avant que l'on sache a
+  quoi il sert, `POST /api/files/scope` la fixe apres coup (auteur seul).
+- **Regles de lecture** (`canAccessUpload`) : un rendu reste a son auteur,
+  aux membres du groupe et a l'equipe ; une ressource de devoir ou un
+  document, a la promo ; une piece jointe de canal suit la lecture du canal
+  (membres d'un canal prive) ; une piece jointe de DM, a l'interlocuteur et
+  a l'equipe de la promo de l'etudiant. Un intervenant est rattache a une
+  promo par ses projets, comme pour le reste de l'API.
+- **Migration v99** : `uploads.promo_id`, et portee deduite pour les fichiers
+  deja envoyes d'apres ce qui les reference (rendus, ressources, documents,
+  demandes de signature, messages de canal). Les PDF signes, ecrits par le
+  serveur sans ligne dans `uploads` et donc lisibles par tout connecte,
+  prennent la portee du DM de l'etudiant ; les nouveaux sont enregistres a
+  la signature.
+- **Web** : la deconnexion levait une erreur (`setJwtToken` inexistant).
+
+Limites : les pieces jointes de DM envoyees avant la v99 restent lisibles
+par leur seul auteur (contenu chiffre, pas de reprise) ; une piece jointe
+transferee garde la portee de son message d'origine ; un fichier envoye
+avant la v92 (sans ligne dans `uploads`) reste lisible par tout connecte.
+
 ## v2.345.0 (2026-12-04)
 
 ### Securite : fuites de donnees entre utilisateurs

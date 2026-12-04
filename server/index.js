@@ -5,7 +5,6 @@ const express    = require('express')
 const http       = require('http')
 const { Server } = require('socket.io')
 const cors       = require('cors')
-const { verifyUserToken } = require('./utils/authToken')
 const queries    = require('./db/index')
 const log        = require('./utils/logger')
 
@@ -268,44 +267,13 @@ app.use('/api/link-preview',    require('./routes/linkPreview'))
 const path = require('path')
 const fs   = require('fs')
 
-// Fichiers uploadés - auth JWT requise (header Authorization uniquement)
+// Fichiers uploadés : jeton de session en en-tete, ou jeton de fichier ?ft=
+// (voir middleware/uploadsAuth), puis portee du fichier.
 const UPLOAD_DIR = process.env.UPLOAD_DIR
   ? path.join(process.env.UPLOAD_DIR, 'uploads')
   : path.join(__dirname, '../uploads')
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true })
-app.use('/uploads', (req, res, next) => {
-  const token = req.headers.authorization?.replace('Bearer ', '')
-  if (!token) return res.status(401).json({ ok: false, error: 'Non authentifié' })
-  let user
-  try {
-    user = verifyUserToken(token, SECRET)
-  } catch {
-    return res.status(401).json({ ok: false, error: 'Token invalide' })
-  }
-
-  // Scope check : avant de servir le fichier, on verifie via la table
-  // `uploads` que l'utilisateur peut y acceder. Pour les fichiers legacy
-  // (avant la migration v92, donc pas de row), fallback "tout JWT valide
-  // passe" pour ne pas casser les URLs deja stockees dans messages/depots.
-  // Apres deployment + transition, on pourra durcir.
-  try {
-    const filename = decodeURIComponent(req.path.replace(/^\/+/, '').split('/')[0] || '')
-    if (filename) {
-      const { canAccessUpload } = require('./db/models/uploads')
-      if (!canAccessUpload(user, filename)) {
-        return res.status(403).json({ ok: false, error: 'Accès refusé.' })
-      }
-    }
-  } catch (err) {
-    log.warn('uploads_scope_check_failed', { error: err.message, path: req.path })
-    // En cas d'erreur de check : fail closed sauf en dev pour eviter les
-    // surprises au pilote.
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(500).json({ ok: false, error: 'Erreur lors de la verification.' })
-    }
-  }
-  next()
-}, express.static(UPLOAD_DIR, {
+app.use('/uploads', require('./middleware/uploadsAuth')(SECRET), express.static(UPLOAD_DIR, {
   setHeaders: (res, filePath) => {
     // Forcer le téléchargement sauf pour les images (affichage inline autorisé)
     const ext = path.extname(filePath).toLowerCase()

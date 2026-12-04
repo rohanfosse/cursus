@@ -1,6 +1,6 @@
 const { getDb } = require('./connection');
 
-const CURRENT_VERSION = 98;
+const CURRENT_VERSION = 99;
 
 // ─── Schema initial ───────────────────────────────────────────────────────────
 // Crée toutes les tables avec leur schéma complet (colonnes UTC, toutes colonnes incluses).
@@ -2254,6 +2254,44 @@ function runMigrations(db) {
          WHERE dm_student_id IS NOT NULL AND dm_peer_id IS NULL
            AND author_id IS NOT NULL AND author_id != dm_student_id;
         CREATE INDEX IF NOT EXISTS idx_messages_dm_peer ON messages(dm_student_id, dm_peer_id, id);
+      `);
+    },
+
+    // v99 : portee des fichiers deja envoyes. L'application n'envoyait aucune
+    // portee : chaque fichier n'etait lisible que par son auteur. On la deduit
+    // de ce qui le reference : rendu, ressource d'un devoir, document,
+    // demande de signature, message de canal. Les pieces jointes de DM
+    // (contenu chiffre) restent a leur auteur. Les PDF signes, ecrits par le
+    // serveur sans ligne dans `uploads`, etaient lisibles par tout connecte :
+    // ils prennent la portee du DM de l'etudiant.
+    (db) => {
+      tryAlter(db, 'ALTER TABLE uploads ADD COLUMN promo_id INTEGER');
+      const unscoped = `kind = 'attachment' AND channel_id IS NULL AND dm_peer_id IS NULL
+        AND travail_id IS NULL AND promo_id IS NULL`;
+      const ref = (col) => `instr(${col}, '/uploads/' || uploads.filename) > 0`;
+      db.exec(`
+        UPDATE uploads SET kind = 'depot',
+          travail_id = (SELECT d.travail_id FROM depots d WHERE ${ref('d.file_path')} LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM depots d WHERE ${ref('d.file_path')});
+        UPDATE uploads SET kind = 'document',
+          travail_id = (SELECT r.travail_id FROM ressources r WHERE ${ref('r.path_or_url')} LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM ressources r WHERE ${ref('r.path_or_url')});
+        UPDATE uploads SET kind = 'document',
+          channel_id = (SELECT cd.channel_id FROM channel_documents cd WHERE ${ref('cd.path_or_url')} LIMIT 1),
+          promo_id   = (SELECT cd.promo_id   FROM channel_documents cd WHERE ${ref('cd.path_or_url')} LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM channel_documents cd WHERE ${ref('cd.path_or_url')});
+        UPDATE uploads SET kind = 'signature',
+          dm_peer_id = (SELECT sr.dm_student_id FROM signature_requests sr WHERE ${ref('sr.file_url')} LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM signature_requests sr WHERE ${ref('sr.file_url')});
+        UPDATE uploads SET kind = 'message-attachment',
+          channel_id = (SELECT m.channel_id FROM messages m
+                         WHERE m.channel_id IS NOT NULL AND ${ref('m.content')} ORDER BY m.id LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM messages m
+                         WHERE m.channel_id IS NOT NULL AND ${ref('m.content')});
+        INSERT OR IGNORE INTO uploads (filename, owner_id, owner_type, kind, dm_peer_id)
+          SELECT substr(sr.signed_file_url, 10), abs(COALESCE(sr.signer_id, 0)), 'teacher', 'signature', sr.dm_student_id
+            FROM signature_requests sr
+           WHERE sr.signed_file_url LIKE '/uploads/signed^_%' ESCAPE '^';
       `);
     },
   ];

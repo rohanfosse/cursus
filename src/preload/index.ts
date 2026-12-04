@@ -10,11 +10,24 @@ import type {
   GradeNewPayload, SignatureUpdatePayload, DocumentNewPayload, AssignmentNewPayload,
 } from './socketTypes'
 import * as sockEv from './socketEvents'
+import { createFileTokenCache, makeIsServerUpload, appendUploadScope, type UploadScope } from './fileToken'
 
 let socket: Socket | null = null
 
 // Nettoyer le socket sur 401 (session expiree)
 setUnauthorizedHandler(() => { socket?.disconnect() })
+
+// Jeton de fichier : ajoute aux adresses /uploads ouvertes hors de l'app.
+const isServerUpload = makeIsServerUpload([SERVER_URL])
+const fileTokens = createFileTokenCache(() => get('/api/files/token'), isServerUpload)
+
+/** Adresse /uploads ouvrable dans le navigateur : absolue, avec ?ft=. */
+async function signedUploadUrl(url: string): Promise<string> {
+  const absolute = url.startsWith('/uploads/') ? `${SERVER_URL}${url}` : url
+  if (!isServerUpload(absolute)) return absolute
+  await fileTokens.get()
+  return fileTokens.sign(absolute)
+}
 
 function connectSocket(token: string): void {
   if (socket) {
@@ -78,6 +91,7 @@ contextBridge.exposeInMainWorld('api', {
   // ── Auth / session ──────────────────────────────────────────────────────────
   setToken: (token: string) => {
     setJwtToken(token)
+    fileTokens.clear()
     connectSocket(token)
     try {
       const payload = JSON.parse(atob(token.split('.')[1]))
@@ -90,6 +104,7 @@ contextBridge.exposeInMainWorld('api', {
    *  sur la meme machine heritage temps-reel de la session precedente. */
   clearAuth: () => {
     setJwtToken(null)
+    fileTokens.clear()
     if (socket) {
       socket.removeAllListeners()
       socket.disconnect()
@@ -130,6 +145,7 @@ contextBridge.exposeInMainWorld('api', {
     if (res?.ok && res.data?.token) {
       const token = res.data.token as string
       setJwtToken(token)
+      fileTokens.clear()
       connectSocket(token)
       const { token: _t, ...user } = res.data
       return { ok: true, data: { ...user, token } }
@@ -563,11 +579,19 @@ contextBridge.exposeInMainWorld('api', {
 
   // ── Shell ───────────────────────────────────────────────────────────────────
   openPath: async (filePath: string) => {
-    if (filePath.startsWith('http://') || filePath.startsWith('https://'))
-      return invoke('shell:openExternal', filePath)
+    if (filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.startsWith('/uploads/'))
+      return invoke('shell:openExternal', await signedUploadUrl(filePath))
     return invoke('shell:openPath', filePath)
   },
-  openExternal: (url: string) => invoke('shell:openExternal', url),
+  openExternal: async (url: string) => invoke('shell:openExternal', await signedUploadUrl(url)),
+
+  // ── Fichiers servis par le serveur : jeton de lecture, portee ──────────────
+  getFileToken: async () => {
+    const t = await fileTokens.get()
+    return t ? { ok: true, data: t } : { ok: false, error: 'Jeton de fichier indisponible.' }
+  },
+  signFileUrl: (url: string) => fileTokens.sign(url),
+  setFileScope: (url: string, scope: UploadScope) => post('/api/files/scope', { url, ...scope }),
 
   // ── Fichiers & export (dialogue OS) ──────────────────────────────────────────
   openImageDialog: () => invoke('dialog:openImage'),
@@ -576,7 +600,7 @@ contextBridge.exposeInMainWorld('api', {
 
   // Upload d'un fichier local vers le serveur → retourne l'URL publique + taille
   // Progress optionnel via XHR onProgress (fetch ne l'expose pas).
-  uploadFile: async (localPath: string, onProgress?: (percent: number) => void) => {
+  uploadFile: async (localPath: string, onProgress?: (percent: number) => void, scope?: UploadScope) => {
     const b64Res = await invoke('fs:readFileBase64', localPath) as { ok: boolean; data?: { b64: string; mime: string; ext: string } }
     if (!b64Res?.ok || !b64Res.data) return b64Res
     const { b64, mime, ext } = b64Res.data
@@ -588,6 +612,7 @@ contextBridge.exposeInMainWorld('api', {
     const blob = new Blob([bytes], { type: mime })
     const formData = new FormData()
     formData.append('file', blob, fileName)
+    appendUploadScope(formData, scope)
     const token = getJwtToken()
     return new Promise<{ ok: boolean; data?: { url: string; file_size?: number }; error?: string }>((resolve) => {
       try {
@@ -624,7 +649,8 @@ contextBridge.exposeInMainWorld('api', {
   readFileBase64: async (filePath: string) => {
     if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
       try {
-        const token = getJwtToken()
+        // Jeton de session seulement vers ce serveur, jamais vers un site tiers.
+        const token = isServerUpload(filePath) ? getJwtToken() : null
         const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
         const res  = await fetch(filePath, { headers })
         if (!res.ok) {
@@ -665,8 +691,8 @@ contextBridge.exposeInMainWorld('api', {
 
   // Téléchargement : ouvre l'URL dans le navigateur si c'est une URL serveur
   downloadFile: async (filePath: string) => {
-    if (filePath.startsWith('http://') || filePath.startsWith('https://'))
-      return invoke('shell:openExternal', filePath)
+    if (filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.startsWith('/uploads/'))
+      return invoke('shell:openExternal', await signedUploadUrl(filePath))
     return invoke('fs:downloadFile', filePath)
   },
 
