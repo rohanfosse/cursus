@@ -7,16 +7,18 @@
 //   GET    /api/pagevive/liaisons/:promoId  liaison d'une promo Cursus
 //   PUT    /api/pagevive/liaisons/:promoId  { pagevivePromoId, espace }
 //   DELETE /api/pagevive/liaisons/:promoId
+//   POST   /api/pagevive/laissez-passer      { promoId? } : ouvre l'espace de la promo (C4)
 //
-// Reserve aux enseignants ; une liaison se gere par un enseignant responsable
-// de la promo (teacher_promos), comme le reste de la promo.
+// La cle et les liaisons sont reservees aux enseignants ; une liaison se gere
+// par un enseignant responsable de la promo (teacher_promos), comme le reste
+// de la promo. Le laissez-passer est ouvert a tous les membres de la promo.
 const router = require('express').Router()
-const { requireRole, requirePromoAdmin, promoFromParam } = require('../middleware/authorize')
+const { requireRole, requirePromoAdmin, requirePromoMember, promoFromParam } = require('../middleware/authorize')
 const wrap = require('../utils/wrap')
 const { AppError, NotFoundError } = require('../utils/errors')
 const { getDb } = require('../db/connection')
 const model = require('../db/models/pagevive')
-const { PageviveError, listerPromos } = require('../services/pagevive')
+const { PageviveError, listerPromos, demanderLaissezPasser, site } = require('../services/pagevive')
 
 // Format annonce par Page vive : pv_ et 32 octets en base64url. Borne large
 // pour ne pas refuser une cle si la longueur change.
@@ -24,15 +26,22 @@ const FORMAT_CLE = /^pv_[A-Za-z0-9_-]{20,200}$/
 
 const enseignantId = (req) => Math.abs(Number(req.user.id))
 
-/** Erreur de Page vive -> statut et message pour l'enseignant. */
-function traduire(err, cleNeuve) {
+/**
+ * Erreur de Page vive -> statut et message.
+ * @param {'cle'|'cle-neuve'|'liaison'} contexte cle de l'enseignant qui
+ *   appelle, cle qu'il vient de coller, ou liaison d'une promo (eleves compris).
+ */
+function traduire(err, contexte) {
   switch (err.code) {
     case 'cle-invalide':
-      return cleNeuve
-        ? { status: 400, error: 'Page vive refuse cette clé. Vérifie-la, ou crées-en une autre dans Page vive.' }
-        : { status: 409, error: "Ta clé Page vive n'est plus acceptée : remplace-la dans Réglages, Intégrations." }
+      if (contexte === 'cle-neuve') return { status: 400, error: 'Page vive refuse cette clé. Vérifie-la, ou crées-en une autre dans Page vive.' }
+      if (contexte === 'liaison') return { status: 409, error: "La liaison de cette promo avec Page vive ne marche plus : l'enseignant qui l'a faite doit renouveler sa clé." }
+      return { status: 409, error: "Ta clé Page vive n'est plus acceptée : remplace-la dans Réglages, Intégrations." }
     case 'introuvable':
+      if (contexte === 'liaison') return { status: 404, error: "L'espace Page vive de cette promo n'existe plus : elle doit être reliée à nouveau." }
       return { status: 404, error: 'Introuvable dans Page vive.' }
+    case 'trop-de-requetes':
+      return { status: 429, error: 'Page vive est très sollicité, réessaie dans un instant.' }
     default:
       // wrap() remplace tout message 5xx par « Erreur interne » : la panne de
       // Page vive doit rester lisible, d'ou ce traitement a part.
@@ -41,13 +50,13 @@ function traduire(err, cleNeuve) {
 }
 
 /** Comme wrap(), plus les erreurs de Page vive. */
-function route(fn, { cleNeuve = false } = {}) {
+function route(fn, { contexte = 'cle' } = {}) {
   return async (req, res) => {
     try {
       res.json({ ok: true, data: await fn(req) })
     } catch (err) {
       if (err instanceof PageviveError) {
-        const { status, error } = traduire(err, cleNeuve)
+        const { status, error } = traduire(err, contexte)
         return res.status(status).json({ ok: false, error })
       }
       return wrap(() => { throw err })(req, res)
@@ -67,6 +76,32 @@ function trouver(promos, pagevivePromoId, espace) {
   const esp = promo?.espaces.find((e) => e.nom === espace)
   return promo && esp ? { promo, espace: esp } : null
 }
+
+// ── Laissez-passer : ouvrir l'espace de sa promo (tous les membres) ─────────
+
+/**
+ * Promo visee : pour un etudiant, celle de la base (son jeton peut dater d'avant
+ * un changement de promo, et le laissez-passer ouvre l'espace de la promo) ;
+ * pour l'equipe, celle demandee, dont il doit etre membre.
+ */
+function membreDeLaPromo(req, res, next) {
+  const student = req.user?.type === 'student'
+  const promoId = student
+    ? getDb().prepare('SELECT promo_id FROM students WHERE id = ?').get(req.user.id)?.promo_id ?? null
+    : Number(req.body?.promoId) || null
+  if (!promoId) return res.status(400).json({ ok: false, error: 'Promotion requise.' })
+  req.pagevivePromoId = promoId
+  if (student) return next()
+  return requirePromoMember(() => promoId)(req, res, next)
+}
+
+router.post('/laissez-passer', membreDeLaPromo, route(async (req) => {
+  const liaison = model.getLiaison(req.pagevivePromoId)
+  const cle = liaison ? model.getCle(liaison.enseignantId) : null
+  if (!liaison || !cle) return { reliee: false, site: site() }
+  const passe = await demanderLaissezPasser(cle, liaison.espace)
+  return { reliee: true, url: passe.url, expireLe: passe.expireLe, espaceTitre: liaison.espaceTitre, site: site() }
+}, { contexte: 'liaison' }))
 
 router.use(requireRole('teacher'))
 
@@ -90,7 +125,7 @@ router.put('/cle', route(async (req) => {
     }
   }
   return { cle: model.getCleInfo(me), liaisonsRetirees }
-}, { cleNeuve: true }))
+}, { contexte: 'cle-neuve' }))
 
 router.delete('/cle', route((req) => ({ liaisonsRetirees: model.deleteCle(enseignantId(req)) })))
 

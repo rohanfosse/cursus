@@ -44,7 +44,7 @@ const { items: navItems } = useNavItems()
 // Ordre d'affichage. On exclut MOBILE_BAR_IDS pour eviter les doublons avec
 // MobileNav.
 const SHEET_ORDER: readonly NavItemId[] = [
-  'booking', 'documents', 'fichiers', 'signets', 'jeux', 'admin',
+  'pagevive', 'booking', 'documents', 'fichiers', 'signets', 'jeux', 'admin',
 ]
 
 const visibleItems = computed<SheetItem[]>(() => {

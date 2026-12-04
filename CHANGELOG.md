@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.348.0 (2026-12-04)
+
+### Page vive : l'espace de la promo dans Cursus (etape C4 du pont)
+
+Codee contre le contrat du brief, comme C3 ; elle s'ouvrira pour de vrai quand
+Page vive aura ses laissez-passer et son mode integre (lots 3 et 4 du brief).
+
+- **Entree « Page vive »** dans le menu (et la feuille mobile), a la place de
+  Cours et Live : l'espace Page vive de la promo, affiche dans Cursus, et un
+  bouton « Parcours sur pagevive.fr » qui ouvre le site dans le navigateur.
+  Etats dedies : promo non reliee (avec la marche a suivre selon le role),
+  pas de promo active, Page vive injoignable (reessayer).
+- **Laissez-passer** (`POST /api/pagevive/laissez-passer`) : le serveur
+  verifie l'appartenance a la promo (pour un etudiant, sa promo en base, pas
+  celle de son jeton ; pour l'equipe, la promo demandee dont il est membre),
+  puis demande a Page vive une adresse a usage unique avec la cle de la
+  liaison. Rien sur l'utilisateur ne part vers Page vive. Une adresse rendue
+  hors de l'origine de Page vive est refusee.
+- **Application** : un `<webview>` (une page `file://` ne peut pas etre
+  declaree dans le `frame-ancestors` de Page vive). Le processus principal
+  refuse tout `<webview>` vers une autre origine, retire preload et Node, impose
+  une session a part (`persist:pagevive`) et envoie au navigateur les liens qui
+  sortent de Page vive (`src/main/pagevive.ts`).
+- **Version web** : une iframe isolee (`sandbox` sans navigation de la page
+  parente) ; `frame-src` ouvert a l'origine de Page vive dans l'en-tete CSP du
+  serveur et dans les CSP des deux `index.html`.
+
 ## v2.347.0 (2026-12-04)
 
 ### Page vive : liaison des promos (etape C3 du pont)

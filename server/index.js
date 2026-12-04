@@ -104,6 +104,9 @@ app.use(cors({ origin: ORIGIN }))
 app.use(express.json({ limit: '20mb' }))
 
 // ── Headers de sécurité ─────────────────────────────────────────────────────
+// frame-src : le panneau Page vive de la version web est une iframe vers
+// Page vive (voir views/PageviveView.vue).
+const PAGEVIVE_ORIGIN = require('./services/pagevive').origine()
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'SAMEORIGIN')
@@ -111,7 +114,7 @@ app.use((_req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
   // 'wasm-unsafe-eval' + jsdelivr + blob: ajoutes pour Pyodide (runner .ipynb
   // Lumen). Le runner est opt-in (bouton Executer sur un chapitre .ipynb).
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss: ws: https://cdn.jsdelivr.net blob: data:; frame-ancestors 'self'")
+  res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss: ws: https://cdn.jsdelivr.net blob: data:; frame-src 'self' ${PAGEVIVE_ORIGIN}; frame-ancestors 'self'`)
   if (process.env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
   }

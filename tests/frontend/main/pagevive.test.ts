@@ -1,0 +1,52 @@
+/**
+ * Panneau Page vive : adresses que le <webview> de l'application peut afficher
+ * (src/main/pagevive.ts, utilise par le processus principal).
+ */
+import { describe, it, expect } from 'vitest'
+import {
+  originesPagevive, estSurPagevive, estLienWeb, PAGEVIVE_ORIGINE,
+} from '../../../src/main/pagevive'
+
+describe('originesPagevive', () => {
+  it('application empaquetee : Page vive seul, PAGEVIVE_URL ignoree', () => {
+    expect(originesPagevive('http://localhost:3100', true)).toEqual([PAGEVIVE_ORIGINE])
+  })
+
+  it('developpement : ajoute l origine de PAGEVIVE_URL', () => {
+    expect(originesPagevive('http://localhost:3100/chemin', false)).toEqual([PAGEVIVE_ORIGINE, 'http://localhost:3100'])
+  })
+
+  it('PAGEVIVE_URL absente, mal formee ou deja Page vive : pas de doublon ni d erreur', () => {
+    expect(originesPagevive(undefined, false)).toEqual([PAGEVIVE_ORIGINE])
+    expect(originesPagevive('pas une adresse', false)).toEqual([PAGEVIVE_ORIGINE])
+    expect(originesPagevive('https://pagevive.fr/', false)).toEqual([PAGEVIVE_ORIGINE])
+  })
+})
+
+describe('estSurPagevive', () => {
+  const origines = [PAGEVIVE_ORIGINE]
+
+  it('accepte les pages de Page vive', () => {
+    expect(estSurPagevive('https://pagevive.fr/espace/cpi-a2/entree?integre=1#passe=x', origines)).toBe(true)
+    expect(estSurPagevive('https://pagevive.fr/jouer/482913', origines)).toBe(true)
+  })
+
+  it('refuse le reste, y compris les sosies', () => {
+    expect(estSurPagevive('http://pagevive.fr/espace/x', origines)).toBe(false)
+    expect(estSurPagevive('https://pagevive.fr.evil.test/espace/x', origines)).toBe(false)
+    expect(estSurPagevive('https://evil.test/?https://pagevive.fr', origines)).toBe(false)
+    expect(estSurPagevive('file:///C:/Windows/system32', origines)).toBe(false)
+    expect(estSurPagevive('', origines)).toBe(false)
+    expect(estSurPagevive(undefined, origines)).toBe(false)
+  })
+})
+
+describe('estLienWeb', () => {
+  it('seuls http et https partent vers le navigateur', () => {
+    expect(estLienWeb('https://pagevive.fr/chapitre')).toBe(true)
+    expect(estLienWeb('http://exemple.fr')).toBe(true)
+    expect(estLienWeb('file:///etc/passwd')).toBe(false)
+    expect(estLienWeb('javascript:alert(1)')).toBe(false)
+    expect(estLienWeb('cursus://quelque-chose')).toBe(false)
+  })
+})

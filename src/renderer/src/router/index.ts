@@ -41,6 +41,7 @@ const router = createRouter({
     { path: '/travaux',    redirect: '/devoirs' },
     { path: '/documents',  component: DocumentsView,  name: 'documents'  },
     { path: '/agenda',     component: () => import('@/views/AgendaView.vue'), name: 'agenda' },
+    { path: '/pagevive',   component: () => import('@/views/PageviveView.vue'), name: 'pagevive' },
     { path: '/booking',    component: () => import('@/views/BookingView.vue'), name: 'booking', meta: { requiredRole: 'teacher' } },
     { path: '/jeux',           component: () => import('@/views/GamesView.vue'),          name: 'jeux',           meta: { requiredModule: 'games' } },
     { path: '/typerace',       component: () => import('@/views/TypeRaceView.vue'),       name: 'typerace',       meta: { requiredModule: 'games' } },

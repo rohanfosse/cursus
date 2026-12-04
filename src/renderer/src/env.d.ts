@@ -4,7 +4,7 @@ import type {
   User, Promotion, Channel, Message, Devoir, Depot,
   AppDocument, Ressource, Group, Student, SendMessagePayload,
   Rubric, RubricScore, UploadScope,
-  PageviveCleInfo, PagevivePromo, PageviveLiaison,
+  PageviveCleInfo, PagevivePromo, PageviveLiaison, PageviveEspace,
 } from './types'
 
 // ─── Typage du pont IPC (window.api exposé par preload.ts) ──────────────────
@@ -135,6 +135,8 @@ declare global {
       getPageviveLiaison(promoId: number): Promise<IpcResponse<{ liaison: PageviveLiaison | null }>>
       setPageviveLiaison(promoId: number, pagevivePromoId: string, espace: string): Promise<IpcResponse<{ liaison: PageviveLiaison }>>
       deletePageviveLiaison(promoId: number): Promise<IpcResponse<{ liaison: null }>>
+      /** Laissez-passer vers l'espace de la promo (la sienne pour un etudiant). */
+      openPageviveEspace(promoId?: number | null): Promise<IpcResponse<PageviveEspace>>
       createChannel(payload: Record<string, unknown> & { name: string }): Promise<IpcResponse<{ id: number }>>
       renameChannel(id: number, name: string): Promise<IpcResponse<null>>
       deleteChannel(id: number): Promise<IpcResponse<null>>

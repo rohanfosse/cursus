@@ -13,7 +13,7 @@ const CLE_A = 'pv_' + 'a'.repeat(43)
 const CLE_B = 'pv_' + 'b'.repeat(43)
 
 // ── Faux Page vive ──────────────────────────────────────────────────────────
-const faux = { panne: false, revoquees: new Set(), recu: [] }
+const faux = { panne: false, revoquees: new Set(), recu: [], passes: [], adresse: null }
 const PROMOS = {
   [CLE_A]: [
     { id: 'pvA1', nom: 'CPI A2 2026', archivee: false, espaces: [{ nom: 'cpi-a2', titre: 'CPI A2' }] },
@@ -37,6 +37,10 @@ beforeAll(async () => {
     INSERT OR IGNORE INTO promotions (id, name, color) VALUES (2, 'Promo B', '#E74C3C');
     INSERT INTO teachers (id, name, email, password, role) VALUES (3, 'Prof B', 'profb@test.fr', 'hash', 'teacher');
     INSERT INTO teacher_promos (teacher_id, promo_id) VALUES (3, 2);
+    INSERT INTO projects (id, promo_id, name, created_by) VALUES (1, 1, 'Projet P1', 1);
+    INSERT INTO teacher_projects (teacher_id, project_id) VALUES (2, 1);
+    INSERT OR IGNORE INTO students (id, promo_id, name, email, avatar_initials, password, must_change_password)
+      VALUES (2, 2, 'Alice Martin', 'alice@test.fr', 'AM', 'hash', 0);
   `)
   tok.prof    = jwt.sign({ id: -1, name: 'Prof Test', type: 'teacher', promo_id: null }, JWT_SECRET)
   tok.profB   = jwt.sign({ id: -3, name: 'Prof B',    type: 'teacher', promo_id: null }, JWT_SECRET)
@@ -50,6 +54,18 @@ beforeAll(async () => {
     const cle = (req.headers.authorization || '').replace('Bearer ', '')
     if (!PROMOS[cle] || faux.revoquees.has(cle)) return res.status(401).json({ erreur: 'cle-invalide' })
     res.json({ promos: PROMOS[cle] })
+  })
+  pv.post('/api/cursus/v1/espaces/:nom/laissez-passer', express.json(), (req, res) => {
+    faux.passes.push({ nom: req.params.nom, headers: req.headers, body: req.body })
+    if (faux.panne) return res.status(503).json({ erreur: 'panne' })
+    const cle = (req.headers.authorization || '').replace('Bearer ', '')
+    if (!PROMOS[cle] || faux.revoquees.has(cle)) return res.status(401).json({ erreur: 'cle-invalide' })
+    if (req.params.nom === 'disparu') return res.status(404).json({ erreur: 'introuvable' })
+    const origine = `http://127.0.0.1:${fauxServeur.address().port}`
+    res.json({
+      url: faux.adresse ?? `${origine}/espace/${req.params.nom}/entree?integre=1#passe=secret`,
+      expireLe: '2026-12-04T09:04:00.000Z',
+    })
   })
   await new Promise((resolve) => { fauxServeur = pv.listen(0, '127.0.0.1', resolve) })
   process.env.PAGEVIVE_URL = `http://127.0.0.1:${fauxServeur.address().port}/`
@@ -66,7 +82,7 @@ afterAll(async () => {
   teardownTestDb()
 })
 
-beforeEach(() => { faux.panne = false; faux.revoquees.clear(); faux.recu = [] })
+beforeEach(() => { faux.panne = false; faux.revoquees.clear(); faux.recu = []; faux.passes = []; faux.adresse = null })
 
 describe('acces', () => {
   it('reserve aux enseignants : etudiant et intervenant 403', async () => {
@@ -199,5 +215,90 @@ describe('liaison d une promo', () => {
     expect(res.body.data).toEqual({ liaisonsRetirees: 1 })
     expect((await request(app).get('/api/pagevive/liaisons/1').set(as('prof'))).body.data.liaison).toBeNull()
     expect((await request(app).get('/api/pagevive/cle').set(as('prof'))).body.data).toEqual({ cle: null })
+  })
+})
+
+// ═══════════════════════════════════════════
+//  Laissez-passer (C4) : ouvrir l espace de sa promo
+// ═══════════════════════════════════════════
+describe('laissez-passer', () => {
+  const passe = (who, body = {}) => request(app).post('/api/pagevive/laissez-passer').set(as(who)).send(body)
+
+  beforeAll(async () => {
+    tok.alice = jwt.sign({ id: 2, name: 'Alice Martin', type: 'student', promo_id: 2 }, JWT_SECRET)
+    // Jeton d'avant un changement de promo : il dit promo 2, la base dit promo 1.
+    tok.jeanAncien = jwt.sign({ id: 1, name: 'Jean Dupont', type: 'student', promo_id: 2 }, JWT_SECRET)
+    await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: CLE_A })
+    await request(app).put('/api/pagevive/liaisons/1').set(as('prof')).send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+  })
+
+  it('un etudiant obtient l adresse de l espace de sa promo', async () => {
+    const res = await passe('student')
+    expect(res.status).toBe(200)
+    expect(res.body.data).toMatchObject({ reliee: true, espaceTitre: 'CPI A2', expireLe: '2026-12-04T09:04:00.000Z' })
+    expect(res.body.data.url).toMatch(/\/espace\/cpi-a2\/entree\?integre=1#passe=secret$/)
+    expect(res.body.data.site).toBe(process.env.PAGEVIVE_URL.replace(/\/$/, ''))
+  })
+
+  it('rien sur l eleve ne part vers Page vive', async () => {
+    await passe('student')
+    expect(faux.passes).toHaveLength(1)
+    const { nom, headers, body } = faux.passes[0]
+    expect(nom).toBe('cpi-a2')
+    expect(headers.authorization).toBe(`Bearer ${CLE_A}`)
+    expect(body).toEqual({})
+    expect(JSON.stringify(faux.passes[0])).not.toMatch(/Jean|Dupont|jean@test/)
+  })
+
+  it('un etudiant ne choisit pas une autre promo', async () => {
+    await passe('student', { promoId: 2 })
+    expect(faux.passes[0].nom).toBe('cpi-a2')
+  })
+
+  it('la promo de l etudiant vient de la base, pas de son jeton', async () => {
+    const res = await passe('jeanAncien')
+    expect(res.body.data.reliee).toBe(true)
+    expect(faux.passes[0].nom).toBe('cpi-a2')
+  })
+
+  it('promo non reliee : reliee false, sans appel a Page vive', async () => {
+    const res = await passe('alice')
+    expect(res.status).toBe(200)
+    expect(res.body.data).toEqual({ reliee: false, site: expect.any(String) })
+    expect(faux.passes).toHaveLength(0)
+  })
+
+  it('equipe : promo demandee, dont il faut etre membre', async () => {
+    expect((await passe('prof', { promoId: 1 })).body.data.reliee).toBe(true)
+    expect((await passe('ta', { promoId: 1 })).body.data.reliee).toBe(true)
+    expect((await passe('prof')).status).toBe(400)
+    expect((await passe('profB', { promoId: 1 })).status).toBe(403)
+    expect((await passe('ta', { promoId: 2 })).status).toBe(403)
+  })
+
+  it('cle revoquee dans Page vive : 409, liaison a renouveler', async () => {
+    faux.revoquees.add(CLE_A)
+    const res = await passe('student')
+    expect(res.status).toBe(409)
+    expect(res.body.error).toMatch(/renouveler sa clé/)
+  })
+
+  it('espace supprime dans Page vive : 404', async () => {
+    getTestDb().prepare("UPDATE pagevive_liaisons SET espace = 'disparu' WHERE promo_id = 1").run()
+    const res = await passe('student')
+    expect(res.status).toBe(404)
+    getTestDb().prepare("UPDATE pagevive_liaisons SET espace = 'cpi-a2' WHERE promo_id = 1").run()
+  })
+
+  it('adresse rendue hors de Page vive : refusee (502)', async () => {
+    faux.adresse = 'https://ailleurs.example/piege'
+    expect((await passe('student')).status).toBe(502)
+  })
+
+  it('Page vive en panne : 502', async () => {
+    faux.panne = true
+    const res = await passe('student')
+    expect(res.status).toBe(502)
+    expect(res.body.error).toMatch(/ne répond pas/)
   })
 })

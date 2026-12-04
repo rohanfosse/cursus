@@ -85,6 +85,11 @@ export interface PageviveLiaison {
   creeeLe: string
 }
 
+/** Reponse du laissez-passer : adresse a usage unique (2 min) de l'espace. */
+export type PageviveEspace =
+  | { reliee: false; site: string }
+  | { reliee: true; site: string; url: string; expireLe: string | null; espaceTitre: string }
+
 export interface Channel {
   id: number
   name: string

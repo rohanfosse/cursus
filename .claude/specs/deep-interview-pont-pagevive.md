@@ -108,7 +108,8 @@ parallele de P1-P7 ; C3 et suivants attendent l'API de Page vive.
   l'utilisateur est de la promo, demande un laissez-passer (P4) et rend l'URL ;
   le panneau l'affiche (`<webview>` dans Electron, ou l'origine `file://` ne se
   declare pas dans `frame-ancestors` ; `<iframe>` dans la version web).
-  Bouton "Parcours sur pagevive.fr" (navigateur externe).
+  Bouton "Parcours sur pagevive.fr" (navigateur externe). Fait en v2.348.0,
+  contre le contrat du brief (route `POST /api/pagevive/laissez-passer`).
 - **C5. Quiz en direct** : le serveur Cursus interroge P3 pour les promos
   reliees et pousse `pagevive:partie` dans la salle socket de la promo ; la
   banniere ouvre `/jouer/<code>?pseudo=<prenom>&integre=1` dans le panneau.

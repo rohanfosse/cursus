@@ -205,6 +205,7 @@ contextBridge.exposeInMainWorld('api', {
   setPageviveLiaison:    (promoId: number, pagevivePromoId: string, espace: string) =>
     put(`/api/pagevive/liaisons/${promoId}`, { pagevivePromoId, espace }),
   deletePageviveLiaison: (promoId: number) => del(`/api/pagevive/liaisons/${promoId}`),
+  openPageviveEspace:    (promoId?: number | null) => post('/api/pagevive/laissez-passer', { promoId: promoId ?? null }),
 
   getChannels:    (promoId: number) => get(`/api/promotions/${promoId}/channels`),
   createChannel:  (payload: unknown) => post('/api/promotions/channels', payload),

@@ -1,0 +1,40 @@
+// ─── Panneau Page vive : adresses permises dans le <webview> ────────────────
+//
+// Le seul <webview> de l'application affiche l'espace Page vive de la promo
+// (views/PageviveView.vue). Le processus principal refuse d'attacher un
+// <webview> vers une autre origine et renvoie au navigateur toute navigation
+// qui en sortirait. Module sans dependance Electron, pour etre teste.
+
+export const PAGEVIVE_ORIGINE = 'https://pagevive.fr'
+
+/** Session a part : les cookies de Page vive ne se melangent pas a ceux de Cursus. */
+export const PAGEVIVE_PARTITION = 'persist:pagevive'
+
+/**
+ * Origines permises : Page vive, plus celle de PAGEVIVE_URL en developpement
+ * (application non empaquetee), pour un Page vive local.
+ */
+export function originesPagevive(envUrl: string | undefined, empaquetee: boolean): string[] {
+  const origines = [PAGEVIVE_ORIGINE]
+  if (!empaquetee && envUrl) {
+    try {
+      const o = new URL(envUrl).origin
+      if (!origines.includes(o)) origines.push(o)
+    } catch { /* PAGEVIVE_URL mal formee : Page vive seul */ }
+  }
+  return origines
+}
+
+export function estSurPagevive(url: string | undefined, origines: readonly string[]): boolean {
+  if (!url) return false
+  try {
+    return origines.includes(new URL(url).origin)
+  } catch {
+    return false
+  }
+}
+
+/** Lien a confier au navigateur du systeme (jamais file:, javascript:, etc.). */
+export function estLienWeb(url: string): boolean {
+  return /^https?:\/\//i.test(url)
+}

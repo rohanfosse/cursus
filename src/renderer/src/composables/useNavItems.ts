@@ -16,13 +16,13 @@
 import { computed, type Component, type ComputedRef } from 'vue'
 import {
   LayoutDashboard, MessageSquare, Bookmark, BookOpen,
-  FileText, Paperclip, Calendar, CalendarCheck, Gamepad2, Shield,
+  FileText, Paperclip, Calendar, CalendarCheck, Gamepad2, Shield, Library,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useModules } from '@/composables/useModules'
 
 export type NavItemId =
-  | 'dashboard' | 'messages' | 'signets' | 'devoirs'
+  | 'dashboard' | 'messages' | 'signets' | 'devoirs' | 'pagevive'
   | 'documents' | 'fichiers' | 'agenda'  | 'booking' | 'jeux'
   | 'admin'
 
@@ -65,6 +65,8 @@ export function useNavItems(): {
     { id: 'messages',  label: 'Messages',      title: 'Messages',                                         icon: MessageSquare,   visible: true },
     { id: 'signets',   label: 'Signets',       title: 'Signets (messages sauvegardes)',                   icon: Bookmark,        visible: !isDemo() },
     { id: 'devoirs',   label: 'Devoirs',       title: 'Devoirs',                                          icon: BookOpen,        visible: true },
+    // Remplace Cours (Lumen) et Live : le contenu pedagogique vit dans Page vive.
+    { id: 'pagevive',  label: 'Page vive',     title: 'Page vive : espace de la promo',                   icon: Library,         visible: !isDemo() },
     { id: 'documents', label: 'Documents',     title: 'Documents',                                        icon: FileText,        visible: appStore.isStaff },
     { id: 'fichiers',  label: 'Fichiers',      title: 'Fichiers partages par les etudiants',             icon: Paperclip,       visible: appStore.isTeacher && !isDemoTeacher() },
     { id: 'agenda',    label: 'Calendrier',    title: 'Calendrier',                                       icon: Calendar,        visible: !isDemo() },
