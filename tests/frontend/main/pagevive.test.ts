@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  originesPagevive, estSurPagevive, estLienWeb, PAGEVIVE_ORIGINE,
+  originesPagevive, estSurPagevive, estLienWeb, estLienExterne, PAGEVIVE_ORIGINE,
 } from '../../../src/main/pagevive'
 
 describe('originesPagevive', () => {
@@ -48,5 +48,21 @@ describe('estLienWeb', () => {
     expect(estLienWeb('file:///etc/passwd')).toBe(false)
     expect(estLienWeb('javascript:alert(1)')).toBe(false)
     expect(estLienWeb('cursus://quelque-chose')).toBe(false)
+  })
+})
+
+describe('estLienExterne (window.open de l interface)', () => {
+  it('web et courriel partent vers le systeme', () => {
+    expect(estLienExterne('https://visio.exemple.fr/salle')).toBe(true)
+    expect(estLienExterne('mailto:ta@exemple.fr')).toBe(true)
+    expect(estLienExterne('MAILTO:ta@exemple.fr')).toBe(true)
+  })
+
+  it('le reste ne sort pas', () => {
+    expect(estLienExterne('file:///C:/Windows/system32/cmd.exe')).toBe(false)
+    expect(estLienExterne('javascript:alert(1)')).toBe(false)
+    expect(estLienExterne('blob:file:///1234')).toBe(false)
+    expect(estLienExterne('about:blank')).toBe(false)
+    expect(estLienExterne('smb://serveur/partage')).toBe(false)
   })
 })

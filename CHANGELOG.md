@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.348.1 (2026-12-04)
+
+### Securite : fenetres ouvertes par l'interface
+
+Correctif de la v2.348.0. Activer `<webview>` pour le panneau Page vive
+l'activait aussi dans toute fenetre qu'une page de l'application ouvre avec
+`window.open` (Electron y reporte ce reglage), or la garde des `<webview>` ne
+surveillait que la fenetre principale.
+
+- **Garde des `<webview>` sur tous les contenus** : origine Page vive seule,
+  sans preload ni Node, session a part, quelle que soit la fenetre.
+- **Plus aucune fenetre Electron ouverte par l'interface** : les liens
+  `target="_blank"` et les `window.open` (visio, lien public de RDV, fichiers,
+  courriel) partent vers le navigateur ou le client de courriel du systeme ;
+  toute autre adresse (`file:`, `javascript:`, `blob:`...) est refusee.
+
 ## v2.348.0 (2026-12-04)
 
 ### Page vive : l'espace de la promo dans Cursus (etape C4 du pont)

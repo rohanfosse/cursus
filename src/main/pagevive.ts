@@ -38,3 +38,8 @@ export function estSurPagevive(url: string | undefined, origines: readonly strin
 export function estLienWeb(url: string): boolean {
   return /^https?:\/\//i.test(url)
 }
+
+/** Ce qu'un window.open de l'interface peut confier au systeme : web ou courriel. */
+export function estLienExterne(url: string): boolean {
+  return estLienWeb(url) || /^mailto:/i.test(url)
+}
