@@ -1,6 +1,6 @@
 const { getDb } = require('./connection');
 
-const CURRENT_VERSION = 99;
+const CURRENT_VERSION = 100;
 
 // ─── Schema initial ───────────────────────────────────────────────────────────
 // Crée toutes les tables avec leur schéma complet (colonnes UTC, toutes colonnes incluses).
@@ -2292,6 +2292,31 @@ function runMigrations(db) {
           SELECT substr(sr.signed_file_url, 10), abs(COALESCE(sr.signer_id, 0)), 'teacher', 'signature', sr.dm_student_id
             FROM signature_requests sr
            WHERE sr.signed_file_url LIKE '/uploads/signed^_%' ESCAPE '^';
+      `);
+    },
+
+    // v100 : liaison avec Page vive. Chaque enseignant colle sa cle de liaison
+    // (creee dans Page vive, gardee chiffree) ; une promo Cursus se relie a une
+    // promo et un espace Page vive par la cle d'un de ses enseignants. Retirer
+    // la cle retire les liaisons qu'elle portait (cascade).
+    (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS pagevive_cles (
+          teacher_id   INTEGER PRIMARY KEY REFERENCES teachers(id) ON DELETE CASCADE,
+          cle_chiffree TEXT NOT NULL,
+          debut        TEXT NOT NULL,
+          created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE TABLE IF NOT EXISTS pagevive_liaisons (
+          promo_id           INTEGER PRIMARY KEY REFERENCES promotions(id) ON DELETE CASCADE,
+          teacher_id         INTEGER NOT NULL REFERENCES pagevive_cles(teacher_id) ON DELETE CASCADE,
+          pagevive_promo_id  TEXT NOT NULL,
+          pagevive_promo_nom TEXT NOT NULL,
+          espace             TEXT NOT NULL,
+          espace_titre       TEXT NOT NULL,
+          created_at         TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_pagevive_liaisons_teacher ON pagevive_liaisons(teacher_id);
       `);
     },
   ];

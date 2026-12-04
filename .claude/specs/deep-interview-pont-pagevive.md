@@ -101,7 +101,9 @@ parallele de P1-P7 ; C3 et suivants attendent l'API de Page vive.
   (cle etrangere vers v1) et le QR `cursus://` jamais enregistre.
 - **C3. Liaison** : l'enseignant colle sa cle (stockee chiffree, comme les
   anciens jetons GitHub) ; la promo Cursus choisit sa promo et son espace
-  Page vive dans la liste rendue par P3 (colonnes sur `promotions`).
+  Page vive dans la liste rendue par P3. Fait en v2.347.0 : tables
+  `pagevive_cles` et `pagevive_liaisons` plutot que des colonnes sur
+  `promotions`, pour qu'une liaison disparaisse avec la cle qui l'a faite.
 - **C4. Entree "Page vive"** : route `/pagevive` ; le serveur verifie que
   l'utilisateur est de la promo, demande un laissez-passer (P4) et rend l'URL ;
   le panneau l'affiche (`<webview>` dans Electron, ou l'origine `file://` ne se

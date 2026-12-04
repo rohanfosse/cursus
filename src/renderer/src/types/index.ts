@@ -63,6 +63,28 @@ export interface Promotion {
   color: string
 }
 
+// ─── Page vive (voir server/routes/pagevive.js) ─────────────────────────────
+/** Cle de liaison d'un enseignant : son debut et sa date, jamais la cle. */
+export interface PageviveCleInfo { debut: string; creeeLe: string }
+
+export interface PagevivePromo {
+  id: string
+  nom: string
+  archivee: boolean
+  espaces: { nom: string; titre: string }[]
+}
+
+export interface PageviveLiaison {
+  promoId: number
+  pagevivePromoId: string
+  pagevivePromoNom: string
+  espace: string
+  espaceTitre: string
+  enseignantId: number
+  enseignantNom: string | null
+  creeeLe: string
+}
+
 export interface Channel {
   id: number
   name: string

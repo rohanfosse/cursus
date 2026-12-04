@@ -1,13 +1,15 @@
-/** SettingsIntegrations — services externes connectables (Microsoft 365, iCal). */
+/** SettingsIntegrations — services externes connectables (Page vive, Microsoft 365, iCal). */
 <script setup lang="ts">
-import { onMounted, computed } from 'vue'
+import { onMounted, computed, ref } from 'vue'
 import {
   Plug, Check, X, Globe, ExternalLink, Info,
-  Calendar, Copy, RotateCw, Download, AlertCircle,
+  Calendar, Copy, RotateCw, Download, AlertCircle, BookOpen,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useMicrosoftConnection } from '@/composables/useMicrosoftConnection'
 import { useCalendarFeed }        from '@/composables/useCalendarFeed'
+import { usePageviveCle }         from '@/composables/usePageviveCle'
+import { useConfirm }             from '@/composables/useConfirm'
 
 const appStore = useAppStore()
 
@@ -29,10 +31,39 @@ const feedCreatedText = computed(() => {
   return d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
 })
 
+// ── Page vive ────────────────────────────────────────────────────────────────
+// Cle de liaison creee dans Page vive ; verifiee par le serveur, gardee chiffree.
+const pv = usePageviveCle()
+const { confirm } = useConfirm()
+const saisieCle = ref('')
+const remplacement = ref(false)
+const cleDateText = computed(() => {
+  const s = pv.cle.value?.creeeLe
+  if (!s) return null
+  // datetime('now') de SQLite : UTC sans fuseau.
+  const d = new Date(s.includes('T') ? s : `${s.replace(' ', 'T')}Z`)
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+})
+
+async function enregistrerCle() {
+  if (await pv.enregistrer(saisieCle.value)) {
+    saisieCle.value = ''
+    remplacement.value = false
+  }
+}
+
+async function retirerCle() {
+  const ok = await confirm({
+    message: 'Retirer la clé Page vive ? Les promos reliées avec elle seront déliées.',
+    confirmLabel: 'Retirer',
+  })
+  if (ok) await pv.retirer()
+}
+
 onMounted(() => {
   const tasks: Promise<void>[] = [feed.refresh()]
   if (appStore.isTeacher) {
-    tasks.push(ms.refresh())
+    tasks.push(ms.refresh(), pv.refresh())
   }
   Promise.all(tasks).catch(() => { /* toasts handled in composables */ })
 })
@@ -162,6 +193,78 @@ onMounted(() => {
 
     <!-- ══════════════ Microsoft 365 — teachers only ══════════════ -->
     <template v-if="appStore.isTeacher">
+      <!-- ══════════════ Page vive ══════════════ -->
+      <div class="stg-integration-card">
+        <div class="stg-integration-head">
+          <div class="stg-integration-logo ical-logo">
+            <BookOpen :size="18" />
+          </div>
+          <div class="stg-integration-meta">
+            <h4 class="stg-integration-title">Page vive</h4>
+            <p class="stg-integration-desc">
+              Relie tes promos à leur espace Page vive : tes élèves l'ouvriront
+              depuis Cursus. Crée la clé dans Page vive (Réglages, Enseignement,
+              Cursus), puis colle-la ici.
+            </p>
+          </div>
+          <span class="stg-integration-status" :class="pv.cle.value ? 'ok' : 'ko'">
+            <Check v-if="pv.cle.value" :size="12" />
+            <X v-else :size="12" />
+            {{ pv.cle.value ? 'Clé enregistrée' : 'Pas de clé' }}
+          </span>
+        </div>
+
+        <template v-if="pv.cle.value && !remplacement">
+          <div class="stg-integration-info">
+            <Info :size="12" />
+            <span>
+              Clé <code>{{ pv.cle.value.debut }}…</code>
+              <template v-if="cleDateText"> enregistrée le {{ cleDateText }}</template>
+            </span>
+          </div>
+          <div class="stg-integration-actions">
+            <button class="stg-btn stg-btn-ghost" :disabled="pv.enCours.value" @click="remplacement = true">
+              <RotateCw :size="14" />
+              Remplacer
+            </button>
+            <button class="stg-btn stg-btn-danger" :disabled="pv.enCours.value" @click="retirerCle">
+              <X :size="14" />
+              Retirer
+            </button>
+          </div>
+        </template>
+
+        <template v-else>
+          <form class="stg-feed-url" @submit.prevent="enregistrerCle">
+            <input
+              v-model="saisieCle"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="pv_…"
+              class="stg-feed-url-input"
+              aria-label="Clé de liaison Page vive"
+            />
+            <button type="submit" class="btn-cta" :disabled="!saisieCle.trim() || pv.enCours.value">
+              {{ pv.enCours.value ? 'Vérification…' : 'Enregistrer' }}
+            </button>
+          </form>
+          <div v-if="pv.cle.value" class="stg-integration-actions">
+            <button class="stg-btn stg-btn-ghost" :disabled="pv.enCours.value" @click="remplacement = false; saisieCle = ''">
+              Annuler
+            </button>
+          </div>
+        </template>
+
+        <div class="stg-feed-warning">
+          <AlertCircle :size="12" />
+          <span>
+            Cette clé ouvre tes promos Page vive : ne la partage pas. Si elle a
+            fuité, révoque-la dans Page vive puis retire-la ici.
+          </span>
+        </div>
+      </div>
+
       <div class="stg-integration-card">
         <div class="stg-integration-head">
           <div class="stg-integration-logo ms-logo">

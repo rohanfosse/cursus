@@ -1,5 +1,28 @@
 # Changelog
 
+## v2.347.0 (2026-12-04)
+
+### Page vive : liaison des promos (etape C3 du pont)
+
+Premiere brique du pont Cursus <-> Page vive. Codee contre le contrat d'API du
+brief (`.claude/specs/brief-pagevive-p1-p7.md`) ; elle servira quand Page vive
+aura ses cles et son API (lots 1 et 2 du brief).
+
+- **Cle de liaison** : l'enseignant cree sa cle dans Page vive et la colle dans
+  Reglages, Integrations. Le serveur la verifie aupres de Page vive avant de
+  l'enregistrer, la garde chiffree (`utils/crypto`) et n'en renvoie que le
+  debut. Remplacer la cle par celle d'un autre compte Page vive delie les
+  promos dont l'espace n'y est plus ; retirer la cle delie les siennes.
+- **Liaison d'une promo** : sur la carte de promo du tableau de bord, un
+  enseignant responsable de la promo choisit l'espace Page vive (une promo
+  et un espace) parmi ceux de sa cle, le change ou le delie.
+- **Serveur** : routes `/api/pagevive` (enseignants ; liaisons reservees aux
+  responsables de la promo), client `services/pagevive.js` (seul endroit qui
+  connait l'adresse et les formats de Page vive), variable `PAGEVIVE_URL`
+  (defaut `https://pagevive.fr`). Une panne de Page vive rend un 502 lisible.
+- **Migration v100** : tables `pagevive_cles` et `pagevive_liaisons` (une
+  liaison depend de la cle qui l'a faite et disparait avec elle).
+
 ## v2.346.0 (2026-12-04)
 
 ### Securite : acces aux fichiers envoyes

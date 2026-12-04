@@ -196,6 +196,16 @@ contextBridge.exposeInMainWorld('api', {
   deletePromotion:(promoId: number)  => del(`/api/promotions/${promoId}`),
   renamePromotion:(promoId: number, name: string, color?: string) => patch(`/api/promotions/${promoId}`, { name, color }),
 
+  // ── Page vive : cle de liaison et promos reliees (enseignants) ──────────────
+  getPageviveCle:        ()                => get('/api/pagevive/cle'),
+  setPageviveCle:        (cle: string)     => put('/api/pagevive/cle', { cle }),
+  deletePageviveCle:     ()                => del('/api/pagevive/cle'),
+  getPagevivePromos:     ()                => get('/api/pagevive/promos'),
+  getPageviveLiaison:    (promoId: number) => get(`/api/pagevive/liaisons/${promoId}`),
+  setPageviveLiaison:    (promoId: number, pagevivePromoId: string, espace: string) =>
+    put(`/api/pagevive/liaisons/${promoId}`, { pagevivePromoId, espace }),
+  deletePageviveLiaison: (promoId: number) => del(`/api/pagevive/liaisons/${promoId}`),
+
   getChannels:    (promoId: number) => get(`/api/promotions/${promoId}/channels`),
   createChannel:  (payload: unknown) => post('/api/promotions/channels', payload),
   renameChannel:  (id: number, name: string) => patch(`/api/promotions/channels/${id}/name`, { name }),

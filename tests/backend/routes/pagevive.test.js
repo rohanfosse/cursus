@@ -1,0 +1,203 @@
+// ─── Liaison avec Page vive (C3) contre un faux Page vive ───────────────────
+//
+// Le faux serveur suit le contrat du brief (.claude/specs/brief-pagevive-p1-p7.md) :
+// GET /api/cursus/v1/promos, cle en Bearer, 401 pour une cle inconnue.
+process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only-32chars!!'
+const express = require('express')
+const request = require('supertest')
+const jwt     = require('jsonwebtoken')
+const { setupTestDb, teardownTestDb, getTestDb } = require('../helpers/setup')
+const { JWT_SECRET } = require('../helpers/fixtures')
+
+const CLE_A = 'pv_' + 'a'.repeat(43)
+const CLE_B = 'pv_' + 'b'.repeat(43)
+
+// ── Faux Page vive ──────────────────────────────────────────────────────────
+const faux = { panne: false, revoquees: new Set(), recu: [] }
+const PROMOS = {
+  [CLE_A]: [
+    { id: 'pvA1', nom: 'CPI A2 2026', archivee: false, espaces: [{ nom: 'cpi-a2', titre: 'CPI A2' }] },
+    { id: 'pvA2', nom: 'CPI A1 2026', archivee: false, espaces: [{ nom: 'cpi-a1', titre: 'CPI A1' }] },
+    { nom: 'sans identifiant', espaces: [] },
+  ],
+  [CLE_B]: [
+    { id: 'pvB1', nom: 'Autre compte', archivee: true, espaces: [{ nom: 'autre' }] },
+  ],
+}
+let fauxServeur
+
+let app
+const tok = {}
+const as = (who) => ({ Authorization: `Bearer ${tok[who]}` })
+
+beforeAll(async () => {
+  setupTestDb()
+  const db = getTestDb()
+  db.exec(`
+    INSERT OR IGNORE INTO promotions (id, name, color) VALUES (2, 'Promo B', '#E74C3C');
+    INSERT INTO teachers (id, name, email, password, role) VALUES (3, 'Prof B', 'profb@test.fr', 'hash', 'teacher');
+    INSERT INTO teacher_promos (teacher_id, promo_id) VALUES (3, 2);
+  `)
+  tok.prof    = jwt.sign({ id: -1, name: 'Prof Test', type: 'teacher', promo_id: null }, JWT_SECRET)
+  tok.profB   = jwt.sign({ id: -3, name: 'Prof B',    type: 'teacher', promo_id: null }, JWT_SECRET)
+  tok.ta      = jwt.sign({ id: -2, name: 'Assistant TA', type: 'ta', promo_id: null }, JWT_SECRET)
+  tok.student = jwt.sign({ id: 1, name: 'Jean Dupont', type: 'student', promo_id: 1 }, JWT_SECRET)
+
+  const pv = express()
+  pv.get('/api/cursus/v1/promos', (req, res) => {
+    faux.recu.push(req.headers.authorization)
+    if (faux.panne) return res.status(503).json({ erreur: 'panne' })
+    const cle = (req.headers.authorization || '').replace('Bearer ', '')
+    if (!PROMOS[cle] || faux.revoquees.has(cle)) return res.status(401).json({ erreur: 'cle-invalide' })
+    res.json({ promos: PROMOS[cle] })
+  })
+  await new Promise((resolve) => { fauxServeur = pv.listen(0, '127.0.0.1', resolve) })
+  process.env.PAGEVIVE_URL = `http://127.0.0.1:${fauxServeur.address().port}/`
+
+  app = express()
+  app.use(express.json())
+  app.set('jwtSecret', JWT_SECRET)
+  app.use('/api/pagevive', require('../../../server/middleware/auth'), require('../../../server/routes/pagevive'))
+})
+
+afterAll(async () => {
+  delete process.env.PAGEVIVE_URL
+  await new Promise((resolve) => fauxServeur.close(resolve))
+  teardownTestDb()
+})
+
+beforeEach(() => { faux.panne = false; faux.revoquees.clear(); faux.recu = [] })
+
+describe('acces', () => {
+  it('reserve aux enseignants : etudiant et intervenant 403', async () => {
+    expect((await request(app).get('/api/pagevive/cle').set(as('student'))).status).toBe(403)
+    expect((await request(app).get('/api/pagevive/cle').set(as('ta'))).status).toBe(403)
+  })
+})
+
+describe('cle de liaison', () => {
+  it('aucune cle au depart', async () => {
+    const res = await request(app).get('/api/pagevive/cle').set(as('prof'))
+    expect(res.body.data).toEqual({ cle: null })
+  })
+
+  it('format invalide : 400, sans appel a Page vive', async () => {
+    const res = await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: 'mon-mot-de-passe' })
+    expect(res.status).toBe(400)
+    expect(faux.recu).toHaveLength(0)
+  })
+
+  it('cle refusee par Page vive : 400, rien d enregistre', async () => {
+    const res = await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: 'pv_' + 'z'.repeat(43) })
+    expect(res.status).toBe(400)
+    expect(res.body.error).toMatch(/refuse/)
+    expect(getTestDb().prepare('SELECT COUNT(*) AS n FROM pagevive_cles').get().n).toBe(0)
+  })
+
+  it('Page vive en panne : 502 avec un message lisible', async () => {
+    faux.panne = true
+    const res = await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: CLE_A })
+    expect(res.status).toBe(502)
+    expect(res.body.error).toMatch(/ne répond pas/)
+  })
+
+  it('cle acceptee : gardee chiffree, jamais renvoyee', async () => {
+    const res = await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: `  ${CLE_A} ` })
+    expect(res.status).toBe(200)
+    expect(res.body.data).toMatchObject({ cle: { debut: 'pv_aaaaa' }, liaisonsRetirees: 0 })
+    expect(faux.recu).toEqual([`Bearer ${CLE_A}`])
+
+    const stockee = getTestDb().prepare('SELECT cle_chiffree FROM pagevive_cles WHERE teacher_id = 1').get().cle_chiffree
+    expect(stockee.startsWith('enc:')).toBe(true)
+    expect(stockee).not.toContain(CLE_A)
+
+    const info = await request(app).get('/api/pagevive/cle').set(as('prof'))
+    expect(JSON.stringify(info.body)).not.toContain(CLE_A)
+    expect(info.body.data.cle.debut).toBe('pv_aaaaa')
+  })
+
+  it('les promos Page vive passent par la cle enregistree, entrees mal formees ecartees', async () => {
+    const res = await request(app).get('/api/pagevive/promos').set(as('prof'))
+    expect(res.status).toBe(200)
+    expect(faux.recu).toEqual([`Bearer ${CLE_A}`])
+    expect(res.body.data.promos.map((p) => p.id)).toEqual(['pvA1', 'pvA2'])
+  })
+
+  it('sans cle : 409 et l invitation a en ajouter une', async () => {
+    const res = await request(app).get('/api/pagevive/promos').set(as('profB'))
+    expect(res.status).toBe(409)
+    expect(res.body.error).toMatch(/Intégrations/)
+  })
+
+  it('cle revoquee depuis dans Page vive : 409, a remplacer', async () => {
+    faux.revoquees.add(CLE_A)
+    const res = await request(app).get('/api/pagevive/promos').set(as('prof'))
+    expect(res.status).toBe(409)
+    expect(res.body.error).toMatch(/remplace/)
+  })
+})
+
+describe('liaison d une promo', () => {
+  it('relie la promo 1 a une promo et un espace de la cle', async () => {
+    const res = await request(app).put('/api/pagevive/liaisons/1').set(as('prof'))
+      .send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+    expect(res.status).toBe(200)
+    expect(res.body.data.liaison).toMatchObject({
+      promoId: 1, pagevivePromoId: 'pvA1', pagevivePromoNom: 'CPI A2 2026',
+      espace: 'cpi-a2', espaceTitre: 'CPI A2', enseignantNom: 'Prof Test',
+    })
+    const lue = await request(app).get('/api/pagevive/liaisons/1').set(as('prof'))
+    expect(lue.body.data.liaison).toMatchObject({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+  })
+
+  it('espace d une autre promo Page vive, ou promo inconnue : 404', async () => {
+    expect((await request(app).put('/api/pagevive/liaisons/1').set(as('prof'))
+      .send({ pagevivePromoId: 'pvA1', espace: 'cpi-a1' })).status).toBe(404)
+    expect((await request(app).put('/api/pagevive/liaisons/1').set(as('prof'))
+      .send({ pagevivePromoId: 'pvB1', espace: 'autre' })).status).toBe(404)
+  })
+
+  it('champs manquants : 400 ; promo Cursus inexistante : 404', async () => {
+    expect((await request(app).put('/api/pagevive/liaisons/1').set(as('prof')).send({ espace: 'cpi-a2' })).status).toBe(400)
+    // L'admin passerait le controle de promo : la promo doit exister.
+    const admin = jwt.sign({ id: -1, name: 'Admin', type: 'admin', promo_id: null }, JWT_SECRET)
+    expect((await request(app).get('/api/pagevive/liaisons/999').set({ Authorization: `Bearer ${admin}` })).status).toBe(404)
+  })
+
+  it('un enseignant qui ne gere pas la promo n y touche pas : 403', async () => {
+    expect((await request(app).get('/api/pagevive/liaisons/1').set(as('profB'))).status).toBe(403)
+    expect((await request(app).put('/api/pagevive/liaisons/1').set(as('profB'))
+      .send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })).status).toBe(403)
+    expect((await request(app).delete('/api/pagevive/liaisons/1').set(as('profB'))).status).toBe(403)
+    expect((await request(app).get('/api/pagevive/liaisons/1').set(as('prof'))).body.data.liaison).not.toBeNull()
+  })
+
+  it('une cle d un autre compte Page vive retire les liaisons qu elle n ouvre plus', async () => {
+    const res = await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: CLE_B })
+    expect(res.status).toBe(200)
+    expect(res.body.data.liaisonsRetirees).toBe(1)
+    expect((await request(app).get('/api/pagevive/liaisons/1').set(as('prof'))).body.data.liaison).toBeNull()
+  })
+
+  it('remplacer la cle par une cle du meme compte garde les liaisons', async () => {
+    await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: CLE_A })
+    await request(app).put('/api/pagevive/liaisons/1').set(as('prof')).send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+    const res = await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: CLE_A })
+    expect(res.body.data.liaisonsRetirees).toBe(0)
+    expect((await request(app).get('/api/pagevive/liaisons/1').set(as('prof'))).body.data.liaison).not.toBeNull()
+  })
+
+  it('delier la promo', async () => {
+    const res = await request(app).delete('/api/pagevive/liaisons/1').set(as('prof'))
+    expect(res.body.data).toEqual({ liaison: null })
+    expect((await request(app).get('/api/pagevive/liaisons/1').set(as('prof'))).body.data.liaison).toBeNull()
+  })
+
+  it('retirer la cle retire aussi ses liaisons', async () => {
+    await request(app).put('/api/pagevive/liaisons/1').set(as('prof')).send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+    const res = await request(app).delete('/api/pagevive/cle').set(as('prof'))
+    expect(res.body.data).toEqual({ liaisonsRetirees: 1 })
+    expect((await request(app).get('/api/pagevive/liaisons/1').set(as('prof'))).body.data.liaison).toBeNull()
+    expect((await request(app).get('/api/pagevive/cle').set(as('prof'))).body.data).toEqual({ cle: null })
+  })
+})

@@ -4,6 +4,7 @@ import type {
   User, Promotion, Channel, Message, Devoir, Depot,
   AppDocument, Ressource, Group, Student, SendMessagePayload,
   Rubric, RubricScore, UploadScope,
+  PageviveCleInfo, PagevivePromo, PageviveLiaison,
 } from './types'
 
 // ─── Typage du pont IPC (window.api exposé par preload.ts) ──────────────────
@@ -125,6 +126,15 @@ declare global {
       createPromotion(payload: Record<string, unknown> & { name: string }): Promise<IpcResponse<{ id: number }>>
       deletePromotion(promoId: number): Promise<IpcResponse<null>>
       renamePromotion(promoId: number, name: string, color?: string): Promise<IpcResponse<null>>
+
+      // Page vive : cle de liaison de l'enseignant, promos reliees
+      getPageviveCle(): Promise<IpcResponse<{ cle: PageviveCleInfo | null }>>
+      setPageviveCle(cle: string): Promise<IpcResponse<{ cle: PageviveCleInfo; liaisonsRetirees: number }>>
+      deletePageviveCle(): Promise<IpcResponse<{ liaisonsRetirees: number }>>
+      getPagevivePromos(): Promise<IpcResponse<{ promos: PagevivePromo[] }>>
+      getPageviveLiaison(promoId: number): Promise<IpcResponse<{ liaison: PageviveLiaison | null }>>
+      setPageviveLiaison(promoId: number, pagevivePromoId: string, espace: string): Promise<IpcResponse<{ liaison: PageviveLiaison }>>
+      deletePageviveLiaison(promoId: number): Promise<IpcResponse<{ liaison: null }>>
       createChannel(payload: Record<string, unknown> & { name: string }): Promise<IpcResponse<{ id: number }>>
       renameChannel(id: number, name: string): Promise<IpcResponse<null>>
       deleteChannel(id: number): Promise<IpcResponse<null>>
