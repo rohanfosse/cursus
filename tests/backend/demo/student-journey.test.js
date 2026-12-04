@@ -16,9 +16,8 @@
  *  3. Messages : channel page, send, edit own, react, pin, delete
  *  4. DM : recent contacts, page DM, send DM
  *  5. Live : active session, submit QCM, history, fetch session detail
- *  6. Lumen : repos list, chapter content, mark read, save note
- *  7. Bookmarks : add, list, remove
- *  8. End session
+ *  6. Bookmarks : add, list, remove
+ *  7. End session
  */
 process.env.NODE_ENV = 'test'
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only-32chars!!'
@@ -165,32 +164,7 @@ describe('Student journey end-to-end', () => {
       '/live/sessions/:id (past)',
     )
 
-    // ── 6. Lumen
-    await expectOk(
-      request(app).get(`/api/demo/lumen/repos/promo/${user.promo_id}`).set(auth(token)),
-      '/lumen/repos/promo/:id',
-    )
-    await expectOk(
-      request(app).get('/api/demo/lumen/repos/9001/content?path=ch01-tri-rapide.md').set(auth(token)),
-      '/lumen/repos/:id/content',
-    )
-    await expectOk(
-      request(app).post('/api/demo/lumen/repos/9001/read').set(auth(token))
-        .send({ path: 'ch01-tri-rapide.md' }),
-      'POST /lumen/repos/:id/read',
-    )
-    await expectOk(
-      request(app).put('/api/demo/lumen/repos/9001/note').set(auth(token))
-        .send({ path: 'ch01-tri-rapide.md', content: 'mes notes du chapitre 1' }),
-      'PUT /lumen/repos/:id/note',
-    )
-    const noteRes = await expectOk(
-      request(app).get('/api/demo/lumen/repos/9001/note?path=ch01-tri-rapide.md').set(auth(token)),
-      'GET /lumen/repos/:id/note',
-    )
-    expect(noteRes.body.data.note).toBe('mes notes du chapitre 1')
-
-    // ── 7. Bookmarks
+    // ── 6. Bookmarks
     const bookmarksBefore = await expectOk(
       request(app).get('/api/demo/bookmarks').set(auth(token)),
       '/bookmarks',

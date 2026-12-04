@@ -8,7 +8,7 @@ import {
   Zap, FolderOpen, Award, FileText, Mic,
   MessageSquare, FileBox, Activity, ListChecks,
   Clock, Quote, CalendarDays, TrendingUp, Bookmark, Timer,
-  Hourglass, Users, Flame, LayoutGrid, Lightbulb, NotebookPen, Target,
+  Hourglass, Users, Flame, LayoutGrid, Target,
   Inbox, Sparkles, Keyboard,
 } from 'lucide-vue-next'
 
@@ -19,7 +19,6 @@ export const STUDENT_WIDGETS: WidgetDef[] = [
   // ── Widgets par defaut (v2.97 — dashboard simplifie) ──
   { id: 'echeances',     label: 'Mes prochains devoirs', icon: ListChecks,  description: 'CCTLs, livrables et soutenances a venir',   category: 'essential',      sizes: ['2x1', '2x2', '4x1'],         defaultSize: '2x2', defaultEnabled: true,  role: 'student' },
   { id: 'project',       label: 'Projet en cours',     icon: FolderOpen,    description: 'Progression du projet actif',               category: 'tracking',       sizes: ['1x1', '2x1', '2x2'],         defaultSize: '2x1', defaultEnabled: true,  role: 'student' },
-  { id: 'lumenProgress', label: 'Reprendre la lecture', icon: TrendingUp,   description: 'Reprendre le dernier chapitre ouvert',      category: 'tracking',       sizes: ['1x1', '2x1'],                defaultSize: '1x1', defaultEnabled: true,  role: 'student' },
   { id: 'weekplanner',   label: 'Planning semaine',    icon: LayoutGrid,    description: 'Vue semaine avec deadlines et events',      category: 'essential',      sizes: ['2x1', '2x2', '4x1'],         defaultSize: '2x1', defaultEnabled: true,  role: 'student' },
   // ── Widgets optionnels ──
   { id: 'live',          label: 'Live',               icon: Zap,            description: 'Session interactive en cours',              category: 'essential',      sizes: ['2x1', '4x1'],                defaultSize: '2x1', defaultEnabled: true,  role: 'student' },
@@ -28,8 +27,6 @@ export const STUDENT_WIDGETS: WidgetDef[] = [
   { id: 'soutenances',   label: 'Soutenances',         icon: Mic,           description: 'Presentations a venir',                     category: 'essential',      sizes: ['1x1', '2x1'],                defaultSize: '1x1', defaultEnabled: false, role: 'student' },
   { id: 'feedback',      label: 'Dernier retour',      icon: MessageSquare, description: 'Dernier retour sur un devoir',              category: 'communication',  sizes: ['1x1', '2x1'],                defaultSize: '2x1', defaultEnabled: false, role: 'student' },
   { id: 'recentDoc',     label: 'Document recent',     icon: FileBox,       description: 'Dernier document partage',                  category: 'communication',  sizes: ['1x1', '2x1'],                defaultSize: '1x1', defaultEnabled: false, role: 'student' },
-  { id: 'lumenCourses',  label: 'Nouveaux cours',      icon: Lightbulb,     description: 'Cours publies par vos enseignants',         category: 'communication',  sizes: ['1x1', '2x1'],                defaultSize: '2x1', defaultEnabled: false, role: 'student' },
-  { id: 'lumenNotes',    label: 'Mes notes de cours',  icon: NotebookPen,   description: 'Tes dernieres notes prises sur des cours',  category: 'productivity',   sizes: ['1x1', '2x1', '2x2'],         defaultSize: '2x1', defaultEnabled: false, role: 'student' },
   { id: 'dailyGoal',     label: 'Objectif du jour',    icon: Target,        description: 'Ton objectif personnel du jour (reset quotidien)', category: 'productivity', sizes: ['1x1', '2x1'],             defaultSize: '1x1', defaultEnabled: false, role: 'student' },
   { id: 'promoActivity', label: 'Activite promo',      icon: Activity,      description: 'Presence et rendus de la promo',            category: 'tracking',       sizes: ['2x1', '4x1'],                defaultSize: '2x1', defaultEnabled: false, role: 'student' },
   { id: 'streak',        label: 'Serie active',        icon: Flame,         description: 'Jours consecutifs d\'activite',              category: 'tracking',       sizes: ['1x1'],                        defaultSize: '1x1', defaultEnabled: false, role: 'student' },

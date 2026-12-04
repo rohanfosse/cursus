@@ -20,10 +20,10 @@ describe('useModules', () => {
     resetLoaded()
   })
 
-  it('MODULES array contains exactly 6 items', () => {
+  it('MODULES array contains exactly 5 items', () => {
     const { MODULES } = useModules()
-    expect(MODULES).toHaveLength(6)
-    expect(MODULES).toEqual(['kanban', 'frise', 'live', 'signatures', 'lumen', 'games'])
+    expect(MODULES).toHaveLength(5)
+    expect(MODULES).toEqual(['kanban', 'frise', 'live', 'signatures', 'games'])
   })
 
   it('MODULE_LABELS has all modules with string labels', () => {
@@ -37,7 +37,7 @@ describe('useModules', () => {
   it('isEnabled defaults to true for core modules and false for opt-in modules', () => {
     const { isEnabled } = useModules()
     // Core modules : default enabled
-    for (const m of ['kanban', 'frise', 'live', 'signatures', 'lumen'] as const) {
+    for (const m of ['kanban', 'frise', 'live', 'signatures'] as const) {
       expect(isEnabled(m)).toBe(true)
     }
     // Opt-in modules : default disabled (rollout controle par admin)
@@ -67,7 +67,7 @@ describe('useModules', () => {
     await loadModules()
 
     // Core modules restent actives, opt-in restent inactifs
-    for (const m of ['kanban', 'frise', 'live', 'signatures', 'lumen'] as const) {
+    for (const m of ['kanban', 'frise', 'live', 'signatures'] as const) {
       expect(isEnabled(m)).toBe(true)
     }
     expect(isEnabled('games')).toBe(false)
@@ -79,7 +79,7 @@ describe('useModules', () => {
     const { loadModules, isEnabled } = useModules()
     await loadModules()
 
-    for (const m of ['kanban', 'frise', 'live', 'signatures', 'lumen'] as const) {
+    for (const m of ['kanban', 'frise', 'live', 'signatures'] as const) {
       expect(isEnabled(m)).toBe(true)
     }
     expect(isEnabled('games')).toBe(false)

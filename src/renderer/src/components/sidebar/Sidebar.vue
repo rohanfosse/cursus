@@ -20,9 +20,7 @@
   import SidebarDmList      from './SidebarDmList.vue'
   import SidebarArchivedChannels from './SidebarArchivedChannels.vue'
   import SidebarGames       from './SidebarGames.vue'
-  import LumenRepoSidebar   from '@/components/lumen/LumenRepoSidebar.vue'
   import SkeletonLoader     from '@/components/ui/SkeletonLoader.vue'
-  import { useLumenStore }  from '@/stores/lumen'
   import { useLiveStore }   from '@/stores/live'
   import { useFichiersStore } from '@/stores/fichiers'
 
@@ -44,7 +42,6 @@
 
   const appStore   = useAppStore()
   const modals     = useModalsStore()
-  const lumenStore    = useLumenStore()
   const liveStore     = useLiveStore()
   const fichiersStore = useFichiersStore()
   const route      = useRoute()
@@ -104,23 +101,6 @@
     editingProject, getProjectMeta, saveProjectMeta, deleteProject, getProjectColor,
     projectTimePct, isProjectDone,
   } = useSidebarProjects(visibleChannels)
-
-  // ── Lumen sidebar (v2.101) ─────────────────────────────────────────────────
-  const lumenNotedChapters = computed<Set<string>>(() => {
-    const set = new Set<string>()
-    for (const [key, note] of lumenStore.chapterNotes.entries()) {
-      if (note && note.content?.trim()) set.add(key)
-    }
-    return set
-  })
-
-  function handleLumenSelect(payload: { repoId: number; path: string }) {
-    router.push({ name: 'lumen', query: { repo: String(payload.repoId), chapter: payload.path } })
-  }
-
-  async function handleLumenVisibility(payload: { repoId: number; visible: boolean }) {
-    await lumenStore.setRepoVisibility(payload.repoId, payload.visible)
-  }
 
   // ── Canaux archives (staff only) ──────────────────────────────────────────
   const {
@@ -292,20 +272,6 @@
       <!-- Jeux (hub + vues des jeux) : sidebar dediee, pas de canaux. -->
       <template v-else-if="['jeux', 'typerace', 'snake', 'space-invaders'].includes(route.name as string)">
         <SidebarGames />
-      </template>
-
-      <!-- Cours Lumen (sidebar unifiee v2.101) -->
-      <template v-else-if="route.name === 'lumen'">
-        <LumenRepoSidebar
-          :repos="lumenStore.repos"
-          :current-repo-id="lumenStore.currentRepo?.id ?? null"
-          :current-chapter-path="lumenStore.currentChapterPath"
-          :noted-chapters="lumenNotedChapters"
-          :can-toggle-visibility="appStore.isTeacher"
-          :promo-id="appStore.activePromoId"
-          @select="handleLumenSelect"
-          @toggle-visibility="handleLumenVisibility"
-        />
       </template>
 
       <!-- Salons groupes par categorie (autres sections) -->

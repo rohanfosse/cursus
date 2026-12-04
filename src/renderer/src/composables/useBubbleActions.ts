@@ -156,14 +156,6 @@ export function useBubbleActions(msg: () => Message) {
       }
       return
     }
-    // Lumen ref → ouvrir la vue Lumen (le deep-link par repo/chapitre
-    // pourra etre ajoute plus tard si le parser markdown emet ces refs).
-    const lumenRef = (e.target as HTMLElement).closest('.lumen-ref') as HTMLElement | null
-    if (lumenRef) {
-      e.preventDefault()
-      router.push({ name: 'lumen' })
-      return
-    }
     // Document ref → ouvrir le document (aperçu ou lien externe)
     const docRef = (e.target as HTMLElement).closest('.doc-ref[data-doc-id]') as HTMLElement | null
     if (docRef) {

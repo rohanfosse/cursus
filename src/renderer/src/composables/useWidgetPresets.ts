@@ -26,10 +26,10 @@ export const STUDENT_PRESETS: LayoutPreset[] = [
     label: 'Essentiel',
     description: '4 widgets : echeances, projet, cours, semaine',
     config: {
-      order: ['echeances', 'project', 'lumenProgress', 'weekplanner'],
-      hidden: ['live', 'exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'lumenCourses', 'lumenNotes', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'grades', 'bookmarks', 'countdown', 'group', 'streak'],
+      order: ['echeances', 'project', 'weekplanner'],
+      hidden: ['live', 'exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'grades', 'bookmarks', 'countdown', 'group', 'streak'],
       sizes: {
-        echeances: '2x2', project: '2x1', lumenProgress: '1x1', weekplanner: '2x1',
+        echeances: '2x2', project: '2x1', weekplanner: '2x1',
       },
       preset: 'essentiel',
     },
@@ -39,10 +39,10 @@ export const STUDENT_PRESETS: LayoutPreset[] = [
     label: 'Complet',
     description: 'Tous les widgets essentiels + notes et streak',
     config: {
-      order: ['echeances', 'project', 'lumenProgress', 'weekplanner', 'grades', 'streak', 'feedback'],
-      hidden: ['live', 'exams', 'livrables', 'soutenances', 'recentDoc', 'lumenCourses', 'lumenNotes', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'bookmarks', 'countdown', 'group'],
+      order: ['echeances', 'project', 'weekplanner', 'grades', 'streak', 'feedback'],
+      hidden: ['live', 'exams', 'livrables', 'soutenances', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'bookmarks', 'countdown', 'group'],
       sizes: {
-        echeances: '2x2', project: '2x1', lumenProgress: '1x1',
+        echeances: '2x2', project: '2x1',
         weekplanner: '2x1', grades: '2x1', streak: '1x1', feedback: '2x1',
       },
       preset: 'complet',
@@ -53,10 +53,10 @@ export const STUDENT_PRESETS: LayoutPreset[] = [
     label: 'Focus projet',
     description: 'Projet en grand, echeances et notes',
     config: {
-      order: ['project', 'echeances', 'grades', 'lumenProgress'],
-      hidden: ['live', 'exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'lumenCourses', 'lumenNotes', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'bookmarks', 'countdown', 'group', 'streak', 'weekplanner'],
+      order: ['project', 'echeances', 'grades'],
+      hidden: ['live', 'exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'bookmarks', 'countdown', 'group', 'streak', 'weekplanner'],
       sizes: {
-        project: '2x2', echeances: '2x2', grades: '2x1', lumenProgress: '1x1',
+        project: '2x2', echeances: '2x2', grades: '2x1',
       },
       preset: 'focus',
     },

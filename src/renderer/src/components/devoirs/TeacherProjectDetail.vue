@@ -13,7 +13,6 @@ import { typeLabel, extractDuration } from '@/utils/devoir'
 import type { GanttRow } from '@/types'
 import type { UnifiedFlatRow } from '@/composables/useDevoirsTeacher'
 import KanbanBoard from './KanbanBoard.vue'
-import LumenProjectSection from '@/components/lumen/LumenProjectSection.vue'
 import { useModules } from '@/composables/useModules'
 
 const { isEnabled } = useModules()
@@ -172,12 +171,6 @@ function iconForType(type: string) {
         <span v-if="projectNextDeadline(appStore.activeProject!)" class="proj-summary-stat proj-stat-next">
           <Clock :size="11" /> {{ deadlineLabel(projectNextDeadline(appStore.activeProject!)!) }}
         </span>
-        <LumenProjectSection
-          v-if="appStore.activePromoId"
-          :promo-id="appStore.activePromoId"
-          :project-name="appStore.activeProject ?? ''"
-          :is-teacher="true"
-        />
       </div>
     </section>
 

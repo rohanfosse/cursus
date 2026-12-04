@@ -162,7 +162,7 @@ function requireDmParticipant(req, res, next) {
 /**
  * Comme requirePromo mais verifie AUSSI l appartenance a la promo pour les
  * teachers non-admin et les TAs. Utile pour les routes de LECTURE sensibles
- * (Lumen repos privatifs, notes, etc.) ou un teacher externe ne doit pas
+ * (notes, suivi, etc.) ou un teacher externe ne doit pas
  * pouvoir lire les donnees d une autre promo.
  *
  * - admin          : pass

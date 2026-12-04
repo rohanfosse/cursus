@@ -7,21 +7,20 @@
  */
 import { ref, readonly } from 'vue'
 
-export type ModuleName = 'kanban' | 'frise' | 'live' | 'signatures' | 'lumen' | 'games'
+export type ModuleName = 'kanban' | 'frise' | 'live' | 'signatures' | 'games'
 
-const MODULES: ModuleName[] = ['kanban', 'frise', 'live', 'signatures', 'lumen', 'games']
+const MODULES: ModuleName[] = ['kanban', 'frise', 'live', 'signatures', 'games']
 
 const MODULE_LABELS: Record<ModuleName, string> = {
   kanban: 'Kanban projet',
   frise: 'Frise chronologique',
   live: 'Live',
   signatures: 'Signature PDF',
-  lumen: 'Cours',
   games: 'Jeux',
 }
 
 const state = ref<Record<ModuleName, boolean>>({
-  kanban: true, frise: true, live: true, signatures: true, lumen: true, games: true,
+  kanban: true, frise: true, live: true, signatures: true, games: true,
 })
 
 let loaded = false
@@ -52,7 +51,7 @@ export function useModules() {
   /** Force un rechargement (utile apres modification admin) */
   function resetLoaded() {
     loaded = false
-    state.value = { kanban: true, frise: true, live: true, signatures: true, lumen: true, games: false }
+    state.value = { kanban: true, frise: true, live: true, signatures: true, games: false }
   }
 
   return { modules: readonly(state), MODULES, MODULE_LABELS, isEnabled, setEnabled, loadModules, resetLoaded }

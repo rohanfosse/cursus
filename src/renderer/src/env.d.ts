@@ -620,63 +620,6 @@ declare global {
       // Grade notifications
       onGradeNew(cb: (data: { devoirTitle: string; note: string | null; feedback: string | null; devoirId: number; category: string | null }) => void): () => void
 
-      // Lumen (liseuse de cours adossee a GitHub)
-      // GitHub auth
-      getLumenGithubStatus(): Promise<IpcResponse<import('./types').LumenGithubStatus>>
-      connectLumenGithub(token: string): Promise<IpcResponse<{ login: string; name: string; avatarUrl: string }>>
-      disconnectLumenGithub(): Promise<IpcResponse<{ disconnected: boolean }>>
-
-      // Promo <-> org
-      getLumenPromoOrg(promoId: number): Promise<IpcResponse<{ org: string | null }>>
-      setLumenPromoOrg(promoId: number, org: string | null): Promise<IpcResponse<{ org: string | null }>>
-
-      // Repos
-      getLumenReposForPromo(promoId: number): Promise<IpcResponse<{ repos: import('./types').LumenRepo[]; org: string | null }>>
-      syncLumenReposForPromo(promoId: number): Promise<IpcResponse<{ synced: number; errors: Array<{ repo: string; error: string }>; repos: import('./types').LumenRepo[] }>>
-      getLumenRepo(id: number): Promise<IpcResponse<import('./types').LumenRepo>>
-      createLumenRepoFromScaffold(promoId: number, slug: string, blocTitle: string): Promise<IpcResponse<{ created: { owner: string; repo: string; defaultBranch: string }; repos: import('./types').LumenRepo[] }>>
-      searchLumenChapters(promoId: number, q: string, limit?: number): Promise<IpcResponse<{ results: Array<{ repoId: number; repoName: string; chapterPath: string; chapterTitle: string; snippet: string; rank: number }> }>>
-
-      // Integration projets Cursus
-      getLumenReposByProjectName(promoId: number, name: string): Promise<IpcResponse<{ repos: import('./types').LumenRepo[] }>>
-      getLumenUnlinkedReposForPromo(promoId: number): Promise<IpcResponse<{ repos: import('./types').LumenRepo[] }>>
-      setLumenRepoProject(repoId: number, projectId: number | null): Promise<IpcResponse<import('./types').LumenRepo>>
-      setLumenRepoVisibility(repoId: number, visible: boolean): Promise<IpcResponse<import('./types').LumenRepo>>
-
-      // Integration devoirs <-> chapitres
-      getLumenTravauxForChapter(repoId: number, path: string): Promise<IpcResponse<{ travaux: import('./types').LumenLinkedTravail[] }>>
-      getLumenChaptersForTravail(travailId: number): Promise<IpcResponse<{ chapters: import('./types').LumenLinkedChapter[] }>>
-      linkLumenChapterToTravail(travailId: number, repoId: number, chapterPath: string): Promise<IpcResponse<{ ok: true }>>
-      unlinkLumenChapterFromTravail(travailId: number, repoId: number, chapterPath: string): Promise<IpcResponse<{ ok: true }>>
-
-      // Chapitres
-      getLumenChapterContent(repoId: number, path: string): Promise<IpcResponse<import('./types').LumenChapterContent>>
-
-      // Edition de chapitre (v2.67) — teacher / admin only
-      updateLumenChapterFile(
-        repoId: number,
-        body: { path: string; content: string; sha: string; message?: string },
-      ): Promise<IpcResponse<{ ok: true; content: string; sha: string; commitSha: string }>>
-      createLumenChapterFile(
-        repoId: number,
-        body: { path: string; content: string; message?: string },
-      ): Promise<IpcResponse<{ ok: true; content: string; sha: string; commitSha: string }>>
-
-      // Tracking lecture
-      markLumenChapterRead(repoId: number, path: string): Promise<IpcResponse<{ ok: true }>>
-      getLumenMyReads(): Promise<IpcResponse<{ reads: import('./types').LumenRead[] }>>
-      getLumenReadCountsForRepo(repoId: number): Promise<IpcResponse<{ counts: Array<{ path: string; readers: number }> }>>
-      getLumenReadCountsForPromo(promoId: number): Promise<IpcResponse<{ counts: Array<{ repo_id: number; path: string; readers: number }> }>>
-
-      // Notes privees etudiant
-      getLumenChapterNote(repoId: number, path: string): Promise<IpcResponse<{ note: import('./types').LumenChapterNote | null }>>
-      saveLumenChapterNote(repoId: number, path: string, content: string): Promise<IpcResponse<{ note: import('./types').LumenChapterNote }>>
-      deleteLumenChapterNote(repoId: number, path: string): Promise<IpcResponse<{ ok: true }>>
-      getLumenMyNotes(): Promise<IpcResponse<{ notes: Array<import('./types').LumenChapterNote & { owner: string; repo: string; manifest_json: string | null }> }>>
-      getLumenMyNotedChapters(): Promise<IpcResponse<{ items: Array<{ repo_id: number; path: string }> }>>
-      getLumenStatsForPromo(promoId: number): Promise<IpcResponse<{ repos: number; reads: number }>>
-      downloadLumenNotesExport(): Promise<{ ok: boolean; data?: { filename: string; path: string } | null; error?: string }>
-
       // Kanban
       getKanbanCards(travailId: number, groupId: number): Promise<IpcResponse<import('./types').KanbanCard[]>>
       createKanbanCard(travailId: number, groupId: number, payload: unknown): Promise<IpcResponse<import('./types').KanbanCard>>

@@ -24,10 +24,4 @@ describe('users view (v70)', () => {
     expect(rows.some(r => r.role === 'teacher')).toBe(true)
     expect(rows.some(r => r.role === 'student')).toBe(true)
   })
-
-  it('la table cahiers est supprimee (v95)', () => {
-    const db = getTestDb()
-    const row = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'cahiers'").get()
-    expect(row).toBeUndefined()
-  })
 })

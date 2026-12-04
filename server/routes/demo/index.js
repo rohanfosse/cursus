@@ -8,7 +8,7 @@
  *    demo_* (promotions, channels, messages, students, presence, status)
  *  - mocks.js  : endpoints fictifs (lecture vide ou hardcoded) pour les
  *    features prod non couvertes par le seed (booking, documents avances,
- *    live history, lumen, kanban, etc.). Le wildcard 404-fallback est ici.
+ *    live history, kanban, etc.). Le wildcard 404-fallback est ici.
  *
  * Tout passe derriere `demoMode` middleware sauf POST /start (la session
  * n'existe pas encore au moment du start).
@@ -158,7 +158,7 @@ router.post('/end', (req, res) => {
 // Mount des sous-routers dans cet ordre :
 //   1. real        : lit demo_* (presence, messages, students)
 //   2. interactive : ecrit demo_* + state en memoire (bookmarks, pin,
-//                    reactions, lumen notes/reads)
+//                    reactions)
 //   3. mocks       : fallbacks statiques + wildcard 200 [] / 403
 // Un endpoint defini en amont prevaut sur un mock du meme path.
 router.use(require('./real'))

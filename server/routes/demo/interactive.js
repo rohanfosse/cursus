@@ -1,17 +1,16 @@
 /**
  * Endpoints "interactifs" cote etudiant : actions qui DOIVENT persister
  * pendant la session demo pour que le visiteur voie le resultat de son
- * clic (bookmark, reaction, edit, pin, marquer lu, prendre une note...).
+ * clic (bookmark, reaction, edit, pin...).
  *
  * Sans ces endpoints, ces actions tombent dans le wildcard fallback :
  *  - Les writes (POST/PATCH/DELETE) renvoient 403 "ecriture refusee"
  *    qui declenche un toast d'erreur cote front (faux negatif).
- *  - Les lectures fallback en `[]` qui n'a pas le bon shape pour la
- *    plupart des consumers (exemple : getLumenChapterNote attend
- *    `{ note: string | null }`).
+ *  - Les lectures fallback en `[]`, qui n'a pas le bon shape pour la
+ *    plupart des consumers.
  *
  * Strategie : etat en memoire par tenant pour les choses qui n'ont pas
- * de table demo_* dediee (bookmarks, lumen reads/notes). Pour ce qui
+ * de table demo_* dediee (bookmarks). Pour ce qui
  * touche des tables existantes (demo_messages.is_pinned/reactions/
  * content), on ecrit directement en DB.
  *
@@ -27,8 +26,6 @@ const { getDemoDb } = require('../../db/demo-connection')
 //  Map<tenantId, {
 //    bookmarks: Map<msgId, BookmarkExtra>,
 //    bookmarkRemovals: Set<msgId>,        // pour cacher les bookmarks seed
-//    lumenReads: Map<`${repoId}|${path}`, { readAt }>,
-//    lumenNotes: Map<`${repoId}|${path}`, { content, updatedAt }>,
 //  }>
 // ────────────────────────────────────────────────────────────────────
 const _state = new Map()
@@ -38,8 +35,6 @@ function getState(tenantId) {
     s = {
       bookmarks: new Map(),
       bookmarkRemovals: new Set(),
-      lumenReads: new Map(),
-      lumenNotes: new Map(),
     }
     _state.set(tenantId, s)
   }
@@ -325,185 +320,6 @@ router.post('/depots', (req, res) => {
       feedback: null,
     },
   })
-})
-
-// ────────────────────────────────────────────────────────────────────
-//  Lumen : marquer chapitre lu, prendre/editer/supprimer une note
-//
-//  Etat en memoire (pas de tables demo_lumen_*). Le widget WidgetLumenNotes
-//  et le panneau de note du LumenChapterViewer peuvent ainsi sauvegarder
-//  pendant la session — l'etudiant voit son badge "lu" apparaitre, sa note
-//  reapparaitre quand il revient sur le chapitre.
-// ────────────────────────────────────────────────────────────────────
-
-function chapterKey(repoId, path) {
-  return `${repoId}|${path}`
-}
-
-// Baseline de notes prises (fictives, partagees) — fusionnees avec les
-// notes reelles du visiteur dans /lumen/my-notes.
-const LUMEN_MY_NOTES_BASELINE = [
-  { id: 1, repo_id: 1, chapter_path: 'cours/01-tri-rapide.md', chapter_title: 'Tri rapide',
-    note: 'La complexite pire cas O(n²) arrive si pivot mal choisi : random shuffle avant tri.',
-    created_at: new Date(Date.now() - 12 * 86400_000).toISOString(),
-    updated_at: new Date(Date.now() - 12 * 86400_000).toISOString() },
-  { id: 2, repo_id: 1, chapter_path: 'cours/02-arbres-avl.md', chapter_title: 'Arbres AVL',
-    note: 'balanceFactor = height(L) - height(R), invariant |bf| <= 1. Rotation simple/double selon signe.',
-    created_at: new Date(Date.now() - 8 * 86400_000).toISOString(),
-    updated_at: new Date(Date.now() - 5 * 86400_000).toISOString() },
-  { id: 3, repo_id: 2, chapter_path: 'projet/01-cdc.md', chapter_title: 'Projet Web E4',
-    note: 'Bareme : 30 pts fonctionnalites, 25 code, 15 tests, 15 CI, 10 UX, 5 soutenance.',
-    created_at: new Date(Date.now() - 3 * 86400_000).toISOString(),
-    updated_at: new Date(Date.now() - 3 * 86400_000).toISOString() },
-]
-
-// Resolve un title lisible pour un (repoId, path) en regardant le manifest
-// du repo. Fallback : le path brut si le manifest est introuvable.
-function resolveChapterTitle(repoId, path) {
-  // Les repos demo sont 9001 et 9002 (cf. mocks.js). Si on tape sur un
-  // autre repoId, on renvoie le path car on n'a pas le manifest.
-  const titleMap = {
-    9001: {
-      'ch01-tri-rapide.md': 'Tri rapide',
-      'ch02-arbres-avl.md': 'Arbres AVL',
-      'ch03-prog-dyn.md': 'Programmation dynamique',
-    },
-    9002: {
-      'ch01-layout.md': 'HTML / CSS Layout',
-      'ch02-auth-jwt.md': 'Authentification & JWT',
-      'ch03-projet-e4.md': 'Projet Web E4',
-    },
-  }
-  return titleMap[repoId]?.[path] ?? path
-}
-
-router.get('/lumen/my-notes', (req, res) => {
-  const s = getState(req.tenantId)
-  // Fusion baseline + notes du visiteur (les visiteurs ecrasent la baseline
-  // si meme key (repoId, path)).
-  const visitorKeys = new Set([...s.lumenNotes.keys()])
-  const out = []
-  let nextId = 1000
-  for (const baseline of LUMEN_MY_NOTES_BASELINE) {
-    const k = chapterKey(baseline.repo_id, baseline.chapter_path)
-    if (visitorKeys.has(k)) continue // visiteur a redige une vraie note ici, on prend la sienne
-    out.push(baseline)
-  }
-  for (const [k, entry] of s.lumenNotes) {
-    const [repoIdStr, path] = k.split('|')
-    const repoId = Number(repoIdStr)
-    out.push({
-      id: nextId++,
-      repo_id: repoId,
-      chapter_path: path,
-      chapter_title: resolveChapterTitle(repoId, path),
-      note: entry.content,
-      created_at: entry.updatedAt,
-      updated_at: entry.updatedAt,
-    })
-  }
-  out.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
-  res.json({ ok: true, data: { notes: out } })
-})
-
-router.get('/lumen/my-noted-chapters', (req, res) => {
-  const s = getState(req.tenantId)
-  // Combine baseline + visiteur, deduplique par (repo_id, chapter_path).
-  // Pour un widget Top Read / Top Noted, donne le compte de notes par chapitre.
-  const counts = new Map()
-  for (const b of LUMEN_MY_NOTES_BASELINE) {
-    const k = chapterKey(b.repo_id, b.chapter_path)
-    counts.set(k, { repo_id: b.repo_id, chapter_path: b.chapter_path,
-                    chapter_title: b.chapter_title, notes_count: 1 })
-  }
-  for (const k of s.lumenNotes.keys()) {
-    const [repoIdStr, path] = k.split('|')
-    const repoId = Number(repoIdStr)
-    counts.set(k, { repo_id: repoId, chapter_path: path,
-                    chapter_title: resolveChapterTitle(repoId, path),
-                    notes_count: 1 })
-  }
-  res.json({ ok: true, data: [...counts.values()] })
-})
-
-// Baseline de chapitres lus (fictifs) — fusionnee avec les reads reels
-// du visiteur. Le shape doit matcher LumenRead (repo_id, path, read_at)
-// pour que lumen.fetchMyReads alimente correctement le Set des chapitres
-// lus et que le viewer affiche le badge "Lu" sur les bons chapitres.
-const LUMEN_MY_READS_BASELINE = [
-  { repo_id: 9001, path: 'ch01-tri-rapide.md',  read_at: new Date(Date.now() - 12 * 86400_000).toISOString() },
-  { repo_id: 9001, path: 'ch02-arbres-avl.md',  read_at: new Date(Date.now() -  6 * 86400_000).toISOString() },
-  { repo_id: 9002, path: 'ch01-layout.md',      read_at: new Date(Date.now() -  4 * 86400_000).toISOString() },
-]
-
-router.get('/lumen/my-reads', (req, res) => {
-  const s = getState(req.tenantId)
-  const seen = new Set()
-  const reads = []
-  // Visiteur d'abord (les reads recents priment sur la baseline statique)
-  for (const [k, entry] of s.lumenReads) {
-    const [repoIdStr, path] = k.split('|')
-    const repoId = Number(repoIdStr)
-    seen.add(k)
-    reads.push({ repo_id: repoId, path, read_at: entry.readAt })
-  }
-  for (const b of LUMEN_MY_READS_BASELINE) {
-    const k = chapterKey(b.repo_id, b.path)
-    if (seen.has(k)) continue
-    reads.push(b)
-  }
-  reads.sort((a, b) => new Date(b.read_at).getTime() - new Date(a.read_at).getTime())
-  res.json({ ok: true, data: { reads } })
-})
-
-router.post('/lumen/repos/:repoId/read', (req, res) => {
-  const repoId = Number(req.params.repoId)
-  const path = String(req.body?.path || '').trim()
-  if (!Number.isFinite(repoId) || !path) {
-    return res.status(400).json({ ok: false, error: 'repoId/path requis.' })
-  }
-  const s = getState(req.tenantId)
-  s.lumenReads.set(chapterKey(repoId, path), { readAt: new Date().toISOString() })
-  res.json({ ok: true, data: { repoId, path } })
-})
-
-router.get('/lumen/repos/:repoId/note', (req, res) => {
-  const repoId = Number(req.params.repoId)
-  const path = String(req.query?.path || '').trim()
-  if (!Number.isFinite(repoId) || !path) {
-    return res.status(400).json({ ok: false, error: 'repoId/path requis.' })
-  }
-  const s = getState(req.tenantId)
-  const entry = s.lumenNotes.get(chapterKey(repoId, path))
-  res.json({ ok: true, data: { note: entry?.content ?? null, updated_at: entry?.updatedAt ?? null } })
-})
-
-router.put('/lumen/repos/:repoId/note', (req, res) => {
-  const repoId = Number(req.params.repoId)
-  const path = String(req.body?.path || '').trim()
-  const content = String(req.body?.content || '')
-  if (!Number.isFinite(repoId) || !path) {
-    return res.status(400).json({ ok: false, error: 'repoId/path requis.' })
-  }
-  const s = getState(req.tenantId)
-  const updatedAt = new Date().toISOString()
-  if (content.trim()) {
-    s.lumenNotes.set(chapterKey(repoId, path), { content, updatedAt })
-  } else {
-    s.lumenNotes.delete(chapterKey(repoId, path))
-  }
-  res.json({ ok: true, data: { note: content || null, updated_at: updatedAt } })
-})
-
-router.delete('/lumen/repos/:repoId/note', (req, res) => {
-  const repoId = Number(req.params.repoId)
-  const path = String(req.body?.path || req.query?.path || '').trim()
-  if (!Number.isFinite(repoId) || !path) {
-    return res.status(400).json({ ok: false, error: 'repoId/path requis.' })
-  }
-  const s = getState(req.tenantId)
-  s.lumenNotes.delete(chapterKey(repoId, path))
-  res.json({ ok: true, data: null })
 })
 
 module.exports = router

@@ -121,7 +121,7 @@ function rewriteDemoPath(path: string): string {
  * mais on garde le guard par precaution) et pour /demo/start/end ou
  * la rapidite est preferable.
  */
-const LATENCY_PATHS = /\/api\/(demo\/)?(messages|bookmarks|live\/activities\/[^/]+\/respond|lumen\/repos\/[^/]+\/(read|note)|depots)/
+const LATENCY_PATHS = /\/api\/(demo\/)?(messages|bookmarks|live\/activities\/[^/]+\/respond|depots)/
 const LATENCY_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 async function maybeSimulateLatency(path: string, method: string | undefined): Promise<void> {
   if (!jwtToken?.startsWith('demo-')) return
@@ -763,50 +763,6 @@ const apiImpl = {
   },
   gameMyStats:     (gameId: string)                   => get(`/api/games/${gameId}/me`),
 
-  // Lumen (liseuse GitHub)
-  getLumenGithubStatus:       ()                      => get('/api/lumen/github/me'),
-  connectLumenGithub:         (token: string)         => post('/api/lumen/github/connect', { token }),
-  disconnectLumenGithub:      ()                      => del('/api/lumen/github/disconnect'),
-  getLumenPromoOrg:           (promoId: number)       => get(`/api/lumen/promos/${promoId}/github-org`),
-  setLumenPromoOrg:           (promoId: number, org: string | null) => put(`/api/lumen/promos/${promoId}/github-org`, { org }),
-  getLumenReposForPromo:      (promoId: number)       => get(`/api/lumen/repos/promo/${promoId}`),
-  syncLumenReposForPromo:     (promoId: number)       => post(`/api/lumen/repos/sync/promo/${promoId}`, {}),
-  getLumenRepo:               (id: number)            => get(`/api/lumen/repos/${id}`),
-  createLumenRepoFromScaffold: (promoId: number, slug: string, blocTitle: string) =>
-    post(`/api/lumen/promos/${promoId}/repos`, { slug, blocTitle }),
-  searchLumenChapters: (promoId: number, q: string, limit?: number) => {
-    const params = new URLSearchParams({ q })
-    if (limit) params.set('limit', String(limit))
-    return get(`/api/lumen/promos/${promoId}/search?${params.toString()}`)
-  },
-  getLumenReposByProjectName: (promoId: number, name: string) =>
-    get(`/api/lumen/repos/by-project-name?promoId=${promoId}&name=${encodeURIComponent(name)}`),
-  getLumenUnlinkedReposForPromo: (promoId: number) =>
-    get(`/api/lumen/repos/promo/${promoId}/unlinked`),
-  setLumenRepoProject:        (repoId: number, projectId: number | null) =>
-    put(`/api/lumen/repos/${repoId}/project`, { projectId }),
-  setLumenRepoVisibility:     (repoId: number, visible: boolean) =>
-    put(`/api/lumen/repos/${repoId}/visibility`, { visible }),
-  getLumenTravauxForChapter:  (repoId: number, path: string) =>
-    get(`/api/lumen/repos/${repoId}/chapters/travaux?path=${encodeURIComponent(path)}`),
-  getLumenChaptersForTravail: (travailId: number) =>
-    get(`/api/lumen/travaux/${travailId}/chapters`),
-  linkLumenChapterToTravail:  (travailId: number, repoId: number, chapterPath: string) =>
-    post('/api/lumen/chapters/travaux', { travailId, repoId, chapterPath }),
-  unlinkLumenChapterFromTravail: (travailId: number, repoId: number, chapterPath: string) =>
-    del('/api/lumen/chapters/travaux', { travailId, repoId, chapterPath }),
-  getLumenChapterContent:     (repoId: number, p: string) => get(`/api/lumen/repos/${repoId}/content?path=${encodeURIComponent(p)}`),
-  markLumenChapterRead:       (repoId: number, p: string) => post(`/api/lumen/repos/${repoId}/read`, { path: p }),
-  getLumenMyReads:            ()                      => get('/api/lumen/my-reads'),
-  getLumenReadCountsForRepo:  (repoId: number)        => get(`/api/lumen/repos/${repoId}/read-counts`),
-  getLumenReadCountsForPromo: (promoId: number)       => get(`/api/lumen/read-counts/promo/${promoId}`),
-  getLumenChapterNote:        (repoId: number, p: string) => get(`/api/lumen/repos/${repoId}/note?path=${encodeURIComponent(p)}`),
-  saveLumenChapterNote:       (repoId: number, p: string, content: string) => put(`/api/lumen/repos/${repoId}/note`, { path: p, content }),
-  deleteLumenChapterNote:     (repoId: number, p: string) => del(`/api/lumen/repos/${repoId}/note`, { path: p }),
-  getLumenMyNotes:            ()                      => get('/api/lumen/my-notes'),
-  getLumenMyNotedChapters:    ()                      => get('/api/lumen/my-noted-chapters'),
-  getLumenStatsForPromo:      (promoId: number)       => get(`/api/lumen/stats/promo/${promoId}`),
-
   // Kanban
   getKanbanCards:   (travailId: number, groupId: number)                   => get(`/api/kanban/travaux/${travailId}/groups/${groupId}`),
   createKanbanCard: (travailId: number, groupId: number, payload: unknown) => post(`/api/kanban/travaux/${travailId}/groups/${groupId}`, payload),
@@ -1243,28 +1199,6 @@ const apiImpl = {
     post('/api/calendar/outlook/events', payload),
   deleteOutlookEvent: (id: string) =>
     del(`/api/calendar/outlook/events/${encodeURIComponent(id)}`),
-
-  // ── Lumen (fichiers chapitre via GitHub PUT/POST) ──────────────────────
-  createLumenChapterFile: (repoId: number, body: { path: string; content: string; message?: string }) =>
-    post(`/api/lumen/repos/${repoId}/file`, body),
-  updateLumenChapterFile: (repoId: number, body: { path: string; content: string; sha: string; message?: string }) =>
-    put(`/api/lumen/repos/${repoId}/file`, body),
-
-  // Export notes : recupere via /my-notes puis serialise en JSON. Sans Electron
-  // pas de save dialog natif — on telecharge un .json (le format ZIP local
-  // necessitait jszip cote main, surdimensionne pour le web).
-  downloadLumenNotesExport: async () => {
-    const resp = await get('/api/lumen/my-notes') as { ok: boolean; data?: { notes: unknown[] }; error?: string }
-    if (!resp?.ok) return { ok: false, error: resp?.error ?? 'Impossible de recuperer les notes' }
-    const blob = new Blob([JSON.stringify(resp.data?.notes ?? [], null, 2)], { type: 'application/json' })
-    const dlUrl = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = dlUrl
-    a.download = `lumen-notes-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(dlUrl)
-    return { ok: true, data: { count: (resp.data?.notes ?? []).length } }
-  },
 
   // ════════════════════════════════════════════════════════════════════════
   // APIs Electron-only — no-op explicit en mode web (au lieu du Proxy

@@ -17,7 +17,6 @@ const kanban         = require('./models/kanban');
 const teacherNotes   = require('./models/teacherNotes');
 const engagement     = require('./models/engagement')
 const projects       = require('./models/projects');
-const lumen          = require('./models/lumen');
 const liveUnified    = require('./models/live-unified');
 const bookings       = require('./models/bookings');
 const campaigns      = require('./models/campaigns');
@@ -55,7 +54,6 @@ module.exports = {
   ...teacherNotes,
   ...engagement,
   ...projects,
-  ...lumen,
   ...liveUnified,
   ...bookings,
   ...campaigns,

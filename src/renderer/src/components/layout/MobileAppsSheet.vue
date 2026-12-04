@@ -48,7 +48,7 @@ const { items: navItems } = useNavItems()
 // Live et Cours en tete (urgence/frequence d'usage en mobilite). On exclut
 // MOBILE_BAR_IDS pour eviter les doublons avec MobileNav.
 const SHEET_ORDER: readonly NavItemId[] = [
-  'live', 'lumen', 'booking', 'documents', 'fichiers', 'signets', 'jeux', 'admin',
+  'live', 'booking', 'documents', 'fichiers', 'signets', 'jeux', 'admin',
 ]
 
 function liveBadge(): string | null {

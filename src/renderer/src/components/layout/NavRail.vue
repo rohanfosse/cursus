@@ -71,7 +71,6 @@ const msgBadgeCount = counts.messagesBadge
 const demoMission = useDemoMission()
 const NAV_TO_MISSION: Record<string, string> = {
   messages: 'messages',
-  lumen:    'lumen',
   devoirs:  'devoirs',
   live:     'live_or_booking',
   booking:  'live_or_booking',
@@ -922,14 +921,12 @@ function openAvatarContextMenu(ev: MouseEvent) {
    Variables --color-* heritées de :root et redefinies par les themes. */
 .nav-btn[data-tour="messages"].active  :deep(svg) { color: var(--color-chat); }
 .nav-btn[data-tour="devoirs"].active   :deep(svg) { color: var(--color-devoirs); }
-.nav-btn[data-tour="lumen"].active     :deep(svg) { color: var(--color-lumen); }
 .nav-btn[data-tour="documents"].active :deep(svg) { color: var(--color-docs); }
 .nav-btn[data-tour="live"].active      :deep(svg) { color: var(--color-live); }
 .nav-btn[data-tour="dashboard"].active :deep(svg) { color: var(--color-dashboard); }
 
 .nav-btn[data-tour="messages"].active  :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-chat) 45%, transparent)); }
 .nav-btn[data-tour="devoirs"].active   :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-devoirs) 45%, transparent)); }
-.nav-btn[data-tour="lumen"].active     :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-lumen) 45%, transparent)); }
 .nav-btn[data-tour="documents"].active :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-docs) 45%, transparent)); }
 .nav-btn[data-tour="live"].active      :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-live) 45%, transparent)); }
 .nav-btn[data-tour="dashboard"].active :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-dashboard) 45%, transparent)); }

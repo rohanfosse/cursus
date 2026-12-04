@@ -41,12 +41,6 @@ const TOUR_STEPS: TourStep[] = [
     placement: 'right',
   },
   {
-    target: 'lumen',
-    title: 'Cours interactifs',
-    body: 'Tes cours sont ici, lus depuis github. Marque les chapitres lus, prends des notes.',
-    placement: 'right',
-  },
-  {
     target: null,
     title: 'C\'est parti !',
     body: 'La session dure 24h, tu peux explorer librement. Bons clics.',

@@ -194,7 +194,7 @@ const VISITOR_REPLIES = [
   { match: /(comment|pourquoi|c'est quoi|quoi)\s+.*(\?|$)/i,
     replies: [
       '@{NAME} bonne question, j\'allais demander la meme chose',
-      'Je crois qu\'il y a la doc dans Lumen, regarde le chap 2',
+      'Je crois qu\'il y a la doc sur Page vive, regarde le chap 2',
       'Hmm pas sur, mais regarde dans Documents > Cours',
       '@{NAME} je crois c\'est explique dans le cours d\'hier',
     ] },

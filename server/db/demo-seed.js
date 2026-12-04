@@ -111,7 +111,7 @@ function makeMessages(channelIds, students, teacher) {
     // ────────────────────────────────────────────────────────────────────
     { channel_id: chGeneral, author: teacher, content: 'Bienvenue sur Cursus pour cette nouvelle annee ! La **premiere session** a lieu lundi 9h en B204. Pensez a installer l\'app desktop si vous etes encore sur le web.', created_at: day(5), is_pinned: 1, reactions: rx({ '👋': [emma.id, lucas.id, sara.id, jean.id], '🎉': [alice.id, mehdi.id] }) },
     { channel_id: chGeneral, author: emma,    content: 'Merci ! On a deja recu le programme du semestre ?', created_at: day(5) },
-    { channel_id: chGeneral, author: teacher, content: 'Oui, le syllabus est dans Documents > _Administratif_, et les ressources de cours dans **Lumen** (icone livre dans la barre laterale).', created_at: day(5) },
+    { channel_id: chGeneral, author: teacher, content: 'Oui, le syllabus est dans Documents > _Administratif_, et les cours sur **Page vive** (lien dans le menu).', created_at: day(5) },
     { channel_id: chGeneral, author: alice,   content: 'L\'app est dispo en mode hors-ligne ? Je prends souvent le train.', created_at: day(4) },
     { channel_id: chGeneral, author: teacher, content: 'Oui, c\'est une PWA — installable, ca synchronise au retour en ligne.', created_at: day(4), reactions: rx({ '👍': [alice.id, hugo.id, lea.id] }) },
     { channel_id: chGeneral, author: lucas,   content: 'Quelqu\'un a la liste des binomes pour le projet web ?', created_at: day(3) },
@@ -124,7 +124,7 @@ function makeMessages(channelIds, students, teacher) {
     // ────────────────────────────────────────────────────────────────────
     // #developpement-web — coeur de la demo, thread long sur le projet
     // ────────────────────────────────────────────────────────────────────
-    { channel_id: chWeb, author: teacher, content: '**Projet Web E4** : rendu vendredi 17h dans le tab _Devoirs_. CDC complet et bareme dans Lumen > Projet Web E4.', created_at: day(4), is_pinned: 1, reactions: rx({ '👀': [emma.id, lucas.id, alice.id, jean.id], '😅': [sara.id] }) },
+    { channel_id: chWeb, author: teacher, content: '**Projet Web E4** : rendu vendredi 17h dans le tab _Devoirs_. CDC complet et bareme dans Documents > Projet Web E4.', created_at: day(4), is_pinned: 1, reactions: rx({ '👀': [emma.id, lucas.id, alice.id, jean.id], '😅': [sara.id] }) },
     { channel_id: chWeb, author: emma,    content: 'On peut travailler en equipe de 2 ou 3 ?', created_at: day(4) },
     { channel_id: chWeb, author: teacher, content: 'Oui, groupes de 2-3. Utilisez ce canal pour coordonner. Pensez a `/devoir Projet Web E4` pour epingler vos questions.', created_at: day(4) },
     { channel_id: chWeb, author: lucas,   content: 'On a commence avec @sara sur la partie auth. Quelqu\'un fait le front ?', created_at: day(2) },

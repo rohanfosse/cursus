@@ -15,14 +15,14 @@
  */
 import { computed, type Component, type ComputedRef } from 'vue'
 import {
-  LayoutDashboard, MessageSquare, Bookmark, BookOpen, Lightbulb,
+  LayoutDashboard, MessageSquare, Bookmark, BookOpen,
   FileText, Paperclip, Calendar, CalendarCheck, Zap, Gamepad2, Shield,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useModules } from '@/composables/useModules'
 
 export type NavItemId =
-  | 'dashboard' | 'messages' | 'signets' | 'devoirs' | 'lumen'
+  | 'dashboard' | 'messages' | 'signets' | 'devoirs'
   | 'documents' | 'fichiers' | 'agenda'  | 'booking' | 'live' | 'jeux'
   | 'admin'
 
@@ -65,7 +65,6 @@ export function useNavItems(): {
     { id: 'messages',  label: 'Messages',      title: 'Messages',                                         icon: MessageSquare,   visible: true },
     { id: 'signets',   label: 'Signets',       title: 'Signets (messages sauvegardes)',                   icon: Bookmark,        visible: !isDemo() },
     { id: 'devoirs',   label: 'Devoirs',       title: 'Devoirs',                                          icon: BookOpen,        visible: true },
-    { id: 'lumen',     label: 'Cours',         title: 'Cours',                                            icon: Lightbulb,       visible: isEnabled('lumen') },
     { id: 'documents', label: 'Documents',     title: 'Documents',                                        icon: FileText,        visible: appStore.isStaff },
     { id: 'fichiers',  label: 'Fichiers',      title: 'Fichiers partages par les etudiants',             icon: Paperclip,       visible: appStore.isTeacher && !isDemoTeacher() },
     { id: 'agenda',    label: 'Calendrier',    title: 'Calendrier',                                       icon: Calendar,        visible: !isDemo() },

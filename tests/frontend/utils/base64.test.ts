@@ -1,7 +1,7 @@
 /**
  * Tests pour utils/base64 — helpers base64 <-> Uint8Array / Blob / URL.
  * Introduit en v2.169 pour factoriser les decodeurs dupliques dans
- * DocumentPreviewModal et LumenPdfViewer.
+ * DocumentPreviewModal et PdfViewer.
  */
 import { describe, it, expect, beforeAll } from 'vitest'
 import {

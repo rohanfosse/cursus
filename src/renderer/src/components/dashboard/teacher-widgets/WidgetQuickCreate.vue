@@ -2,6 +2,7 @@
 import { Plus, FileText, Lightbulb, FolderOpen } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { useModalsStore } from '@/stores/modals'
+import { openPagevive } from '@/utils/pagevive'
 import UiWidgetCard from '@/components/ui/UiWidgetCard.vue'
 
 const router = useRouter()
@@ -11,8 +12,8 @@ function createDevoir() {
   modals.newDevoir = true
 }
 
-function createLumenCourse() {
-  router.push('/lumen')
+function openQuizPagevive() {
+  openPagevive('/animer')
 }
 
 function openDocuments() {
@@ -27,9 +28,9 @@ function openDocuments() {
         <FileText :size="18" />
         <span>Devoir</span>
       </button>
-      <button type="button" class="wqc-btn" @click="createLumenCourse">
+      <button type="button" class="wqc-btn" @click="openQuizPagevive">
         <Lightbulb :size="18" />
-        <span>Cours Lumen</span>
+        <span>Quiz Page vive</span>
       </button>
       <button type="button" class="wqc-btn" @click="openDocuments">
         <FolderOpen :size="18" />

@@ -54,13 +54,6 @@ const ACTIONS_CATALOG: ReadonlyArray<{
     targetRoute: '/messages',
   },
   {
-    id: 'lumen',
-    label: 'Ouvrir un cours',
-    hint: 'Les cours sont rendus depuis github comme un manuel : markdown, code, KaTeX.',
-    routeMatcher: (p) => p.startsWith('/lumen'),
-    targetRoute: '/lumen',
-  },
-  {
     id: 'devoirs',
     label: 'Voir tes devoirs',
     hint: 'Echeances, depots et notation par grilles A-D.',

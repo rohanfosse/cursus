@@ -256,7 +256,6 @@ app.use('/api/teacher-notes',   require('./routes/teacher-notes'))
 app.use('/api/engagement',      require('./routes/engagement'))
 app.use('/api/signatures',      require('./routes/signatures'))
 app.use('/api/projects',        require('./routes/projects'))
-app.use('/api/lumen',           require('./routes/lumen'))
 app.use('/api/live-v2',         require('./routes/live-unified'))
 app.use('/api/bookings',        require('./routes/bookings'))
 app.use('/api/calendar',        require('./routes/calendar'))
@@ -425,16 +424,6 @@ log.info('db_initialized')
 // Avant ce point, les log.error() partent uniquement sur stderr (capture DB
 // no-op tant que enableDbCapture() n'a pas ete appele).
 log.enableDbCapture()
-
-// Migration tokens GitHub legacy : chiffre au boot tous les tokens stockes
-// en clair (vestige v2.32.x avant le chiffrement AES-GCM). Idempotent.
-try {
-  const { migrateLumenTokensAtBoot } = require('./db/models/lumen')
-  const migrated = migrateLumenTokensAtBoot()
-  if (migrated > 0) log.info('lumen_tokens_migrated', { count: migrated })
-} catch (err) {
-  log.error('lumen_token_migration_failed', { error: err.message })
-}
 
 // ── Timer : envoi des annonces planifiees (toutes les 30s) ─────────────────
 const _scheduledTimer = require('./services/scheduler')(io, queries)

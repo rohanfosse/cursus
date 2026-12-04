@@ -17,7 +17,6 @@
   import { useMobileKeyboard } from '@/composables/useMobileKeyboard'
   import { useFocusTrap }   from '@/composables/useFocusTrap'
   import { useModules }     from '@/composables/useModules'
-  import { useLumenFocus }  from '@/composables/useLumenFocus'
   import { useSocketReconnectToast } from '@/composables/useSocketReconnectToast'
   import { useNotificationBanner } from '@/composables/useNotificationBanner'
   import { useDemoPresence } from '@/composables/useDemoPresence'
@@ -76,7 +75,6 @@
   const { getPref } = usePrefs()
   const { showToast } = useToast()
   const { loadModules } = useModules()
-  const { lumenFocusMode } = useLumenFocus()
 
   // ── Listeners extraits dans useAppListeners ────────────────────────────────
   const { initListeners, cleanupListeners, liveInvite, updateState, updateVersion, dismissLiveInvite } = useAppListeners()
@@ -248,10 +246,6 @@
 
   // ── Titre dynamique de l'onglet navigateur ────────────────────────────────
   const route = useRoute()
-
-  // Mode focus Lumen : sidebar globale masquee quand on est dans /lumen ET que
-  // l'utilisateur a active le mode depuis la topbar (preference persistee).
-  const isLumenFocus = computed(() => route.name === 'lumen' && lumenFocusMode.value)
 
   const ROUTE_LABELS: Record<string, string> = {
     dashboard: 'Accueil',
@@ -511,7 +505,6 @@
 
     <aside
       ref="sidebarEl"
-      v-show="!isLumenFocus"
       class="sidebar-wrapper"
       :class="{ 'sidebar-with-banner': appStore.isSimulating || !appStore.isOnline, 'mobile-open': sidebarOpen, 'sidebar-wrapper--collapsed': sidebarCollapsed }"
       :role="sidebarOpen ? 'dialog' : undefined"

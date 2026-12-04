@@ -1,5 +1,35 @@
 # Changelog
 
+## v2.343.0 (2026-12-04)
+
+### Retrait de Lumen
+
+Les cours, exercices et supports vivent dans Page vive (pagevive.fr) ;
+Cursus n'y fait plus que des liens. Lumen, la liseuse de cours adossee a
+GitHub, est retiree.
+
+- Supprimes : vue `/lumen`, composants `lumen/*`, store et composables
+  (`useChapter*`, `useLumen*`, `usePyodide`, `useGithubConnection`),
+  utilitaires de rendu de chapitres (markdown, ipynb, TeX, Marp), widgets
+  Lumen des tableaux de bord, section "Chapitres lies" des devoirs et des
+  projets, panneau GitHub des reglages, route `/api/lumen`, services de
+  synchronisation GitHub, IPC Electron, methodes preload et shim web.
+- Le lecteur PDF est garde pour l'apercu des Documents :
+  `components/ui/PdfViewer.vue`.
+- Module `lumen` retire des modules activables et de l'entree "Cours" du
+  menu. Le bouton "Cours Lumen" de creation rapide ouvre Page vive, la
+  carte d'accueil etudiante "Explore tes cours" aussi (`utils/pagevive.ts`,
+  surcharge par `VITE_PAGEVIVE_URL`).
+- Les anciennes references `\[titre](lumen:ID)` des messages archives
+  s'affichent en texte simple.
+- Migration v96 : `DROP TABLE` des 7 tables `lumen_*`, colonne
+  `promotions.github_org` retiree. Test de montee depuis une base v95
+  peuplee (`tests/backend/db/retired-modules.test.js`).
+- Mode demo et seed de dev : endpoints, etat et donnees Lumen retires.
+- Dependances retirees : `@marp-team/marp-core`, `mermaid`, `js-yaml`,
+  `@types/js-yaml`, `@octokit/rest`, `pyodide`, `archiver` (inutilise).
+- Restent pour le nettoyage final : CSP de Pyodide, docs et page d'accueil.
+
 ## v2.342.0 (2026-12-04)
 
 ### Retrait des cahiers collaboratifs

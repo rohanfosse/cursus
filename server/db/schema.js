@@ -1,6 +1,6 @@
 const { getDb } = require('./connection');
 
-const CURRENT_VERSION = 95;
+const CURRENT_VERSION = 96;
 
 // ─── Schema initial ───────────────────────────────────────────────────────────
 // Crée toutes les tables avec leur schéma complet (colonnes UTC, toutes colonnes incluses).
@@ -2201,6 +2201,21 @@ function runMigrations(db) {
     // depuis le pilote CESI 2026. Le contenu pedagogique vit dans Page vive.
     (db) => {
       db.exec('DROP TABLE IF EXISTS cahiers');
+    },
+
+    // v96 : retrait de Lumen (liseuse de cours adossee a GitHub). Les cours
+    // vivent dans Page vive ; Cursus n'y fait plus que des liens.
+    (db) => {
+      db.exec(`
+        DROP TABLE IF EXISTS lumen_chapter_fts;
+        DROP TABLE IF EXISTS lumen_chapter_travaux;
+        DROP TABLE IF EXISTS lumen_chapter_reads;
+        DROP TABLE IF EXISTS lumen_chapter_notes;
+        DROP TABLE IF EXISTS lumen_file_cache;
+        DROP TABLE IF EXISTS lumen_repos;
+        DROP TABLE IF EXISTS lumen_github_auth;
+      `);
+      tryAlter(db, 'ALTER TABLE promotions DROP COLUMN github_org');
     },
   ];
 

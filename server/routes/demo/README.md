@@ -6,8 +6,8 @@ Quatre fichiers, une responsabilite par fichier :
 |---------|------|--------------------|
 | `index.js` | Router racine, POST /start, POST /end, mount middleware + sous-routers | CRUD session |
 | `real.js` | Endpoints qui lisent les tables `demo_*` et le feed temps-reel (messages, presence, notif feed, typing, recent DMs) | Lecture + ecritures POST/messages |
-| `interactive.js` | Endpoints d'actions etudiantes qui DOIVENT persister pendant la session (bookmarks, pin, reactions, edit/delete message, lumen reads/notes) | Oui (DB + Map en memoire) |
-| `mocks.js` | Fallbacks hardcoded pour les features prod non couvertes par le seed (booking, documents, lumen catalogue, kanban, signatures...) | Non (sauf lookups statiques) |
+| `interactive.js` | Endpoints d'actions etudiantes qui DOIVENT persister pendant la session (bookmarks, pin, reactions, edit/delete message) | Oui (DB + Map en memoire) |
+| `mocks.js` | Fallbacks hardcoded pour les features prod non couvertes par le seed (booking, documents, kanban, signatures...) | Non (sauf lookups statiques) |
 
 ## Ordre de dispatch
 
@@ -34,8 +34,6 @@ Pour les actions qui n'ont pas de table demo_* dediee, on maintient un Map per-t
 const _state = new Map()  // tenantId -> {
 //   bookmarks: Map<msgId, { note, addedAt }>,
 //   bookmarkRemovals: Set<msgId>,           // baseline mask
-//   lumenReads: Map<`${repoId}|${path}`, { readAt }>,
-//   lumenNotes: Map<`${repoId}|${path}`, { content, updatedAt }>,
 // }
 ```
 
@@ -89,7 +87,7 @@ Voir `tests/backend/demo/` :
 - `routes.test.js` — cycle session (start/end), routes core (promotions/channels/messages), wildcard fallback
 - `seed.test.js` — seedTenant : volumes, isolation par tenant, reactions au format enrichi
 - `bots.test.js` — actions individuelles des bots (post/reply/react/edit) avec mockRandom
-- `interactive.test.js` — bookmarks, pin/reactions/edit/delete (ownership), Lumen reads/notes, welcome DM, recent-dm-contacts
+- `interactive.test.js` — bookmarks, pin/reactions/edit/delete (ownership), welcome DM, recent-dm-contacts
 - `live-student.test.js` — active session shape (qcm+JSON options), join code, respond (live + replay), past sessions, notif/typing feed
 - `student-journey.test.js` — smoke test end-to-end happy path : 1 test qui parcourt tout le journey sans 4xx/5xx
 

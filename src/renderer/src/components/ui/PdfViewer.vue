@@ -94,7 +94,7 @@ function toggleSearch() {
 function clearHighlights() {
   const container = containerRef.value
   if (!container) return
-  container.querySelectorAll('.lumen-pdf-highlight').forEach((el) => el.remove())
+  container.querySelectorAll('.pdf-viewer-highlight').forEach((el) => el.remove())
 }
 
 async function doSearch() {
@@ -107,7 +107,7 @@ async function doSearch() {
 
   const container = containerRef.value
   if (!container) return
-  const pageDivs = container.querySelectorAll('.lumen-pdf-page')
+  const pageDivs = container.querySelectorAll('.pdf-viewer-page')
   let total = 0
 
   for (let i = 1; i <= currentPdf.numPages; i++) {
@@ -134,8 +134,8 @@ async function doSearch() {
         const hlH = item.height ?? 12
 
         const hl = document.createElement('div')
-        hl.className = 'lumen-pdf-highlight'
-        if (total === 1) hl.classList.add('lumen-pdf-highlight--active')
+        hl.className = 'pdf-viewer-highlight'
+        if (total === 1) hl.classList.add('pdf-viewer-highlight--active')
         hl.style.left = `${hlX}px`
         hl.style.top = `${y - hlH}px`
         hl.style.width = `${hlW}px`
@@ -157,9 +157,9 @@ async function doSearch() {
 function scrollToHighlight(n: number) {
   const container = containerRef.value
   if (!container) return
-  const highlights = container.querySelectorAll('.lumen-pdf-highlight')
+  const highlights = container.querySelectorAll('.pdf-viewer-highlight')
   highlights.forEach((el, i) => {
-    el.classList.toggle('lumen-pdf-highlight--active', i === n - 1)
+    el.classList.toggle('pdf-viewer-highlight--active', i === n - 1)
   })
   const target = highlights[n - 1]
   if (target) target.scrollIntoView({ block: 'center', behavior: 'smooth' })
@@ -224,7 +224,7 @@ async function renderPages(pdf: pdfjsLib.PDFDocumentProxy, gen: number) {
   const slots: { pageDiv: HTMLElement; pageNum: number }[] = []
   for (let i = 1; i <= pdf.numPages; i++) {
     const pageDiv = document.createElement('div')
-    pageDiv.className = 'lumen-pdf-page'
+    pageDiv.className = 'pdf-viewer-page'
     container.appendChild(pageDiv)
     slots.push({ pageDiv, pageNum: i })
   }
@@ -294,22 +294,22 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="lumen-pdf-viewer">
+  <div class="pdf-viewer">
     <!-- Toolbar -->
-    <div class="lumen-pdf-toolbar">
+    <div class="pdf-viewer-toolbar">
       <button
         type="button"
-        class="lumen-pdf-tool-btn"
+        class="pdf-viewer-tool-btn"
         title="Zoom arriere"
         :disabled="scale <= SCALE_MIN"
         @click="zoomOut"
       >
         <ZoomOut :size="14" />
       </button>
-      <span class="lumen-pdf-zoom-label">{{ zoomPercent }}%</span>
+      <span class="pdf-viewer-zoom-label">{{ zoomPercent }}%</span>
       <button
         type="button"
-        class="lumen-pdf-tool-btn"
+        class="pdf-viewer-tool-btn"
         title="Zoom avant"
         :disabled="scale >= SCALE_MAX"
         @click="zoomIn"
@@ -318,7 +318,7 @@ onBeforeUnmount(() => {
       </button>
       <button
         type="button"
-        class="lumen-pdf-tool-btn"
+        class="pdf-viewer-tool-btn"
         title="Ajuster a la largeur"
         @click="fitWidth"
       >
@@ -326,7 +326,7 @@ onBeforeUnmount(() => {
       </button>
       <button
         type="button"
-        class="lumen-pdf-tool-btn"
+        class="pdf-viewer-tool-btn"
         title="Telecharger le PDF"
         :disabled="!content"
         @click="downloadPdf"
@@ -335,57 +335,57 @@ onBeforeUnmount(() => {
       </button>
       <button
         type="button"
-        class="lumen-pdf-tool-btn"
+        class="pdf-viewer-tool-btn"
         :class="{ active: searchOpen }"
         title="Rechercher (Ctrl+F)"
         @click="toggleSearch"
       >
         <Search :size="14" />
       </button>
-      <span v-if="pageCount" class="lumen-pdf-page-count">{{ pageCount }} page{{ pageCount > 1 ? 's' : '' }}</span>
+      <span v-if="pageCount" class="pdf-viewer-page-count">{{ pageCount }} page{{ pageCount > 1 ? 's' : '' }}</span>
     </div>
 
     <!-- Barre de recherche -->
-    <div v-if="searchOpen" class="lumen-pdf-search-bar">
-      <Search :size="13" class="lumen-pdf-search-icon" />
+    <div v-if="searchOpen" class="pdf-viewer-search-bar">
+      <Search :size="13" class="pdf-viewer-search-icon" />
       <input
         ref="searchInputRef"
         v-model="searchQuery"
         type="text"
-        class="lumen-pdf-search-input"
+        class="pdf-viewer-search-input"
         placeholder="Rechercher dans le PDF..."
         @keydown.enter.prevent="searchNext"
         @keydown.escape.prevent="toggleSearch"
       />
-      <span v-if="searchQuery" class="lumen-pdf-search-count">
+      <span v-if="searchQuery" class="pdf-viewer-search-count">
         {{ searchResults > 0 ? `${searchCurrent}/${searchResults}` : 'Aucun resultat' }}
       </span>
-      <button v-if="searchResults > 1" type="button" class="lumen-pdf-tool-btn lumen-pdf-tool-btn--sm" title="Precedent" @click="searchPrev">&#9650;</button>
-      <button v-if="searchResults > 1" type="button" class="lumen-pdf-tool-btn lumen-pdf-tool-btn--sm" title="Suivant" @click="searchNext">&#9660;</button>
-      <button type="button" class="lumen-pdf-tool-btn lumen-pdf-tool-btn--sm" title="Fermer" @click="toggleSearch">
+      <button v-if="searchResults > 1" type="button" class="pdf-viewer-tool-btn pdf-viewer-tool-btn--sm" title="Precedent" @click="searchPrev">&#9650;</button>
+      <button v-if="searchResults > 1" type="button" class="pdf-viewer-tool-btn pdf-viewer-tool-btn--sm" title="Suivant" @click="searchNext">&#9660;</button>
+      <button type="button" class="pdf-viewer-tool-btn pdf-viewer-tool-btn--sm" title="Fermer" @click="toggleSearch">
         <X :size="12" />
       </button>
     </div>
 
     <!-- Loading -->
-    <div v-if="loading && !error" class="lumen-pdf-loading">
-      <div class="lumen-pdf-spinner" />
+    <div v-if="loading && !error" class="pdf-viewer-loading">
+      <div class="pdf-viewer-spinner" />
     </div>
 
     <!-- Error -->
-    <div v-if="error" class="lumen-pdf-error">
+    <div v-if="error" class="pdf-viewer-error">
       <FileText :size="32" />
       <h3>Impossible d'afficher le PDF</h3>
       <p>{{ error }}</p>
     </div>
 
     <!-- Pages container -->
-    <div ref="containerRef" class="lumen-pdf-pages" />
+    <div ref="containerRef" class="pdf-viewer-pages" />
   </div>
 </template>
 
 <style scoped>
-.lumen-pdf-viewer {
+.pdf-viewer {
   display: flex;
   flex-direction: column;
   height: 0;
@@ -394,7 +394,7 @@ onBeforeUnmount(() => {
   background: var(--bg-rail, #1e1e1e);
 }
 
-.lumen-pdf-toolbar {
+.pdf-viewer-toolbar {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -404,7 +404,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-.lumen-pdf-tool-btn {
+.pdf-viewer-tool-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -417,20 +417,20 @@ onBeforeUnmount(() => {
   cursor: pointer;
   transition: background var(--t-fast) ease;
 }
-.lumen-pdf-tool-btn:hover:not(:disabled) { background: var(--bg-hover); }
-.lumen-pdf-tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.lumen-pdf-tool-btn.active {
+.pdf-viewer-tool-btn:hover:not(:disabled) { background: var(--bg-hover); }
+.pdf-viewer-tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.pdf-viewer-tool-btn.active {
   background: rgba(var(--accent-rgb, 59, 130, 246), 0.15);
   color: var(--accent);
   border-color: var(--accent);
 }
-.lumen-pdf-tool-btn--sm {
+.pdf-viewer-tool-btn--sm {
   width: 24px;
   height: 24px;
   font-size: 10px;
 }
 
-.lumen-pdf-search-bar {
+.pdf-viewer-search-bar {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -439,8 +439,8 @@ onBeforeUnmount(() => {
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
-.lumen-pdf-search-icon { color: var(--text-muted); flex-shrink: 0; }
-.lumen-pdf-search-input {
+.pdf-viewer-search-icon { color: var(--text-muted); flex-shrink: 0; }
+.pdf-viewer-search-input {
   flex: 1;
   background: var(--bg-primary);
   border: 1px solid var(--border);
@@ -451,15 +451,15 @@ onBeforeUnmount(() => {
   font-family: inherit;
   outline: none;
 }
-.lumen-pdf-search-input:focus { border-color: var(--accent); }
-.lumen-pdf-search-count {
+.pdf-viewer-search-input:focus { border-color: var(--accent); }
+.pdf-viewer-search-count {
   font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.lumen-pdf-zoom-label {
+.pdf-viewer-zoom-label {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
@@ -467,13 +467,13 @@ onBeforeUnmount(() => {
   text-align: center;
 }
 
-.lumen-pdf-page-count {
+.pdf-viewer-page-count {
   margin-left: auto;
   font-size: 11px;
   color: var(--text-muted);
 }
 
-.lumen-pdf-pages {
+.pdf-viewer-pages {
   flex: 1;
   overflow-y: auto;
   display: flex;
@@ -483,14 +483,14 @@ onBeforeUnmount(() => {
   padding: 16px;
 }
 
-.lumen-pdf-loading {
+.pdf-viewer-loading {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 48px;
 }
 
-.lumen-pdf-spinner {
+.pdf-viewer-spinner {
   width: 28px;
   height: 28px;
   border: 3px solid var(--border);
@@ -500,7 +500,7 @@ onBeforeUnmount(() => {
 }
 @keyframes pdf-spin { to { transform: rotate(360deg); } }
 
-.lumen-pdf-error {
+.pdf-viewer-error {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -509,12 +509,12 @@ onBeforeUnmount(() => {
   color: var(--text-muted);
   text-align: center;
 }
-.lumen-pdf-error h3 {
+.pdf-viewer-error h3 {
   margin: 0;
   font-size: 15px;
   color: var(--text-primary);
 }
-.lumen-pdf-error p {
+.pdf-viewer-error p {
   margin: 0;
   font-size: 12px;
 }
@@ -522,26 +522,26 @@ onBeforeUnmount(() => {
 
 <style>
 /* Global (non-scoped) pour cibler les pages canvas injectees dynamiquement */
-.lumen-pdf-page {
+.pdf-viewer-page {
   background: white;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
   border-radius: 2px;
   line-height: 0;
   position: relative;
 }
-.lumen-pdf-page canvas {
+.pdf-viewer-page canvas {
   display: block;
   max-width: 100%;
   height: auto;
 }
-.lumen-pdf-highlight {
+.pdf-viewer-highlight {
   position: absolute;
   background: rgba(255, 213, 0, 0.35);
   border-radius: 1px;
   pointer-events: none;
   mix-blend-mode: multiply;
 }
-.lumen-pdf-highlight--active {
+.pdf-viewer-highlight--active {
   background: rgba(255, 140, 0, 0.55);
   outline: 2px solid rgba(255, 140, 0, 0.8);
 }
