@@ -6,7 +6,8 @@ const queries   = require('../db/index')
 const { validate } = require('../middleware/validate')
 const wrap         = require('../utils/wrap')
 const { ForbiddenError, NotFoundError } = require('../utils/errors')
-const { requireRole, requirePromo, promoFromChannel, requireMessageOwner, requireDmParticipant } = require('../middleware/authorize')
+const { requireRole, requireChannelAccess, requireMessageOwner, requireDmParticipant } = require('../middleware/authorize')
+const { getChannel, channelRooms, getMessageForAccess, canAccessMessage } = require('../utils/access')
 
 // ── Rate limiter spécifique messages : 30 msg/min par utilisateur ───────────
 const messageLimiter = rateLimit({
@@ -86,18 +87,33 @@ function audit(req, action, target, details) {
 }
 
 // ── Lecture ───────────────────────────────────────────────────────────────────
-router.get('/channel/:channelId',       requirePromo(promoFromChannel), wrap((req) => queries.getChannelMessages(Number(req.params.channelId))))
-router.get('/dm/:studentId',            requireDmParticipant, wrap((req) => queries.getDmMessages(Number(req.params.studentId))))
-router.get('/channel/:channelId/page',  requirePromo(promoFromChannel), wrap((req) => {
+/**
+ * Interlocuteur des lectures DM. Un etudiant qui lit la boite d'un camarade
+ * (DM entre etudiants, boite du plus petit id) n'y voit que les messages
+ * dont il est l'interlocuteur, quel que soit le `peer` demande.
+ */
+function dmScope(req) {
+  if (req.user.type === 'student' && Number(req.params.studentId) !== req.user.id) {
+    return { peer: req.user.id, strict: true }
+  }
+  return { peer: req.query.peer ? Number(req.query.peer) : null, strict: false }
+}
+
+router.get('/channel/:channelId',       requireChannelAccess, wrap((req) => queries.getChannelMessages(Number(req.params.channelId))))
+router.get('/dm/:studentId',            requireDmParticipant, wrap((req) => {
+  const { peer, strict } = dmScope(req)
+  return queries.getDmMessages(Number(req.params.studentId), peer, strict)
+}))
+router.get('/channel/:channelId/page',  requireChannelAccess, wrap((req) => {
   const before = req.query.before ? Number(req.query.before) : null
   return queries.getChannelMessagesPage(Number(req.params.channelId), before)
 }))
 router.get('/dm/:studentId/page', requireDmParticipant, wrap((req) => {
   const before = req.query.before ? Number(req.query.before) : null
-  const peer   = req.query.peer ? Number(req.query.peer) : null
-  return queries.getDmMessagesPage(Number(req.params.studentId), before, peer)
+  const { peer, strict } = dmScope(req)
+  return queries.getDmMessagesPage(Number(req.params.studentId), before, peer, strict)
 }))
-router.get('/search', requirePromo(promoFromChannel), wrap((req) => queries.searchMessages(Number(req.query.channelId), req.query.q)))
+router.get('/search', requireChannelAccess, wrap((req) => queries.searchMessages(Number(req.query.channelId), req.query.q)))
 router.post('/search-all', validate(searchAllSchema), wrap((req) => {
   const { query, limit } = req.body
   // Etudiants : force a leur propre promo + propre userId (pas de cross-user/promo).
@@ -106,13 +122,20 @@ router.post('/search-all', validate(searchAllSchema), wrap((req) => {
   // mais les DMs d autres users restent filtres par searchAllMessages.
   const promoId = req.user.type === 'student' ? req.user.promo_id : (req.body.promoId ?? null)
   const userId  = req.user.type === 'student' ? req.user.id : (req.body.userId ?? null)
-  return queries.searchAllMessages(promoId, query, limit ?? 8, userId)
+  const privateViewerId = req.user.type === 'student' ? req.user.id : null
+  return queries.searchAllMessages(promoId, query, limit ?? 8, userId, privateViewerId)
 }))
-router.get('/pinned/:channelId', requirePromo(promoFromChannel), wrap((req) => queries.getPinnedMessages(Number(req.params.channelId))))
-router.get('/dm-contacts/:studentId', requireDmParticipant, wrap((req) => queries.getRecentDmContacts(Number(req.params.studentId), Number(req.query.limit) || 15)))
+router.get('/pinned/:channelId', requireChannelAccess, wrap((req) => queries.getPinnedMessages(Number(req.params.channelId))))
+// Un etudiant ne liste que ses propres contacts.
+router.get('/dm-contacts/:studentId', (req, res, next) => {
+  if (req.user?.type === 'student' && Number(req.params.studentId) !== req.user.id) {
+    return res.status(403).json({ ok: false, error: 'Vous ne pouvez consulter que vos propres conversations.' })
+  }
+  next()
+}, requireDmParticipant, wrap((req) => queries.getRecentDmContacts(Number(req.params.studentId), Number(req.query.limit) || 15)))
 router.get('/dm/:studentId/search', requireDmParticipant, wrap((req) => {
-  const peer = req.query.peer ? Number(req.query.peer) : null
-  return queries.searchDmMessages(Number(req.params.studentId), req.query.q, peer)
+  const { peer, strict } = dmScope(req)
+  return queries.searchDmMessages(Number(req.params.studentId), req.query.q, peer, strict)
 }))
 
 router.get('/dm-files', requireRole('teacher'), wrap(() => queries.getDmFiles()))
@@ -139,17 +162,10 @@ router.post('/', messageLimiter, validate(sendMessageSchema), (req, res) => {
           io.to(`user:${peerId}`).emit('msg:new', pushPayload)
         }
       } else if (req.body.channelId) {
-        let targetPromo = req.body.promoId
-        if (!targetPromo) {
-          try {
-            const { getDb } = require('../db/connection')
-            const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(req.body.channelId)
-            targetPromo = ch?.promo_id
-          } catch { /* pas de promo → pas de broadcast */ }
-        }
-        if (targetPromo) {
-          io.to(`promo:${targetPromo}`).emit('msg:new', pushPayload)
-        }
+        // Salles deduites du canal en base, jamais du promoId envoye par le
+        // client ; un canal prive ne va qu'a ses membres et a l'equipe.
+        const ch = getChannel(req.body.channelId)
+        if (ch) io.to(channelRooms(ch)).emit('msg:new', pushPayload)
       }
     }
 
@@ -189,27 +205,10 @@ router.post('/:id/vote', validate(voteSchema), (req, res) => {
       return res.status(400).json({ ok: false, error: 'ID de message invalide.' })
     }
 
-    const { getDb } = require('../db/connection')
-    const msg = getDb().prepare('SELECT channel_id, dm_student_id FROM messages WHERE id = ? AND deleted_at IS NULL').get(messageId)
+    const msg = getMessageForAccess(messageId)
     if (!msg) return res.status(404).json({ ok: false, error: 'Message introuvable.' })
-
-    // Access control : etudiants restreints a leur promo / leur DM
-    let targetPromo = null
-    if (req.user?.type === 'student') {
-      if (msg.dm_student_id) {
-        if (msg.dm_student_id !== req.user.id) {
-          return res.status(403).json({ ok: false, error: 'Acces non autorise.' })
-        }
-      } else if (msg.channel_id) {
-        const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(msg.channel_id)
-        if (ch && ch.promo_id !== req.user.promo_id) {
-          return res.status(403).json({ ok: false, error: 'Acces non autorise.' })
-        }
-        targetPromo = ch?.promo_id ?? null
-      }
-    } else if (msg.channel_id) {
-      const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(msg.channel_id)
-      targetPromo = ch?.promo_id ?? null
+    if (!canAccessMessage(req.user, msg)) {
+      return res.status(403).json({ ok: false, error: 'Acces non autorise.' })
     }
 
     const userKey = req.user?.id
@@ -224,11 +223,12 @@ router.post('/:id/vote', validate(voteSchema), (req, res) => {
     if (io) {
       const payload = { messageId, poll_votes: state }
       if (msg.dm_student_id) {
-        io.to(`user:${msg.dm_student_id}`).emit('msg:poll-update', payload)
-        // Le pair (ex: le prof dans un DM etudiant-prof) n'est pas dans cette room,
-        // on ne connait pas son id ici. Le frontend se rafraichit au prochain mount.
-      } else if (targetPromo) {
-        io.to(`promo:${targetPromo}`).emit('msg:poll-update', payload)
+        const rooms = [`user:${msg.dm_student_id}`]
+        if (msg.dm_peer_id != null) rooms.push(`user:${msg.dm_peer_id}`)
+        io.to(rooms).emit('msg:poll-update', payload)
+      } else {
+        const ch = getChannel(msg.channel_id)
+        if (ch) io.to(channelRooms(ch)).emit('msg:poll-update', payload)
       }
     }
 
@@ -239,21 +239,14 @@ router.post('/:id/vote', validate(voteSchema), (req, res) => {
   }
 })
 
+// Le client envoie l'etat complet qu'il affiche ; le modele n'en retient que
+// la reaction de l'utilisateur courant (les autres restent celles de la base).
 router.post('/reactions', validate(reactionsSchema), (req, res, next) => {
-  // Verifie l appartenance a la promo/DM avant d ecrire en DB.
-  const { getDb } = require('../db/connection')
-  const msg = getDb().prepare('SELECT channel_id, dm_student_id FROM messages WHERE id = ? AND deleted_at IS NULL').get(req.body.msgId)
+  const msg = getMessageForAccess(req.body.msgId)
   if (!msg) return res.status(404).json({ ok: false, error: 'Message introuvable.' })
-  if (req.user?.type === 'student') {
-    if (msg.dm_student_id) {
-      if (msg.dm_student_id !== req.user.id) return res.status(403).json({ ok: false, error: 'Accès non autorisé.' })
-    } else if (msg.channel_id) {
-      const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(msg.channel_id)
-      if (ch && ch.promo_id !== req.user.promo_id) return res.status(403).json({ ok: false, error: 'Accès non autorisé.' })
-    }
-  }
+  if (!canAccessMessage(req.user, msg)) return res.status(403).json({ ok: false, error: 'Accès non autorisé.' })
   next()
-}, wrap((req) => queries.updateReactions(req.body.msgId, req.body.reactionsJson)))
+}, wrap((req) => queries.updateReactions(req.body.msgId, req.body.reactionsJson, req.user.name ?? '')))
 
 router.delete('/:id', requireMessageOwner, (req, res) => {
   try {
@@ -277,15 +270,10 @@ router.patch('/:id', requireMessageOwner, validate(editMessageSchema), (req, res
 
 // ── Signalement de message ──────────────────────────────────────────────────
 router.post('/:id/report', validate(reportSchema), (req, res, next) => {
-  // Étudiants : vérifier que le message est dans leur promo
-  if (req.user?.type !== 'student') return next()
-  const { getDb } = require('../db/connection')
-  const msg = getDb().prepare('SELECT channel_id, dm_student_id FROM messages WHERE id = ?').get(Number(req.params.id))
+  // On ne signale que ce qu'on peut lire.
+  const msg = getMessageForAccess(Number(req.params.id))
   if (!msg) return res.status(404).json({ ok: false, error: 'Message introuvable.' })
-  if (msg.channel_id) {
-    const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(msg.channel_id)
-    if (ch && ch.promo_id !== req.user.promo_id) return res.status(403).json({ ok: false, error: 'Accès non autorisé.' })
-  }
+  if (!canAccessMessage(req.user, msg)) return res.status(403).json({ ok: false, error: 'Accès non autorisé.' })
   next()
 }, wrap((req) => {
   const messageId = Number(req.params.id)

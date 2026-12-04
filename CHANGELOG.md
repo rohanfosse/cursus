@@ -1,5 +1,61 @@
 # Changelog
 
+## v2.345.0 (2026-12-04)
+
+### Securite : fuites de donnees entre utilisateurs
+
+Audit du 04/12/2026 (severite haute), prealable a l'etape C4 du pont Page vive.
+Les regles d'acces aux canaux et aux messages directs sont reunies dans
+`server/utils/access.js`, utilise par les routes, l'envoi, les signets et le
+socket.
+
+- **Messages directs** : un etudiant lisait la boite DM d'un camarade d'id
+  plus petit de sa promo (historique, pages, recherche, contacts), donc ses
+  echanges avec les enseignants et les autres eleves. La table `messages`
+  ne savait pas a qui un message etait adresse. Migration v98 :
+  `messages.dm_peer_id` (l'autre participant), repris de l'auteur pour les
+  messages existants. Un etudiant qui lit la boite d'un autre n'y voit que
+  sa conversation, quel que soit le `peer` demande ; il ne liste que ses
+  propres contacts. Pour le proprietaire, les conversations d'une meme boite
+  ne se melangent plus. L'interlocuteur est fixe par le serveur (un
+  enseignant ne peut plus en designer un autre ; un DM vers un enseignant
+  inexistant est refuse). Limite : un message ecrit avant la v98 par le
+  proprietaire de la boite n'a pas d'interlocuteur connu ; seuls lui et
+  l'equipe pedagogique le voient.
+- **Notes** : `GET /api/assignments/rendus` (sans `promoId` : tous les
+  rendus de toutes les promos) et `GET /api/assignments/:id/suivi` sont
+  reserves a l'equipe pedagogique. Le profil d'un camarade
+  (`/api/students/:id/profile`) ne contient plus ses devoirs, notes et
+  feedbacks. Le Gantt etudiant se limite aux devoirs publies de sa promo.
+  Un fichier de depot n'est plus lisible par toute la promo : son auteur, les
+  membres du groupe pour un travail de groupe, l'equipe pedagogique.
+- **Canaux** : l'envoi (direct et programme) verifiait seulement le type du
+  canal ; un etudiant postait dans le canal d'une autre promo ou dans un
+  canal prive dont il n'etait pas membre. Les canaux prives etaient aussi
+  lisibles par toute la promo (messages, pages, epingles, recherche,
+  documents, liste des canaux, recherche globale). Les nouveaux messages et
+  l'indicateur de frappe d'un canal prive ne sont diffuses qu'a ses membres
+  et a l'equipe (salle socket `staff`) ; la salle cible ne vient plus du
+  `promoId` envoye par le client.
+- **Reactions** : le client renvoie tout le JSON des reactions et le serveur
+  l'ecrivait tel quel ; n'importe qui effacait ou gonflait celles des
+  autres. Le serveur ne retient plus que la reaction de l'utilisateur
+  courant. Cote client, les reactions deja posees sont reconnues au
+  chargement (recliquer les retire au lieu d'en ajouter une).
+- **Votes, signalements, signets** : meme regle que la lecture (un camarade
+  ne signale ni ne met en signet un message qu'il ne peut pas lire ;
+  l'interlocuteur d'un DM entre etudiants peut reagir et voter).
+- **Kanban** : un etudiant de la promo hors du groupe lisait, creait,
+  modifiait ou supprimait les cartes du groupe. Reserve aux membres.
+- Pieces jointes DM : l'etudiant 3 passait pour l'enseignant -3 (ids
+  compares en valeur absolue).
+
+Tests : `security-leaks.test.js` (27 des 29 echouent sans le correctif, les 2
+autres sont des controles positifs), `kanban.test.js`,
+`assignments-routes.test.js`, `messages.test.js` (isolement des
+conversations, fusion des reactions), `dm-peer-migration.test.js` (montee
+depuis une base v97 peuplee).
+
 ## v2.344.0 (2026-12-04)
 
 ### Retrait de Live

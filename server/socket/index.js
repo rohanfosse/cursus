@@ -56,7 +56,7 @@ module.exports = function setupSocket(io, queries, SECRET) {
   io.on('connection', (socket) => {
     const name = socket.user?.name ?? socket.id
     const userId = socket.user?.id
-    const role = socket.user?.role ?? 'student'
+    const role = socket.user?.type ?? 'student'
     log.info('ws_connect', { name, userId })
 
     // Rejoindre les salles promo
@@ -69,6 +69,8 @@ module.exports = function setupSocket(io, queries, SECRET) {
       } catch (err) { log.warn('ws_promo_join_error', { error: err.message }) }
     }
     socket.join('all')
+    // Equipe pedagogique : recoit l'activite des canaux prives (voir utils/access).
+    if (socket.user?.type && socket.user.type !== 'student') socket.join('staff')
 
     // Salle personnelle pour envoi cible (DMs, typing DM)
     if (userId != null) {
@@ -107,10 +109,10 @@ module.exports = function setupSocket(io, queries, SECRET) {
       const userName = (socket.user?.name ?? '').toString().slice(0, MAX_TYPING_NAME_LEN)
       if (Number.isInteger(channelId)) {
         try {
-          const { getDb } = require('../db/connection')
-          const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(channelId)
-          if (ch?.promo_id) {
-            socket.to(`promo:${ch.promo_id}`).emit('typing', { channelId, userName })
+          const { getChannel, canAccessChannel, channelRooms } = require('../utils/access')
+          const ch = getChannel(channelId)
+          if (ch && canAccessChannel(socket.user, ch)) {
+            socket.to(channelRooms(ch)).emit('typing', { channelId, userName })
           }
         } catch { /* resolution failure : on ne diffuse pas plutot que de leaker */ }
       } else if (Number.isInteger(dmStudentId)) {

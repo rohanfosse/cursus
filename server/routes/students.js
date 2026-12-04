@@ -10,7 +10,8 @@ router.get('/', wrap((req) => {
   return queries.getAllStudents()
 }))
 router.get('/stats',               requireRole('teacher'), wrap((req) => queries.getClasseStats(Number(req.query.promoId))))
-// Profil : un étudiant ne peut voir que les profils de sa promo
+// Profil : un étudiant ne peut voir que les profils de sa promo, et ses
+// propres devoirs seulement (notes, feedbacks et rendus d'un camarade restent privés).
 router.get('/:id/profile', (req, res, next) => {
   if (req.user?.type === 'student') {
     const { getDb } = require('../db/connection')
@@ -20,7 +21,13 @@ router.get('/:id/profile', (req, res, next) => {
     }
   }
   next()
-}, wrap((req) => queries.getStudentProfile(Number(req.params.id))))
+}, wrap((req) => {
+  const profile = queries.getStudentProfile(Number(req.params.id))
+  if (req.user?.type === 'student' && req.user.id !== Number(req.params.id)) {
+    return { ...profile, travaux: [] }
+  }
+  return profile
+}))
 // Devoirs d'un étudiant : seul l'étudiant lui-même ou un prof
 router.get('/:id/assignments', (req, res, next) => {
   if (req.user?.type === 'student' && req.user.id !== Number(req.params.id)) {

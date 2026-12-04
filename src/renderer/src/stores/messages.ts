@@ -430,7 +430,11 @@ export const useMessagesStore = defineStore('messages', () => {
     }
     reactions[msgId] = base
     reactionsData[msgId] = enriched
-    if (!userVotes[msgId]) userVotes[msgId] = new Set()
+    if (!userVotes[msgId]) {
+      // Reactions deja posees par l'utilisateur : recliquer doit les retirer.
+      const me = appStore.currentUser?.name ?? ''
+      userVotes[msgId] = new Set(Object.keys(enriched).filter((k) => !!me && enriched[k].users.includes(me)))
+    }
   }
 
   function getReactionUsers(msgId: number, type: string): string[] {

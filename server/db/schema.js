@@ -1,6 +1,6 @@
 const { getDb } = require('./connection');
 
-const CURRENT_VERSION = 97;
+const CURRENT_VERSION = 98;
 
 // ─── Schema initial ───────────────────────────────────────────────────────────
 // Crée toutes les tables avec leur schéma complet (colonnes UTC, toutes colonnes incluses).
@@ -2238,6 +2238,22 @@ function runMigrations(db) {
         DROP TABLE IF EXISTS rex_activities_new;
         DROP TABLE IF EXISTS rex_activities;
         DROP TABLE IF EXISTS rex_sessions;
+      `);
+    },
+
+    // v98 : messages.dm_peer_id, l'autre participant d'un message direct.
+    // Sans lui une boite DM melangeait toutes les conversations de son
+    // proprietaire, et un camarade y lisait celles qui ne le concernaient pas.
+    // Reprise : un message ecrit par quelqu'un d'autre que le proprietaire a
+    // cet auteur pour interlocuteur. Ceux du proprietaire restent sans
+    // interlocuteur connu (NULL) : lui et l'equipe pedagogique seuls les voient.
+    (db) => {
+      tryAlter(db, 'ALTER TABLE messages ADD COLUMN dm_peer_id INTEGER');
+      db.exec(`
+        UPDATE messages SET dm_peer_id = author_id
+         WHERE dm_student_id IS NOT NULL AND dm_peer_id IS NULL
+           AND author_id IS NOT NULL AND author_id != dm_student_id;
+        CREATE INDEX IF NOT EXISTS idx_messages_dm_peer ON messages(dm_student_id, dm_peer_id, id);
       `);
     },
   ];

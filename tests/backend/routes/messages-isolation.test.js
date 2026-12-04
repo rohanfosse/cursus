@@ -77,16 +77,8 @@ describe('POST /api/messages — promo isolation', () => {
       .post('/api/messages')
       .set('Authorization', `Bearer ${studentToken}`)
       .send({ channelId: 10, content: 'Intrusion promo 2', promoId: 2 })
-    // The message service validates channel type but not promo for POST;
-    // however the channel belongs to promo 2. The sendMessage query inserts anyway.
-    // Promo isolation on POST is enforced at the channel level — student should
-    // not be able to see or know about channels outside their promo.
-    // If the route allows it (no requirePromo middleware on POST), we verify
-    // the actual behavior and document it.
-    // Current route: POST / uses messageLimiter + validate(sendMessageSchema) but
-    // does NOT use requirePromo — so the insertion may succeed. Let's assert the
-    // actual status and flag this as a known gap if needed.
-    expect([200, 403]).toContain(res.status)
+    // MessageService.validateChannel verifie la promo du canal (utils/access).
+    expect(res.status).toBe(403)
   })
 })
 

@@ -72,8 +72,9 @@ function getUpload(filename) {
  *  - owner du fichier : OK
  *  - teacher / ta : OK si la promo associee (channel/travail/dmPeer) est dans
  *    ses promos. Pour les DMs, OK si l'un des peers est l'utilisateur courant.
- *  - student : OK si membre du canal / participant au DM / etudiant cible du
- *    travail.
+ *  - student : OK si membre du canal / participant au DM ; pour un depot,
+ *    seulement l'auteur (owner) ou, sur un travail de groupe, les membres du
+ *    groupe. Les autres etudiants de la promo n'y ont pas acces.
  *  - Pas d'entree dans `uploads` (legacy) : OK pour tout user authentifie
  *    (compatibilite ascendante — les anciens fichiers n'avaient pas de row).
  *
@@ -109,12 +110,16 @@ function _canAccessByScope(user, row) {
   const db = getDb()
   const meId = Math.abs(Number(user.id))
 
-  // Travail (depot) : owner = etudiant proprio, ou teacher gerant la promo.
+  // Travail (depot) : l'auteur passe deja (owner, plus haut) ; ici les membres
+  // du groupe pour un travail de groupe, ou un teacher gerant la promo.
   if (row.travail_id) {
-    const travail = db.prepare('SELECT promo_id FROM travaux WHERE id = ?').get(row.travail_id)
+    const travail = db.prepare('SELECT promo_id, group_id FROM travaux WHERE id = ?').get(row.travail_id)
     if (!travail) return false
     if (user.type === 'student') {
-      return user.promo_id === travail.promo_id
+      if (!travail.group_id || user.promo_id !== travail.promo_id) return false
+      return !!db.prepare(
+        'SELECT 1 FROM group_members WHERE group_id = ? AND student_id = ? LIMIT 1'
+      ).get(travail.group_id, meId)
     }
     if (user.type === 'teacher' || user.type === 'ta') {
       const owns = db.prepare(
@@ -146,11 +151,11 @@ function _canAccessByScope(user, row) {
     return false
   }
 
-  // DM : peer1/peer2 = owner_id et dm_peer_id.
+  // DM : l'owner passe deja (plus haut) ; reste l'interlocuteur, compare en
+  // id signe (enseignant negatif) pour que l'etudiant 3 ne passe pas pour
+  // l'enseignant -3.
   if (row.dm_peer_id) {
-    const peerA = row.owner_id
-    const peerB = row.dm_peer_id
-    return meId === Math.abs(peerA) || meId === Math.abs(peerB)
+    return Number(user.id) === Number(row.dm_peer_id)
   }
 
   // Pas de scope -> seul l'owner peut acceder.

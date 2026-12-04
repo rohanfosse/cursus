@@ -1,6 +1,7 @@
 // ─── Middlewares d'autorisation (hierarchie + isolation promo + projets) ──────
 const { getDb } = require('../db/connection')
 const { hasRole } = require('../permissions')
+const { getChannel, canAccessChannel, taCoversStudent } = require('../utils/access')
 
 // ─── Helpers prives ──────────────────────────────────────────────────────────
 
@@ -55,6 +56,20 @@ function promoFromChannel(req) {
   if (!channelId) return null
   const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(channelId)
   return ch?.promo_id ?? null
+}
+
+/**
+ * Verifie qu'un etudiant peut lire le canal vise (params.channelId |
+ * query.channelId) : canal de sa promo et, s'il est prive, dont il est
+ * membre. Canal introuvable : la route repond elle-meme (liste vide).
+ */
+function requireChannelAccess(req, res, next) {
+  if (req.user?.type !== 'student') return next()
+  const ch = getChannel(Number(req.params.channelId ?? req.query.channelId))
+  if (ch && !canAccessChannel(req.user, ch)) {
+    return res.status(403).json({ ok: false, error: 'Accès non autorisé à ce canal.' })
+  }
+  next()
 }
 
 /** Lookup : params.id treated as channel id → promo_id.
@@ -119,11 +134,16 @@ function requireMessageOwner(req, res, next) {
 /**
  * Vérifie que l'utilisateur est l'un des deux participants du DM.
  * Le paramètre :studentId identifie la "boîte" DM (toujours l'ID étudiant positif).
- * - Un étudiant ne peut accéder qu'à sa propre boîte (studentId === req.user.id)
+ * - Un étudiant accède à sa propre boîte, ou à celle d'un camarade de sa promo
+ *   d'id plus petit (DM entre étudiants). Dans ce second cas la route ne lui
+ *   rend que les messages dont il est l'interlocuteur (dm_peer_id).
  * - Un teacher/admin passe toujours
  * - Un TA doit être assigné à un projet de la promo de l'étudiant
  */
 function requireDmParticipant(req, res, next) {
+  // Son propre identifiant (contacts d'un enseignant ou d'un intervenant)
+  if (Number(req.params.studentId) === Number(req.user?.id)) return next()
+
   // Étudiants : propre boîte OU boîte partagée (DM étudiant-étudiant, même promo)
   if (req.user?.type === 'student') {
     const boxId = Number(req.params.studentId)
@@ -145,15 +165,7 @@ function requireDmParticipant(req, res, next) {
   if (!studentId) {
     return res.status(400).json({ ok: false, error: 'Identifiant étudiant manquant.' })
   }
-  const teacherId = Math.abs(req.user.id)
-  const hasAccess = getDb().prepare(`
-    SELECT 1 FROM students s
-    JOIN projects p ON p.promo_id = s.promo_id
-    JOIN teacher_projects tp ON tp.project_id = p.id
-    WHERE s.id = ? AND tp.teacher_id = ?
-    LIMIT 1
-  `).get(studentId, teacherId)
-  if (!hasAccess) {
+  if (!taCoversStudent(req.user, studentId)) {
     return res.status(403).json({ ok: false, error: 'Vous n\'êtes pas affecté à la promotion de cet étudiant.' })
   }
   next()
@@ -382,6 +394,7 @@ module.exports = {
   promoFromTravail,
   requireMessageOwner,
   requireDmParticipant,
+  requireChannelAccess,
   requireProject,
   requireTravailOwner,
   requireDepotOwner,

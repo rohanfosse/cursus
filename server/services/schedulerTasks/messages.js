@@ -11,6 +11,7 @@ const { getDueScheduledMessagesV2, markScheduledFailed } = require('../../db/mod
 const { markScheduledSent } = require('../../db/models/admin')
 const { decrypt } = require('../../utils/crypto')
 const MessageService = require('../messages')
+const { getChannel, channelRooms } = require('../../utils/access')
 
 module.exports = function processScheduledMessages(io, _queries) {
   let due
@@ -56,10 +57,9 @@ module.exports = function processScheduledMessages(io, _queries) {
             io.to(`user:${peerId}`).emit('msg:new', pushPayload)
           }
         } else if (payload.channelId) {
-          const { getDb } = require('../../db/connection')
           try {
-            const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(payload.channelId)
-            if (ch?.promo_id) io.to(`promo:${ch.promo_id}`).emit('msg:new', pushPayload)
+            const ch = getChannel(payload.channelId)
+            if (ch) io.to(channelRooms(ch)).emit('msg:new', pushPayload)
           } catch { /* broadcast best-effort */ }
         }
       }
