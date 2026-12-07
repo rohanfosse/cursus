@@ -2,7 +2,7 @@
   import { ref, computed, watch } from 'vue'
   import {
     ExternalLink, FileText, Trash2, Upload, Link2, Plus, X, CheckCircle2, Search,
-    BookOpen, Github, Linkedin, Globe, Package, HelpCircle, ClipboardList,
+    BookOpen, Github, Linkedin, Globe, Package, HelpCircle, ClipboardList, Library,
   } from 'lucide-vue-next'
   import { useTravauxStore } from '@/stores/travaux'
   import { useAppStore }     from '@/stores/app'
@@ -11,7 +11,8 @@
   import { useOpenExternal } from '@/composables/useOpenExternal'
   import { useSimpleFileDrop } from '@/composables/useSimpleFileDrop'
   import Modal from '@/components/ui/Modal.vue'
-  import type { AppDocument } from '@/types'
+  import { estSurPagevive } from '@/utils/pagevive'
+  import type { AppDocument, PageviveContenu } from '@/types'
 
   const props = defineProps<{ modelValue: boolean }>()
   const emit  = defineEmits<{ 'update:modelValue': [v: boolean] }>()
@@ -30,8 +31,16 @@
     { id: 'web',      label: 'Site Web',  icon: Globe,        color: '#22c55e' },
     { id: 'package',  label: 'Package',   icon: Package,        color: '#8b5cf6' },
     { id: 'grille',   label: 'Grille',    icon: ClipboardList, color: '#ef4444' },
+    // Chapitre ou exercice de Page vive (C7) : un lien vers Page vive seulement
+    // (le serveur refuse le reste) ; l'etudiant le voit sur la carte du devoir.
+    { id: 'pagevive', label: 'Page vive', icon: Library,       color: '#6366f1' },
     { id: 'autre',    label: 'Autre',     icon: HelpCircle,    color: '#8b8d91' },
   ]
+
+  // La pastille « Page vive » n'est proposee que pour un lien vers Page vive.
+  const categoriesProposees = computed(() => CATEGORIES.filter(c =>
+    c.id !== 'pagevive' || (addType.value === 'link' && estSurPagevive(addLink.value.trim()))
+  ))
 
   // ── Formulaire d'ajout ────────────────────────────────────────────────────
   const showForm    = ref(false)
@@ -88,6 +97,7 @@
   function openSearch() {
     showSearch.value = true
     showForm.value   = false
+    showPagevive.value = false
     searchQuery.value = ''
     searchResults.value = []
   }
@@ -96,6 +106,83 @@
     showSearch.value = false
     searchQuery.value = ''
     searchResults.value = []
+  }
+
+  // ── Chapitres et exercices de Page vive (C7) ──────────────────────────────
+  // Recherche publique de Page vive, relayee par le serveur Cursus.
+  const TYPES_PAGEVIVE: Record<PageviveContenu['type'], string> = {
+    chapitre: 'Chapitre', exercice: 'Exercice', parcours: 'Parcours',
+  }
+  const showPagevive  = ref(false)
+  const pvQuery       = ref('')
+  const pvResultats   = ref<PageviveContenu[]>([])
+  const pvChargement  = ref(false)
+  const pvErreur      = ref<string | null>(null)
+  const pvAjout       = ref<string | null>(null)
+  let pvDebounce: ReturnType<typeof setTimeout> | null = null
+  let pvDemande = 0
+
+  watch(pvQuery, (q) => {
+    if (pvDebounce) clearTimeout(pvDebounce)
+    pvDemande++
+    pvErreur.value = null
+    if (q.trim().length < 2) { pvResultats.value = []; pvChargement.value = false; return }
+    pvChargement.value = true
+    pvDebounce = setTimeout(() => chercherPagevive(q.trim()), 300)
+  })
+
+  async function chercherPagevive(q: string) {
+    const demande = ++pvDemande
+    try {
+      const res = await window.api.searchPagevive(q)
+      if (demande !== pvDemande) return
+      if (res?.ok && res.data) pvResultats.value = res.data.resultats
+      else { pvResultats.value = []; pvErreur.value = res?.error || 'Recherche impossible.' }
+    } finally {
+      if (demande === pvDemande) pvChargement.value = false
+    }
+  }
+
+  // Rattaches pendant cette recherche : marques tout de suite, sans attendre la
+  // liste relue (que la version web peut servir de son cache un moment).
+  const ajoutees = ref(new Set<string>())
+  const urlsAttachees = computed(() => new Set([
+    ...travauxStore.ressources.map(r => r.content),
+    ...ajoutees.value,
+  ]))
+
+  async function ajouterContenu(c: PageviveContenu) {
+    if (!selectedTravailId.value || pvAjout.value !== null || urlsAttachees.value.has(c.url)) return
+    pvAjout.value = c.url
+    try {
+      const res = await window.api.addRessource({
+        travailId: selectedTravailId.value, type: 'link', name: c.titre, pathOrUrl: c.url, category: 'pagevive',
+      })
+      if (res?.ok) {
+        ajoutees.value = new Set([...ajoutees.value, c.url])
+        showToast(`« ${c.titre} » rattaché au devoir.`, 'success')
+        await travauxStore.fetchRessources(selectedTravailId.value)
+      } else {
+        showToast(res?.error || 'Erreur lors de l\'ajout.', 'error')
+      }
+    } finally {
+      pvAjout.value = null
+    }
+  }
+
+  function openPagevive() {
+    showPagevive.value = true
+    showSearch.value   = false
+    showForm.value     = false
+    pvQuery.value      = ''
+    pvResultats.value  = []
+    pvErreur.value     = null
+    ajoutees.value     = new Set()
+  }
+
+  function closePagevive() {
+    showPagevive.value = false
+    pvQuery.value      = ''
   }
 
   // Travail sélectionné (défaut = currentTravailId du store)
@@ -117,17 +204,20 @@
       }
       showForm.value   = false
       showSearch.value = false
+      showPagevive.value = false
     }
   })
 
   // Recharger les ressources quand on change de travail
   watch(selectedTravailId, async (id) => {
+    ajoutees.value = new Set()
     if (id) await travauxStore.fetchRessources(id)
   })
 
   // Détecter automatiquement la catégorie depuis l'URL
   function detectCategory(url: string) {
     if (!url) return
+    if (estSurPagevive(url.trim())) { addCategory.value = 'pagevive'; return }
     const lower = url.toLowerCase()
     if (lower.includes('moodle'))   { addCategory.value = 'moodle';   return }
     if (lower.includes('github'))   { addCategory.value = 'github';   return }
@@ -138,6 +228,13 @@
     addCategory.value = 'web'
   }
 
+  // Le lien ne mene plus a Page vive : la categorie « Page vive » ne tient plus.
+  watch([addLink, addType], () => {
+    if (addCategory.value === 'pagevive' && !categoriesProposees.value.some(c => c.id === 'pagevive')) {
+      addCategory.value = addType.value === 'link' ? 'web' : 'autre'
+    }
+  })
+
   function openForm() {
     addType.value     = 'link'
     addName.value     = ''
@@ -147,6 +244,7 @@
     addCategory.value = 'autre'
     showForm.value    = true
     showSearch.value  = false
+    showPagevive.value = false
   }
 
   async function pickFile() {
@@ -207,7 +305,7 @@
         showForm.value = false
         await travauxStore.fetchRessources(selectedTravailId.value)
       } else {
-        showToast('Erreur lors de l\'ajout.', 'error')
+        showToast(res?.error || 'Erreur lors de l\'ajout.', 'error')
       }
     } finally {
       adding.value = false
@@ -254,7 +352,7 @@
       <template v-else>
         <!-- Liste des ressources -->
         <ul class="ress-list">
-          <li v-if="!travauxStore.ressources.length && !showForm && !showSearch" class="ress-empty">
+          <li v-if="!travauxStore.ressources.length && !showForm && !showSearch && !showPagevive" class="ress-empty">
             Aucune ressource attachée à ce travail.
           </li>
 
@@ -312,6 +410,57 @@
           </div>
         </div>
 
+        <!-- Chapitres et exercices de Page vive -->
+        <div v-if="showPagevive && appStore.isTeacher" class="ress-form">
+          <div class="ress-form-header">
+            <span class="ress-form-title">Chercher dans Page vive</span>
+            <button class="btn-icon" aria-label="Fermer" @click="closePagevive"><X :size="14" /></button>
+          </div>
+
+          <div class="ress-search-input-wrap">
+            <Search :size="14" class="ress-search-icon" />
+            <input
+              v-model="pvQuery"
+              type="search"
+              class="form-input ress-search-input"
+              placeholder="Un chapitre, un exercice, un parcours…"
+              aria-label="Chercher un chapitre ou un exercice de Page vive"
+              autofocus
+            />
+          </div>
+
+          <div v-if="pvChargement" class="ress-empty" style="padding:12px">Recherche…</div>
+          <div v-else-if="pvErreur" class="ress-empty ress-pv-erreur" role="alert" style="padding:12px">{{ pvErreur }}</div>
+
+          <ul v-else-if="pvResultats.length" class="ress-list ress-search-results" aria-label="Résultats Page vive">
+            <li v-for="c in pvResultats" :key="c.url" class="ress-item ress-pv-item">
+              <span class="ress-pv-type">{{ TYPES_PAGEVIVE[c.type] }}</span>
+              <div class="ress-pv-texte">
+                <span class="ress-search-item-name">{{ c.titre }}</span>
+                <span v-if="c.sousTitre" class="ress-pv-sous-titre">{{ c.sousTitre }}</span>
+              </div>
+              <span v-if="urlsAttachees.has(c.url)" class="ress-pv-fait"><CheckCircle2 :size="13" /> Rattaché</span>
+              <button
+                v-else
+                class="btn-ghost ress-add-btn"
+                type="button"
+                :disabled="pvAjout !== null"
+                :aria-label="`Rattacher « ${c.titre} » au devoir`"
+                @click="ajouterContenu(c)"
+              >
+                <Plus :size="13" /> {{ pvAjout === c.url ? 'Ajout…' : 'Rattacher' }}
+              </button>
+            </li>
+          </ul>
+
+          <div v-else-if="pvQuery.trim().length >= 2" class="ress-empty" style="padding:12px">
+            Rien de tel sur Page vive.
+          </div>
+          <p v-else class="ress-pv-aide">
+            L'étudiant verra ces liens sur la carte du devoir ; ils s'ouvrent sur Page vive.
+          </p>
+        </div>
+
         <!-- Formulaire d'ajout -->
         <div v-if="showForm && appStore.isTeacher" class="ress-form">
           <div class="ress-form-header">
@@ -334,7 +483,7 @@
             <label class="form-label">Catégorie</label>
             <div class="ress-cat-pills">
               <button
-                v-for="cat in CATEGORIES"
+                v-for="cat in categoriesProposees"
                 :key="cat.id"
                 type="button"
                 class="ress-cat-pill"
@@ -411,12 +560,15 @@
 
     <!-- Footer -->
     <div class="modal-footer ress-footer">
-      <template v-if="appStore.isTeacher && !showForm && !showSearch && selectedTravailId">
+      <template v-if="appStore.isTeacher && !showForm && !showSearch && !showPagevive && selectedTravailId">
         <button class="btn-ghost ress-add-btn" @click="openForm">
           <Plus :size="13" /> Nouvelle ressource
         </button>
         <button class="btn-ghost ress-add-btn" @click="openSearch">
           <Search :size="13" /> Associer un document
+        </button>
+        <button class="btn-ghost ress-add-btn" @click="openPagevive">
+          <Library :size="13" /> Chercher dans Page vive
         </button>
       </template>
       <button class="btn-ghost" style="margin-left:auto" @click="emit('update:modelValue', false)">Fermer</button>
@@ -658,11 +810,35 @@
   opacity: 1;
 }
 
+/* ── Page vive ── */
+.ress-pv-item { gap: 10px; }
+.ress-pv-type {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 7px; border-radius: var(--radius);
+  background: var(--accent-subtle); color: var(--text-secondary);
+  white-space: nowrap; flex-shrink: 0;
+}
+.ress-pv-texte {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.ress-pv-sous-titre {
+  font-size: 11px; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ress-pv-fait {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; color: var(--text-secondary); flex-shrink: 0;
+}
+.ress-pv-erreur { font-style: normal; color: var(--text-secondary); }
+.ress-pv-aide { margin: 0; font-size: 12px; color: var(--text-muted); }
+
 /* ── Footer ── */
 .ress-footer {
   padding: 10px 16px;
   border-top: 1px solid var(--border);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }

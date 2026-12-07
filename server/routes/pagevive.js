@@ -10,6 +10,7 @@
 //   POST   /api/pagevive/laissez-passer      { promoId? } : ouvre l'espace de la promo (C4)
 //   GET    /api/pagevive/partie?promoId=     quiz en cours dans la promo (C5)
 //   GET    /api/pagevive/suivi/:promoId      seances et point de la semaine (C6, equipe)
+//   GET    /api/pagevive/recherche?q=        chapitres et exercices a rattacher a un devoir (C7)
 //
 // La cle et les liaisons sont reservees aux enseignants ; une liaison se gere
 // par un enseignant responsable de la promo (teacher_promos), comme le reste
@@ -23,7 +24,7 @@ const { AppError, NotFoundError } = require('../utils/errors')
 const { getDb } = require('../db/connection')
 const model = require('../db/models/pagevive')
 const {
-  PageviveError, listerPromos, demanderLaissezPasser, listerSeances, lirePoint, site,
+  PageviveError, listerPromos, demanderLaissezPasser, listerSeances, lirePoint, chercherContenus, site,
 } = require('../services/pagevive')
 const { partieDe } = require('../services/pagevivePartie')
 
@@ -163,6 +164,11 @@ router.put('/cle', route(async (req) => {
 }, { contexte: 'cle-neuve' }))
 
 router.delete('/cle', route((req) => ({ liaisonsRetirees: model.deleteCle(enseignantId(req)) })))
+
+// ── Recherche de contenus a rattacher a un devoir (C7, publique cote Page vive)
+router.get('/recherche', route(async (req) => ({
+  resultats: await chercherContenus(typeof req.query.q === 'string' ? req.query.q : ''),
+})))
 
 // ── Promos et espaces Page vive (pour le choix de la liaison) ───────────────
 router.get('/promos', route(async (req) => ({ promos: await listerPromos(cleRequise(req)) })))

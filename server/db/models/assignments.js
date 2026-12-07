@@ -124,15 +124,35 @@ function getTravauxSuivi(travailId) {
 
 // ─── Vue étudiant ─────────────────────────────────────────────────────────────
 
+/** Liens Page vive d'un devoir (ressources de categorie « pagevive »), JSON -> tableau. */
+function liensPagevive(json) {
+  try {
+    const liens = JSON.parse(json ?? '[]')
+    return Array.isArray(liens) ? liens.filter((l) => l && l.nom && l.url) : []
+  } catch {
+    return []
+  }
+}
+
 function getStudentTravaux(studentId) {
   // Modele "un depot = toute l'equipe" v2.199 : pour un travail de groupe,
   // l'etudiant voit le depot du groupe (peu importe qui l'a soumis). Le JOIN
   // matche soit son propre depot (travail individuel), soit le depot partage
   // du groupe auquel il appartient (travail de groupe).
-  return getDb().prepare(`
+  // pagevive_liens : chapitres et exercices de Page vive rattaches au devoir
+  // (etape C7 du pont), affiches en liens sur la carte. Les ressources vivent
+  // dans channel_documents (addRessource) ; ressources garde les anciennes.
+  const rows = getDb().prepare(`
     SELECT
       t.id, t.title, t.description, t.deadline, t.group_id, t.category, t.type,
       t.room, t.aavs, t.requires_submission,
+      (SELECT json_group_array(json_object('nom', r.name, 'url', r.path_or_url))
+         FROM (SELECT name, path_or_url, created_at, id FROM channel_documents
+                WHERE travail_id = t.id AND category = 'pagevive' AND type = 'link'
+               UNION ALL
+               SELECT name, path_or_url, created_at, id FROM ressources
+                WHERE travail_id = t.id AND category = 'pagevive' AND type = 'link'
+               ORDER BY created_at, id) r) AS pagevive_liens,
       tgm_g.name AS group_name,
       d.id    AS depot_id, d.file_name, d.link_url, d.deploy_url, d.note, d.feedback, d.submitted_at,
       d.student_id AS depot_author_id, ds.name AS depot_author_name
@@ -154,6 +174,7 @@ function getStudentTravaux(studentId) {
       )
     ORDER BY t.deadline ASC
   `).all(studentId);
+  return rows.map((r) => ({ ...r, pagevive_liens: liensPagevive(r.pagevive_liens) }))
 }
 
 // ─── Groupes par projet ───────────────────────────────────────────────────────

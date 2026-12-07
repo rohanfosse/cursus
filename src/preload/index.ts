@@ -209,6 +209,7 @@ contextBridge.exposeInMainWorld('api', {
   openPageviveEspace:    (promoId?: number | null) => post('/api/pagevive/laissez-passer', { promoId: promoId ?? null }),
   getPagevivePartie:     (promoId?: number | null) => get(promoId ? `/api/pagevive/partie?promoId=${promoId}` : '/api/pagevive/partie'),
   getPageviveSuivi:      (promoId: number) => get(`/api/pagevive/suivi/${promoId}`),
+  searchPagevive:        (q: string)       => get(`/api/pagevive/recherche?q=${encodeURIComponent(q)}`),
   onPagevivePartie:      (cb: (data: PagevivePartiePayload) => void) => sockEv.pagevivePartie.add(cb),
 
   getChannels:    (promoId: number) => get(`/api/promotions/${promoId}/channels`),

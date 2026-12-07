@@ -12,12 +12,14 @@ import {
 import { deadlineClass, deadlineLabel, formatDate, countdown } from '@/utils/date'
 import { parseCategoryIcon } from '@/utils/categoryIcon'
 import { typeLabel }         from '@/utils/devoir'
+import { formaterDescription } from '@/utils/descriptionDevoir'
 import { useStudentReminders } from '@/composables/useStudentReminders'
 import { useToast } from '@/composables/useToast'
 import { useContextMenu, type ContextMenuItem } from '@/composables/useContextMenu'
 import { useAppStore } from '@/stores/app'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
 import StudentDepositForm    from './StudentDepositForm.vue'
+import DevoirLiensPagevive   from './DevoirLiensPagevive.vue'
 import type { Devoir, Rubric } from '@/types'
 
 const props = defineProps<{
@@ -128,14 +130,6 @@ function openCardContextMenu(ev: MouseEvent) {
   } })
   openCtxMenu(ev, items)
 }
-
-/** Minimal markdown : **bold**, newlines → <br> */
-function formatDesc(text: string): string {
-  return text
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\n/g, '<br>')
-}
 </script>
 
 <template>
@@ -177,11 +171,12 @@ function formatDesc(text: string): string {
 
     <!-- Body -->
     <h3 class="devoir-card-title">{{ devoir.title }}</h3>
-    <p v-if="devoir.description" class="devoir-card-desc" v-html="formatDesc(devoir.description)" />
+    <p v-if="devoir.description" class="devoir-card-desc" v-html="formaterDescription(devoir.description)" />
     <p v-if="devoir.room" class="devoir-card-room">Salle {{ devoir.room }}</p>
     <div v-if="devoir.aavs" class="devoir-card-aavs">
       <span v-for="a in devoir.aavs.split('\n').filter(Boolean)" :key="a" class="aav-tag">{{ a.trim() }}</span>
     </div>
+    <DevoirLiensPagevive v-if="devoir.pagevive_liens?.length" :liens="devoir.pagevive_liens" class="devoir-card-pagevive" />
 
     <!-- ── Variant: event ── -->
     <template v-if="variant === 'event'">
@@ -354,6 +349,13 @@ function formatDesc(text: string): string {
   color: var(--text-secondary);
   font-weight: 600;
 }
+.devoir-card-desc :deep(a) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.devoir-card-pagevive { margin-bottom: 10px; }
 .devoir-card-room { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
 .devoir-card-aavs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
 .aav-tag {

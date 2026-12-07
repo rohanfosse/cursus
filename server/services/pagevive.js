@@ -213,8 +213,75 @@ async function lirePoint(cle, espace) {
   }
 }
 
+// ── Recherche de contenus (C7) ──────────────────────────────────────────────
+//
+// La recherche publique de Page vive (GET /api/content/search?q=), sans cle :
+// chapitres, exercices et parcours, pour les rattacher a un devoir. Tout
+// Cursus sort d'une seule IP (limite de Page vive : 300 requetes par minute et
+// par IP) : les reponses sont gardees une minute.
+const TYPES_DE_CONTENU = { CHAPTER: 'chapitre', EXERCISE: 'exercice', MODULE: 'parcours' }
+const CACHE_MS = 60_000
+const CACHE_MAX = 200
+const cacheRecherche = new Map()
+
+/** Chemin relatif de Page vive (pas //hote, pas de schema). */
+const estChemin = (v) => typeof v === 'string' && v.length <= 300 && /^\/(?![/\\])[^\s]*$/.test(v)
+
+/**
+ * @returns {Promise<{ type: 'chapitre'|'exercice'|'parcours', titre: string, sousTitre: string | null, url: string }[]>}
+ */
+async function chercherContenus(q) {
+  const terme = String(q ?? '').trim().slice(0, 100)
+  if (terme.length < 2) return []
+  const cle = terme.toLowerCase()
+  const garde = cacheRecherche.get(cle)
+  if (garde && Date.now() - garde.le < CACHE_MS) return garde.resultats
+
+  let res
+  try {
+    res = await fetch(`${site()}/api/content/search?q=${encodeURIComponent(terme)}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(DELAI_MS),
+      redirect: 'error',
+    })
+  } catch {
+    throw new PageviveError('indisponible')
+  }
+  if (res.status === 429) throw new PageviveError('trop-de-requetes')
+  if (!res.ok) throw new PageviveError('indisponible')
+  let data
+  try { data = await res.json() } catch { throw new PageviveError('reponse-invalide') }
+  if (!data || !Array.isArray(data.results)) throw new PageviveError('reponse-invalide')
+
+  const resultats = data.results
+    .filter((r) => r && TYPES_DE_CONTENU[r.type] && texte(r.title) && estChemin(r.href))
+    .slice(0, 12)
+    .map((r) => ({
+      type: TYPES_DE_CONTENU[r.type],
+      titre: texte(r.title),
+      sousTitre: texte(r.subtitle),
+      url: `${site()}${r.href}`,
+    }))
+  if (cacheRecherche.size >= CACHE_MAX) cacheRecherche.delete(cacheRecherche.keys().next().value)
+  cacheRecherche.set(cle, { le: Date.now(), resultats })
+  return resultats
+}
+
+/** Pour les tests. */
+function viderCacheRecherche() { cacheRecherche.clear() }
+
+/** Une adresse est-elle sur Page vive (ressource de categorie « pagevive ») ? */
+function estSurPagevive(url) {
+  try {
+    const u = new URL(url)
+    return u.origin === origine() && (u.protocol === 'https:' || u.protocol === 'http:')
+  } catch {
+    return false
+  }
+}
+
 module.exports = {
   PageviveError, listerPromos, demanderLaissezPasser, listerParties,
-  listerSeances, lirePoint,
+  listerSeances, lirePoint, chercherContenus, viderCacheRecherche, estSurPagevive,
   base, site, origine, FORMAT_CODE,
 }

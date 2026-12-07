@@ -21,3 +21,13 @@ export function openPagevive(path = '/'): void {
     window.open(url, '_blank', 'noopener')
   }
 }
+
+/** Une adresse est-elle sur Page vive (meme origine que `site`) ? */
+export function estSurPagevive(url: string, site: string = PAGEVIVE_URL): boolean {
+  try {
+    const u = new URL(url)
+    return (u.protocol === 'https:' || u.protocol === 'http:') && u.origin === new URL(site).origin
+  } catch {
+    return false
+  }
+}

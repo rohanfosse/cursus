@@ -1,5 +1,25 @@
 # Changelog
 
+## v2.351.0 (2026-12-07)
+
+### Page vive : chapitres et exercices dans les devoirs (etape C7 du pont)
+
+- **Fenetre des ressources d'un devoir** : bouton « Chercher dans Page vive ».
+  La recherche (chapitres, exercices, parcours) passe par le serveur Cursus,
+  qui appelle la recherche publique de Page vive sans cle ni rien sur
+  l'enseignant ; resultats gardes une minute. « Rattacher » ajoute le lien au
+  devoir, en categorie « Page vive ».
+- **Categorie « Page vive »** : un lien vers Page vive, rien d'autre (le
+  serveur refuse un autre lien ou un fichier). Le meme chapitre ne se
+  rattache qu'une fois a un devoir. Dans le formulaire, la pastille n'est
+  proposee que pour un lien vers Page vive, et choisie d'office.
+- **Carte de devoir de l'etudiant** (et liste des devoirs d'un projet) : les
+  chapitres et exercices rattaches s'affichent en liens « Sur Page vive »,
+  ouverts dans le navigateur ; les adresses http(s) de la description sont
+  cliquables (texte toujours echappe).
+- **`GET /api/pagevive/recherche?q=`** (enseignants) et champ
+  `pagevive_liens` sur les devoirs de l'etudiant.
+
 ## v2.350.0 (2026-12-07)
 
 ### Page vive : onglet de suivi de la promo (etape C6 du pont)

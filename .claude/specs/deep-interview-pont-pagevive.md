@@ -125,6 +125,10 @@ parallele de P1-P7 ; C3 et suivants attendent l'API de Page vive.
   publique de Page vive, appelee par le serveur Cursus) ; la carte de devoir de
   l'etudiant les affiche en liens. Rendre aussi cliquables les URL de la
   description.
+  Fait en v2.351.0 : `GET /api/pagevive/recherche` (enseignants) relaie
+  `GET /api/content/search` sans cle ; les liens sont des ressources de
+  categorie `pagevive` (lien vers Page vive seulement, sans doublon par
+  devoir), rendus dans `pagevive_liens` des devoirs de l'etudiant.
 - **C8. Messages** : apercus riches des liens pagevive.fr (le depliage existe
   deja ; depend de P7).
 - **C9. Nettoyage** : dependances devenues inutiles, CSP (Pyodide, jsdelivr ;

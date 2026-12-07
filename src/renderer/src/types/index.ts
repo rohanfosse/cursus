@@ -128,6 +128,14 @@ export type PageviveSuivi =
       point: PagevivePoint | null
     }
 
+/** Chapitre, exercice ou parcours de Page vive a rattacher a un devoir (C7). */
+export interface PageviveContenu {
+  type: 'chapitre' | 'exercice' | 'parcours'
+  titre: string
+  sousTitre: string | null
+  url: string
+}
+
 export interface Channel {
   id: number
   name: string
@@ -192,6 +200,8 @@ export interface Devoir {
   link_url?: string | null
   deploy_url?: string | null
   submitted_at?: string | null
+  // Chapitres et exercices Page vive rattaches au devoir (C7), dans l'ordre.
+  pagevive_liens?: { nom: string; url: string }[]
 }
 
 // backward compat alias - le backend renvoie toujours Travail, on l'aliase ici
