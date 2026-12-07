@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.352.0 (2026-12-07)
+
+### Page vive : apercus des liens dans les messages (etape C8 du pont)
+
+- **Lien vers Page vive dans un message** : la carte d'apercu porte la marque
+  Page vive, et l'image du chapitre (1200 x 630) garde ses proportions au
+  lieu d'etre rognee en carre. Verifie sur pagevive.fr : titre, description,
+  image et nom du site sont servis par chaque page.
+
+### Correctifs
+
+- **Images des apercus de liens** : elles ne s'affichaient jamais (le proxy
+  `/api/link-preview/image` exigeait l'en-tete Authorization, qu'une
+  `<img src>` ne porte pas). Le proxy accepte le jeton de fichier (`?ft=`),
+  comme `/uploads`, jamais le jeton de session dans l'adresse ; le client
+  signe l'adresse et attend le jeton avant d'afficher la carte.
+
 ## v2.351.0 (2026-12-07)
 
 ### Page vive : chapitres et exercices dans les devoirs (etape C7 du pont)

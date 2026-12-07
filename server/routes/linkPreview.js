@@ -49,7 +49,7 @@ router.post('/resolve', limiter, validate(resolveSchema), wrap(async (req) => {
  *  3. Strip headers sensibles (Cookie, Authorization du client n'arrivent
  *     jamais a la cible).
  */
-router.get('/image', limiter, async (req, res) => {
+async function proxyImage(req, res) {
   const target = normalizeUrl(req.query.url)
   if (!target) return res.status(400).json({ ok: false, error: 'URL invalide' })
   let url
@@ -99,6 +99,11 @@ router.get('/image', limiter, async (req, res) => {
     if (!res.headersSent) res.status(502).json({ ok: false, error: err.message })
   })
   upstream.end()
-})
+}
+
+router.get('/image', limiter, proxyImage)
 
 module.exports = router
+// Monte aussi avant l'authentification globale, avec le jeton de fichier
+// (server/index.js) : une <img src> ne porte pas d'en-tete Authorization.
+module.exports.proxyImage = [limiter, proxyImage]

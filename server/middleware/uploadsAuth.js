@@ -9,18 +9,36 @@
 const { verifyUserToken, verifyFileToken } = require('../utils/authToken')
 const log = require('../utils/logger')
 
+/** Utilisateur de l'en-tete ou du jeton de fichier ; null (et 401 envoye) sinon. */
+function utilisateur(req, res, secret) {
+  const header = req.headers.authorization?.replace('Bearer ', '')
+  const fileToken = typeof req.query.ft === 'string' ? req.query.ft : null
+  if (!header && !fileToken) { res.status(401).json({ ok: false, error: 'Non authentifié' }); return null }
+  try {
+    return header ? verifyUserToken(header, secret) : verifyFileToken(fileToken, secret)
+  } catch {
+    res.status(401).json({ ok: false, error: 'Token invalide' })
+    return null
+  }
+}
+
+/**
+ * Meme authentification pour une route de lecture chargee par <img src> hors
+ * /uploads (proxy des images d'apercu de lien) : pose req.user.
+ */
+function jetonDeFichierOuSession(secret) {
+  return (req, res, next) => {
+    const user = utilisateur(req, res, secret)
+    if (!user) return
+    req.user = user
+    next()
+  }
+}
+
 function uploadsAuth(secret) {
   return (req, res, next) => {
-    const header = req.headers.authorization?.replace('Bearer ', '')
-    const fileToken = typeof req.query.ft === 'string' ? req.query.ft : null
-    if (!header && !fileToken) return res.status(401).json({ ok: false, error: 'Non authentifié' })
-
-    let user
-    try {
-      user = header ? verifyUserToken(header, secret) : verifyFileToken(fileToken, secret)
-    } catch {
-      return res.status(401).json({ ok: false, error: 'Token invalide' })
-    }
+    const user = utilisateur(req, res, secret)
+    if (!user) return
 
     // Les fichiers sans ligne dans `uploads` (anterieurs a la v92) restent
     // lisibles par tout utilisateur connecte : voir canAccessUpload.
@@ -44,3 +62,4 @@ function uploadsAuth(secret) {
 }
 
 module.exports = uploadsAuth
+module.exports.jetonDeFichierOuSession = jetonDeFichierOuSession

@@ -276,7 +276,8 @@ contextBridge.exposeInMainWorld('api', {
 
   // ── Link preview (unfurl) ──────────────────────────────────────────────────
   resolveLinkPreviews: (urls: string[]) => post('/api/link-preview/resolve', { urls }),
-  linkPreviewImageUrl: (url: string) => `${SERVER_URL}/api/link-preview/image?url=${encodeURIComponent(url)}`,
+  // <img src> sans en-tete : le proxy accepte le jeton de fichier (?ft=).
+  linkPreviewImageUrl: (url: string) => fileTokens.signOwn(`${SERVER_URL}/api/link-preview/image?url=${encodeURIComponent(url)}`),
 
   // ── Statuts personnalises ───────────────────────────────────────────────────
   getMyStatus:       () => get('/api/me/status'),

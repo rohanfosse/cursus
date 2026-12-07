@@ -176,6 +176,11 @@ app.use('/ical', require('./routes/public-ical'))
 // invite_token) et a son rate limiter — pas de fuite.
 app.use('/api/bookings', require('./routes/bookings-public'))
 
+// ── Images des apercus de liens : chargees par <img src>, sans en-tete
+// Authorization ; le jeton de fichier (?ft=) y suffit, comme pour /uploads.
+const linkPreview = require('./routes/linkPreview')
+app.get('/api/link-preview/image', require('./middleware/uploadsAuth').jetonDeFichierOuSession(SECRET), ...linkPreview.proxyImage)
+
 // ── Middleware JWT pour toutes les routes /api/* suivantes ─────────────────────
 const authMiddleware = require('./middleware/auth')
 app.use('/api', authMiddleware)
@@ -265,7 +270,7 @@ app.use('/api/games',           require('./routes/games'))
 app.use('/api/bookmarks',       require('./routes/bookmarks'))
 app.use('/api/pagevive',        require('./routes/pagevive'))
 app.use('/api',                 require('./routes/statuses'))
-app.use('/api/link-preview',    require('./routes/linkPreview'))
+app.use('/api/link-preview',    linkPreview)
 
 // ── Fichiers statiques & SPA ──────────────────────────────────────────────────
 const path = require('path')

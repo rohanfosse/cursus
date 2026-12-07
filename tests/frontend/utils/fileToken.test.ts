@@ -73,6 +73,14 @@ describe('createFileTokenCache', () => {
     expect(cache.sign('https://example.com/cat.png')).toBe('https://example.com/cat.png')
   })
 
+  it('signs an address of its own server built by the caller (link preview images)', async () => {
+    const cache = createFileTokenCache(vi.fn().mockResolvedValue(tokenResponse()), isServerUpload)
+    const proxy = `${SERVER}/api/link-preview/image?url=${encodeURIComponent('https://pagevive.fr/x.png')}`
+    expect(cache.signOwn(proxy)).toBe(proxy)
+    await cache.get()
+    expect(cache.signOwn(proxy)).toBe(`${proxy}&ft=ft-1`)
+  })
+
   it('shares one request between concurrent callers', async () => {
     const fetchToken = vi.fn().mockResolvedValue(tokenResponse())
     const cache = createFileTokenCache(fetchToken, isServerUpload)

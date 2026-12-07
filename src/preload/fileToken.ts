@@ -72,11 +72,20 @@ export function createFileTokenCache(
    */
   function sign(url: string): string {
     if (!url || !isServerUpload(url)) return url
+    return signOwn(url)
+  }
+
+  /**
+   * Ajoute ?ft= a une adresse de ce serveur hors /uploads, construite par
+   * l'appelant lui-meme (proxy des images d'apercu de lien). Jamais une
+   * adresse recue : le jeton ne doit aller qu'au serveur Cursus.
+   */
+  function signOwn(url: string): string {
     if (!isValid()) void get()
     return cached && cached.expiresAt > Date.now() ? withParam(url, 'ft', cached.token) : url
   }
 
-  return { get, clear, sign }
+  return { get, clear, sign, signOwn }
 }
 
 // ─── Portee d'un fichier envoye ──────────────────────────────────────────────

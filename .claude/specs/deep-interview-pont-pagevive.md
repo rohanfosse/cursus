@@ -131,6 +131,9 @@ parallele de P1-P7 ; C3 et suivants attendent l'API de Page vive.
   devoir), rendus dans `pagevive_liens` des devoirs de l'etudiant.
 - **C8. Messages** : apercus riches des liens pagevive.fr (le depliage existe
   deja ; depend de P7).
+  Fait en v2.352.0 : P7 verifie sur pagevive.fr (og:title, og:description,
+  og:image, og:site_name) ; carte marquee Page vive, image dans ses
+  proportions ; le proxy d'images accepte le jeton de fichier (?ft=).
 - **C9. Nettoyage** : dependances devenues inutiles, CSP (Pyodide, jsdelivr ;
   ajout de `pagevive.fr` en `frame-src`), docs, landing.
 

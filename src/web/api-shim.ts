@@ -1010,7 +1010,8 @@ const apiImpl = {
 
   // ── Link preview ───────────────────────────────────────────────────────
   resolveLinkPreviews: (urls: string[]) => post('/api/link-preview/resolve', { urls }),
-  linkPreviewImageUrl: (url: string) => `${SERVER_URL}/api/link-preview/image?url=${encodeURIComponent(url)}`,
+  // <img src> sans en-tete : le proxy accepte le jeton de fichier (?ft=).
+  linkPreviewImageUrl: (url: string) => fileTokens.signOwn(`${SERVER_URL}/api/link-preview/image?url=${encodeURIComponent(url)}`),
 
   // ── Modules admin (activation features) ────────────────────────────────
   getModules:        () => get('/api/admin/modules'),
