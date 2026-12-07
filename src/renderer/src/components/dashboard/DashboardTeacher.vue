@@ -9,7 +9,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import {
   PlusCircle, Settings,
   LayoutDashboard, Users, BarChart2, TrendingUp,
-  Notebook, Activity, Pencil,
+  Notebook, Activity, Pencil, Library,
 } from 'lucide-vue-next'
 import { useTeacherBento } from '@/composables/useTeacherBento'
 import { useModules }      from '@/composables/useModules'
@@ -21,6 +21,7 @@ const tabAccueilRef = ref<InstanceType<typeof TabAccueil> | null>(null)
 const isEditingBento = computed(() => tabAccueilRef.value?.editMode ?? false)
 import TabSuiviEtudiants  from './TabSuiviEtudiants.vue'
 import TabEngagement      from './TabEngagement.vue'
+import TabPagevive        from './TabPagevive.vue'
 
 const { isEnabled } = useModules()
 const { showToast } = useToast()
@@ -99,7 +100,7 @@ const props = defineProps<{
   totalThisWeek: number
 
   // Tabs
-  dashTab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement'
+  dashTab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive'
 
   // Analytics
   analyticsStats: { total: number; graded: number; notGraded: number }
@@ -128,7 +129,7 @@ const props = defineProps<{
 // ── Emits ────────────────────────────────────────────────────────────────────
 const emit = defineEmits<{
   'update:activePromoId': [id: number]
-  'update:dashTab': [tab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement']
+  'update:dashTab': [tab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive']
   'update:renamingPromoId': [id: number | null]
   'update:renamingPromoValue': [val: string]
   'update:friseOffset': [val: number]
@@ -163,7 +164,7 @@ const emit = defineEmits<{
   openDevoirCrossPromo: [travailId: number, promoId: number, channelId: number, channelName: string]
 }>()
 
-type DashTabType = 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement'
+type DashTabType = 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive'
 
 function setTab(tab: DashTabType) {
   emit('update:dashTab', tab)
@@ -234,6 +235,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       </button>
       <button class="db-tab" :class="{ active: dashTab === 'engagement' }" @click="setTab('engagement')">
         <Activity :size="13" /> Engagement
+      </button>
+      <button class="db-tab" :class="{ active: dashTab === 'pagevive' }" @click="setTab('pagevive')">
+        <Library :size="13" /> Page vive
       </button>
       <button class="db-tab" :class="{ active: dashTab === 'reglages' }" @click="setTab('reglages')">
         <Settings :size="13" /> Admin
@@ -326,6 +330,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
 
     <TabEngagement
       v-else-if="dashTab === 'engagement'"
+    />
+
+    <TabPagevive
+      v-else-if="dashTab === 'pagevive'"
     />
 
     <TabFrise

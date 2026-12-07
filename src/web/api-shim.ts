@@ -435,6 +435,7 @@ const apiImpl = {
   deletePageviveLiaison: (promoId: number) => del(`/api/pagevive/liaisons/${promoId}`),
   openPageviveEspace:    (promoId?: number | null) => post('/api/pagevive/laissez-passer', { promoId: promoId ?? null }),
   getPagevivePartie:     (promoId?: number | null) => get(promoId ? `/api/pagevive/partie?promoId=${promoId}` : '/api/pagevive/partie'),
+  getPageviveSuivi:      (promoId: number) => get(`/api/pagevive/suivi/${promoId}`),
   onPagevivePartie(cb: (data: PagevivePartiePayload) => void) {
     pagevivePartieCallbacks.push(cb)
     return () => { const i = pagevivePartieCallbacks.indexOf(cb); if (i !== -1) pagevivePartieCallbacks.splice(i, 1) }

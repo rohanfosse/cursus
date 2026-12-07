@@ -9,18 +9,22 @@
 //   DELETE /api/pagevive/liaisons/:promoId
 //   POST   /api/pagevive/laissez-passer      { promoId? } : ouvre l'espace de la promo (C4)
 //   GET    /api/pagevive/partie?promoId=     quiz en cours dans la promo (C5)
+//   GET    /api/pagevive/suivi/:promoId      seances et point de la semaine (C6, equipe)
 //
 // La cle et les liaisons sont reservees aux enseignants ; une liaison se gere
 // par un enseignant responsable de la promo (teacher_promos), comme le reste
 // de la promo. Le laissez-passer et la partie en cours sont ouverts a tous les
-// membres de la promo.
+// membres de la promo ; le suivi, a l'equipe de la promo (des agregats
+// seulement, lus avec la cle de la liaison).
 const router = require('express').Router()
 const { requireRole, requirePromoAdmin, requirePromoMember, promoFromParam } = require('../middleware/authorize')
 const wrap = require('../utils/wrap')
 const { AppError, NotFoundError } = require('../utils/errors')
 const { getDb } = require('../db/connection')
 const model = require('../db/models/pagevive')
-const { PageviveError, listerPromos, demanderLaissezPasser, site } = require('../services/pagevive')
+const {
+  PageviveError, listerPromos, demanderLaissezPasser, listerSeances, lirePoint, site,
+} = require('../services/pagevive')
 const { partieDe } = require('../services/pagevivePartie')
 
 // Format annonce par Page vive : pv_ et 32 octets en base64url. Borne large
@@ -111,6 +115,28 @@ router.get('/partie', membreDeLaPromo, route((req) => ({
   partie: partieDe(req.pagevivePromoId),
   site: site(),
 })))
+
+// ── Suivi de la promo (C6) : seances et point de la semaine, pour l'equipe ──
+router.get('/suivi/:promoId', requireRole('ta'), requirePromoMember(promoFromParam), route(async (req) => {
+  const promoId = Number(req.params.promoId)
+  promoCursusExiste(promoId)
+  const liaison = model.getLiaison(promoId)
+  const cle = liaison ? model.getCle(liaison.enseignantId) : null
+  if (!liaison || !cle) return { reliee: false, site: site() }
+  const [seances, point] = await Promise.all([
+    listerSeances(cle, liaison.pagevivePromoId, 20),
+    lirePoint(cle, liaison.espace),
+  ])
+  return {
+    reliee: true,
+    site: site(),
+    espace: liaison.espace,
+    espaceTitre: liaison.espaceTitre,
+    pagevivePromoNom: liaison.pagevivePromoNom,
+    seances,
+    point,
+  }
+}, { contexte: 'liaison' }))
 
 router.use(requireRole('teacher'))
 

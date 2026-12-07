@@ -13,7 +13,7 @@ const CLE_A = 'pv_' + 'a'.repeat(43)
 const CLE_B = 'pv_' + 'b'.repeat(43)
 
 // ── Faux Page vive ──────────────────────────────────────────────────────────
-const faux = { panne: false, revoquees: new Set(), recu: [], passes: [], adresse: null, parties: {} }
+const faux = { panne: false, revoquees: new Set(), recu: [], passes: [], adresse: null, parties: {}, seances: null, point: undefined, lectures: [] }
 const PROMOS = {
   [CLE_A]: [
     { id: 'pvA1', nom: 'CPI A2 2026', archivee: false, espaces: [{ nom: 'cpi-a2', titre: 'CPI A2' }] },
@@ -25,6 +25,32 @@ const PROMOS = {
   ],
 }
 let fauxServeur
+
+const SEANCES = [
+  {
+    date: '2026-12-01T09:12:00.000Z', titre: 'Récursivité', quizId: 'recursivite-1', participants: 18, taux: 0.72, xp: 340,
+    aRevoir: [
+      { enonce: 'Que renvoie f(0) ?', taux: 0.33, fausseFrequente: 'None' },
+      { enonce: 'Q2', taux: 0.4 }, { enonce: 'Q3', taux: 0.5 }, { enonce: 'Q4 en trop', taux: 0.6 },
+    ],
+    // Ce qui ne doit jamais passer, meme envoye par erreur :
+    pseudos: ['Lina', 'Tom'], avis: 'trop dur, Lina a triche',
+  },
+  { date: '2026-11-24T09:00:00.000Z', titre: 'Boucles', participants: 20, taux: 1.7, xp: -3, aRevoir: 'non' },
+  { titre: 'Sans date' },
+]
+const POINT = {
+  titre: 'Point de la semaine 48',
+  closLe: '2026-11-28T16:40:00.000Z',
+  telephones: 17,
+  meteo: { crans: ['Très bien', 'Bien', 'Bof', 'Difficile'], totaux: [5, 8, 3, 1] },
+  nuage: [{ mot: 'exemples', nombre: 2 }, { mot: 'récursivité', nombre: 6 }, { mot: 'vide', nombre: 0 }],
+  duJour: [
+    { question: "Qu'est-ce qui t'a le plus servi ?", nuage: [{ mot: 'exemples', nombre: 4 }] },
+    { question: 'Le rythme ?', options: ['Lent', 'Bien', 'Rapide'], totaux: [2, 10, 5] },
+    { question: 'Une phrase pour le prof ?', phrases: ['Lina : merci', 'Tom : trop vite'] },
+  ],
+}
 
 let app
 const tok = {}
@@ -73,6 +99,23 @@ beforeAll(async () => {
     if (!PROMOS[cle] || faux.revoquees.has(cle)) return res.status(401).json({ erreur: 'cle-invalide' })
     res.json({ parties: faux.parties[cle] ?? [] })
   })
+  const cleOuvre = (req, res) => {
+    if (faux.panne) { res.status(503).json({ erreur: 'panne' }); return false }
+    const cle = (req.headers.authorization || '').replace('Bearer ', '')
+    if (!PROMOS[cle] || faux.revoquees.has(cle)) { res.status(401).json({ erreur: 'cle-invalide' }); return false }
+    return true
+  }
+  pv.get('/api/cursus/v1/promos/:id/seances', (req, res) => {
+    faux.lectures.push({ seances: req.params.id, limite: req.query.limite, headers: req.headers })
+    if (!cleOuvre(req, res)) return
+    if (req.params.id !== 'pvA1') return res.status(404).json({ erreur: 'introuvable' })
+    res.json({ seances: faux.seances ?? SEANCES })
+  })
+  pv.get('/api/cursus/v1/espaces/:nom/point', (req, res) => {
+    faux.lectures.push({ point: req.params.nom })
+    if (!cleOuvre(req, res)) return
+    res.json({ point: faux.point === undefined ? POINT : faux.point })
+  })
   await new Promise((resolve) => { fauxServeur = pv.listen(0, '127.0.0.1', resolve) })
   process.env.PAGEVIVE_URL = `http://127.0.0.1:${fauxServeur.address().port}/`
 
@@ -88,7 +131,10 @@ afterAll(async () => {
   teardownTestDb()
 })
 
-beforeEach(() => { faux.panne = false; faux.revoquees.clear(); faux.recu = []; faux.passes = []; faux.adresse = null; faux.parties = {} })
+beforeEach(() => {
+  faux.panne = false; faux.revoquees.clear(); faux.recu = []; faux.passes = []; faux.adresse = null
+  faux.parties = {}; faux.seances = null; faux.point = undefined; faux.lectures = []
+})
 
 describe('acces', () => {
   it('reserve aux enseignants : etudiant et intervenant 403', async () => {
@@ -413,5 +459,84 @@ describe('parties en cours', () => {
     expect((await lire('prof', '?promoId=1')).body.data.partie).toMatchObject({ code: '482913' })
     expect((await lire('prof')).status).toBe(400)
     expect((await lire('profB', '?promoId=1')).status).toBe(403)
+  })
+})
+// ═══════════════════════════════════════════
+//  Suivi de la promo (C6) : seances et point de la semaine
+// ═══════════════════════════════════════════
+describe('suivi de la promo', () => {
+  const suivi = (who, promoId = 1) => request(app).get(`/api/pagevive/suivi/${promoId}`).set(as(who))
+
+  beforeAll(async () => {
+    await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: CLE_A })
+    await request(app).put('/api/pagevive/liaisons/1').set(as('prof')).send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+  })
+
+  it('l equipe de la promo seulement : etudiant et enseignant d une autre promo 403', async () => {
+    expect((await suivi('student')).status).toBe(403)
+    expect((await suivi('profB')).status).toBe(403)
+    expect((await suivi('ta')).status).toBe(200)
+    expect((await suivi('prof')).status).toBe(200)
+  })
+
+  it('promo non reliee : reliee false, sans appel a Page vive', async () => {
+    const res = await suivi('profB', 2)
+    expect(res.body.data).toEqual({ reliee: false, site: expect.any(String) })
+    expect(faux.lectures).toHaveLength(0)
+  })
+
+  it('lit les 20 dernieres seances de la promo Page vive et le point de l espace, avec la cle de la liaison', async () => {
+    const res = await suivi('ta')
+    expect(res.body.data).toMatchObject({ reliee: true, espace: 'cpi-a2', espaceTitre: 'CPI A2', pagevivePromoNom: 'CPI A2 2026' })
+    const seances = faux.lectures.find((l) => l.seances)
+    expect(seances).toMatchObject({ seances: 'pvA1', limite: '20' })
+    expect(seances.headers.authorization).toBe(`Bearer ${CLE_A}`)
+    expect(faux.lectures.find((l) => l.point)).toEqual({ point: 'cpi-a2' })
+  })
+
+  it('seances recopiees champ par champ : aucun pseudo ni texte libre, valeurs hors bornes ecartees', async () => {
+    const { seances } = (await suivi('prof')).body.data
+    expect(seances).toHaveLength(2)
+    expect(seances[0]).toEqual({
+      date: '2026-12-01T09:12:00.000Z', titre: 'Récursivité', quizId: 'recursivite-1', participants: 18, taux: 0.72, xp: 340,
+      aRevoir: [
+        { enonce: 'Que renvoie f(0) ?', taux: 0.33, fausseFrequente: 'None' },
+        { enonce: 'Q2', taux: 0.4, fausseFrequente: null },
+        { enonce: 'Q3', taux: 0.5, fausseFrequente: null },
+      ],
+    })
+    expect(seances[1]).toMatchObject({ titre: 'Boucles', quizId: null, taux: null, xp: null, aRevoir: [] })
+    expect(JSON.stringify(seances)).not.toMatch(/Lina|Tom|triche/)
+  })
+
+  it('point de la semaine : totaux et nuages, jamais les phrases', async () => {
+    const { point } = (await suivi('prof')).body.data
+    expect(point).toEqual({
+      titre: 'Point de la semaine 48',
+      closLe: '2026-11-28T16:40:00.000Z',
+      telephones: 17,
+      meteo: { crans: ['Très bien', 'Bien', 'Bof', 'Difficile'], totaux: [5, 8, 3, 1] },
+      nuage: [{ mot: 'récursivité', nombre: 6 }, { mot: 'exemples', nombre: 2 }],
+      duJour: [
+        { question: "Qu'est-ce qui t'a le plus servi ?", nuage: [{ mot: 'exemples', nombre: 4 }] },
+        { question: 'Le rythme ?', nuage: [], options: ['Lent', 'Bien', 'Rapide'], totaux: [2, 10, 5] },
+      ],
+    })
+    expect(JSON.stringify(point)).not.toMatch(/Lina|Tom|merci/)
+  })
+
+  it('meteo mal formee : ecartee ; pas de point : null', async () => {
+    faux.point = { ...POINT, meteo: { crans: ['A', 'B'], totaux: [1] } }
+    expect((await suivi('prof')).body.data.point.meteo).toBeNull()
+    faux.point = null
+    expect((await suivi('prof')).body.data.point).toBeNull()
+  })
+
+  it('cle revoquee : 409 ; Page vive en panne : 502', async () => {
+    faux.revoquees.add(CLE_A)
+    expect((await suivi('prof')).status).toBe(409)
+    faux.revoquees.clear()
+    faux.panne = true
+    expect((await suivi('prof')).status).toBe(502)
   })
 })

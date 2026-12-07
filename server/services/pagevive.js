@@ -127,7 +127,94 @@ async function listerParties(cle) {
     }))
 }
 
+// ── Suivi de la promo (C6) ──────────────────────────────────────────────────
+//
+// Seuls des agregats viennent de Page vive. Les reponses sont recopiees champ
+// par champ : un champ en trop (un pseudo, une phrase d'eleve) ne passerait
+// pas, meme si Page vive l'envoyait par erreur.
+
+/** Texte court, sinon null. */
+const texte = (v, max = 200) => (typeof v === 'string' && v.trim().length > 0 ? v.slice(0, max) : null)
+const entier = (v) => (Number.isInteger(v) && v >= 0 ? v : null)
+const ratio = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1 ? v : null)
+
+function nuageDe(v, max = 30) {
+  return (Array.isArray(v) ? v : [])
+    .filter((m) => m && texte(m.mot, 60) && entier(m.nombre) !== null && m.nombre > 0)
+    .map((m) => ({ mot: texte(m.mot, 60), nombre: m.nombre }))
+    .sort((a, b) => b.nombre - a.nombre)
+    .slice(0, max)
+}
+
+/** Options et totaux d'une question a crans (meteo, echelle, sondage). */
+function totauxDe(options, totaux) {
+  if (!Array.isArray(options) || !Array.isArray(totaux) || options.length !== totaux.length) return null
+  if (!options.length || options.length > 12) return null
+  if (!options.every((o) => texte(o, 80)) || !totaux.every((t) => entier(t) !== null)) return null
+  return { options: options.map((o) => texte(o, 80)), totaux: totaux.slice() }
+}
+
+function seanceDe(s) {
+  const date = dateOuNull(s?.date)
+  if (!date) return null
+  return {
+    date,
+    titre: texte(s.titre) ?? 'Quiz',
+    quizId: texte(s.quizId, 120),
+    participants: entier(s.participants) ?? 0,
+    taux: ratio(s.taux),
+    xp: entier(s.xp),
+    aRevoir: (Array.isArray(s.aRevoir) ? s.aRevoir : [])
+      .filter((q) => q && texte(q.enonce, 500))
+      .slice(0, 3)
+      .map((q) => ({ enonce: texte(q.enonce, 500), taux: ratio(q.taux), fausseFrequente: texte(q.fausseFrequente) })),
+  }
+}
+
+/**
+ * Seances d'une promo Page vive, plus recentes d'abord
+ * (GET /promos/:id/seances?limite=).
+ */
+async function listerSeances(cle, pagevivePromoId, limite = 20) {
+  const n = Math.min(100, Math.max(1, Math.trunc(limite) || 20))
+  const data = await appeler(cle, `/promos/${encodeURIComponent(pagevivePromoId)}/seances?limite=${n}`)
+  if (!data || !Array.isArray(data.seances)) throw new PageviveError('reponse-invalide')
+  return data.seances.map(seanceDe).filter(Boolean).slice(0, n)
+}
+
+/**
+ * Dernier point de la semaine d'un espace (GET /espaces/:nom/point), ou null.
+ * Les questions du jour gardent leur resume (nuage ou totaux) ; une question
+ * a phrases libres n'a ni l'un ni l'autre et n'est pas reprise.
+ */
+async function lirePoint(cle, espace) {
+  const data = await appeler(cle, `/espaces/${encodeURIComponent(espace)}/point`)
+  if (!data || !('point' in data)) throw new PageviveError('reponse-invalide')
+  const p = data.point
+  if (!p) return null
+  const meteo = totauxDe(p.meteo?.crans, p.meteo?.totaux)
+  return {
+    titre: texte(p.titre) ?? 'Point de la semaine',
+    closLe: dateOuNull(p.closLe),
+    telephones: entier(p.telephones),
+    meteo: meteo ? { crans: meteo.options, totaux: meteo.totaux } : null,
+    nuage: nuageDe(p.nuage),
+    duJour: (Array.isArray(p.duJour) ? p.duJour : [])
+      .map((q) => {
+        const question = texte(q?.question, 300)
+        if (!question) return null
+        const nuage = nuageDe(q.nuage, 15)
+        const crans = totauxDe(q.options, q.totaux)
+        if (!nuage.length && !crans) return null
+        return { question, nuage, ...(crans ? { options: crans.options, totaux: crans.totaux } : {}) }
+      })
+      .filter(Boolean)
+      .slice(0, 5),
+  }
+}
+
 module.exports = {
   PageviveError, listerPromos, demanderLaissezPasser, listerParties,
+  listerSeances, lirePoint,
   base, site, origine, FORMAT_CODE,
 }

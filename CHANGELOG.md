@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.350.0 (2026-12-07)
+
+### Page vive : onglet de suivi de la promo (etape C6 du pont)
+
+Code contre le contrat du brief (`GET /promos/:id/seances`,
+`GET /espaces/:nom/point`), comme C3 a C5.
+
+- **Onglet « Page vive » du tableau de bord enseignant**, a la place de
+  l'ancien onglet Live : chiffres cles (reussite a la derniere seance,
+  reussite moyenne, participants par seance), courbe de reussite par seance
+  (reticule et infobulle au survol et au clavier, courbe interrompue sur une
+  seance sans taux), tableau des 20 dernieres seances avec leurs questions a
+  revoir, et dernier point de la semaine (meteo, mots les plus cites,
+  questions du jour). Dessine par Cursus ; le tableau sert de vue en table
+  de la courbe.
+- **`GET /api/pagevive/suivi/:promoId`** (equipe de la promo) : lit les deux
+  routes de Page vive avec la cle de la liaison. Les reponses sont recopiees
+  champ par champ : un pseudo, une phrase d'eleve ou un champ inconnu ne
+  passeraient pas, meme envoyes par erreur ; taux hors de [0, 1], nombres
+  negatifs et listes trop longues sont ecartes. Une question du jour a
+  phrases libres n'est pas reprise.
+
+### Developpement
+
+- **Version web en dev** (`npm run dev:web`) : le proxy `/api` attrapait aussi
+  `/api-shim.ts`, d'ou une page blanche. Il est ancre sur `/api/`.
+
 ## v2.349.0 (2026-12-07)
 
 ### Page vive : quiz en direct dans Cursus (etape C5 du pont)

@@ -4,7 +4,7 @@ import type {
   User, Promotion, Channel, Message, Devoir, Depot,
   AppDocument, Ressource, Group, Student, SendMessagePayload,
   Rubric, RubricScore, UploadScope,
-  PageviveCleInfo, PagevivePromo, PageviveLiaison, PageviveEspace, PagevivePartie,
+  PageviveCleInfo, PagevivePromo, PageviveLiaison, PageviveEspace, PagevivePartie, PageviveSuivi,
 } from './types'
 
 // ─── Typage du pont IPC (window.api exposé par preload.ts) ──────────────────
@@ -140,6 +140,8 @@ declare global {
       /** Quiz en cours dans la promo (la sienne pour un etudiant). */
       getPagevivePartie(promoId?: number | null): Promise<IpcResponse<{ partie: PagevivePartie | null; site: string }>>
       onPagevivePartie(cb: (data: { promoId: number; partie: PagevivePartie | null }) => void): () => void
+      /** Seances et point de la semaine de la promo (equipe). */
+      getPageviveSuivi(promoId: number): Promise<IpcResponse<PageviveSuivi>>
       createChannel(payload: Record<string, unknown> & { name: string }): Promise<IpcResponse<{ id: number }>>
       renameChannel(id: number, name: string): Promise<IpcResponse<null>>
       deleteChannel(id: number): Promise<IpcResponse<null>>

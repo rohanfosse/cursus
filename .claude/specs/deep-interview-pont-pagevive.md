@@ -119,6 +119,8 @@ parallele de P1-P7 ; C3 et suivants attendent l'API de Page vive.
 - **C6. Onglet "Page vive" du tableau de bord enseignant** : seances et
   courbe de reussite, dernier point de la semaine (donnees de P3, dessinees
   par Cursus).
+  Fait en v2.350.0, contre le contrat du brief : route
+  `GET /api/pagevive/suivi/:promoId` pour l'equipe de la promo.
 - **C7. Devoirs** : l'enseignant rattache des chapitres ou exercices (recherche
   publique de Page vive, appelee par le serveur Cursus) ; la carte de devoir de
   l'etudiant les affiche en liens. Rendre aussi cliquables les URL de la

@@ -93,6 +93,41 @@ export type PageviveEspace =
 /** Quiz lance dans Page vive pour la promo (banniere « Quiz en cours »). */
 export interface PagevivePartie { code: string; titre: string; depuis: string | null }
 
+/** Une seance de quiz de la promo, agregee par Page vive (aucun pseudo). */
+export interface PageviveSeance {
+  date: string
+  titre: string
+  quizId: string | null
+  participants: number
+  /** Part de bonnes reponses, entre 0 et 1 ; null si Page vive ne l'a pas. */
+  taux: number | null
+  xp: number | null
+  aRevoir: { enonce: string; taux: number | null; fausseFrequente: string | null }[]
+}
+
+/** Dernier point de la semaine de l'espace : totaux et nuages seulement. */
+export interface PagevivePoint {
+  titre: string
+  closLe: string | null
+  telephones: number | null
+  meteo: { crans: string[]; totaux: number[] } | null
+  nuage: { mot: string; nombre: number }[]
+  duJour: { question: string; nuage: { mot: string; nombre: number }[]; options?: string[]; totaux?: number[] }[]
+}
+
+/** Onglet Page vive du tableau de bord (C6). */
+export type PageviveSuivi =
+  | { reliee: false; site: string }
+  | {
+      reliee: true
+      site: string
+      espace: string
+      espaceTitre: string
+      pagevivePromoNom: string
+      seances: PageviveSeance[]
+      point: PagevivePoint | null
+    }
+
 export interface Channel {
   id: number
   name: string
