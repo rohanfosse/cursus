@@ -398,6 +398,9 @@ log.enableDbCapture()
 // ── Timer : envoi des annonces planifiees (toutes les 30s) ─────────────────
 const _scheduledTimer = require('./services/scheduler')(io, queries)
 
+// ── Quiz en cours dans Page vive (toutes les 15s, promos reliees) ──────────
+const _pagevivePartieTimer = require('./services/pagevivePartie').demarrer(io)
+
 // ── Backup quotidien SQLite ──────────────────────────────────────────────────
 const { startDailyBackup } = require('./services/backup')
 const { getDb } = require('./db/connection')
@@ -434,6 +437,7 @@ module.exports = { app, server, io }
 async function shutdown() {
   log.info('shutdown_initiated')
   clearInterval(_scheduledTimer)
+  if (_pagevivePartieTimer) clearInterval(_pagevivePartieTimer)
   _backup.stop()
   // Notifier les clients WebSocket avant l'arret
   io.emit('server:maintenance', { message: 'Le serveur redémarre, reconnexion automatique dans quelques secondes.' })

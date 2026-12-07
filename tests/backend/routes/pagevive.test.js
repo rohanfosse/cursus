@@ -13,7 +13,7 @@ const CLE_A = 'pv_' + 'a'.repeat(43)
 const CLE_B = 'pv_' + 'b'.repeat(43)
 
 // ── Faux Page vive ──────────────────────────────────────────────────────────
-const faux = { panne: false, revoquees: new Set(), recu: [], passes: [], adresse: null }
+const faux = { panne: false, revoquees: new Set(), recu: [], passes: [], adresse: null, parties: {} }
 const PROMOS = {
   [CLE_A]: [
     { id: 'pvA1', nom: 'CPI A2 2026', archivee: false, espaces: [{ nom: 'cpi-a2', titre: 'CPI A2' }] },
@@ -67,6 +67,12 @@ beforeAll(async () => {
       expireLe: '2026-12-04T09:04:00.000Z',
     })
   })
+  pv.get('/api/cursus/v1/parties', (req, res) => {
+    if (faux.panne) return res.status(503).json({ erreur: 'panne' })
+    const cle = (req.headers.authorization || '').replace('Bearer ', '')
+    if (!PROMOS[cle] || faux.revoquees.has(cle)) return res.status(401).json({ erreur: 'cle-invalide' })
+    res.json({ parties: faux.parties[cle] ?? [] })
+  })
   await new Promise((resolve) => { fauxServeur = pv.listen(0, '127.0.0.1', resolve) })
   process.env.PAGEVIVE_URL = `http://127.0.0.1:${fauxServeur.address().port}/`
 
@@ -82,7 +88,7 @@ afterAll(async () => {
   teardownTestDb()
 })
 
-beforeEach(() => { faux.panne = false; faux.revoquees.clear(); faux.recu = []; faux.passes = []; faux.adresse = null })
+beforeEach(() => { faux.panne = false; faux.revoquees.clear(); faux.recu = []; faux.passes = []; faux.adresse = null; faux.parties = {} })
 
 describe('acces', () => {
   it('reserve aux enseignants : etudiant et intervenant 403', async () => {
@@ -300,5 +306,112 @@ describe('laissez-passer', () => {
     const res = await passe('student')
     expect(res.status).toBe(502)
     expect(res.body.error).toMatch(/ne répond pas/)
+  })
+})
+// ═══════════════════════════════════════════
+//  Quiz en cours (C5) : interrogation de GET /parties
+// ═══════════════════════════════════════════
+describe('parties en cours', () => {
+  // Requis apres setupTestDb (beforeAll) : les modeles gardent le getDb du moment.
+  let partieSvc
+  let emis
+  const io = { to: (salle) => ({ emit: (ev, data) => emis.push({ salle, ev, data }) }) }
+  const RECURSIVITE = { promoId: 'pvA1', code: '482913', titre: 'Récursivité', depuis: '2026-12-04T09:02:00.000Z' }
+  const lire = (who, q = '') => request(app).get(`/api/pagevive/partie${q}`).set(as(who))
+
+  beforeAll(async () => {
+    partieSvc = require('../../../server/services/pagevivePartie')
+    tok.alice = jwt.sign({ id: 2, name: 'Alice Martin', type: 'student', promo_id: 2 }, JWT_SECRET)
+    await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: CLE_A })
+    await request(app).put('/api/pagevive/liaisons/1').set(as('prof')).send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+  })
+  beforeEach(() => { partieSvc.vider(); emis = [] })
+
+  it('une partie de la promo reliee part dans la salle de la promo', async () => {
+    faux.parties[CLE_A] = [RECURSIVITE, { promoId: 'pvA2', code: '111111', titre: 'Promo non reliee' }]
+    await partieSvc.interroger(io)
+    expect(emis).toEqual([{
+      salle: 'promo:1',
+      ev: 'pagevive:partie',
+      data: { promoId: 1, partie: { code: '482913', titre: 'Récursivité', depuis: '2026-12-04T09:02:00.000Z' } },
+    }])
+    expect(partieSvc.partieDe(1)).toMatchObject({ code: '482913' })
+    expect(partieSvc.partieDe(2)).toBeNull()
+  })
+
+  it('rien de renvoye tant que la partie ne change pas', async () => {
+    faux.parties[CLE_A] = [RECURSIVITE]
+    await partieSvc.interroger(io)
+    emis = []
+    await partieSvc.interroger(io)
+    expect(emis).toEqual([])
+  })
+
+  it('la partie finie : partie null dans la salle', async () => {
+    faux.parties[CLE_A] = [RECURSIVITE]
+    await partieSvc.interroger(io)
+    emis = []
+    faux.parties[CLE_A] = []
+    await partieSvc.interroger(io)
+    expect(emis).toEqual([{ salle: 'promo:1', ev: 'pagevive:partie', data: { promoId: 1, partie: null } }])
+    expect(partieSvc.partieDe(1)).toBeNull()
+  })
+
+  it('plusieurs parties pour la promo : la plus recente', async () => {
+    faux.parties[CLE_A] = [RECURSIVITE, { ...RECURSIVITE, code: '999999', titre: 'Graphes', depuis: '2026-12-04T10:00:00.000Z' }]
+    await partieSvc.interroger(io)
+    expect(partieSvc.partieDe(1)).toMatchObject({ code: '999999', titre: 'Graphes' })
+  })
+
+  it('panne passagere de Page vive : la partie reste', async () => {
+    faux.parties[CLE_A] = [RECURSIVITE]
+    await partieSvc.interroger(io)
+    emis = []
+    faux.panne = true
+    await partieSvc.interroger(io)
+    expect(emis).toEqual([])
+    expect(partieSvc.partieDe(1)).toMatchObject({ code: '482913' })
+  })
+
+  it('cle revoquee : plus de partie', async () => {
+    faux.parties[CLE_A] = [RECURSIVITE]
+    await partieSvc.interroger(io)
+    emis = []
+    faux.revoquees.add(CLE_A)
+    await partieSvc.interroger(io)
+    expect(emis).toEqual([{ salle: 'promo:1', ev: 'pagevive:partie', data: { promoId: 1, partie: null } }])
+  })
+
+  it('code mal forme : ecarte (il entrerait dans le chemin /jouer/)', async () => {
+    faux.parties[CLE_A] = [{ ...RECURSIVITE, code: '../admin' }]
+    await partieSvc.interroger(io)
+    expect(emis).toEqual([])
+    expect(partieSvc.partieDe(1)).toBeNull()
+  })
+
+  it('promo deliee : partie null au passage suivant', async () => {
+    faux.parties[CLE_A] = [RECURSIVITE]
+    await partieSvc.interroger(io)
+    emis = []
+    await request(app).delete('/api/pagevive/liaisons/1').set(as('prof'))
+    await partieSvc.interroger(io)
+    expect(emis).toEqual([{ salle: 'promo:1', ev: 'pagevive:partie', data: { promoId: 1, partie: null } }])
+    await request(app).put('/api/pagevive/liaisons/1').set(as('prof')).send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+  })
+
+  it('GET /partie : la partie de sa promo, pour les membres seulement', async () => {
+    faux.parties[CLE_A] = [RECURSIVITE]
+    await partieSvc.interroger(io)
+    const etudiant = await lire('student')
+    expect(etudiant.status).toBe(200)
+    expect(etudiant.body.data).toEqual({
+      partie: { code: '482913', titre: 'Récursivité', depuis: '2026-12-04T09:02:00.000Z' },
+      site: process.env.PAGEVIVE_URL.replace(/\/$/, ''),
+    })
+    expect((await lire('alice')).body.data.partie).toBeNull()
+    expect((await lire('alice', '?promoId=1')).body.data.partie).toBeNull()
+    expect((await lire('prof', '?promoId=1')).body.data.partie).toMatchObject({ code: '482913' })
+    expect((await lire('prof')).status).toBe(400)
+    expect((await lire('profB', '?promoId=1')).status).toBe(403)
   })
 })

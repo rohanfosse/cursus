@@ -8,10 +8,12 @@
 //   PUT    /api/pagevive/liaisons/:promoId  { pagevivePromoId, espace }
 //   DELETE /api/pagevive/liaisons/:promoId
 //   POST   /api/pagevive/laissez-passer      { promoId? } : ouvre l'espace de la promo (C4)
+//   GET    /api/pagevive/partie?promoId=     quiz en cours dans la promo (C5)
 //
 // La cle et les liaisons sont reservees aux enseignants ; une liaison se gere
 // par un enseignant responsable de la promo (teacher_promos), comme le reste
-// de la promo. Le laissez-passer est ouvert a tous les membres de la promo.
+// de la promo. Le laissez-passer et la partie en cours sont ouverts a tous les
+// membres de la promo.
 const router = require('express').Router()
 const { requireRole, requirePromoAdmin, requirePromoMember, promoFromParam } = require('../middleware/authorize')
 const wrap = require('../utils/wrap')
@@ -19,6 +21,7 @@ const { AppError, NotFoundError } = require('../utils/errors')
 const { getDb } = require('../db/connection')
 const model = require('../db/models/pagevive')
 const { PageviveError, listerPromos, demanderLaissezPasser, site } = require('../services/pagevive')
+const { partieDe } = require('../services/pagevivePartie')
 
 // Format annonce par Page vive : pv_ et 32 octets en base64url. Borne large
 // pour ne pas refuser une cle si la longueur change.
@@ -88,7 +91,7 @@ function membreDeLaPromo(req, res, next) {
   const student = req.user?.type === 'student'
   const promoId = student
     ? getDb().prepare('SELECT promo_id FROM students WHERE id = ?').get(req.user.id)?.promo_id ?? null
-    : Number(req.body?.promoId) || null
+    : Number(req.body?.promoId ?? req.query?.promoId) || null
   if (!promoId) return res.status(400).json({ ok: false, error: 'Promotion requise.' })
   req.pagevivePromoId = promoId
   if (student) return next()
@@ -102,6 +105,12 @@ router.post('/laissez-passer', membreDeLaPromo, route(async (req) => {
   const passe = await demanderLaissezPasser(cle, liaison.espace)
   return { reliee: true, url: passe.url, expireLe: passe.expireLe, espaceTitre: liaison.espaceTitre, site: site() }
 }, { contexte: 'liaison' }))
+
+// ── Quiz en cours dans la promo (C5) : etat garde en memoire ───────────────
+router.get('/partie', membreDeLaPromo, route((req) => ({
+  partie: partieDe(req.pagevivePromoId),
+  site: site(),
+})))
 
 router.use(requireRole('teacher'))
 

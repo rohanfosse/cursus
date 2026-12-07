@@ -114,6 +114,8 @@ parallele de P1-P7 ; C3 et suivants attendent l'API de Page vive.
   reliees et pousse `pagevive:partie` dans la salle socket de la promo ; la
   banniere ouvre `/jouer/<code>?pseudo=<prenom>&integre=1` dans le panneau.
   Note : la partie doit avoir ete lancee pour la promo (pas "hors promo").
+  Fait en v2.349.0, contre le contrat du brief : le prenom passe dans l'ancre
+  (`#pseudo=`), la banniere est reservee aux etudiants.
 - **C6. Onglet "Page vive" du tableau de bord enseignant** : seances et
   courbe de reussite, dernier point de la semaine (donnees de P3, dessinees
   par Cursus).

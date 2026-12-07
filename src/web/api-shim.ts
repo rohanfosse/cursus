@@ -34,6 +34,10 @@ type BookingCancelledPayload = { bookingId: number; tutorName: string; eventTitl
 const bookingNewCallbacks: Array<(data: BookingNewPayload) => void> = []
 const bookingCancelledCallbacks: Array<(data: BookingCancelledPayload) => void> = []
 
+// Page vive : quiz en cours dans la promo (server/services/pagevivePartie.js)
+type PagevivePartiePayload = { promoId: number; partie: { code: string; titre: string; depuis: string | null } | null }
+const pagevivePartieCallbacks: Array<(data: PagevivePartiePayload) => void> = []
+
 // Cache pour les fichiers ouverts via <input type="file">
 // Clé : pseudo-path "__web__<timestamp>", valeur : données du fichier
 const fileCache = new Map<string, { mime: string; b64: string; ext: string; name: string }>()
@@ -54,6 +58,7 @@ function connectSocket(token: string): void {
   socket.on('grade:new',           (data: GradeNewPayload) => gradeNewCallbacks.forEach(cb => cb(data)))
   socket.on('booking:new',         (data: BookingNewPayload) => bookingNewCallbacks.forEach(cb => cb(data)))
   socket.on('booking:cancelled',   (data: BookingCancelledPayload) => bookingCancelledCallbacks.forEach(cb => cb(data)))
+  socket.on('pagevive:partie',     (data: PagevivePartiePayload) => pagevivePartieCallbacks.forEach(cb => cb(data)))
   socket.on('connect', () => socketStateCallbacks.forEach(cb => cb(true)))
   socket.on('disconnect', () => socketStateCallbacks.forEach(cb => cb(false)))
   socket.on('connect_error', (err) => {
@@ -429,6 +434,11 @@ const apiImpl = {
     put(`/api/pagevive/liaisons/${promoId}`, { pagevivePromoId, espace }),
   deletePageviveLiaison: (promoId: number) => del(`/api/pagevive/liaisons/${promoId}`),
   openPageviveEspace:    (promoId?: number | null) => post('/api/pagevive/laissez-passer', { promoId: promoId ?? null }),
+  getPagevivePartie:     (promoId?: number | null) => get(promoId ? `/api/pagevive/partie?promoId=${promoId}` : '/api/pagevive/partie'),
+  onPagevivePartie(cb: (data: PagevivePartiePayload) => void) {
+    pagevivePartieCallbacks.push(cb)
+    return () => { const i = pagevivePartieCallbacks.indexOf(cb); if (i !== -1) pagevivePartieCallbacks.splice(i, 1) }
+  },
   getChannels:    (promoId: number)  => get(`/api/promotions/${promoId}/channels`),
   createChannel:  (payload: unknown) => post('/api/promotions/channels', payload),
   renameChannel:  (id: number, name: string) => patch(`/api/promotions/channels/${id}/name`, { name }),

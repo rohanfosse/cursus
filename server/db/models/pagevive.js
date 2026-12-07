@@ -78,6 +78,11 @@ function getLiaisonsDeLaCle(teacherId) {
   return getDb().prepare('SELECT * FROM pagevive_liaisons WHERE teacher_id = ?').all(teacherId).map(liaisonDe)
 }
 
+/** Toutes les liaisons, pour l'interrogation des parties en cours (C5). */
+function getToutesLesLiaisons() {
+  return getDb().prepare('SELECT * FROM pagevive_liaisons').all().map(liaisonDe)
+}
+
 function setLiaison(promoId, { teacherId, pagevivePromoId, pagevivePromoNom, espace, espaceTitre }) {
   getDb().prepare(`
     INSERT INTO pagevive_liaisons
@@ -105,6 +110,7 @@ module.exports = {
   deleteCle,
   getLiaison,
   getLiaisonsDeLaCle,
+  getToutesLesLiaisons,
   setLiaison,
   deleteLiaison,
 }

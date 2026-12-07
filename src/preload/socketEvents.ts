@@ -13,6 +13,7 @@ import type {
   MsgNewPayload, PresenceEntry, TypingPayload, PollUpdatePayload, StatusChangePayload,
   BookingNewPayload, BookingCancelledPayload,
   GradeNewPayload, SignatureUpdatePayload, DocumentNewPayload, AssignmentNewPayload,
+  PagevivePartiePayload,
 } from './socketTypes'
 
 function createChannel<T>() {
@@ -55,6 +56,9 @@ export const signatureUpdate = createChannel<SignatureUpdatePayload>()
 export const documentNew     = createChannel<DocumentNewPayload>()
 export const assignmentNew   = createChannel<AssignmentNewPayload>()
 
+// ── Page vive ──────────────────────────────────────────────────────────────
+export const pagevivePartie  = createChannel<PagevivePartiePayload>()
+
 /**
  * Attache tous les listeners au socket. A rappeler a chaque reconnexion /
  * creation d'un nouveau Socket (le caller gere le disconnect de l'ancien).
@@ -73,6 +77,8 @@ export function bindSocketEvents(socket: Socket): void {
   socket.on('signature:update',      (data: SignatureUpdatePayload) => signatureUpdate.emit(data))
   socket.on('document:new',          (data: DocumentNewPayload) => documentNew.emit(data))
   socket.on('assignment:new',        (data: AssignmentNewPayload) => assignmentNew.emit(data))
+
+  socket.on('pagevive:partie',       (data: PagevivePartiePayload) => pagevivePartie.emit(data))
 
   socket.on('connect', () => {
     if (process.env.NODE_ENV === 'development') console.log('[Socket.io] Connecte')

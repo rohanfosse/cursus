@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.349.0 (2026-12-07)
+
+### Page vive : quiz en direct dans Cursus (etape C5 du pont)
+
+Codee contre le contrat du brief (`GET /parties`), comme C3 et C4 ; la
+banniere apparaitra pour de vrai quand Page vive aura son API de lecture
+(lot 2 du brief) et son mode integre pour `/jouer` (lots 3 et 5).
+
+- **Interrogation de Page vive** toutes les 15 secondes, une requete par cle
+  d'enseignant qui relie au moins une promo (`services/pagevivePartie.js`).
+  Une partie lancee pour une promo Page vive vaut pour chaque promo Cursus
+  reliee a celle-ci. Quand la partie d'une promo commence, change ou finit,
+  `pagevive:partie` part dans la salle socket de la promo. Une panne passagere
+  de Page vive garde la banniere ; une cle refusee ou une promo deliee la
+  retire. Un code de partie mal forme est ecarte (il entre dans le chemin).
+- **`GET /api/pagevive/partie`** : la partie en cours de sa promo (la sienne en
+  base pour un etudiant, la promo demandee dont il est membre pour l'equipe),
+  relue au demarrage et a chaque reconnexion du socket.
+- **Banniere « Quiz en cours »** (etudiants) : Jouer ouvre la partie dans le
+  panneau Page vive, Plus tard la ferme pour cette partie. Dans le panneau,
+  une barre propose la partie en haut de l'espace.
+- **Partie dans le panneau** (`/pagevive?partie=<code>`) :
+  `/jouer/<code>?integre=1#pseudo=<prenom>`, le prenom (premier mot du nom,
+  20 caracteres au plus) dans l'ancre : il n'atteint ni le serveur de Page vive
+  ni ses journaux. Aucun laissez-passer n'est consomme ; Revenir a l'espace en
+  redemande un.
+
 ## v2.348.1 (2026-12-04)
 
 ### Securite : fenetres ouvertes par l'interface

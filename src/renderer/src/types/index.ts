@@ -90,6 +90,9 @@ export type PageviveEspace =
   | { reliee: false; site: string }
   | { reliee: true; site: string; url: string; expireLe: string | null; espaceTitre: string }
 
+/** Quiz lance dans Page vive pour la promo (banniere « Quiz en cours »). */
+export interface PagevivePartie { code: string; titre: string; depuis: string | null }
+
 export interface Channel {
   id: number
   name: string

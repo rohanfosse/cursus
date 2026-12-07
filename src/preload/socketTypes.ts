@@ -37,3 +37,6 @@ export type GradeNewPayload = { devoirTitle: string; note: string | null; feedba
 export type SignatureUpdatePayload = { id: number; status: string; signed_file_url?: string; signer_name?: string; rejection_reason?: string }
 export type DocumentNewPayload = { name: string; category?: string; promoId?: number }
 export type AssignmentNewPayload = { title: string; category?: string; deadline?: string; promoId?: number }
+
+// ── Page vive : quiz en cours dans la promo (server/services/pagevivePartie.js)
+export type PagevivePartiePayload = { promoId: number; partie: { code: string; titre: string; depuis: string | null } | null }

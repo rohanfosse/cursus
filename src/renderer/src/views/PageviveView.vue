@@ -7,29 +7,69 @@
   file:// ne peut pas etre declaree dans le frame-ancestors de Page vive) ;
   dans la version web, une iframe. Les cours et le parcours se suivent sur
   pagevive.fr, dans le navigateur.
+
+  Avec ?partie=<code> (banniere « Quiz en cours », etape C5), le panneau
+  affiche la partie (/jouer/<code>?integre=1), pseudo prerempli avec le
+  prenom ; aucun laissez-passer n'est alors demande.
 -->
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { ExternalLink, RotateCw, Library, Link2Off, AlertCircle } from 'lucide-vue-next'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ExternalLink, RotateCw, Library, Link2Off, AlertCircle, Zap, ArrowLeft } from 'lucide-vue-next'
 import UiPageHeader from '@/components/ui/UiPageHeader.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
 import { useAppStore } from '@/stores/app'
 import { usePageviveEspace } from '@/composables/usePageviveEspace'
+import { usePagevivePartie, adresseDeLaPartie, prenomDe } from '@/composables/usePagevivePartie'
 
 const appStore = useAppStore()
+const route = useRoute()
+const router = useRouter()
 const pv = usePageviveEspace()
+const partie = usePagevivePartie()
 const isWeb = window.api.platform === 'web'
 
 const cadre = ref<HTMLDivElement | null>(null)
 const pageChargee = ref(false)
+/** Incremente pour recharger la partie (son adresse ne change pas). */
+const recharge = ref(0)
 
 const estEtudiant = computed(() => appStore.isStudent)
 const promoId = computed(() => (estEtudiant.value ? null : appStore.activePromoId))
 
+/** Code de la partie demandee par la banniere (?partie=), s'il est bien forme. */
+const codePartie = computed(() => {
+  const c = route.query.partie
+  return typeof c === 'string' && /^[A-Za-z0-9]{4,12}$/.test(c) ? c : null
+})
+const adresseJeu = computed(() => codePartie.value
+  ? adresseDeLaPartie(partie.site.value, codePartie.value, prenomDe(appStore.currentUser?.name))
+  : null)
+const adresseAffichee = computed(() => adresseJeu.value ?? (pv.etat.value === 'pret' ? pv.adresse.value : null))
+const etat = computed(() => (adresseJeu.value ? 'pret' : pv.etat.value))
+
+/** Partie en cours a proposer en haut de l'espace (etudiant, hors partie). */
+const partieAProposer = computed(() => (estEtudiant.value && !codePartie.value ? partie.partie.value : null))
+
 function ouvrir() {
   pageChargee.value = false
   void pv.ouvrir(promoId.value, estEtudiant.value)
+}
+
+function recharger() {
+  pageChargee.value = false
+  if (adresseJeu.value) recharge.value++
+  else ouvrir()
+}
+
+function jouer(code: string) {
+  partie.ignorer()
+  void router.push({ name: 'pagevive', query: { partie: code } })
+}
+
+function revenirALEspace() {
+  void router.replace({ name: 'pagevive' })
 }
 
 function ouvrirSite() {
@@ -51,16 +91,21 @@ function monterWebview(src: string) {
   cadre.value?.replaceChildren(el)
 }
 
-watch(() => pv.adresse.value, async (src) => {
+watch([adresseAffichee, recharge], async ([src]) => {
   if (isWeb) return
+  pageChargee.value = false
   await nextTick()
   if (src) monterWebview(src)
   else cadre.value?.replaceChildren()
 })
-watch(promoId, ouvrir)
-onMounted(ouvrir)
+// Un laissez-passer sert une fois : il n'en faut un que pour afficher l'espace.
+watch([promoId, codePartie], () => { if (!codePartie.value) ouvrir() }, { immediate: true })
 
 const sousTitre = computed(() => {
+  if (codePartie.value) {
+    const p = partie.partie.value
+    return p && p.code === codePartie.value ? `Quiz : ${p.titre}` : 'Quiz en direct'
+  }
   if (pv.etat.value === 'pret' && pv.espaceTitre.value) return pv.espaceTitre.value
   return 'Espace de la promo'
 })
@@ -76,11 +121,14 @@ const sousTitre = computed(() => {
         </span>
       </template>
       <template #actions>
+        <button v-if="codePartie" class="pv-btn" @click="revenirALEspace">
+          <ArrowLeft :size="14" /> Revenir à l'espace
+        </button>
         <button
-          v-if="pv.etat.value === 'pret'"
+          v-if="etat === 'pret'"
           class="pv-btn"
-          title="Recharger l'espace"
-          @click="ouvrir"
+          :title="codePartie ? 'Recharger la partie' : 'Recharger l\'espace'"
+          @click="recharger"
         >
           <RotateCw :size="14" /> Recharger
         </button>
@@ -90,13 +138,20 @@ const sousTitre = computed(() => {
       </template>
     </UiPageHeader>
 
+    <div v-if="partieAProposer" class="pv-partie-bar" role="status">
+      <span class="pv-partie-dot" aria-hidden="true" />
+      <Zap :size="14" class="pv-partie-icon" aria-hidden="true" />
+      <span class="pv-partie-text">Quiz en cours : <strong>{{ partieAProposer.titre }}</strong></span>
+      <button class="pv-btn pv-btn--accent" @click="jouer(partieAProposer.code)">Jouer</button>
+    </div>
+
     <div class="pv-body">
-      <div v-if="pv.etat.value === 'chargement' || pv.etat.value === 'repos'" class="pv-center">
+      <div v-if="etat === 'chargement' || etat === 'repos'" class="pv-center">
         <span class="pv-muted">Ouverture de l'espace…</span>
       </div>
 
       <EmptyState
-        v-else-if="pv.etat.value === 'non-reliee'"
+        v-else-if="etat === 'non-reliee'"
         :icon="Link2Off"
         size="lg"
         tone="muted"
@@ -107,7 +162,7 @@ const sousTitre = computed(() => {
       />
 
       <EmptyState
-        v-else-if="pv.etat.value === 'sans-promo'"
+        v-else-if="etat === 'sans-promo'"
         :icon="Library"
         size="lg"
         tone="muted"
@@ -116,7 +171,7 @@ const sousTitre = computed(() => {
       />
 
       <EmptyState
-        v-else-if="pv.etat.value === 'erreur'"
+        v-else-if="etat === 'erreur'"
         :icon="AlertCircle"
         size="lg"
         tone="warning"
@@ -129,11 +184,11 @@ const sousTitre = computed(() => {
       <div v-else class="pv-frame">
         <span v-if="!pageChargee" class="pv-muted pv-loading">Chargement de Page vive…</span>
         <iframe
-          v-if="isWeb && pv.adresse.value"
-          :key="pv.adresse.value"
-          :src="pv.adresse.value"
+          v-if="isWeb && adresseAffichee"
+          :key="`${adresseAffichee}|${recharge}`"
+          :src="adresseAffichee"
           class="pv-page"
-          title="Espace Page vive de la promo"
+          :title="codePartie ? 'Quiz Page vive' : 'Espace Page vive de la promo'"
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
           allow="fullscreen"
           referrerpolicy="strict-origin"
@@ -180,6 +235,35 @@ const sousTitre = computed(() => {
 }
 
 .pv-muted { color: var(--text-muted); font-size: 13px; }
+
+.pv-partie-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--border);
+  background: rgba(var(--accent-rgb), .08);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.pv-partie-bar strong { color: var(--text-primary); }
+.pv-partie-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-partie-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  animation: pv-partie-pulse 2s infinite;
+}
+.pv-partie-icon { color: var(--accent); flex-shrink: 0; }
+@keyframes pv-partie-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-partie-dot { animation: none; }
+}
 
 .pv-frame {
   position: relative;

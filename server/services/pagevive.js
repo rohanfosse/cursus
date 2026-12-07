@@ -101,4 +101,33 @@ async function demanderLaissezPasser(cle, espace) {
   return { url: url.href, expireLe: typeof data.expireLe === 'string' ? data.expireLe : null }
 }
 
-module.exports = { PageviveError, listerPromos, demanderLaissezPasser, base, site, origine }
+// Code d'une partie : il entre dans le chemin /jouer/<code> du panneau.
+const FORMAT_CODE = /^[A-Za-z0-9]{4,12}$/
+
+/** Date ISO lisible, sinon null (une date mal formee ne doit rien casser). */
+function dateOuNull(v) {
+  return typeof v === 'string' && v.length <= 40 && !Number.isNaN(Date.parse(v)) ? v : null
+}
+
+/**
+ * Parties en cours des promos de la cle (GET /parties), pour la banniere
+ * « Quiz en cours » (C5). Seules celles liees a une promo Page vive y sont.
+ * @returns {Promise<{ promoId: string, code: string, titre: string, depuis: string | null }[]>}
+ */
+async function listerParties(cle) {
+  const data = await appeler(cle, '/parties')
+  if (!data || !Array.isArray(data.parties)) throw new PageviveError('reponse-invalide')
+  return data.parties
+    .filter((p) => p && estTexte(p.promoId) && typeof p.code === 'string' && FORMAT_CODE.test(p.code))
+    .map((p) => ({
+      promoId: p.promoId,
+      code: p.code,
+      titre: estTexte(p.titre) ? p.titre : 'Quiz',
+      depuis: dateOuNull(p.depuis),
+    }))
+}
+
+module.exports = {
+  PageviveError, listerPromos, demanderLaissezPasser, listerParties,
+  base, site, origine, FORMAT_CODE,
+}

@@ -8,6 +8,7 @@ import type {
   MsgNewPayload, PresenceEntry, TypingPayload, PollUpdatePayload, StatusChangePayload,
   BookingNewPayload, BookingCancelledPayload,
   GradeNewPayload, SignatureUpdatePayload, DocumentNewPayload, AssignmentNewPayload,
+  PagevivePartiePayload,
 } from './socketTypes'
 import * as sockEv from './socketEvents'
 import { createFileTokenCache, makeIsServerUpload, appendUploadScope, type UploadScope } from './fileToken'
@@ -206,6 +207,8 @@ contextBridge.exposeInMainWorld('api', {
     put(`/api/pagevive/liaisons/${promoId}`, { pagevivePromoId, espace }),
   deletePageviveLiaison: (promoId: number) => del(`/api/pagevive/liaisons/${promoId}`),
   openPageviveEspace:    (promoId?: number | null) => post('/api/pagevive/laissez-passer', { promoId: promoId ?? null }),
+  getPagevivePartie:     (promoId?: number | null) => get(promoId ? `/api/pagevive/partie?promoId=${promoId}` : '/api/pagevive/partie'),
+  onPagevivePartie:      (cb: (data: PagevivePartiePayload) => void) => sockEv.pagevivePartie.add(cb),
 
   getChannels:    (promoId: number) => get(`/api/promotions/${promoId}/channels`),
   createChannel:  (payload: unknown) => post('/api/promotions/channels', payload),
