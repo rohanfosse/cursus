@@ -24,7 +24,9 @@ services:
         max-size: "10m"
         max-file: "3"
     ports:
-      - "3001:3001"
+      # Seul nginx (sur l'hote) parle au conteneur : docker contourne ufw,
+      # un port publie sur toutes les interfaces serait ouvert sur Internet.
+      - "127.0.0.1:3001:3001"
     volumes:
       - cursus-db:/data/db
       - cursus-uploads:/data/uploads

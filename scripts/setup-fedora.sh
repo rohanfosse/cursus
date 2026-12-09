@@ -42,7 +42,7 @@ sudo dnf install -y libicu libwebp enchant2 libsecret
 export NVM_DIR="${HOME}/.nvm"
 if [[ ! -s "${NVM_DIR}/nvm.sh" ]]; then
   log "Installation de nvm…"
-  curl -fsSL -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+  curl -fsSL -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
 else
   ok "nvm déjà présent."
 fi

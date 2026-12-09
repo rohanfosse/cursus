@@ -17,7 +17,6 @@ JWT_SECRET=<chaine aleatoire 32+ caracteres>
 VITE_SERVER_URL=https://app.cursus.school
 CORS_ORIGIN=https://app.cursus.school
 DEPLOY_SECRET=<secret pour le webhook CI/CD>
-BACKUP_DIR=/data/backups
 # Inscription libre : domaines autorises (absent = fermee en prod, "*" = ouverte)
 REGISTER_ALLOWED_DOMAINS=viacesi.fr
 ```
@@ -78,14 +77,18 @@ Le pipeline CI/CD (`.github/workflows/test.yml`) :
 1. Tests unitaires (2564 tests)
 2. E2E Playwright (19 tests)
 3. Build Docker + push vers GHCR
-4. Webhook `/webhook/deploy` declenche le redeploy
+4. `scripts/trigger-deploy.sh` appelle `/webhook/deploy` (avec reessais), puis
+   attend que `/health` reponde la version de `package.json` sur un serveur
+   redemarre ; le job echoue sinon, et le tag de version n'est pas cree
+5. Tag de version + release de l'application de bureau
 
-Sur le serveur, le watcher systemd :
-```bash
-# /etc/systemd/system/cursus-deploy-watcher.service
-# Detecte /deploy-signal/trigger et lance le script
-docker compose pull && docker compose up -d
-```
+Sur le serveur, le service systemd `cursus-deploy-watcher` surveille le volume
+`deploy-signal` et lance `/opt/cursus/deploy.sh` (copie de `scripts/deploy.sh`) :
+pull de l'image, recreation du conteneur, attente du controle de sante,
+mise a jour de la page d'accueil, suppression des images sans tag.
+
+Deploiement a la main : `ssh vps /opt/cursus/deploy.sh`, ou le workflow
+« Deploy (manual) » dans GitHub Actions.
 
 Le serveur notifie les clients via `server:maintenance` avant l'arret (drain 10s).
 
@@ -93,23 +96,18 @@ Le serveur notifie les clients via `server:maintenance` avant l'arret (drain 10s
 
 ### Backup automatique
 - Toutes les 24h via `VACUUM INTO` (copie propre de la DB)
-- 7 dernieres sauvegardes conservees dans `BACKUP_DIR`
+- 7 dernieres sauvegardes conservees dans `BACKUP_DIR` (defaut : `/data/db/backups`, sur le volume de la base)
 - Premier backup 5min apres le demarrage
 
 ### Restauration manuelle
 ```bash
-# Arreter le serveur
-docker compose stop
-
-# Lister les backups
-ls /data/backups/
-
-# Restaurer
-cp /data/backups/cursus-2026-09-15T08-00-00.db /data/db/cursus.db
-
-# Redemarrer
+cd /opt/cursus
+docker compose run --rm --no-deps cursus node scripts/restore-db.js   # lister
+docker compose stop cursus
+docker compose run --rm --no-deps cursus node scripts/restore-db.js latest
 docker compose up -d
 ```
+Details (sauvegarde precise, fichiers `.db.gz` du VPS, annulation) : [BACKUP.md](BACKUP.md).
 
 ### Restauration automatique
 Si la DB est corrompue au demarrage (`PRAGMA integrity_check` echoue) :

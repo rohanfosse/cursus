@@ -35,8 +35,11 @@ afterEach(() => {
     const connection = require('../../../server/db/connection')
     connection.closeDb()
   } catch {}
-  process.env.DB_PATH    = originalEnv.DB_PATH
-  process.env.BACKUP_DIR = originalEnv.BACKUP_DIR
+  // Affecter undefined a process.env ecrirait la chaine "undefined"
+  for (const [key, value] of Object.entries(originalEnv)) {
+    if (value === undefined) delete process.env[key]
+    else process.env[key] = value
+  }
   try { fs.rmSync(tmpRoot, { recursive: true, force: true }) } catch {}
 })
 
@@ -135,5 +138,29 @@ describe('tryRestoreFromBackup via getDb()', () => {
     const row = opened.prepare('SELECT tag FROM healthy LIMIT 1').get()
     expect(row).toEqual({ tag: 'original' })
     expect(fs.existsSync(dbPath + '.corrupted')).toBe(false)
+  })
+})
+
+describe('getBackupDir', () => {
+  it('prend BACKUP_DIR quand il est defini', () => {
+    const { getBackupDir } = require('../../../server/db/connection')
+    expect(getBackupDir()).toBe(backupDir)
+  })
+
+  it('se place a cote de la base sans BACKUP_DIR (volume Docker en prod)', () => {
+    delete process.env.BACKUP_DIR
+    const { getBackupDir } = require('../../../server/db/connection')
+    expect(getBackupDir()).toBe(path.join(tmpRoot, 'backups'))
+    expect(getBackupDir('/data/db/cursus.db')).toBe('/data/db/backups')
+  })
+
+  it('la restauration au demarrage trouve les backups du dossier par defaut', () => {
+    delete process.env.BACKUP_DIR
+    seedDbAndBackup('backup-par-defaut')
+    corruptDbFile()
+
+    const connection = require('../../../server/db/connection')
+    const db = connection.getDb()
+    expect(db.prepare('SELECT val FROM marker LIMIT 1').get()).toEqual({ val: 'backup-par-defaut' })
   })
 })
