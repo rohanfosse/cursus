@@ -602,6 +602,7 @@ declare global {
 
       // Diagnostic / logs
       onRuntimeError(cb: (data: { message: string }) => void): () => void
+      onNotificationFallback(cb: (n: { title: string; body: string }) => void): () => void
       openLogsFolder(): Promise<IpcResponse<null>>
 
       // Theme (mirror cote main pour configurer BrowserWindow.backgroundColor au boot)

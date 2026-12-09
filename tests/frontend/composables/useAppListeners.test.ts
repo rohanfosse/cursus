@@ -47,8 +47,9 @@ vi.mock('@/stores/modals', () => ({
   }),
 }))
 
+const { showToastMock } = vi.hoisted(() => ({ showToastMock: vi.fn() }))
 vi.mock('@/composables/useToast', () => ({
-  useToast: () => ({ showToast: vi.fn() }),
+  useToast: () => ({ showToast: showToastMock }),
 }))
 
 vi.mock('@/composables/useApi', () => ({
@@ -88,6 +89,8 @@ Object.defineProperty(globalThis, 'localStorage', { value: localStorageMock, wri
 const onUpdaterAvailableCb: Array<(version: string) => void> = []
 const onUpdaterDownloadedCb: Array<(version: string) => void> = []
 const onGradeNewCb: Array<(data: unknown) => void> = []
+const onNotifFallbackCb: Array<(n: { title: string; body: string }) => void> = []
+const unsubNotifFallback = vi.fn()
 
 const apiMock = {
   setToken: vi.fn(),
@@ -106,6 +109,7 @@ const apiMock = {
   onOnlineUsers: vi.fn(() => vi.fn()),
   onTypingIndicator: vi.fn(() => vi.fn()),
   onAuthExpired: vi.fn(() => vi.fn()),
+  onNotificationFallback: vi.fn((cb: (n: { title: string; body: string }) => void) => { onNotifFallbackCb.push(cb); return unsubNotifFallback }),
 }
 
 ;(window as unknown as { api: typeof apiMock }).api = apiMock
@@ -120,6 +124,7 @@ beforeEach(() => {
   onUpdaterAvailableCb.length = 0
   onUpdaterDownloadedCb.length = 0
   onGradeNewCb.length = 0
+  onNotifFallbackCb.length = 0
   vi.useFakeTimers()
 })
 
@@ -264,5 +269,17 @@ describe('useAppListeners', () => {
     listeners.initListeners()
     expect(apiMock.onGradeNew).toHaveBeenCalled()
     listeners.cleanupListeners()
+  })
+
+  // ── IPC: rappel quand la notification native echoue (macOS non signe) ────
+
+  it('affiche en toast le rappel que la notification native a manque', () => {
+    const listeners = useAppListeners()
+    listeners.initListeners()
+    expect(onNotifFallbackCb).toHaveLength(1)
+    onNotifFallbackCb[0]({ title: '⏰ Rendu demain - TP 3', body: 'CPI A2 · encore 20h' })
+    expect(showToastMock).toHaveBeenCalledWith('⏰ Rendu demain - TP 3 - CPI A2 · encore 20h', 'info')
+    listeners.cleanupListeners()
+    expect(unsubNotifFallback).toHaveBeenCalled()
   })
 })

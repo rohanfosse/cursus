@@ -312,6 +312,7 @@ async function importStudentsBrowser(promoId: number): Promise<unknown> {
 // pas un bug a investiguer.
 const SILENT_FALLBACKS = new Set<string>([
   'onRuntimeError',
+  'onNotificationFallback',
   'setBadge',
   'clearBadge',
   'logToFile',

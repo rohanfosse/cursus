@@ -49,6 +49,7 @@ export function useAppListeners() {
   let unsubDocument:  (() => void) | null = null
   let unsubAssignment:(() => void) | null = null
   let unsubRuntimeError: (() => void) | null = null
+  let unsubNotifFallback: (() => void) | null = null
   let tokenRefreshTimer: ReturnType<typeof setInterval> | null = null
   let lastTokenRefreshAt = 0
   const MIN_REFRESH_INTERVAL_MS = 10 * 60_000 // pas plus d'un refresh par 10 min
@@ -102,6 +103,12 @@ export function useAppListeners() {
     // Log cote main suffit comme source de verite ; ici on informe l'utilisateur.
     unsubRuntimeError = window.api?.onRuntimeError?.((data) => {
       showToast('Une erreur inattendue est survenue.', 'error', data.message)
+    }) ?? null
+
+    // Rappel de rendu que la notification native n'a pas pu afficher (macOS
+    // non signe) : le main l'envoie quand la fenetre a le focus.
+    unsubNotifFallback = window.api?.onNotificationFallback?.((n) => {
+      showToast(`${n.title} - ${n.body}`, 'info')
     }) ?? null
 
     const messagesStore = useMessagesStore()
@@ -200,12 +207,14 @@ export function useAppListeners() {
     unsubDocument?.()
     unsubAssignment?.()
     unsubRuntimeError?.()
+    unsubNotifFallback?.()
     // Null-out pour que initListeners() puisse etre re-appele proprement
     // apres un logout/login cycle.
     unsubUnread = unsubOnline = unsubSocket = unsubTyping = unsubPollUpdate = null
     unsubPresence = unsubAuthExpired = null
     unsubUpdaterAvailable = unsubUpdaterDownloaded = unsubGradeNew = null
     unsubSignature = unsubDocument = unsubAssignment = unsubRuntimeError = null
+    unsubNotifFallback = null
     if (tokenRefreshTimer) { clearInterval(tokenRefreshTimer); tokenRefreshTimer = null }
     initialized = false
   }

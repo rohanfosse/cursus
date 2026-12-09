@@ -16,8 +16,9 @@
 - **Dialogues de fichiers** : depuis Electron 43 ils s'ouvraient toujours dans
   Telechargements ; le dernier dossier utilise est de nouveau retenu.
 - **Notifications macOS** : Electron exige maintenant une application signee
-  pour les afficher. L'application macOS ne l'etant pas, l'echec est journalise
-  (le bandeau de mise a jour dans l'application reste visible).
+  pour les afficher. L'application macOS ne l'etant pas, le rappel de rendu
+  s'affiche alors dans la fenetre, au prochain passage au premier plan si elle
+  est cachee (le bandeau de mise a jour reste lui aussi visible).
 - `postinstall` telecharge le binaire Electron (Electron 42+ ne le fait plus a
   l'installation, or `npm run dev` en a besoin).
 - `check-runtime-deps` (jobs de release) charge reellement better-sqlite3 au
