@@ -68,6 +68,18 @@ describe('applyMentions', () => {
 })
 
 describe('renderMessageContent', () => {
+  it('piece jointe : le nom n est echappe qu une fois (Q&A.pdf)', () => {
+    const result = renderMessageContent('[📎 Q&A.pdf](/uploads/qa.pdf#size=2048)')
+    expect(result).toContain('data-file-name="Q&amp;A.pdf"')
+    expect(result).not.toContain('&amp;amp;')
+  })
+
+  it('piece jointe : les balises du nom sont retirees, le texte garde', () => {
+    const result = renderMessageContent('[📎 <b>rapport</b>.pdf](/uploads/r.pdf)')
+    expect(result).toContain('data-file-name="rapport.pdf"')
+    expect(result).not.toContain('<b>')
+  })
+
   it('renders markdown bold to HTML', () => {
     const result = renderMessageContent('**bold**')
     expect(result).toContain('<strong>bold</strong>')

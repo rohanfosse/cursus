@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.353.3 (2026-12-09)
+
+### Correctif : nom des pieces jointes dans les messages
+
+- Le nom d'une piece jointe (lien `📎`) est lu comme du texte par
+  `DOMParser` (`htmlToText`, `utils/html.ts`) au lieu d'etre nettoye par
+  regex. Le texte d'un lien rendu par marked est deja echappe : il l'etait
+  une seconde fois, et `Q&A.pdf` s'affichait `Q&amp;A.pdf`.
+- Remplace la passe sur les chevrons de v2.353.2, que CodeQL ne reconnaissait
+  pas : l'alerte « incomplete multi-character sanitization » visait la regex
+  elle-meme, qui n'existe plus.
+
+Tests dans `tests/frontend/utils/html.test.ts` (le double echappement echoue
+sans le correctif).
+
 ## v2.353.2 (2026-12-09)
 
 ### Securite : deux alertes CodeQL dans le code touche par la refonte
