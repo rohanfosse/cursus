@@ -59,7 +59,7 @@ router.post('/:gameId/scores', validate(scoreSchema), wrap((req) => {
     log.warn('game_suspicious_score', {
       gameId, userId: req.user.id, userType: req.user.type, score, durationMs,
     })
-    throw new AppError('Score incoherent (anti-triche)', 400)
+    throw new AppError('Score incohérent (anti-triche)', 400)
   }
 
   const promoId = req.user.type === 'student' ? (req.user.promo_id ?? null) : null

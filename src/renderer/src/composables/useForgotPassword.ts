@@ -20,7 +20,7 @@ export function useForgotPassword() {
     err.value = ''
     const trimmed = email.value.trim().toLowerCase()
     if (!trimmed) {
-      err.value = 'Veuillez saisir votre adresse email.'
+      err.value = 'Veuillez saisir votre adresse e-mail.'
       return
     }
     sent.value = true

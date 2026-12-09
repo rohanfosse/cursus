@@ -63,12 +63,12 @@ export function useNavItems(): {
   const items = computed<readonly ResolvedNavItem[]>(() => [
     { id: 'dashboard', label: 'Accueil',       title: 'Tableau de bord',                                  icon: LayoutDashboard, visible: true },
     { id: 'messages',  label: 'Messages',      title: 'Messages',                                         icon: MessageSquare,   visible: true },
-    { id: 'signets',   label: 'Signets',       title: 'Signets (messages sauvegardes)',                   icon: Bookmark,        visible: !isDemo() },
+    { id: 'signets',   label: 'Signets',       title: 'Signets (messages sauvegardés)',                   icon: Bookmark,        visible: !isDemo() },
     { id: 'devoirs',   label: 'Devoirs',       title: 'Devoirs',                                          icon: BookOpen,        visible: true },
     // Remplace Cours (Lumen) et Live : le contenu pedagogique vit dans Page vive.
     { id: 'pagevive',  label: 'Page vive',     title: 'Page vive : espace de la promo',                   icon: Library,         visible: !isDemo() },
     { id: 'documents', label: 'Documents',     title: 'Documents',                                        icon: FileText,        visible: appStore.isStaff },
-    { id: 'fichiers',  label: 'Fichiers',      title: 'Fichiers partages par les etudiants',             icon: Paperclip,       visible: appStore.isTeacher && !isDemoTeacher() },
+    { id: 'fichiers',  label: 'Fichiers',      title: 'Fichiers partagés par les étudiants',             icon: Paperclip,       visible: appStore.isTeacher && !isDemoTeacher() },
     { id: 'agenda',    label: 'Calendrier',    title: 'Calendrier',                                       icon: Calendar,        visible: !isDemo() },
     { id: 'booking',   label: 'RDV',           title: 'Rendez-vous (mini-Calendly + campagnes)',          icon: CalendarCheck,   visible: appStore.isTeacher },
     { id: 'jeux',      label: 'Jeux',          title: 'Jeux (TypeRace, Snake, Space Invaders, ...)',      icon: Gamepad2,        visible: (appStore.isTeacher || isEnabled('games')) && !isDemoTeacher(), activeRoutes: ['jeux', 'typerace', 'snake', 'space-invaders'] },

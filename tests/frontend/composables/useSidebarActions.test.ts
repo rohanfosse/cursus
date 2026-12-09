@@ -270,7 +270,7 @@ describe('useSidebarActions', () => {
       expect(apiMock).toHaveBeenCalled()
       expect(appStore.activeChannelId).toBeNull()
       expect(loadTeacherChannels).toHaveBeenCalled()
-      expect(showToastMock).toHaveBeenCalledWith('Canal archive.', 'success')
+      expect(showToastMock).toHaveBeenCalledWith('Canal archivé.', 'success')
     })
 
     it('archiveChannel does nothing if api returns null', async () => {
@@ -285,7 +285,7 @@ describe('useSidebarActions', () => {
       const { restoreChannel } = useSidebarActions(loadTeacherChannels)
       await restoreChannel(5)
       expect(loadTeacherChannels).toHaveBeenCalled()
-      expect(showToastMock).toHaveBeenCalledWith('Canal restaure.', 'success')
+      expect(showToastMock).toHaveBeenCalledWith('Canal restauré.', 'success')
     })
 
     it('restoreChannel does nothing if api returns null', async () => {

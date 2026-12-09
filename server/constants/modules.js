@@ -14,8 +14,8 @@ const MODULE_KEYS = ['kanban', 'frise', 'signatures', 'games']
 
 const MODULE_META = {
   kanban:     { label: 'Kanban projet',        desc: 'Tableau kanban pour la gestion de projet en groupe' },
-  frise:      { label: 'Frise chronologique',  desc: 'Vue timeline des evenements et jalons' },
-  signatures: { label: 'Signature PDF',        desc: 'Demandes de signature electronique de documents' },
+  frise:      { label: 'Frise chronologique',  desc: 'Vue timeline des événements et jalons' },
+  signatures: { label: 'Signature PDF',        desc: 'Demandes de signature électronique de documents' },
   games:      { label: 'Jeux',                 desc: 'Mini-jeux (TypeRace, etc.) avec leaderboard — opt-in' },
 }
 

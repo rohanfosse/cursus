@@ -19,7 +19,7 @@ router.post('/', (req, res) => {
       secretBuf.length !== expectedBuf.length ||
       !crypto.timingSafeEqual(secretBuf, expectedBuf)) {
     log.warn('deploy_unauthorized', { ip: req.ip })
-    return res.status(403).json({ ok: false, error: 'Acces non autorise.' })
+    return res.status(403).json({ ok: false, error: 'Accès non autorisé.' })
   }
 
   try {
@@ -29,10 +29,10 @@ router.post('/', (req, res) => {
       triggered_by: 'webhook',
     }) + '\n')
     log.info('deploy_signal_written')
-    res.json({ ok: true, message: 'Deploiement declenche' })
+    res.json({ ok: true, message: 'Déploiement déclenché' })
   } catch (err) {
     log.error('deploy_signal_error', { error: err.message })
-    res.status(500).json({ ok: false, error: 'Impossible de declencher le deploiement' })
+    res.status(500).json({ ok: false, error: 'Impossible de déclencher le déploiement' })
   }
 })
 

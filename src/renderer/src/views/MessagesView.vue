@@ -232,12 +232,12 @@
           <button id="btn-search" class="btn-icon" aria-label="Lancer la recherche" @click="doSearch">
             <Search :size="16" />
           </button>
-          <button class="btn-icon" :class="{ 'btn-icon--active': hasActiveFilters || searchFilterOpen }" title="Filtres avances" @click="searchFilterOpen = !searchFilterOpen">
+          <button class="btn-icon" :class="{ 'btn-icon--active': hasActiveFilters || searchFilterOpen }" title="Filtres avancés" @click="searchFilterOpen = !searchFilterOpen">
             <CalendarRange :size="15" />
           </button>
         </div>
 
-        <!-- Filtres avances -->
+        <!-- Filtres avancés -->
         <div v-if="searchFilterOpen" class="search-filters">
           <div class="search-filter-row">
             <label class="search-filter-label">Du</label>
@@ -270,7 +270,7 @@
         <!-- Messages programmes (user-scope) -->
         <button
           class="btn-icon header-scheduled-btn"
-          :title="scheduled.pendingCount > 0 ? `${scheduled.pendingCount} message(s) programme(s)` : 'Messages programmés'"
+          :title="scheduled.pendingCount > 0 ? `${scheduled.pendingCount} message${scheduled.pendingCount > 1 ? 's' : ''} programmé${scheduled.pendingCount > 1 ? 's' : ''}` : 'Messages programmés'"
           aria-label="Messages programmés"
           @click="showScheduledModal = true"
         >

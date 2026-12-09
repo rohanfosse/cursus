@@ -23,7 +23,7 @@ import { useAgendaOutlookPolling } from '@/composables/useAgendaOutlookPolling'
 import { useAgendaKeyboardShortcuts } from '@/composables/useAgendaKeyboardShortcuts'
 import { useConfirm } from '@/composables/useConfirm'
 import { useFocusTrap } from '@/composables/useFocusTrap'
-import { getISOWeekNumber, startOfISOWeek } from '@/utils/date'
+import { getISOWeekNumber, startOfISOWeek, capitalizeFirst } from '@/utils/date'
 import { enrichExternalEvent, colorForKind } from '@/utils/externalEventEnrichment'
 import type { CalendarEvent } from '@/types'
 
@@ -137,8 +137,8 @@ function onEventContextMenu(e: MouseEvent, event: { _meta?: CalendarEvent }) {
   if (!meta) return
 
   const items: ContextMenuItem[] = [
-    { label: 'Voir les details', icon: ExternalLink, action: () => { selectedEvent.value = meta; detailOpen.value = true } },
-    { label: 'Copier le titre',  icon: Copy,         action: () => { navigator.clipboard.writeText(meta.title); showToast('Titre copie', 'success') } },
+    { label: 'Voir les détails', icon: ExternalLink, action: () => { selectedEvent.value = meta; detailOpen.value = true } },
+    { label: 'Copier le titre',  icon: Copy,         action: () => { navigator.clipboard.writeText(meta.title); showToast('Titre copié', 'success') } },
   ]
 
   if (meta.eventType === 'deadline' || meta.eventType === 'start_date') {
@@ -148,7 +148,7 @@ function onEventContextMenu(e: MouseEvent, event: { _meta?: CalendarEvent }) {
   if (meta.eventType === 'outlook' && meta.outlookId) {
     items.push(
       { separator: true, label: '' },
-      { label: 'Supprimer de Outlook', icon: Trash2, danger: true, action: () => deleteOutlookEventAction(meta.outlookId!) },
+      { label: 'Supprimer d\'Outlook', icon: Trash2, danger: true, action: () => deleteOutlookEventAction(meta.outlookId!) },
     )
   }
 
@@ -179,7 +179,7 @@ function onCellContextMenu(e: MouseEvent, date: Date) {
       formDesc.value = ''
       showForm.value = true
     } },
-    { label: 'Aller a cette date', icon: CalIcon, action: () => {
+    { label: 'Aller à cette date', icon: CalIcon, action: () => {
       selectedDate.value = dateStr
       activeView.value = 'day'
     } },
@@ -220,7 +220,7 @@ async function duplicateReminder(meta: CalendarEvent) {
   if (meta.eventType !== 'reminder') return
   try {
     await agenda.createReminder({ promo_tag: null, date: toIsoString(meta.start).slice(0, 10), title: `${meta.title} (copie)`, description: '', bloc: null })
-    showToast('Rappel duplique', 'success')
+    showToast('Rappel dupliqué', 'success')
   } catch { showToast('Impossible de dupliquer', 'error') }
 }
 
@@ -275,7 +275,7 @@ async function submitReminder() {
     const dateVal = formTime.value ? `${formDate.value}T${formTime.value}:00` : formDate.value
     if (editingId.value) {
       await agenda.updateReminder(editingId.value, { date: dateVal, title: formTitle.value.trim(), description: formDesc.value.trim(), bloc: null })
-      showToast('Rappel modifie', 'success')
+      showToast('Rappel modifié', 'success')
     } else {
       await agenda.createReminder({ promo_tag: null, date: dateVal, title: formTitle.value.trim(), description: formDesc.value.trim(), bloc: null })
     }
@@ -286,11 +286,11 @@ async function submitReminder() {
 }
 
 async function deleteOutlookEventAction(outlookId: string) {
-  if (!confirm('Supprimer cet evenement de votre Outlook ?')) return
+  if (!confirm('Supprimer cet événement de votre Outlook ?')) return
   try {
     const res = await window.api.deleteOutlookEvent(outlookId)
     if (res.ok) {
-      showToast('Evenement supprime de Outlook', 'success')
+      showToast('Événement supprimé d\'Outlook', 'success')
       await loadOutlook()
       closeDetail()
     } else {
@@ -327,12 +327,12 @@ async function onGridEventDrop(ev: GridEvent, newDate: Date) {
 
   if (meta.eventType === 'deadline') {
     const suffix = meta.depotsCount && meta.depotsCount > 0
-      ? ` (${meta.depotsCount} depot${meta.depotsCount > 1 ? 's' : ''} deja soumis)`
+      ? ` (${meta.depotsCount} dépôt${meta.depotsCount > 1 ? 's' : ''} déjà soumis)`
       : ''
     const ok = await confirm(
-      `Deplacer "${meta.title}" au ${fmtFrDate(newDate)} ?${suffix}`,
+      `Déplacer "${meta.title}" au ${fmtFrDate(newDate)} ?${suffix}`,
       'warning',
-      'Deplacer',
+      'Déplacer',
     )
     if (!ok) return
   }
@@ -344,8 +344,8 @@ async function onGridEventDrop(ev: GridEvent, newDate: Date) {
   const success = await agenda.updateEventDate(meta.id, iso)
   if (!success) return
 
-  const label = meta.eventType === 'deadline' ? 'Echeance' : 'Rappel'
-  showToast(`${label} deplace${meta.eventType === 'deadline' ? 'e' : ''} au ${fmtFrDate(newDate)}.`, 'success')
+  const label = meta.eventType === 'deadline' ? 'Échéance' : 'Rappel'
+  showToast(`${label} déplacé${meta.eventType === 'deadline' ? 'e' : ''} au ${fmtFrDate(newDate)}.`, 'success')
 }
 
 // ── Export ICS (iCalendar) ───────────────────────────────────────────────
@@ -353,12 +353,12 @@ const { exportIcs: exportIcsRaw } = useAgendaIcsExport()
 function exportIcs() { exportIcsRaw(filteredEvents.value) }
 
 function formatFullDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  return capitalizeFirst(new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
 }
 
 function eventTypeLabel(type: string): string {
-  if (type === 'deadline') return 'Echeance'
-  if (type === 'start_date') return 'Demarrage'
+  if (type === 'deadline') return 'Échéance'
+  if (type === 'start_date') return 'Démarrage'
   if (type === 'outlook') return 'Outlook'
   if (type === 'booking') return 'Rendez-vous'
   if (type === 'external') return 'Cours'
@@ -375,7 +375,7 @@ function externalKindLabel(ev: CalendarEvent): string {
 function statusLabel(s?: string): string {
   if (s === 'submitted') return 'Rendu'
   if (s === 'late') return 'En retard'
-  if (s === 'pending') return 'A rendre'
+  if (s === 'pending') return 'À rendre'
   return ''
 }
 
@@ -537,10 +537,10 @@ watch(() => route.query, (q) => {
     <Transition name="filter-slide">
       <div v-if="showFilters" class="ag-filter-bar">
         <label class="ag-filter-check">
-          <input v-model="showDeadlines" type="checkbox" /> Echeances
+          <input v-model="showDeadlines" type="checkbox" /> Échéances
         </label>
         <label class="ag-filter-check">
-          <input v-model="showStartDates" type="checkbox" /> Demarrages
+          <input v-model="showStartDates" type="checkbox" /> Démarrages
         </label>
         <label class="ag-filter-check">
           <input v-model="showReminders" type="checkbox" /> Rappels
@@ -553,10 +553,10 @@ watch(() => route.query, (q) => {
         </label>
         <label v-if="isTeacher" class="ag-filter-check">
           <input v-model="showOutlook" type="checkbox" /> Outlook
-          <span v-if="agenda.outlookConnected" class="ag-sync-dot ag-sync-dot--live" title="Connecte" />
-          <span v-else class="ag-sync-dot" title="Non connecte" />
+          <span v-if="agenda.outlookConnected" class="ag-sync-dot ag-sync-dot--live" title="Connecté" />
+          <span v-else class="ag-sync-dot" title="Non connecté" />
         </label>
-        <span class="ag-filter-count">{{ filteredEvents.length }} evenement{{ filteredEvents.length > 1 ? 's' : '' }}</span>
+        <span class="ag-filter-count">{{ filteredEvents.length }} événement{{ filteredEvents.length > 1 ? 's' : '' }}</span>
       </div>
     </Transition>
 
@@ -649,7 +649,7 @@ watch(() => route.query, (q) => {
           </p>
           <p class="ag-empty-hint">
             {{ searchQuery
-              ? 'Essayez un autre mot-cle, ou effacez la recherche.'
+              ? 'Essayez un autre mot-clé, ou effacez la recherche.'
               : (isTeacher ? 'Créez un rappel avec la touche N, double-cliquez sur un jour, ou faites glisser un événement pour le replanifier.' : 'Vos échéances apparaîtront ici dès qu\'un devoir sera publié par votre enseignant.') }}
           </p>
           <button v-if="searchQuery" class="ag-btn ag-btn--accent" @click="clearSearch">
@@ -725,7 +725,7 @@ watch(() => route.query, (q) => {
                    etudiant — son propre nom n'apporte aucune info). -->
               <div v-if="selectedEvent.bookingStudentName && isTeacher" class="agenda-detail-meta">
                 <User :size="14" aria-hidden="true" />
-                <span><span class="agenda-detail-meta-label">Etudiant</span> {{ selectedEvent.bookingStudentName }}</span>
+                <span><span class="agenda-detail-meta-label">Étudiant</span> {{ selectedEvent.bookingStudentName }}</span>
               </div>
               <div v-if="selectedEvent.bookingTutorName" class="agenda-detail-meta">
                 <Briefcase :size="14" aria-hidden="true" />
@@ -734,7 +734,7 @@ watch(() => route.query, (q) => {
               <div v-if="selectedEvent.bookingVisioUrl" class="agenda-detail-meta">
                 <Video :size="14" aria-hidden="true" />
                 <a :href="selectedEvent.bookingVisioUrl" target="_blank" rel="noopener" class="agenda-detail-link">
-                  Lien visioconference
+                  Lien visioconférence
                 </a>
               </div>
               <!-- Salle physique pour les RDV en presentiel (sans visio) -->
@@ -773,7 +773,7 @@ watch(() => route.query, (q) => {
                 <Clock v-else :size="14" aria-hidden="true" />
                 <span>{{ statusLabel(selectedEvent.submissionStatus) }}</span>
                 <span v-if="isTeacher && selectedEvent.depotsCount != null && selectedEvent.studentsTotal" class="agenda-detail-status-count">
-                  {{ selectedEvent.depotsCount }} / {{ selectedEvent.studentsTotal }}
+                  {{ selectedEvent.depotsCount }} / {{ selectedEvent.studentsTotal }} rendus
                 </span>
               </div>
               <div v-if="isTeacher && selectedEvent.depotsCount != null && selectedEvent.studentsTotal" class="agenda-detail-progress-bar" :aria-label="`${selectedEvent.depotsCount} rendus sur ${selectedEvent.studentsTotal}`">
@@ -848,7 +848,7 @@ watch(() => route.query, (q) => {
                 <label class="ag-label" style="width: 110px;">Heure<input v-model="formTime" type="time" class="ag-input" /></label>
               </div>
               <label class="ag-label">Titre<input ref="titleInputRef" v-model="formTitle" type="text" class="ag-input" placeholder="Ex: Soutenance finale..." /></label>
-              <label class="ag-label">Description<textarea v-model="formDesc" class="ag-input ag-textarea" rows="3" placeholder="Details..." /></label>
+              <label class="ag-label">Description<textarea v-model="formDesc" class="ag-input ag-textarea" rows="3" placeholder="Détails..." /></label>
             </div>
           </div>
 
@@ -933,7 +933,7 @@ watch(() => route.query, (q) => {
 
 .ag-current-title {
   font-size: 22px; font-weight: 500; color: var(--text-primary);
-  margin: 0; text-transform: capitalize; white-space: nowrap;
+  margin: 0; white-space: nowrap;
   letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
 }

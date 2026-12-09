@@ -67,7 +67,7 @@ describe('useStudentReminders', () => {
     expect(reminders.value[0].devoirId).toBe(1)
     expect(reminders.value[0].devoirTitle).toBe('TP1')
     expect(reminders.value[0].notified).toBe(false)
-    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('24h'), 'success')
+    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('24 h'), 'success')
     expect(mockSafeSetJSON).toHaveBeenCalled()
   })
 

@@ -28,7 +28,7 @@ router.get('/public/cancel/:cancelToken', publicBookingLimiter, (req, res) => {
 
 router.get('/public/cancel/:cancelToken/info', publicBookingLimiter, wrap((req) => {
   const booking = queries.getBookingByCancelToken(req.params.cancelToken)
-  if (!booking) throw Object.assign(new Error('Reservation introuvable'), { statusCode: 404 })
+  if (!booking) throw Object.assign(new Error('Réservation introuvable'), { statusCode: 404 })
   return {
     alreadyCancelled: booking.status !== 'confirmed',
     eventTitle: booking.event_title,
@@ -43,7 +43,7 @@ router.get('/public/cancel/:cancelToken/info', publicBookingLimiter, wrap((req) 
 router.post('/public/cancel/:cancelToken', publicBookingLimiter, async (req, res) => {
   try {
     const booking = queries.getBookingByCancelToken(req.params.cancelToken)
-    if (!booking) return res.status(404).json({ ok: false, error: 'Reservation introuvable' })
+    if (!booking) return res.status(404).json({ ok: false, error: 'Réservation introuvable' })
     if (booking.status !== 'confirmed') {
       return res.status(200).json({ ok: true, data: { alreadyCancelled: true } })
     }
@@ -99,7 +99,7 @@ router.post('/public/reschedule/:cancelToken', publicBookingLimiter, async (req,
   try {
     const booking = queries.getBookingByCancelToken(req.params.cancelToken)
     if (!booking || booking.status !== 'confirmed') {
-      return res.status(404).json({ ok: false, error: 'Reservation introuvable ou deja annulee' })
+      return res.status(404).json({ ok: false, error: 'Réservation introuvable ou déjà annulée' })
     }
 
     queries.rescheduleBooking(booking.id)
@@ -153,9 +153,9 @@ router.post('/public/reschedule/:cancelToken', publicBookingLimiter, async (req,
 router.post('/public/confirm/:cancelToken', publicBookingLimiter, async (req, res) => {
   try {
     const booking = queries.getBookingByCancelToken(req.params.cancelToken)
-    if (!booking) return res.status(404).json({ ok: false, error: 'Reservation introuvable' })
+    if (!booking) return res.status(404).json({ ok: false, error: 'Réservation introuvable' })
     if (booking.status === 'cancelled') {
-      return res.status(409).json({ ok: false, error: 'Ce rendez-vous a deja ete annule.', code: 'cancelled' })
+      return res.status(409).json({ ok: false, error: 'Ce rendez-vous a déjà été annulé.', code: 'cancelled' })
     }
     const updated = queries.confirmBookingPresence(booking.id)
 
@@ -194,7 +194,7 @@ router.get('/public/:token/booking/:bookingId/ics', publicBookingLimiter, public
   try {
     const bookingId = Number(req.params.bookingId)
     const booking = queries.getBookingForToken(bookingId, req.params.token)
-    if (!booking) return res.status(404).json({ ok: false, error: 'Reservation introuvable' })
+    if (!booking) return res.status(404).json({ ok: false, error: 'Réservation introuvable' })
     const ics = generateIcs({
       title: `${booking.event_title} - ${booking.teacher_name}`,
       startDatetime: booking.start_datetime,
@@ -207,7 +207,7 @@ router.get('/public/:token/booking/:bookingId/ics', publicBookingLimiter, public
     res.send(ics)
   } catch (err) {
     log.warn('ics_error', { error: err.message })
-    res.status(400).json({ ok: false, error: 'Erreur lors de la generation du fichier calendrier.' })
+    res.status(400).json({ ok: false, error: 'Erreur lors de la génération du fichier calendrier.' })
   }
 })
 

@@ -24,7 +24,7 @@ const publicBookingLimiter = rateLimit({
   windowMs: 60_000,
   max: 20,
   standardHeaders: true, legacyHeaders: false,
-  message: { ok: false, error: 'Trop de tentatives. Reessayez dans une minute.' },
+  message: { ok: false, error: 'Trop de tentatives. Réessayez dans une minute.' },
 })
 
 // Token-level : empeche un attaquant de bruteforcer un token depuis plusieurs IP
@@ -40,7 +40,7 @@ const publicBookingPerTokenLimiter = rateLimit({
 function requireBookingToken(req, res, next) {
   const data = queries.getTokenData(req.params.token)
   if (!data || !data.event_type_active) {
-    return res.status(404).json({ ok: false, error: 'Lien de reservation invalide ou desactive' })
+    return res.status(404).json({ ok: false, error: 'Lien de réservation invalide ou désactivé' })
   }
   req.bookingData = data
   next()

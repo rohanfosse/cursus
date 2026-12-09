@@ -999,9 +999,9 @@ const buffTimers = computed(() => {
 
           <div v-if="game.state.value === 'idle' && countdownValue < 0" class="si-overlay">
             <h2>Space Invaders</h2>
-            <p>Detruis les vagues. Choppe les power-ups <Crosshair :size="11" /> <Zap :size="11" /> <ShieldIcon :size="11" /> qui tombent.</p>
+            <p>Détruisez les vagues. Attrapez les power-ups <Crosshair :size="11" /> <Zap :size="11" /> <ShieldIcon :size="11" /> qui tombent.</p>
             <p class="si-hint-keys">
-              <kbd>←</kbd><kbd>→</kbd> ou <kbd>QD</kbd> · <kbd>Espace</kbd> tirer/demarrer · <kbd>P</kbd> pause
+              <kbd>←</kbd><kbd>→</kbd> ou <kbd>QD</kbd> · <kbd>Espace</kbd> tirer/démarrer · <kbd>P</kbd> pause
             </p>
             <button class="si-btn-primary" @click="startGame">
               <Play :size="16" /> Jouer <kbd>Espace</kbd>
@@ -1039,7 +1039,7 @@ const buffTimers = computed(() => {
         </div>
 
         <p class="si-help">
-          <kbd>←</kbd><kbd>→</kbd> deplacer · <kbd>Espace</kbd> tirer · <kbd>P</kbd> pause · <kbd>Esc</kbd> quitter
+          <kbd>←</kbd><kbd>→</kbd> déplacer · <kbd>Espace</kbd> tirer · <kbd>P</kbd> pause · <kbd>Esc</kbd> quitter
         </p>
       </section>
 

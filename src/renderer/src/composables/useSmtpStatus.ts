@@ -65,17 +65,17 @@ export function useSmtpStatus() {
     try {
       const res = await window.api.sendSmtpTest(to)
       if (res?.ok) {
-        showToast(`Mail de test envoye a ${to}.`, 'success')
+        showToast(`E-mail de test envoyé à ${to}.`, 'success')
         // refresh apres test : `reachable` peut avoir bouge si le verify
         // marche mais l'envoi echoue (ou inversement).
         await refresh(true)
         return true
       }
-      showToast(res?.error || 'Echec envoi du mail de test', 'error')
+      showToast(res?.error || 'Échec de l\'envoi de l\'e-mail de test', 'error')
       return false
     } catch (err) {
       reportError(err, { tag: 'smtp', op: 'test', meta: { to } })
-      showToast('Echec envoi du mail de test', 'error')
+      showToast('Échec de l\'envoi de l\'e-mail de test', 'error')
       return false
     } finally {
       sendingTest.value = false

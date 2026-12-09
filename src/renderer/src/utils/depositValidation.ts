@@ -29,7 +29,7 @@ export function validateDeposit(
 ): DepositValidationResult {
   // Règle 1 — fichier obligatoire
   if (file === null || file === undefined) {
-    return { valid: false, error: 'Aucun fichier selectionne.' }
+    return { valid: false, error: 'Aucun fichier sélectionné.' }
   }
 
   // Règle 2 — délégation à fileValidation
@@ -42,7 +42,7 @@ export function validateDeposit(
   if (deadline != null) {
     const deadlineDate = new Date(deadline)
     if (deadlineDate.getTime() < Date.now()) {
-      return { valid: false, error: 'La date limite est depassee.' }
+      return { valid: false, error: 'La date limite est dépassée.' }
     }
   }
 

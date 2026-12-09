@@ -67,7 +67,7 @@ router.get('/smtp/status', wrap(async (_req) => {
   const cfg = readSmtpConfig()
   const status = buildStatus(cfg)
   if (!status.configured) {
-    return { ...status, reachable: false, error: 'SMTP_HOST non defini' }
+    return { ...status, reachable: false, error: 'SMTP_HOST non défini' }
   }
   // Verifie que le serveur SMTP repond et accepte l'auth — non-bloquant
   // (timeout 5s). Si verify() echoue, on remonte la raison sans crasher
@@ -103,7 +103,7 @@ const testSchema = z.object({
 
 router.post('/smtp/test', validate(testSchema), wrap(async (req) => {
   const cfg = readSmtpConfig()
-  if (!cfg.host) throw new ValidationError('SMTP_HOST non defini sur le serveur')
+  if (!cfg.host) throw new ValidationError('SMTP_HOST non défini sur le serveur')
 
   const { to } = req.body
   const t = nodemailer.createTransport({
@@ -155,7 +155,7 @@ router.post('/smtp/test', validate(testSchema), wrap(async (req) => {
     })
     // On remonte le message brut au client : utile pour le diagnostic,
     // c'est une route admin (pas de leak utilisateur final).
-    throw new ValidationError(`Echec envoi : ${err.message}`)
+    throw new ValidationError(`Échec de l'envoi : ${err.message}`)
   }
 }))
 

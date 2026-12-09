@@ -28,7 +28,7 @@ const hebdoRuleSchema = z.object({
   dayOfWeek: z.number().int().min(0).max(6),
   startTime: z.string().regex(/^\d{2}:\d{2}$/),
   endTime:   z.string().regex(/^\d{2}:\d{2}$/),
-}).refine(r => r.startTime < r.endTime, { message: 'startTime doit etre avant endTime' })
+}).refine(r => r.startTime < r.endTime, { message: 'startTime doit être avant endTime' })
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD attendu')
 
@@ -67,7 +67,7 @@ const campaignFields = z.object({
 
 const createCampaignSchema = campaignFields.refine(
   c => c.startDate <= c.endDate,
-  { message: 'endDate doit etre apres startDate' },
+  { message: 'endDate doit être après startDate' },
 )
 
 // .partial() sur les champs de base (zod refuse .partial sur un schema avec refine).
@@ -169,7 +169,7 @@ router.patch('/campaigns/:id', requireRole('teacher'), validate(updateCampaignSc
       // Convertir camelCase -> snake_case pour comparer (notifyEmail -> notify_email, etc.)
       const snake = k.replace(/[A-Z]/g, m => '_' + m.toLowerCase())
       if (!allowedAfterLaunch.has(k) && !allowedAfterLaunch.has(snake)) {
-        throw new ValidationError(`Champ "${k}" non modifiable apres lancement`)
+        throw new ValidationError(`Champ "${k}" non modifiable après lancement`)
       }
     }
   }
@@ -196,12 +196,12 @@ router.patch('/campaigns/:id', requireRole('teacher'), validate(updateCampaignSc
 
 router.delete('/campaigns/:id', requireRole('teacher'), wrap((req) => {
   const c = ownCampaignOr404(req.params.id, req.user.id)
-  if (c.status === 'active') throw new ValidationError('Cloturer la campagne avant de la supprimer')
+  if (c.status === 'active') throw new ValidationError('Clôturez la campagne avant de la supprimer')
   // Refuser la suppression si la campagne a des reservations confirmees :
   // sinon perte de donnees historiques (planning, presence, etc.)
   const bookingsCount = queries.countCampaignBookings(c.id)
   if (bookingsCount > 0) {
-    throw new ValidationError(`Cette campagne a ${bookingsCount} reservation(s). Cloture-la plutot que la supprimer.`)
+    throw new ValidationError(`Cette campagne a ${bookingsCount} ${bookingsCount > 1 ? 'réservations' : 'réservation'}. Clôturez-la plutôt que de la supprimer.`)
   }
   queries.deleteCampaign(c.id)
   return null
@@ -209,7 +209,7 @@ router.delete('/campaigns/:id', requireRole('teacher'), wrap((req) => {
 
 router.post('/campaigns/:id/launch', requireRole('teacher'), wrap(async (req) => {
   const c = ownCampaignOr404(req.params.id, req.user.id)
-  if (c.status === 'closed') throw new ValidationError('Campagne deja cloturee')
+  if (c.status === 'closed') throw new ValidationError('Campagne déjà clôturée')
 
   // Transition atomique draft -> active. Si la campagne etait deja active
   // (clic precedent encore en cours), changes() = 0 -> on rejette pour eviter
@@ -219,7 +219,7 @@ router.post('/campaigns/:id/launch', requireRole('teacher'), wrap(async (req) =>
     const changed = queries.transitionCampaignStatus(c.id, 'draft', 'active', { launched_at: new Date().toISOString() })
     if (changed === 0) {
       // Une autre requete a deja active la campagne -> on stoppe.
-      throw new ValidationError('Campagne deja en cours de lancement')
+      throw new ValidationError('Campagne déjà en cours de lancement')
     }
   }
 
@@ -253,7 +253,7 @@ router.post('/campaigns/:id/launch', requireRole('teacher'), wrap(async (req) =>
 
 router.post('/campaigns/:id/remind', requireRole('teacher'), wrap(async (req) => {
   const c = ownCampaignOr404(req.params.id, req.user.id)
-  if (c.status !== 'active') throw new ValidationError('La campagne doit etre active pour relancer')
+  if (c.status !== 'active') throw new ValidationError('La campagne doit être active pour relancer')
   const pending = queries.listPendingInvites(c.id)
   const sentIds = []
   for (const inv of pending) {

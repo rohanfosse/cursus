@@ -98,7 +98,7 @@ describe('usePublicBooking', () => {
       fetchMock.mockResolvedValueOnce(jsonRes({ ok: false }))
       const b = usePublicBooking(TOKEN)
       await b.fetchEventInfo()
-      expect(b.error.value).toContain('Lien de reservation invalide')
+      expect(b.error.value).toContain('Lien de réservation invalide')
     })
 
     it('passe loading=true pendant l\'appel et false apres', async () => {

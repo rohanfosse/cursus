@@ -29,10 +29,10 @@ const { getDemoDb } = require('../db/demo-connection')
  * push -> Alice valide -> rappel Lea -> recap final.
  */
 const STORY_AUTH = [
-  { at:  30, channel: 'general',           author: 'Prof. Lemaire',    type: 'post',     content: 'Petit rappel : le rendu du Projet Web E4 c\'est vendredi 17h. Pensez aux tests + au deploy.' },
-  { at:  75, channel: 'developpement-web', author: 'Sara Bouhassoun',  type: 'post',     content: 'Question (peut-etre stupide) : argon2id vs bcrypt, c\'est quoi la difference pratique ?' },
-  { at: 105, channel: 'developpement-web', author: 'Jean Durand',      type: 'typing-then-post', content: 'argon2 = memoire-dur, bloque les GPU farms. bcrypt c\'etait le standard mais argon2id est recommande OWASP 2024.' },
-  { at: 130, target: { channel: 'developpement-web', author: 'Jean Durand', contains: 'argon2 = memoire-dur' }, type: 'react', emoji: '🙏', reactor: 'Sara Bouhassoun' },
+  { at:  30, channel: 'general',           author: 'Prof. Lemaire',    type: 'post',     content: 'Petit rappel : le rendu du Projet Web E4 approche, date et heure dans le message épinglé. Pensez aux tests et au déploiement.' },
+  { at:  75, channel: 'developpement-web', author: 'Sara Bouhassoun',  type: 'post',     content: 'Question (peut-être stupide) : argon2id vs bcrypt, c\'est quoi la différence pratique ?' },
+  { at: 105, channel: 'developpement-web', author: 'Jean Durand',      type: 'typing-then-post', content: 'argon2 = mémoire-dur, bloque les GPU farms. bcrypt c\'était le standard mais argon2id est recommandé OWASP 2024.' },
+  { at: 130, target: { channel: 'developpement-web', author: 'Jean Durand', contains: 'argon2 = mémoire-dur' }, type: 'react', emoji: '🙏', reactor: 'Sara Bouhassoun' },
   { at: 165, channel: 'developpement-web', author: 'Lucas Bernard',    type: 'typing-then-post', content: 'Quelqu\'un peut review feat/auth-module ce soir ? J\'ai push le JWT + refresh token.' },
   { at: 190, target: { channel: 'developpement-web', author: 'Lucas Bernard', contains: 'feat/auth-module' }, type: 'react', emoji: '👀', reactor: 'Alice Martin' },
   { at: 220, channel: 'developpement-web', author: 'Alice Martin',     type: 'typing-then-post', content: '@Lucas je passe vers 21h. Tu veux qu\'on mob ou async PR ?' },
@@ -40,40 +40,40 @@ const STORY_AUTH = [
   { at: 280, target: { channel: 'projets', author: 'Mehdi Chaouki', contains: 'visualiseur AVL' }, type: 'react', emoji: '💡', reactor: 'Emma Lefevre' },
   { at: 285, target: { channel: 'projets', author: 'Mehdi Chaouki', contains: 'visualiseur AVL' }, type: 'react', emoji: '💡', reactor: 'Jean Durand' },
   { at: 290, target: { channel: 'projets', author: 'Mehdi Chaouki', contains: 'visualiseur AVL' }, type: 'react', emoji: '💡', reactor: 'Sara Bouhassoun' },
-  { at: 320, channel: 'general',           author: 'Lea Rousseau',     type: 'post',     content: 'Petit rappel : le formulaire d\'eval semestre est ouvert jusqu\'a vendredi. 5 min, ca aide vraiment l\'equipe pour le S2.' },
+  { at: 320, channel: 'general',           author: 'Lea Rousseau',     type: 'post',     content: 'Petit rappel : le formulaire d\'eval semestre est ouvert jusqu\'à vendredi. 5 min, ça aide vraiment l\'équipe pour le S2.' },
 ]
 
 /**
  * Storyline "Algo & TP4 AVL" — focus sur le canal algorithmique.
  */
 const STORY_AVL = [
-  { at:  30, channel: 'algorithmique',     author: 'Prof. Lemaire',    type: 'post',     content: 'Le TP4 sur les arbres AVL est en ligne. Implementez les 4 rotations + un benchmark vs BST. Rendu mardi 18h.' },
-  { at:  80, channel: 'algorithmique',     author: 'Hugo Petit',       type: 'typing-then-post', content: 'Je bloque sur la rotation gauche-droite, c\'est pas la meme chose que rotation gauche puis droite ?' },
-  { at: 115, channel: 'algorithmique',     author: 'Sara Bouhassoun',  type: 'typing-then-post', content: '@Hugo en fait si, c\'est exactement ca : tu fais d\'abord rotate_left sur le fils gauche puis rotate_right sur le noeud. C\'est juste le nom du cas (LR) qui prete a confusion.' },
+  { at:  30, channel: 'algorithmique',     author: 'Prof. Lemaire',    type: 'post',     content: 'Le TP4 sur les arbres AVL est en ligne. Implémentez les 4 rotations + un benchmark vs BST. Rendu mardi 18h.' },
+  { at:  80, channel: 'algorithmique',     author: 'Hugo Petit',       type: 'typing-then-post', content: 'Je bloque sur la rotation gauche-droite, c\'est pas la même chose que rotation gauche puis droite ?' },
+  { at: 115, channel: 'algorithmique',     author: 'Sara Bouhassoun',  type: 'typing-then-post', content: '@Hugo en fait si, c\'est exactement ça : tu fais d\'abord rotate_left sur le fils gauche puis rotate_right sur le noeud. C\'est juste le nom du cas (LR) qui prête à confusion.' },
   { at: 150, target: { channel: 'algorithmique', author: 'Sara Bouhassoun', contains: 'rotate_left sur le fils gauche' }, type: 'react', emoji: '🙏', reactor: 'Hugo Petit' },
-  { at: 180, channel: 'algorithmique',     author: 'Jean Durand',      type: 'typing-then-post', content: 'Pour debugger le balanceFactor, ajoutez un log de la hauteur a chaque insert. Vous verrez tres vite ou ca part en sucette.' },
-  { at: 215, channel: 'algorithmique',     author: 'Mehdi Chaouki',    type: 'post',     content: 'Mon schema des 4 cas (LL, RR, LR, RL) est sur mon github : github.com/mehdi-c/avl-cheatsheet. Fork-le si ca aide.' },
+  { at: 180, channel: 'algorithmique',     author: 'Jean Durand',      type: 'typing-then-post', content: 'Pour debugger le balanceFactor, ajoutez un log de la hauteur à chaque insert. Vous verrez très vite où ça part en sucette.' },
+  { at: 215, channel: 'algorithmique',     author: 'Mehdi Chaouki',    type: 'post',     content: 'Mon schéma des 4 cas (LL, RR, LR, RL) est sur mon github : github.com/mehdi-c/avl-cheatsheet. Fork-le si ça aide.' },
   { at: 245, target: { channel: 'algorithmique', author: 'Mehdi Chaouki', contains: 'avl-cheatsheet' }, type: 'react', emoji: '🔥', reactor: 'Emma Lefevre' },
   { at: 250, target: { channel: 'algorithmique', author: 'Mehdi Chaouki', contains: 'avl-cheatsheet' }, type: 'react', emoji: '🔥', reactor: 'Lucas Bernard' },
-  { at: 280, channel: 'general',           author: 'Prof. Lemaire',    type: 'post',     content: 'Le Live AVL demarre dans 30 min, code AVL-2026 dispo sur l\'onglet Live.' },
-  { at: 320, channel: 'algorithmique',     author: 'Alice Martin',     type: 'typing-then-post', content: 'On se voit en B204 a 10h pour la review collective avant le live ?' },
+  { at: 280, channel: 'general',           author: 'Prof. Lemaire',    type: 'post',     content: 'Le Live AVL démarre dans 30 min, code AVL-2026 dispo sur l\'onglet Live.' },
+  { at: 320, channel: 'algorithmique',     author: 'Alice Martin',     type: 'typing-then-post', content: 'On se voit en B204 à 10h pour la review collective avant le live ?' },
 ]
 
 /**
  * Storyline "Soutenance & equipes" — focus sur la coordination projet.
  */
 const STORY_SOUTENANCE = [
-  { at:  30, channel: 'general',           author: 'Prof. Lemaire',    type: 'post',     content: 'Les creneaux de soutenance Projet Web E4 sont ouverts. Reservez votre slot sur l\'onglet Rendez-vous, 15 min par equipe.' },
-  { at:  85, channel: 'projets',           author: 'Emma Lefevre',     type: 'typing-then-post', content: 'Notre equipe (Lucas, Sara, Jean) prend le creneau lundi 14h ?' },
+  { at:  30, channel: 'general',           author: 'Prof. Lemaire',    type: 'post',     content: 'Les créneaux de soutenance Projet Web E4 sont ouverts. Réservez votre slot sur l\'onglet Rendez-vous, 15 min par équipe.' },
+  { at:  85, channel: 'projets',           author: 'Emma Lefevre',     type: 'typing-then-post', content: 'Notre équipe (Lucas, Sara, Jean) prend le créneau lundi 14h ?' },
   { at: 110, target: { channel: 'projets', author: 'Emma Lefevre', contains: 'lundi 14h' }, type: 'react', emoji: '✅', reactor: 'Lucas Bernard' },
   { at: 115, target: { channel: 'projets', author: 'Emma Lefevre', contains: 'lundi 14h' }, type: 'react', emoji: '✅', reactor: 'Sara Bouhassoun' },
   { at: 120, target: { channel: 'projets', author: 'Emma Lefevre', contains: 'lundi 14h' }, type: 'react', emoji: '✅', reactor: 'Jean Durand' },
-  { at: 160, channel: 'developpement-web', author: 'Sara Bouhassoun',  type: 'typing-then-post', content: 'Les diapos finales sont dans le drive equipe-2 (8 slides max comme demande). Relisez ce soir si possible.' },
-  { at: 200, channel: 'developpement-web', author: 'Lucas Bernard',    type: 'typing-then-post', content: 'Vu, j\'ajoute la demo gif pour la slide 5. La page de login en 4 secondes ca fait son effet.' },
-  { at: 230, target: { channel: 'developpement-web', author: 'Lucas Bernard', contains: 'demo gif' }, type: 'react', emoji: '🎉', reactor: 'Sara Bouhassoun' },
-  { at: 260, channel: 'projets',           author: 'Alice Martin',     type: 'typing-then-post', content: 'Petit conseil pour les soutenances : timer dans la diapo, ca evite de deborder. On a vu deux equipes l\'an dernier finir avant la conclusion.' },
+  { at: 160, channel: 'developpement-web', author: 'Sara Bouhassoun',  type: 'typing-then-post', content: 'Les diapos finales sont dans le drive equipe-2 (8 slides max comme demandé). Relisez ce soir si possible.' },
+  { at: 200, channel: 'developpement-web', author: 'Lucas Bernard',    type: 'typing-then-post', content: 'Vu, j\'ajoute la démo gif pour la slide 5. La page de login en 4 secondes ça fait son effet.' },
+  { at: 230, target: { channel: 'developpement-web', author: 'Lucas Bernard', contains: 'démo gif' }, type: 'react', emoji: '🎉', reactor: 'Sara Bouhassoun' },
+  { at: 260, channel: 'projets',           author: 'Alice Martin',     type: 'typing-then-post', content: 'Petit conseil pour les soutenances : timer dans la diapo, ça évite de déborder. On a vu deux équipes l\'an dernier finir avant la conclusion.' },
   { at: 295, target: { channel: 'projets', author: 'Alice Martin', contains: 'timer dans la diapo' }, type: 'react', emoji: '💡', reactor: 'Mehdi Chaouki' },
-  { at: 330, channel: 'general',           author: 'Lea Rousseau',     type: 'post',     content: 'N\'oubliez pas : badge etudiant a l\'entree, et arrivee 10 min en avance pour le brief jury.' },
+  { at: 330, channel: 'general',           author: 'Lea Rousseau',     type: 'post',     content: 'N\'oubliez pas : badge étudiant à l\'entrée, et arrivée 10 min en avance pour le brief jury.' },
 ]
 
 const ALL_STORIES = [STORY_AUTH, STORY_AVL, STORY_SOUTENANCE]

@@ -59,7 +59,7 @@ const reactionsSchema = z.object({
         return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
       } catch { return false }
     },
-    { message: 'reactionsJson doit etre un objet JSON valide' },
+    { message: 'reactionsJson doit être un objet JSON valide' },
   ),
 })
 
@@ -208,7 +208,7 @@ router.post('/:id/vote', validate(voteSchema), (req, res) => {
     const msg = getMessageForAccess(messageId)
     if (!msg) return res.status(404).json({ ok: false, error: 'Message introuvable.' })
     if (!canAccessMessage(req.user, msg)) {
-      return res.status(403).json({ ok: false, error: 'Acces non autorise.' })
+      return res.status(403).json({ ok: false, error: 'Accès non autorisé.' })
     }
 
     const userKey = req.user?.id

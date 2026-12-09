@@ -108,7 +108,7 @@ export function useCampaignBooking(token: string) {
       loading.value = false
       return true
     }
-    error.value = r.error || 'Erreur lors de la reservation.'
+    error.value = r.error || 'Erreur lors de la réservation.'
     errorCode.value = r.code || ''
     loading.value = false
     return false

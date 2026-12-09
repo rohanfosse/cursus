@@ -105,7 +105,7 @@ function openExternalOps() {
             v-if="t.id === 'errors' && errorsCount24h > 0"
             class="adm-tab-badge"
             :class="{ 'adm-tab-badge--alert': errorsCriticalCount24h > 0 }"
-            :aria-label="`${errorsCount24h} erreur(s) sur 24h${errorsCriticalCount24h ? `, dont ${errorsCriticalCount24h} critique(s)` : ''}`"
+            :aria-label="`${errorsCount24h} erreur${errorsCount24h > 1 ? 's' : ''} sur 24 h${errorsCriticalCount24h ? `, dont ${errorsCriticalCount24h} critique${errorsCriticalCount24h > 1 ? 's' : ''}` : ''}`"
           >{{ errorsCount24h > 99 ? '99+' : errorsCount24h }}</span>
         </button>
       </nav>

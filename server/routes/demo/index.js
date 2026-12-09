@@ -37,7 +37,7 @@ const startLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: () => 'demo-start',
-  message: { ok: false, error: 'Trop de demarrages de demo. Reessayez dans une heure.' },
+  message: { ok: false, error: 'Trop de démarrages de démo. Réessayez dans une heure.' },
   validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
 })
 
@@ -63,7 +63,7 @@ router.post('/start', startLimiter, (req, res) => {
   try {
     seedResult = seedTenant(db, tenantId, role)
   } catch (err) {
-    return res.status(500).json({ ok: false, error: 'Erreur creation session demo : ' + err.message })
+    return res.status(500).json({ ok: false, error: 'Erreur de création de la session de démo : ' + err.message })
   }
 
   const { currentUser } = seedResult
@@ -111,7 +111,7 @@ router.post('/start', startLimiter, (req, res) => {
       token,
       currentUser,
       expiresAt,
-      message: 'Session demo demarree. Donnees ephemeres, reset apres 24h.',
+      message: 'Session démo démarrée. Données éphémères, réinitialisées après 24 h.',
     },
   })
 })

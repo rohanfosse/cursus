@@ -26,18 +26,18 @@ const TOUR_STEPS: TourStep[] = [
   {
     target: null,
     title: 'Bienvenue dans Cursus',
-    body: 'Une promo simulee et 30s de tour pour decouvrir l\'essentiel. Tu peux passer a tout moment.',
+    body: 'Une promo simulée et un tour de 30 s pour découvrir l\'essentiel. Vous pouvez passer à tout moment.',
   },
   {
     target: 'messages',
     title: 'Messagerie de promo',
-    body: 'Canaux thematiques + DMs. Les autres etudiants reagissent a tes messages dans la seconde.',
+    body: 'Canaux thématiques et messages privés. Les autres étudiants réagissent à vos messages dans la seconde.',
     placement: 'right',
   },
   {
     target: null,
     title: 'C\'est parti !',
-    body: 'La session dure 24h, tu peux explorer librement. Bons clics.',
+    body: 'La session dure 24 h, vous pouvez explorer librement. Bons clics.',
   },
 ]
 

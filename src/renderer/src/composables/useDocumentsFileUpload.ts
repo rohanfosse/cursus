@@ -153,11 +153,11 @@ export function useDocumentsFileUpload() {
         if (json.ok && json.data) {
           addPendingIfNew({ path: `${serverUrl}${json.data}`, name: file.name })
         } else {
-          showToast(json.error ?? `Erreur upload : ${file.name}`, 'error')
+          showToast(json.error ?? `Erreur d'envoi : ${file.name}`, 'error')
         }
       } catch (err) {
-        if (isAbortError(err)) showToast(`Timeout upload : ${file.name}`, 'error')
-        else                   showToast(`Erreur upload : ${file.name}`, 'error')
+        if (isAbortError(err)) showToast(`Délai dépassé pour l'envoi : ${file.name}`, 'error')
+        else                   showToast(`Erreur d'envoi : ${file.name}`, 'error')
       }
     }
 

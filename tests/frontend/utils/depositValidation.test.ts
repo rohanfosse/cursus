@@ -10,14 +10,14 @@ describe('validateDeposit — fichier null', () => {
 
   it('retourne un message d\'erreur en français si le fichier est null', () => {
     const result = validateDeposit(null)
-    expect(result.error).toBe('Aucun fichier selectionne.')
+    expect(result.error).toBe('Aucun fichier sélectionné.')
   })
 
   it('retourne valid:false si le fichier est null même avec une deadline future', () => {
     const future = new Date(Date.now() + 86400000).toISOString()
     const result = validateDeposit(null, future)
     expect(result.valid).toBe(false)
-    expect(result.error).toBe('Aucun fichier selectionne.')
+    expect(result.error).toBe('Aucun fichier sélectionné.')
   })
 })
 
@@ -42,7 +42,7 @@ describe('validateDeposit — deadline dépassée', () => {
       { name: 'rapport.pdf', size: 1000 },
       '2026-01-01T00:00:00Z',
     )
-    expect(result.error).toBe('La date limite est depassee.')
+    expect(result.error).toBe('La date limite est dépassée.')
   })
 
   it('retourne valid:true si la deadline est dans le futur', () => {
@@ -121,7 +121,7 @@ describe('validateDeposit — ordre de validation', () => {
 
   it('retourne l\'erreur "fichier null" avant l\'erreur de deadline', () => {
     const result = validateDeposit(null, '2026-01-01T00:00:00Z')
-    expect(result.error).toBe('Aucun fichier selectionne.')
+    expect(result.error).toBe('Aucun fichier sélectionné.')
   })
 
   it('retourne l\'erreur fileValidation avant l\'erreur de deadline', () => {
@@ -132,7 +132,7 @@ describe('validateDeposit — ordre de validation', () => {
     )
     expect(result.valid).toBe(false)
     // Le message ne doit pas être celui de la deadline
-    expect(result.error).not.toBe('La date limite est depassee.')
+    expect(result.error).not.toBe('La date limite est dépassée.')
   })
 })
 

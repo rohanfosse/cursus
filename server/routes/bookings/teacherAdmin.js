@@ -39,7 +39,7 @@ function ensurePublicSlug(currentSlug, fields) {
       return candidate
     }
   }
-  throw new ValidationError('Impossible de generer un slug public unique')
+  throw new ValidationError('Impossible de générer un slug public unique')
 }
 
 // ── Schemas ────────────────────────────────────────────────────────────
@@ -78,7 +78,7 @@ const availabilitySchema = z.object({
     endTime:   z.string().regex(/^\d{2}:\d{2}$/),
   })).refine(
     rules => rules.every(r => r.startTime < r.endTime),
-    { message: 'startTime doit etre avant endTime' },
+    { message: 'startTime doit être avant endTime' },
   ),
 })
 
@@ -248,7 +248,7 @@ router.patch('/:id/room', requireRole('teacher'), validate(updateRoomSchema), wr
   if (!Number.isFinite(id)) throw new ValidationError('id invalide')
   const room = req.body.room == null ? null : String(req.body.room).trim()
   const updated = queries.updateBookingRoom(id, req.user.id, room)
-  if (!updated) throw new ForbiddenError("Vous n'etes pas proprietaire de ce RDV")
+  if (!updated) throw new ForbiddenError("Vous n'êtes pas propriétaire de ce RDV")
   return { id, room: updated.room }
 }))
 
@@ -284,7 +284,7 @@ router.post('/direct', requireRole('teacher'), validate(createDirectSchema), wra
   const now = Date.now()
   if (Number.isNaN(startMs)) throw new ValidationError('startDatetime invalide')
   if (startMs > now + MAX_DIRECT_BOOKING_HORIZON_DAYS * 24 * 3600000) {
-    throw new ValidationError('Le creneau est trop eloigne dans le futur')
+    throw new ValidationError('Le créneau est trop éloigné dans le futur')
   }
 
   // Recharge les students en bloc — evite N requetes pour 1..40 students.
@@ -333,7 +333,7 @@ router.post('/direct', requireRole('teacher'), validate(createDirectSchema), wra
   if (created.length === 0) {
     // Tous les creneaux ont ete rejetes : on rend 409 plutot que ok:true
     // avec une liste vide, pour que l'UI sache qu'il faut reessayer.
-    const err = new ValidationError('Le creneau est deja pris pour tous les etudiants selectionnes')
+    const err = new ValidationError('Le créneau est déjà pris pour tous les étudiants sélectionnés')
     err.statusCode = 409
     throw err
   }

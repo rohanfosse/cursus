@@ -55,7 +55,7 @@ export function useMicrosoftConnection() {
           connected.value = true
           expiresAt.value = st.data.expiresAt ?? null
           stopPolling()
-          showToast('Compte Microsoft connecte', 'success')
+          showToast('Compte Microsoft connecté', 'success')
         }
       }, 3000)
       pollTimeout = setTimeout(stopPolling, 120_000)
@@ -73,12 +73,12 @@ export function useMicrosoftConnection() {
       if (res.ok) {
         connected.value = false
         expiresAt.value = null
-        showToast('Compte Microsoft deconnecte', 'success')
+        showToast('Compte Microsoft déconnecté', 'success')
       } else {
         showToast(res.error || 'Erreur', 'error')
       }
     } catch {
-      showToast('Erreur lors de la deconnexion', 'error')
+      showToast('Erreur lors de la déconnexion', 'error')
     } finally {
       loading.value = false
     }

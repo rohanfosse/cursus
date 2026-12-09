@@ -18,7 +18,7 @@ const createLimiter = rateLimit({
   windowMs: 60_000, max: 30,
   keyGenerator: (req) => `sched:${req.user?.id ?? 'anon'}`,
   standardHeaders: true, legacyHeaders: false,
-  message: { ok: false, error: 'Trop de messages programmes. Reessayez dans une minute.' },
+  message: { ok: false, error: 'Trop de messages programmés. Réessayez dans une minute.' },
   validate: { xForwardedForHeader: false },
 })
 
@@ -33,13 +33,13 @@ const isoDate = z.string().refine((s) => {
   const ts = d.getTime()
   const now = Date.now()
   return ts - now >= MIN_DELAY_MS && ts - now <= MAX_DELAY_MS
-}, { message: 'sendAt doit etre entre 30s et 1 an dans le futur (format ISO)' })
+}, { message: 'sendAt doit être entre 30 s et 1 an dans le futur (format ISO)' })
 
 const createSchema = z.object({
   channelId:     z.number().int().nullable().optional(),
   dmStudentId:   z.number().int().nullable().optional(),
   dmPeerId:      z.number().int().nullable().optional(),
-  content:       z.string().min(1, 'Le message ne peut pas etre vide').max(10000, 'Message trop long (max 10 000 caracteres)'),
+  content:       z.string().min(1, 'Le message ne peut pas être vide').max(10000, 'Message trop long (max 10 000 caractères)'),
   sendAt:        isoDate,
   replyToId:     z.number().int().nullable().optional(),
   replyToAuthor: z.string().nullable().optional(),
@@ -95,7 +95,7 @@ router.patch('/:id', validate(updateSchema), wrap((req) => {
   const id = Number(req.params.id)
   if (!Number.isInteger(id) || id <= 0) throw new AppError('id invalide', 400)
   const result = queries.updateUserScheduledMessage(req.user.id, id, req.body)
-  if (!result.updated) throw new AppError('Message programme introuvable ou deja envoye.', 404)
+  if (!result.updated) throw new AppError('Message programmé introuvable ou déjà envoyé.', 404)
   return result
 }))
 

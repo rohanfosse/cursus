@@ -54,7 +54,7 @@ function uploadsAuth(secret) {
       log.warn('uploads_scope_check_failed', { error: err.message, path: req.path })
       // Echec du controle : on refuse en production, on laisse passer en dev.
       if (process.env.NODE_ENV === 'production') {
-        return res.status(500).json({ ok: false, error: 'Erreur lors de la verification.' })
+        return res.status(500).json({ ok: false, error: 'Erreur lors de la vérification.' })
       }
     }
     next()

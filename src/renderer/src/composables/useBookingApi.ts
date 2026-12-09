@@ -41,7 +41,7 @@ export async function bookingApi<T>(
     })
     return await res.json()
   } catch (err) {
-    if (isAbortError(err)) return { ok: false, error: 'Temps d attente depasse.' }
+    if (isAbortError(err)) return { ok: false, error: 'Temps d\'attente dépassé.' }
     return { ok: false, error: 'Erreur de connexion au serveur.' }
   }
 }
