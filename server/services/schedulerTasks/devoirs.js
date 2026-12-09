@@ -3,6 +3,7 @@
  */
 const log = require('../../utils/logger')
 const { getDueScheduledDevoirs, publishScheduledDevoir } = require('../../db/models/assignments')
+const { formaterEcheance } = require('../../utils/echeance')
 
 module.exports = function processScheduledDevoirs(io, queries) {
   try {
@@ -26,7 +27,7 @@ module.exports = function processScheduledDevoirs(io, queries) {
             authorName: 'Cursus',
             authorId: null,
             authorType: 'system',
-            content: `**Nouveau devoir publié** : ${devoir.title}${devoir.deadline ? ` (à rendre le ${devoir.deadline})` : ''}`,
+            content: `**Nouveau devoir publié** : ${devoir.title}${devoir.deadline ? ` (à rendre le ${formaterEcheance(devoir.deadline)})` : ''}`,
           })
           io.to(`promo:${devoir.promo_id}`).emit('msg:new', {
             channelId: devoir.channel_id,

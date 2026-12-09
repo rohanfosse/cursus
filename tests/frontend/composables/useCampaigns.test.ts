@@ -277,7 +277,8 @@ describe('useCampaigns', () => {
       const c = useCampaigns()
       expect(await c.remindCampaign(1)).toBe(true)
       expect(showToast).toHaveBeenCalledWith(
-        expect.stringContaining('3 relances envoyées') && expect.stringContaining('5 en attente'),
+        // `a && b` ne verifiait que b : une regex couvre les deux morceaux
+        expect.stringMatching(/3 relances envoyées.*5 en attente/),
         'success',
       )
     })

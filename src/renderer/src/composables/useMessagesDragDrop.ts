@@ -129,7 +129,7 @@ export function useMessagesDragDrop(onAfterDmUpload?: () => void) {
           type:       'file',
           name:       docAddName.value.trim() || pendingDoc.value!.name,
           pathOrUrl:  pendingDoc.value!.path,
-          category:   docAddCat.value.trim() || 'General',
+          category:   docAddCat.value.trim() || 'Général',
           description: null,
         }),
         'upload',
