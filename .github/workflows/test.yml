@@ -71,7 +71,10 @@ jobs:
   e2e:
     name: E2E Tests (Playwright)
     needs: test
-    runs-on: ubuntu-latest
+    # ubuntu-latest est passe a Ubuntu 26.04, que Playwright 1.59 ne sait pas
+    # equiper (« does not support chromium on ubuntu26.04-x64 »). A relacher
+    # quand une version de Playwright prendra 26.04 en charge.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
 
