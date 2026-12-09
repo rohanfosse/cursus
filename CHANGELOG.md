@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.359.0 (2026-12-09)
+
+### Accueil enseignant : « À faire » d'abord
+
+- **Trois chiffres** en haut : rendus à corriger, taux de rendu des devoirs
+  échus (hors examens en salle) et prochaine échéance.
+- **À faire** : ce qui vous attend, du plus urgent au moins urgent, avec une
+  action par ligne : corriger les rendus sans note, publier un brouillon qui
+  tombe dans la semaine, suivre un devoir où moins de la moitié des étudiants
+  ont rendu à 3 jours de l'échéance, préparer un CCTL ou une soutenance.
+- À côté, l'agenda du jour et les messages non lus ; dessous, les échéances
+  des 14 prochains jours et les derniers rendus.
+- **Promo** : le sélecteur de l'en-tête propose « Toutes les promos » sur
+  cet onglet ; « Nouveau devoir » est juste à côté.
+- **Onglets** : À faire, Suivi (Étudiants ou Engagement), Analyse, et un
+  menu Plus pour Promotions, Page vive et Admin. Sur téléphone, la rangée
+  défile au lieu de passer à la ligne.
+- **Frise** : elle passe dans Devoirs, en vue « Liste | Frise ».
+
+### Correctifs
+
+- **Fenêtre d'un devoir** : « Complet » et 100 % s'affichaient dès le premier
+  rendu ; le total est maintenant le nombre d'étudiants attendus.
+- **Rendez-vous** : l'état de Microsoft et de l'envoi d'e-mails, perdu avec la
+  barre latérale, revient dans l'en-tête de la page.
+- **Démo** : « Corriger » ouvre bien la fenêtre du devoir avec ses rendus.
+
 ## v2.358.1 (2026-12-09)
 
 ### Correctifs relevés par l'audit d'interface

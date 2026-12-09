@@ -1,45 +1,35 @@
 /**
  * DashboardTeacher.vue
  * ---------------------------------------------------------------------------
- * Orchestrator for the teacher-side dashboard view.
- * Delegates rendering to focused sub-components and forwards all props/events.
+ * Accueil enseignant : en-tête, onglets (À faire, Suivi, Analyse, Plus) et
+ * contenu de l'onglet. La frise est dans Devoirs (« Liste | Frise »).
  */
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import {
-  PlusCircle, Settings,
-  LayoutDashboard, Users, BarChart2, TrendingUp,
-  Notebook, Activity, Pencil, Library,
+  Settings, Users, TrendingUp, Notebook, Library, ListChecks, ChevronDown,
 } from 'lucide-vue-next'
-import { useTeacherBento } from '@/composables/useTeacherBento'
-import { useModules }      from '@/composables/useModules'
+import type { Component } from 'vue'
 import { useToast }        from '@/composables/useToast'
 import { isEditableTarget } from '@/composables/useSlashFocusSearch'
-
-const bento = useTeacherBento()
-const tabAccueilRef = ref<InstanceType<typeof TabAccueil> | null>(null)
-const isEditingBento = computed(() => tabAccueilRef.value?.editMode ?? false)
-import TabSuiviEtudiants  from './TabSuiviEtudiants.vue'
-import TabEngagement      from './TabEngagement.vue'
-import TabPagevive        from './TabPagevive.vue'
-
-const { isEnabled } = useModules()
-const { showToast } = useToast()
-import type { Promotion, Depot } from '@/types'
-import type { GanttRow, ProjectCard, Reminder } from '@/composables/useDashboardTeacher'
-import type { SavedMessage, AgendaItem } from '@/composables/useDashboardWidgets'
-import type { FriseMilestone, FrisePromo } from '@/composables/useFrise'
-
-import TeacherHeader from './TeacherHeader.vue'
-import TeacherActionCenter from './TeacherActionCenter.vue'
-import TeacherWidgets from './TeacherWidgets.vue'
-import TeacherReminders from './TeacherReminders.vue'
-import TabAnalytique from './TabAnalytique.vue'
-import TabPromotions from './TabPromotions.vue'
-import TabAccueil from './TabAccueil.vue'
-import TabReglages from './TabReglages.vue'
-import TabFrise from './TabFrise.vue'
+import { homeScope }       from '@/composables/useTeacherHome'
+import ContextMenu, { type ContextMenuItem } from '@/components/ui/ContextMenu.vue'
 import SkeletonLoader from '@/components/ui/SkeletonLoader.vue'
+import TeacherHeader     from './TeacherHeader.vue'
+import TeacherAccueil    from './TeacherAccueil.vue'
+import TabSuiviEtudiants from './TabSuiviEtudiants.vue'
+import TabEngagement     from './TabEngagement.vue'
+import TabPagevive       from './TabPagevive.vue'
+import TabAnalytique     from './TabAnalytique.vue'
+import TabPromotions     from './TabPromotions.vue'
+import TabReglages       from './TabReglages.vue'
+import type { Promotion } from '@/types'
+import type { GanttRow, ANoterItem } from '@/composables/useDashboardTeacher'
+
+export type TeacherDashTab =
+  'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive'
+
+const { showToast } = useToast()
 
 // ── Props ────────────────────────────────────────────────────────────────────
 const props = defineProps<{
@@ -55,100 +45,34 @@ const props = defineProps<{
   renamingPromoId: number | null
   renamingPromoValue: string
 
-  // Stats
-  aNoterCount: number
-  urgentsCount: number
-  brouillonsCount: number
-  totalStudents: number
-  submissionRate: number
-  nextDeadline: string | null
-  onlineStudents: number
+  // Données
   allStudents: { id: number; promo_id: number; name?: string }[]
   ganttAll: GanttRow[]
-
-  // Action center & class health
-  actionItems: { id: string; type: string; title: string; subtitle: string; urgency: string; action: () => void }[]
-  classHealth: { score: number; color: string; label: string; avgSubmission: number } | null
-  submissionTrend: { days: { label: string; count: number }[]; maxCount: number }
-
-  // Widgets – DMs
+  aNoter: ANoterItem[]
   unreadDmEntries: { name: string; count: number }[]
-  totalUnreadDms: number
 
-  // Widgets – Saved messages
-  savedMessages: SavedMessage[]
+  dashTab: TeacherDashTab
 
-  // Widgets – Mentions
-  unreadMentions: { id: string; authorName: string; channelId: number | null; channelName: string }[]
-  totalUnreadMentions: number
-
-  // Widgets – Channel activity
-  recentChannelActivity: { id: string; authorName: string; channelId: number | null; channelName: string; timestamp: number; read: boolean }[]
-
-  // Widgets – Next 48h
-  next48h: AgendaItem[]
-
-  // Widgets – Forgotten drafts
-  forgottenDrafts: GanttRow[]
-
-  // Widgets – Devoirs without resources
-  devoirsWithoutResources: GanttRow[]
-
-  // Reminders
-  thisWeekReminders: (Reminder & { isOverdue: boolean; isToday: boolean })[]
-  doneThisWeek: number
-  totalThisWeek: number
-
-  // Tabs
-  dashTab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive'
-
-  // Analytics
+  // Analyse
   analyticsStats: { total: number; graded: number; notGraded: number }
   gradeDistribution: { label: string; pct: number; color: string; count: number }[]
   submissionRates: { title: string; rate: number }[]
   globalModeGrade: string | null
-
-  // Projects
-  projectCards: ProjectCard[]
-  recentRendus: Depot[]
-
-  // Frise
-  friseOffset: number
-  friseDragging: boolean
-  ganttDateRange: { start: Date; end: Date } | null
-  frise: FrisePromo[]
-  ganttMonths: { left: number; label: string }[]
-  ganttTodayPct: number
   onlineUsersCount: number
-
-  // Frise helpers (functions)
-  milestoneLeft: (deadline: string) => string
-  projectLineStyle: (milestones: FriseMilestone[]) => Record<string, string>
+  submissionTrend: { days: { label: string; count: number }[]; maxCount: number }
 }>()
 
 // ── Emits ────────────────────────────────────────────────────────────────────
 const emit = defineEmits<{
   'update:activePromoId': [id: number]
-  'update:dashTab': [tab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive']
+  'update:dashTab': [tab: TeacherDashTab]
   'update:renamingPromoId': [id: number | null]
   'update:renamingPromoValue': [val: string]
-  'update:friseOffset': [val: number]
-  'update:currentTravailId': [id: number]
-  toggleReminder: [id: number, done: boolean]
   openDmFromDashboard: [name: string]
-  removeSavedMessage: [id: number]
-  goToSavedMessage: [msg: SavedMessage]
-  goToChannel: [channelId: number, channelName: string]
   publishDraft: [id: number]
-  goToProject: [key: string]
   confirmRenamePromo: [promo: Promotion]
   changePromoColor: [id: number, color: string]
   deletePromo: [id: number, name: string]
-  onFriseWheel: [e: WheelEvent]
-  onFriseDragStart: [e: MouseEvent]
-  onFriseDragMove: [e: MouseEvent]
-  onFriseDragEnd: [e: MouseEvent]
-  onMilestoneClick: [ms: FriseMilestone]
   openNewDevoir: []
   openEcheancier: []
   openClasse: []
@@ -156,41 +80,58 @@ const emit = defineEmits<{
   openCreatePromo: []
   openIntervenants: []
   openImportStudents: [promoId: number]
-  openGestionDevoir: [travailId: number]
   navigateDevoirs: []
   navigateMessages: []
-  setFriseZoom: [days: number]
   'update:analyticsRange': [range: '7d' | '30d' | 'all']
   openDevoirCrossPromo: [travailId: number, promoId: number, channelId: number, channelName: string]
 }>()
 
-type DashTabType = 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive'
-
-function setTab(tab: DashTabType) {
+function setTab(tab: TeacherDashTab) {
   emit('update:dashTab', tab)
 }
 
-// ── Raccourcis clavier dashboard prof ──────────────────────────────────────
-// 1: accueil | 2: promotions | 3: suivi | 4: analytique | 5: frise (si activee) | ?: aide
+// ── Périmètre de l'accueil ─────────────────────────────────────────────────
+// « Toutes les promos » n'existe que sur À faire ; choisir une promo la rend
+// aussi active pour le reste de l'application.
+function setScope(id: number | null) {
+  homeScope.value = id
+  if (id !== null) emit('update:activePromoId', id)
+}
+
+// ── Menu « Plus » ──────────────────────────────────────────────────────────
+const PLUS_TABS: { id: TeacherDashTab; label: string; icon: Component }[] = [
+  { id: 'promotions', label: 'Promotions', icon: Users },
+  { id: 'pagevive',   label: 'Page vive',  icon: Library },
+  { id: 'reglages',   label: 'Admin',      icon: Settings },
+]
+const plusTab = computed(() => PLUS_TABS.find(t => t.id === props.dashTab) ?? null)
+const plusMenu = ref<{ x: number; y: number } | null>(null)
+const plusItems = computed<ContextMenuItem[]>(() =>
+  PLUS_TABS.map(t => ({ label: t.label, icon: t.icon, action: () => setTab(t.id) })),
+)
+function openPlus(e: MouseEvent) {
+  const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  plusMenu.value = { x: r.left, y: r.bottom + 4 }
+}
+
+// ── Raccourcis clavier ─────────────────────────────────────────────────────
+// 1 : À faire | 2 : Suivi | 3 : Analyse | ? : aide
 function onDashKeydown(e: KeyboardEvent) {
   if (e.isComposing || e.keyCode === 229) return
   if (isEditableTarget(e.target)) return
   if (e.ctrlKey || e.metaKey || e.altKey) return
-  const map: Record<string, DashTabType | 'help'> = {
+  const map: Record<string, TeacherDashTab | 'help'> = {
     '1': 'accueil',
-    '2': 'promotions',
-    '3': 'suivi',
-    '4': 'analytique',
-    '5': 'frise',
+    '2': 'suivi',
+    '3': 'analytique',
     '?': 'help',
   }
   const next = map[e.key]
   if (!next) return
   if (next === 'help') {
-    showToast('Raccourcis : 1 Accueil, 2 Promotions, 3 Suivi, 4 Analytique, 5 Frise', 'info')
+    showToast('Raccourcis : 1 À faire, 2 Suivi, 3 Analyse', 'info')
     return
   }
-  if (next === 'frise' && !isEnabled('frise')) return
   e.preventDefault()
   setTab(next)
 }
@@ -208,55 +149,70 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       :greeting-name="greetingName"
       :today="today"
       :promos="promos"
-      :active-promo-id="activePromoId"
-      @update:active-promo-id="id => emit('update:activePromoId', id)"
+      :scope="homeScope"
+      :allow-all="dashTab === 'accueil'"
+      @update:scope="setScope"
+      @new-devoir="emit('openNewDevoir')"
     />
 
-    <!-- Action center retiré — infos disponibles dans le bento Accueil -->
-
-    <!-- Widgets et rappels retires du dashboard prof (infos deja dans le bento) -->
-
-    <!-- Tabs -->
-    <div class="db-tabs">
-      <button class="db-tab" :class="{ active: dashTab === 'accueil' }" @click="setTab('accueil')">
-        <LayoutDashboard :size="13" /> Accueil
+    <div class="db-tabs" role="tablist">
+      <button class="db-tab" role="tab" :aria-selected="dashTab === 'accueil'" :class="{ active: dashTab === 'accueil' }" @click="setTab('accueil')">
+        <ListChecks :size="13" /> À faire
       </button>
-      <button class="db-tab" :class="{ active: dashTab === 'promotions' }" @click="setTab('promotions')">
-        <Users :size="13" /> Promotions
-      </button>
-      <button v-if="isEnabled('frise')" class="db-tab" :class="{ active: dashTab === 'frise' }" @click="setTab('frise')">
-        <BarChart2 :size="13" /> Frise
-      </button>
-      <button class="db-tab" :class="{ active: dashTab === 'suivi' }" @click="setTab('suivi')">
+      <button
+        class="db-tab" role="tab"
+        :aria-selected="dashTab === 'suivi' || dashTab === 'engagement'"
+        :class="{ active: dashTab === 'suivi' || dashTab === 'engagement' }"
+        @click="setTab('suivi')"
+      >
         <Notebook :size="13" /> Suivi
       </button>
-      <button class="db-tab" :class="{ active: dashTab === 'analytique' }" @click="setTab('analytique')">
-        <TrendingUp :size="13" /> Analytique
+      <button class="db-tab" role="tab" :aria-selected="dashTab === 'analytique'" :class="{ active: dashTab === 'analytique' }" @click="setTab('analytique')">
+        <TrendingUp :size="13" /> Analyse
       </button>
-      <button class="db-tab" :class="{ active: dashTab === 'engagement' }" @click="setTab('engagement')">
-        <Activity :size="13" /> Engagement
-      </button>
-      <button class="db-tab" :class="{ active: dashTab === 'pagevive' }" @click="setTab('pagevive')">
-        <Library :size="13" /> Page vive
-      </button>
-      <button class="db-tab" :class="{ active: dashTab === 'reglages' }" @click="setTab('reglages')">
-        <Settings :size="13" /> Admin
-      </button>
-      <!-- Bouton personnalisation bento (onglet Accueil uniquement) -->
       <button
-        v-if="dashTab === 'accueil'"
-        class="db-tab-edit-btn"
-        :class="{ active: isEditingBento }"
-        title="Personnaliser le tableau de bord"
-        @click="tabAccueilRef?.toggleEditMode()"
+        class="db-tab" role="tab" aria-haspopup="menu"
+        :aria-selected="!!plusTab"
+        :class="{ active: !!plusTab }"
+        @click="openPlus"
       >
-        <Pencil :size="13" />
+        <component :is="plusTab.icon" v-if="plusTab" :size="13" />
+        {{ plusTab?.label ?? 'Plus' }} <ChevronDown :size="13" />
       </button>
     </div>
 
-    <!-- Tab content -->
+    <ContextMenu
+      v-if="plusMenu"
+      :x="plusMenu.x"
+      :y="plusMenu.y"
+      :items="plusItems"
+      @close="plusMenu = null"
+    />
+
+    <!-- Suivi : étudiants ou engagement -->
+    <div v-if="dashTab === 'suivi' || dashTab === 'engagement'" class="db-subtabs" role="group" aria-label="Suivi">
+      <button type="button" class="db-subtab" :aria-pressed="dashTab === 'suivi'" @click="setTab('suivi')">Étudiants</button>
+      <button type="button" class="db-subtab" :aria-pressed="dashTab === 'engagement'" @click="setTab('engagement')">Engagement</button>
+    </div>
+
+    <TeacherAccueil
+      v-if="dashTab === 'accueil'"
+      :promos="promos"
+      :gantt-all="ganttAll"
+      :a-noter="aNoter"
+      :scope="homeScope"
+      :unread-dm-entries="unreadDmEntries"
+      @open-devoir="(tid, pid, cid, cname) => emit('openDevoirCrossPromo', tid, pid, cid, cname)"
+      @publish-draft="id => emit('publishDraft', id)"
+      @open-dm="name => emit('openDmFromDashboard', name)"
+    />
+
+    <TabSuiviEtudiants v-else-if="dashTab === 'suivi'" />
+
+    <TabEngagement v-else-if="dashTab === 'engagement'" />
+
     <TabAnalytique
-      v-if="dashTab === 'analytique'"
+      v-else-if="dashTab === 'analytique'"
       :analytics-stats="analyticsStats"
       :grade-distribution="gradeDistribution"
       :submission-rates="submissionRates"
@@ -287,30 +243,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       @open-create-promo="emit('openCreatePromo')"
     />
 
-    <TabAccueil
-      v-else-if="dashTab === 'accueil'"
-      ref="tabAccueilRef"
-      :a-noter-count="aNoterCount"
-      :submission-rate="submissionRate"
-      :online-students="onlineStudents"
-      :brouillons-count="brouillonsCount"
-      :action-items="actionItems"
-      :global-mode-grade="globalModeGrade"
-      :next48h="next48h"
-      :unread-dm-entries="unreadDmEntries"
-      :total-unread-dms="totalUnreadDms"
-      :forgotten-drafts="forgottenDrafts"
-      :project-cards="projectCards"
-      :recent-rendus="recentRendus"
-      :promos="promos"
-      @open-devoir-cross-promo="(tid, pid, cid, cname) => emit('openDevoirCrossPromo', tid, pid, cid, cname)"
-      @go-to-project="key => emit('goToProject', key)"
-      @open-new-devoir="emit('openNewDevoir')"
-      @open-dm-from-dashboard="name => emit('openDmFromDashboard', name)"
-      @publish-draft="id => emit('publishDraft', id)"
-      @switch-to-frise="setTab('frise')"
-      @open-active-devoir="emit('navigateDevoirs')"
-    />
+    <TabPagevive v-else-if="dashTab === 'pagevive'" />
 
     <TabReglages
       v-else-if="dashTab === 'reglages'"
@@ -323,115 +256,33 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       @navigate-messages="emit('navigateMessages')"
       @open-settings="emit('openSettings')"
     />
-
-    <TabSuiviEtudiants
-      v-else-if="dashTab === 'suivi'"
-    />
-
-    <TabEngagement
-      v-else-if="dashTab === 'engagement'"
-    />
-
-    <TabPagevive
-      v-else-if="dashTab === 'pagevive'"
-    />
-
-    <TabFrise
-      v-else-if="dashTab === 'frise'"
-      :frise-offset="friseOffset"
-      :frise-dragging="friseDragging"
-      :gantt-date-range="ganttDateRange"
-      :frise="frise"
-      :gantt-months="ganttMonths"
-      :gantt-today-pct="ganttTodayPct"
-      :milestone-left="milestoneLeft"
-      :project-line-style="projectLineStyle"
-      @update:frise-offset="val => emit('update:friseOffset', val)"
-      @go-to-project="key => emit('goToProject', key)"
-      @on-frise-wheel="e => emit('onFriseWheel', e)"
-      @on-frise-drag-start="e => emit('onFriseDragStart', e)"
-      @on-frise-drag-move="e => emit('onFriseDragMove', e)"
-      @on-frise-drag-end="e => emit('onFriseDragEnd', e)"
-      @on-milestone-click="ms => emit('onMilestoneClick', ms)"
-      @set-frise-zoom="days => emit('setFriseZoom', days)"
-    />
-
-    <!-- Removed: floating "Nouveau devoir" bar — available in TabAccueil quick actions -->
   </template>
 </template>
 
 <style scoped>
 /* Header, tabs, loading skeleton: see dashboard-shared.css */
-
-/* ── Barre d'actions rapides flottante ── */
-.db-fab-bar {
-  position: sticky; bottom: 14px;
-  display: flex; align-items: center; gap: 2px; justify-content: center;
-  padding: 4px;
-  background: color-mix(in srgb, var(--bg-secondary, #1e1e2e) 90%, transparent);
-  backdrop-filter: blur(14px);
-  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-  border-radius: var(--radius);
-  width: fit-content; margin: 0 auto;
-  box-shadow: 0 2px 12px rgba(0,0,0,.2), 0 0 0 1px rgba(255,255,255,.03);
-  z-index: 5;
-  opacity: .35; transition: opacity var(--motion-base) var(--ease-out);
+.db-subtabs {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px;
+  margin-top: -6px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
 }
-.db-fab-bar:hover { opacity: 1; }
-.db-fab {
-  display: inline-flex; align-items: center; gap: 5px;
-  height: 30px; padding: 0 12px; font-size: 12px; font-weight: 600;
-  background: var(--accent); color: #fff;
-  border: none; border-radius: var(--radius-sm); cursor: pointer;
-  transition: filter var(--motion-fast) var(--ease-out), transform .1s ease; font-family: var(--font);
-  letter-spacing: .01em; white-space: nowrap;
+.db-subtab {
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.db-fab:hover { filter: brightness(1.12); }
-.db-fab:active { transform: scale(.96); filter: brightness(.95); }
-.db-fab-divider {
-  width: 1px; height: 16px; margin: 0 3px;
-  background: color-mix(in srgb, var(--border) 70%, transparent);
-  flex-shrink: 0;
-}
-.db-fab-ghost {
-  position: relative;
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 30px; height: 30px; padding: 0;
-  background: transparent; color: var(--text-muted);
-  border: none; border-radius: var(--radius-sm); cursor: pointer;
-  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), transform .1s ease;
-  flex-shrink: 0;
-}
-.db-fab-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
-.db-fab-ghost:active { transform: scale(.9); }
-/* Tooltip CSS */
-.db-fab-ghost::after {
-  content: attr(title);
-  position: absolute;
-  bottom: calc(100% + 7px); left: 50%;
-  transform: translateX(-50%) translateY(3px);
-  background: var(--bg-elevated, #2a2a3e);
-  color: var(--text-primary); font-size: 10.5px; font-family: var(--font);
-  padding: 3px 8px; border-radius: 5px; white-space: nowrap;
-  border: 1px solid var(--border);
-  pointer-events: none; opacity: 0;
-  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
-  box-shadow: 0 2px 6px rgba(0,0,0,.2);
-}
-.db-fab-ghost:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-/* ── Bouton édition bento ── */
-.db-tab-edit-btn {
-  margin-left: auto;
-  display: flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px; border-radius: 7px;
-  border: 1px solid var(--border); background: transparent;
-  color: var(--text-muted); cursor: pointer; flex-shrink: 0;
-  transition: all .15s;
-}
-.db-tab-edit-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
-.db-tab-edit-btn.active { background: var(--accent-subtle); color: var(--accent); border-color: var(--accent); }
-
-/* ── Panneau personnalisation bento ── */
-/* bento-cust panel removed — now inline in TabAccueil */
+.db-subtab:hover { color: var(--text-primary); }
+.db-subtab[aria-pressed='true'] { background: var(--bg-active); color: var(--text-primary); }
+.db-subtab:focus-visible { outline: 2px solid var(--border-input); outline-offset: 1px; }
 </style>

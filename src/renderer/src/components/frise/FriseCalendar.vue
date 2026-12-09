@@ -151,7 +151,7 @@ function dotClassForGroup(group: PositionedGroup) {
 .fc-month-bg { position: absolute; top: 0; bottom: 0; }
 .fc-month-bg.even { background: var(--bg-active); }
 .fc-today {
-  position: absolute; top: 0; bottom: -180px; width: 2px;
+  position: absolute; top: 0; bottom: -160px; width: 2px;
   background: rgba(var(--accent-rgb),.4); z-index: 3; pointer-events: none;
 }
 .fc-today-label {

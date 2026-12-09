@@ -20,14 +20,28 @@ export interface GanttRow {
   published:      number
   category:       string | null
   channel_name:   string
+  channel_id?:    number | null
   promo_name:     string
   promo_color:    string
+  promo_id?:      number
   depots_count:   number
   /** Rendus sans note. Absent des anciennes reponses : retomber sur depots_count. */
   ungraded_count?: number
   students_total: number
   /** 0 = evenement en salle (CCTL, soutenance) : pas de rendu attendu. */
   requires_submission?: number
+}
+
+/** Rendu sans note, tel que le renvoie getTeacherSchedule. */
+export interface ANoterItem {
+  depot_id:      number
+  submitted_at:  string
+  student_name:  string
+  travail_id:    number
+  travail_title: string
+  deadline:      string
+  promo_name:    string
+  promo_color:   string
 }
 
 export interface ProjectCard {
@@ -51,6 +65,7 @@ export function useDashboardTeacher() {
   // ── État ─────────────────────────────────────────────────────────────────────
   const loadingTeacher  = ref(true)
   const aNoterCount     = ref(0)
+  const aNoter          = ref<ANoterItem[]>([])
   const brouillonsCount = ref(0)
   const promos          = ref<Promotion[]>([])
   const allStudents     = ref<{ id: number; promo_id: number; name?: string }[]>([])
@@ -181,17 +196,26 @@ export function useDashboardTeacher() {
   }
 
   async function reloadPromos() {
-    const [promosData, ganttData2] = await Promise.all([
+    type Schedule = { aNoter: ANoterItem[] }
+    const [promosData, ganttData2, schedData] = await Promise.all([
       api<Promotion[]>(() => window.api.getPromotions()),
       api<GanttRow[]>(() => window.api.getGanttData(0 as number) as Promise<{ ok: boolean; data?: GanttRow[] }>),
+      api<Schedule>(() => window.api.getTeacherSchedule() as Promise<{ ok: boolean; data?: Schedule }>),
     ])
     promos.value   = promosData ?? promos.value
     ganttAll.value = ganttData2 ?? ganttAll.value
+    if (schedData) {
+      aNoter.value      = schedData.aNoter ?? []
+      aNoterCount.value = aNoter.value.length
+    }
   }
 
-  // Recharger quand la modale de création de promo se ferme
-  watch(() => modals.createPromo, (open) => {
-    if (!open && appStore.isTeacher) reloadPromos()
+  // Recharger quand une modale qui change les devoirs ou les promos se ferme
+  // (création de promo, nouveau devoir, correction) : la liste « À faire »
+  // reste juste sans recharger la page.
+  watch(() => [modals.createPromo, modals.newDevoir, modals.gestionDevoir], (open, was) => {
+    if (!appStore.isTeacher) return
+    if (open.some((o, i) => !o && was?.[i])) reloadPromos()
   })
 
   // ── Projets prof ──────────────────────────────────────────────────────────
@@ -237,7 +261,7 @@ export function useDashboardTeacher() {
   // ── Chargement initial ─────────────────────────────────────────────────────
   async function loadTeacherData(checkDevoirsResources: () => void) {
     try {
-      type Schedule = { aNoter: unknown[]; brouillons: unknown[] }
+      type Schedule = { aNoter: ANoterItem[]; brouillons: unknown[] }
       // Rappels inclus dans Promise.all : evite un IPC round-trip sequentiel
       // supplementaire apres le batch (~5-20 ms selon la latence du main).
       const [schedData, promosData, studData, ganttData, remindersData] = await Promise.all([
@@ -248,7 +272,8 @@ export function useDashboardTeacher() {
         api<Reminder[]>(() => window.api.getTeacherReminders()),
       ])
       if (schedData) {
-        aNoterCount.value     = schedData.aNoter?.length     ?? 0
+        aNoter.value          = schedData.aNoter ?? []
+        aNoterCount.value     = aNoter.value.length
         brouillonsCount.value = schedData.brouillons?.length ?? 0
       }
       promos.value = promosData ?? []
@@ -272,7 +297,7 @@ export function useDashboardTeacher() {
 
   return {
     // State
-    loadingTeacher, aNoterCount, brouillonsCount, promos, allStudents, ganttAll,
+    loadingTeacher, aNoterCount, aNoter, brouillonsCount, promos, allStudents, ganttAll,
     savingPromo, deletingPromoId,
     // Reminders
     allReminders, showAllReminders, thisWeekReminders, doneThisWeek, totalThisWeek,

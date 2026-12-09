@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ErrorBoundary from '@/components/ui/ErrorBoundary.vue'
-import { onMounted, onBeforeUnmount, watch } from 'vue'
+import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAppStore }     from '@/stores/app'
 import { useTravauxStore } from '@/stores/travaux'
 import { useModalsStore }  from '@/stores/modals'
@@ -11,16 +12,26 @@ import { useDevoirsStudent }     from '@/composables/useDevoirsStudent'
 import { useStudentDeposit }     from '@/composables/useStudentDeposit'
 import { useTeacherGrading }     from '@/composables/useTeacherGrading'
 import { useDevoirContextMenu }  from '@/composables/useDevoirContextMenu'
+import { useModules }            from '@/composables/useModules'
 import DevoirsHeader        from '@/components/devoirs/DevoirsHeader.vue'
 import StudentDevoirsView   from '@/components/devoirs/StudentDevoirsView.vue'
 import TeacherProjectHome   from '@/components/devoirs/TeacherProjectHome.vue'
 import TeacherProjectDetail from '@/components/devoirs/TeacherProjectDetail.vue'
 import TeacherRendusView    from '@/components/devoirs/TeacherRendusView.vue'
 import DevoirContextMenu    from '@/components/devoirs/DevoirContextMenu.vue'
+import DevoirsFrise         from '@/components/devoirs/DevoirsFrise.vue'
 
 const appStore     = useAppStore()
 const travauxStore = useTravauxStore()
 const modals       = useModalsStore()
+const route        = useRoute()
+const { isEnabled } = useModules()
+
+// Vue « Frise » (enseignant, tous les projets) : ?vue=frise, posé par
+// l'en-tête. Ouvrir un projet depuis la frise revient à la liste.
+const showFrise = computed(() =>
+  appStore.isTeacher && !appStore.activeProject && route.query.vue === 'frise' && isEnabled('frise'),
+)
 
 // ── Composables ──────────────────────────────────────────────────────────────
 const { now } = useRealtimeClock()
@@ -129,6 +140,9 @@ watch(() => appStore.activeChannelId, () => {
         @update:student-search="studentSearch = $event"
         @update:student-sort="studentSort = $event"
       />
+
+      <!-- ══ FRISE (prof, tous les projets) ══ -->
+      <DevoirsFrise v-else-if="showFrise" />
 
       <!-- ══ ACCUEIL PROJETS (prof, pas de projet sélectionné) ══ -->
       <TeacherProjectHome

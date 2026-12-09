@@ -3,8 +3,8 @@
  * TabBooking.vue — page d'accueil RDV cote prof.
  *
  * Refonte v2.314 : reduction de la surcharge.
- *   - La sidebar (SidebarBooking) gere deja CTA principal, status MS/SMTP,
- *     prochains RDV detailles, stats. La page principale ne duplique plus.
+ *   - v2.359 : la barre latérale Rendez-vous a disparu (navigation B) ;
+ *     l'état Microsoft / e-mail est dans l'en-tête (BookingServiceStatus).
  *   - Stats strip plus compacte (chips horizontaux, hauteur reduite).
  *   - Plus de "Prochain RDV" callout (doublon avec sidebar + stat).
  *   - Plus de pill Microsoft dans le header (presente dans la sidebar).
@@ -27,16 +27,19 @@ import TabBookingAvailability from './TabBookingAvailability.vue'
 import TabBookingMyBookings from './TabBookingMyBookings.vue'
 import UiPageHeader from '@/components/ui/UiPageHeader.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import BookingServiceStatus from '@/components/booking/BookingServiceStatus.vue'
 import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
 import SkeletonLoader from '@/components/ui/SkeletonLoader.vue'
 import { useBooking } from '@/composables/useBooking'
 import { useCampaigns } from '@/composables/useCampaigns'
+import { useDemoMode } from '@/composables/useDemoMode'
 
 defineProps<{
   allStudents: Array<{ id: number; name?: string; email?: string; promo_id?: number }>
 }>()
 
 const booking = useBooking()
+const { isDemo } = useDemoMode()
 
 // ── Mon lien public (déplacé depuis la barre latérale, navigation B) ──────
 // URL stable cursus.school/#/book/u/<slug> à coller en signature de mail.
@@ -151,6 +154,8 @@ function selectStat(view: BookingView) {
         <Calendar :size="18" aria-hidden="true" class="hdr-icon" />
       </template>
       <template #actions>
+        <!-- En démo rien ne se connecte : des voyants rouges feraient croire à une panne. -->
+        <BookingServiceStatus v-if="!isDemo" />
         <UiButton
           v-if="profileLink"
           variant="ghost"

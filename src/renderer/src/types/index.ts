@@ -188,6 +188,8 @@ export interface Devoir {
   feedback?: string | null
   room?: string | null
   aavs?: string | null
+  /** Rendus attendus (membres du groupe ou élèves de la promo). */
+  students_total?: number
   requires_submission?: number | 0 | 1
   promo_id?: number | null
   scheduled_publish_at?: string | null

@@ -6,6 +6,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { BookOpen, Plus, FolderPlus, Pencil, Trash2 } from 'lucide-vue-next'
+import { useRoute, useRouter } from 'vue-router'
 import { useAppStore }    from '@/stores/app'
 import { useModalsStore } from '@/stores/modals'
 import UiPageHeader from '@/components/ui/UiPageHeader.vue'
@@ -15,10 +16,21 @@ import Modal from '@/components/ui/Modal.vue'
 import NewProjectModal, { type ProjectMeta } from '@/components/modals/NewProjectModal.vue'
 import ProjectEditPanel from '@/components/sidebar/ProjectEditPanel.vue'
 import { useSidebarProjects } from '@/composables/useSidebarProjects'
+import { useModules } from '@/composables/useModules'
 import { STORAGE_KEYS } from '@/constants'
 
 const appStore = useAppStore()
 const modals   = useModalsStore()
+const route    = useRoute()
+const router   = useRouter()
+const { isEnabled } = useModules()
+
+// « Liste | Frise » : la frise a quitté l'accueil enseignant pour cette page.
+const showViewToggle = computed(() => appStore.isTeacher && !appStore.activeProject && isEnabled('frise'))
+const view = computed(() => route.query.vue === 'frise' ? 'frise' : 'liste')
+function setView(v: 'liste' | 'frise') {
+  router.replace({ query: { ...route.query, vue: v === 'frise' ? 'frise' : undefined } })
+}
 
 // La liste des projets a quitté la barre latérale (navigation B) : on crée,
 // renomme et supprime un projet depuis l'en-tête de la page Devoirs.
@@ -83,6 +95,10 @@ function onDeleteProject() {
     </template>
 
     <template #actions>
+      <div v-if="showViewToggle" class="dh-view" role="group" aria-label="Affichage">
+        <button type="button" class="dh-view-btn" :aria-pressed="view === 'liste'" @click="setView('liste')">Liste</button>
+        <button type="button" class="dh-view-btn" :aria-pressed="view === 'frise'" @click="setView('frise')">Frise</button>
+      </div>
       <PromoSelect v-if="appStore.isStaff" />
       <template v-if="appStore.isTeacher">
         <button v-if="appStore.activeProject" type="button" class="btn-ghost dh-secondary" @click="showEditProject = true">
@@ -117,6 +133,28 @@ function onDeleteProject() {
 </template>
 
 <style scoped>
+.dh-view {
+  display: inline-flex;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+.dh-view-btn {
+  padding: 0 10px;
+  border: none;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dh-view-btn:hover { color: var(--text-primary); }
+.dh-view-btn[aria-pressed='true'] { background: var(--bg-active); color: var(--text-primary); }
+.dh-view-btn:focus-visible { outline: 2px solid var(--border-input); outline-offset: 1px; }
 .dh-secondary {
   display: inline-flex;
   align-items: center;
@@ -132,7 +170,7 @@ function onDeleteProject() {
 /* Mobile : l'en-tête se réduit au titre, au sélecteur de promo et à un
    bouton « + » (choix « Mobile A » de l'audit). */
 @media (max-width: 768px) {
-  .dh-secondary { display: none; }
+  .dh-secondary, .dh-view { display: none; }
   .dh-new-label { display: none; }
   .dh-new { padding-inline: 10px; }
   :deep(.promo-select) { max-width: 150px; }

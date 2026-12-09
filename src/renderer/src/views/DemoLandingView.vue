@@ -16,7 +16,6 @@ import { useRouter, useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
 import { useToast } from '@/composables/useToast'
 import { useBentoPrefs } from '@/composables/useBentoPrefs'
-import { useTeacherBento } from '@/composables/useTeacherBento'
 import { STORAGE_KEYS } from '@/constants'
 import { GraduationCap, UserCog, ArrowRight, Info, ArrowLeft } from 'lucide-vue-next'
 import logoUrl from '@/assets/logo.png'
@@ -88,13 +87,11 @@ async function startDemo(role: 'student' | 'teacher') {
     window.api.setToken?.(json.data.token)
     appStore.login(json.data.currentUser)
 
-    // Applique un preset de bento curate selon le role : seuls les widgets
-    // dont les donnees sont presentes dans le seed demo sont visibles
-    // (evite les empty states qui donnent l'impression que les features
-    // ne marchent pas). Idempotent — chaque demo session repart de zero.
+    // Étudiant : preset de bento limité aux widgets dont le seed démo a les
+    // données (pas d'états vides qui feraient croire à une panne). L'accueil
+    // enseignant n'a plus de bento (v2.359).
     try {
-      if (role === 'teacher') useTeacherBento().applyDemoPreset()
-      else useBentoPrefs().applyDemoPreset()
+      if (role !== 'teacher') useBentoPrefs().applyDemoPreset()
     } catch { /* non bloquant */ }
 
     showToast('Démo démarrée. Bonne exploration !', 'success')
