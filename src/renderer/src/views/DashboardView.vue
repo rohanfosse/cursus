@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import DashboardTeacher from '@/components/dashboard/DashboardTeacher.vue'
+import DashboardTeacher, { type TeacherDashTab } from '@/components/dashboard/DashboardTeacher.vue'
 import DashboardStudent from '@/components/dashboard/DashboardStudent.vue'
 import ErrorBoundary    from '@/components/ui/ErrorBoundary.vue'
 import { useAppStore }    from '@/stores/app'
@@ -15,7 +15,6 @@ import { useDashboardWidgets } from '@/composables/useDashboardWidgets'
 import { useFrise }            from '@/composables/useFrise'
 import { useTeacherAnalytics } from '@/composables/useTeacherAnalytics'
 import { useActionCenter }     from '@/composables/useActionCenter'
-import { needsSubmission }     from '@/utils/devoir'
 
 const appStore     = useAppStore()
 const modals       = useModalsStore()
@@ -52,6 +51,10 @@ const VALID_TABS: DashTab[] = ['accueil', 'promotions', 'frise', 'analytique', '
 if (route.query.tab === 'booking' && appStore.isTeacher) {
   router.replace('/booking')
 }
+// v2.359 : la frise enseignant est passée dans Devoirs (« Liste | Frise »).
+if (route.query.tab === 'frise' && appStore.isTeacher) {
+  router.replace({ path: '/devoirs', query: { vue: 'frise' } })
+}
 
 const dashTab = ref<DashTab>(
   VALID_TABS.includes(route.query.tab as DashTab) ? (route.query.tab as DashTab) : 'accueil',
@@ -61,19 +64,21 @@ watch(() => route.query.tab, (tab) => {
     router.replace('/booking')
     return
   }
+  if (tab === 'frise' && appStore.isTeacher) {
+    router.replace({ path: '/devoirs', query: { vue: 'frise' } })
+    return
+  }
   dashTab.value = VALID_TABS.includes(tab as DashTab) ? (tab as DashTab) : 'accueil'
 })
 
 // ── Composables ─────────────────────────────────────────────────────────────
 const {
-  loadingTeacher, aNoterCount, brouillonsCount, promos, allStudents, ganttAll,
+  loadingTeacher, aNoter, promos, allStudents, ganttAll,
   savingPromo, deletingPromoId,
-  allReminders, showAllReminders, thisWeekReminders, doneThisWeek, totalThisWeek,
-  toggleReminder,
-  activePromo, ganttFiltered, studentsForPromo, totalStudents, urgentsCount,
+  allReminders,
+  ganttFiltered,
   renamingPromoId, renamingPromoValue,
   confirmRenamePromo, deletePromo, reloadPromos,
-  projectCards, recentRendus,
   loadTeacherData,
 } = useDashboardTeacher()
 
@@ -84,13 +89,10 @@ const {
 } = useDashboardStudent()
 
 const {
-  unreadDmEntries, totalUnreadDms, openDmFromDashboard,
-  savedMessages, removeSavedMessage, goToSavedMessage, cleanupStorage,
-  recentChannelActivity, goToChannel,
-  unreadMentions, totalUnreadMentions,
-  next48h,
-  forgottenDrafts, publishDraft,
-  devoirsWithoutResources, checkDevoirsResources,
+  unreadDmEntries, openDmFromDashboard,
+  cleanupStorage,
+  publishDraft,
+  checkDevoirsResources,
 } = useDashboardWidgets(allStudents, ganttFiltered, allReminders, promos, reloadPromos)
 
 const {
@@ -108,7 +110,7 @@ const {
   gradeDistribution, submissionRates, globalModeGrade, analyticsStats,
 } = useTeacherAnalytics(dashTab, ganttFiltered, analyticsRange)
 
-const { actionItems, classHealth, submissionTrend } = useActionCenter(ganttFiltered)
+const { submissionTrend } = useActionCenter(ganttFiltered)
 
 // ── Change promo color ──────────────────────────────────────────────────────
 async function changePromoColor(promoId: number, color: string) {
@@ -119,29 +121,6 @@ async function changePromoColor(promoId: number, color: string) {
     promo.color = color
   } catch { /* silently fail */ }
 }
-
-// ── Computed props for TeacherHeader second row ──────────────────────────────
-const globalSubmissionRate = computed(() => {
-  let depots = 0, expected = 0
-  for (const t of ganttFiltered.value) {
-    if (!t.published || !needsSubmission(t)) continue
-    depots   += t.depots_count  ?? 0
-    expected += t.students_total ?? 0
-  }
-  return expected > 0 ? (depots / expected) * 100 : 0
-})
-
-const nextDeadlineStr = computed(() => {
-  const now = Date.now()
-  const upcoming = ganttFiltered.value
-    .filter(t => t.published && new Date(t.deadline).getTime() > now)
-    .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
-  return upcoming[0]?.deadline ?? null
-})
-
-const onlineStudentsCount = computed(() => {
-  return appStore.onlineUsers.filter(u => u.role === 'student').length
-})
 
 // ── Fetch rendus quand on revient sur l'accueil ─────────────────────────────
 watch(dashTab, (tab) => {
@@ -182,67 +161,26 @@ onUnmounted(() => {
       :deleting-promo-id="deletingPromoId"
       :renaming-promo-id="renamingPromoId"
       :renaming-promo-value="renamingPromoValue"
-      :a-noter-count="aNoterCount"
-      :urgents-count="urgentsCount"
-      :brouillons-count="brouillonsCount"
-      :total-students="totalStudents"
-      :submission-rate="globalSubmissionRate"
-      :next-deadline="nextDeadlineStr"
-      :online-students="onlineStudentsCount"
       :all-students="allStudents"
       :gantt-all="ganttAll"
-      :action-items="actionItems"
-      :class-health="classHealth"
-      :submission-trend="submissionTrend"
+      :a-noter="aNoter"
       :unread-dm-entries="unreadDmEntries"
-      :total-unread-dms="totalUnreadDms"
-      :saved-messages="savedMessages"
-      :unread-mentions="unreadMentions"
-      :total-unread-mentions="totalUnreadMentions"
-      :recent-channel-activity="recentChannelActivity"
-      :next48h="next48h"
-      :forgotten-drafts="forgottenDrafts"
-      :devoirs-without-resources="devoirsWithoutResources"
-      :this-week-reminders="thisWeekReminders"
-      :done-this-week="doneThisWeek"
-      :total-this-week="totalThisWeek"
-      :dash-tab="dashTab as 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive'"
+      :dash-tab="dashTab as TeacherDashTab"
       :analytics-stats="analyticsStats"
       :grade-distribution="gradeDistribution"
       :submission-rates="submissionRates"
       :global-mode-grade="globalModeGrade"
-      :project-cards="projectCards"
-      :recent-rendus="recentRendus"
-      :frise-offset="friseOffset"
-      :frise-dragging="friseDragging"
-      :gantt-date-range="ganttDateRange"
-      :frise="frise"
-      :gantt-months="ganttMonths"
-      :gantt-today-pct="ganttTodayPct"
       :online-users-count="appStore.onlineUsers.length"
-      :milestone-left="milestoneLeft"
-      :project-line-style="projectLineStyle"
+      :submission-trend="submissionTrend"
       @update:active-promo-id="appStore.activePromoId = $event"
       @update:dash-tab="(t: DashTab) => { dashTab = t; router.replace({ query: { ...route.query, tab: t === 'accueil' ? undefined : t } }) }"
       @update:renaming-promo-id="renamingPromoId = $event"
       @update:renaming-promo-value="renamingPromoValue = $event"
-      @update:frise-offset="friseOffset = $event"
-      @update:current-travail-id="appStore.currentTravailId = $event; modals.gestionDevoir = true"
-      @toggle-reminder="(id, done) => toggleReminder(id, done)"
       @open-dm-from-dashboard="openDmFromDashboard"
-      @remove-saved-message="removeSavedMessage"
-      @go-to-saved-message="goToSavedMessage"
-      @go-to-channel="(cid, cname) => goToChannel(cid, cname)"
       @publish-draft="publishDraft"
-      @go-to-project="goToProject"
       @confirm-rename-promo="confirmRenamePromo"
       @change-promo-color="(id, color) => changePromoColor(id, color)"
       @delete-promo="(id, name) => deletePromo(id, name)"
-      @on-frise-wheel="onFriseWheel"
-      @on-frise-drag-start="onFriseDragStart"
-      @on-frise-drag-move="onFriseDragMove"
-      @on-frise-drag-end="onFriseDragEnd"
-      @on-milestone-click="onMilestoneClick"
       @open-new-devoir="modals.newDevoir = true"
       @open-echeancier="modals.echeancier = true"
       @open-classe="modals.classe = true"
@@ -250,11 +188,9 @@ onUnmounted(() => {
       @open-create-promo="modals.createPromo = true"
       @open-intervenants="modals.intervenants = true"
       @open-import-students="(pid) => { appStore.activePromoId = pid; modals.importStudents = true }"
-      @open-gestion-devoir="(id) => { appStore.currentTravailId = id; modals.gestionDevoir = true }"
-      @open-devoir-cross-promo="(tid, pid, cid, cname) => { appStore.activePromoId = pid; appStore.currentTravailId = tid; modals.gestionDevoir = true }"
+      @open-devoir-cross-promo="(tid, pid) => { if (pid) appStore.activePromoId = pid; appStore.currentTravailId = tid; modals.gestionDevoir = true }"
       @navigate-devoirs="router.push('/devoirs')"
       @navigate-messages="router.push('/messages')"
-      @set-frise-zoom="setFriseZoom"
       @update:analytics-range="analyticsRange = $event"
     />
 

@@ -1,22 +1,31 @@
 /**
  * TeacherHeader.vue
  * ---------------------------------------------------------------------------
- * Compact header: greeting + date on the left, promo chips on the right.
- * Stats are displayed in the Bento TabAccueil tiles instead.
+ * En-tête de l'accueil enseignant : salutation et date à gauche ; à droite,
+ * le choix de la promo et « Nouveau devoir ».
+ *
+ * Sur l'onglet À faire (`allowAll`), le sélecteur propose aussi « Toutes les
+ * promos » et pilote `scope` ; ailleurs, il change la promo active.
  */
 <script setup lang="ts">
+import { Plus } from 'lucide-vue-next'
 import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
+import PromoSelect from '@/components/ui/PromoSelect.vue'
+import UiButton from '@/components/ui/UiButton.vue'
 import type { Promotion } from '@/types'
 
-defineProps<{
+withDefaults(defineProps<{
   greetingName: string
   today: string
   promos: Promotion[]
-  activePromoId: number | null
-}>()
+  /** Périmètre de l'accueil (null = toutes les promos), avec `allowAll`. */
+  scope?: number | null
+  allowAll?: boolean
+}>(), { scope: null, allowAll: false })
 
 const emit = defineEmits<{
-  'update:activePromoId': [id: number]
+  'update:scope': [id: number | null]
+  newDevoir: []
 }>()
 </script>
 
@@ -29,35 +38,34 @@ const emit = defineEmits<{
         <p class="db-date">{{ today }}</p>
       </div>
     </div>
-    <div class="db-header-promos">
-      <button
-        v-for="p in promos"
-        :key="p.id"
-        class="db-promo-chip"
-        :class="{ active: activePromoId === p.id }"
-        :style="activePromoId === p.id ? { background: 'color-mix(in srgb, ' + p.color + ' 20%, transparent)', color: p.color, borderColor: p.color } : {}"
-        :aria-label="`Sélectionner la promotion ${p.name}`"
-        @click="emit('update:activePromoId', p.id)"
-      >
-        <span class="db-promo-chip-dot" :style="{ background: p.color }" />
-        {{ p.name }}
-      </button>
+    <div class="th-actions">
+      <PromoSelect
+        v-if="allowAll && promos.length > 1"
+        :promos="promos"
+        :model-value="scope"
+        allow-all
+        @update:model-value="id => emit('update:scope', id)"
+      />
+      <PromoSelect v-else :promos="promos" />
+      <UiButton size="sm" variant="cta" class="th-new" aria-label="Nouveau devoir" @click="emit('newDevoir')">
+        <Plus :size="14" aria-hidden="true" />
+        <span class="th-new-label">Nouveau devoir</span>
+      </UiButton>
     </div>
   </div>
 </template>
 
 <style scoped>
 /* Header base (.db-header, .db-header-left, .db-title, .db-date): see dashboard-shared.css */
+.th-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-width: 0; }
+.th-new { height: 32px; }
 
-.db-header-promos { display: flex; gap: 6px; flex-wrap: wrap; }
-.db-promo-chip {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 4px 10px; border-radius: var(--radius-lg); font-size: 11px; font-weight: 600;
-  background: var(--bg-elevated); color: var(--text-secondary);
-  border: 1.5px solid var(--border); cursor: pointer;
-  font-family: var(--font); transition: all .15s;
+/* Mobile : la salutation sur une ligne, le sélecteur et « + » dessous. */
+@media (max-width: 600px) {
+  .db-header { flex-wrap: wrap; gap: 10px; }
+  .th-actions { width: 100%; }
+  .th-actions :deep(.promo-select) { flex: 1; max-width: none; }
+  .th-new-label { display: none; }
+  .th-new { width: 36px; height: 36px; padding: 0; }
 }
-.db-promo-chip:hover { background: var(--bg-active); }
-.db-promo-chip.active { font-weight: 700; }
-.db-promo-chip-dot { width: 7px; height: 7px; border-radius: 50%; }
 </style>
