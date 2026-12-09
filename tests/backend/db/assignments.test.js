@@ -77,6 +77,20 @@ describe('createTravail', () => {
     expect(devoir.title).toBe('Test Retrieval')
     expect(devoir.type).toBe('autre')
   })
+
+  it('donne le nombre de rendus attendus (élèves de la promo)', () => {
+    const result = queries.createTravail({
+      title: 'Attendus',
+      type: 'livrable',
+      channelId: 1,
+      promoId: 1,
+      deadline: '2026-04-20T10:00:00Z',
+      published: true,
+    })
+    const devoir = queries.getTravailById(Number(result.lastInsertRowid))
+    const eleves = getTestDb().prepare('SELECT COUNT(*) AS n FROM students WHERE promo_id = 1').get().n
+    expect(devoir.students_total).toBe(eleves)
+  })
 })
 
 describe('getTravaux', () => {

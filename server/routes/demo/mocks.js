@@ -391,7 +391,7 @@ router.get('/scheduled', (_req, res) => res.json({
 // compteur "a noter" de la carte multi-promo (rendus) et celui de la tuile
 // d'accueil (teacher-schedule) doivent tomber sur le meme nombre.
 // Le shim renderer attend `data: GanttRow[]` pour la frise.
-const { ganttDemo, rendusDemo, echeancierDemo } = require('./devoirs')
+const { devoirsDemo, ganttDemo, rendusDemo, echeancierDemo } = require('./devoirs')
 
 const promoDemandee = (req) => Number(req.query.promoId) || null
 
@@ -422,6 +422,44 @@ router.get('/assignments/teacher-schedule', (req, res) => {
     console.warn('[demo/teacher-schedule] failed:', e?.message)
     res.json({ ok: true, data: { aNoter: [], jalons: [], brouillons: [], urgents: [] } })
   }
+})
+
+// ── Détail d'un devoir et ses rendus ─────────────────────────────────
+// « Corriger » sur l'accueil enseignant ouvre la fenêtre du devoir : sans
+// ces deux routes, elle tombait sur le repli générique (« Invalid Date »,
+// aucun rendu). Mêmes formes que getTravailById et getDepots en prod.
+router.get('/assignments/:id(\\d+)', (req, res) => {
+  const id = Number(req.params.id)
+  const a = devoirsDemo(req.tenantId).find(d => d.id === id)
+  if (!a) return res.status(404).json({ ok: false, error: 'Devoir introuvable.' })
+  res.json({
+    ok: true,
+    data: {
+      id: a.id, title: a.title, description: a.description,
+      type: a.type, category: a.category, deadline: a.deadline,
+      start_date: null, room: null, aavs: null, group_id: null,
+      published: a.is_published, is_published: a.is_published,
+      requires_submission: a.requires_submission,
+      channel_id: a.channel_id, channel_name: a.channel_name,
+      promo_id: a.promo_id, students_total: a.students_total,
+    },
+  })
+})
+
+router.get('/depots', (req, res) => {
+  const travailId = Number(req.query.travailId)
+  if (!travailId) return res.json({ ok: true, data: [] })
+  const data = rendusDemo(req.tenantId)
+    .filter(r => r.travail_id === travailId)
+    .map(r => ({
+      id: r.id, travail_id: r.travail_id,
+      student_id: r.student_id, student_name: r.student_name,
+      avatar_initials: r.avatar_initials,
+      file_name: r.file_name, file_path: '', link_url: null, deploy_url: null,
+      submitted_at: r.submitted_at, note: r.note, feedback: r.feedback,
+      late_seconds: Math.max(0, Math.floor((new Date(r.submitted_at) - new Date(r.deadline)) / 1000)),
+    }))
+  res.json({ ok: true, data })
 })
 
 // ── Groupes (equipes pour les projets en binome / trinome) ───────────

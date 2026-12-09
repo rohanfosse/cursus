@@ -29,7 +29,17 @@ function getTravaux(channelId) {
 }
 
 function getTravailById(travailId) {
-  return getDb().prepare('SELECT *, published AS is_published FROM travaux WHERE id = ?').get(travailId);
+  // students_total : rendus attendus (membres du groupe, sinon élèves de la
+  // promo), comme dans getGanttData. Sans lui, la fenêtre du devoir comptait
+  // les seuls dépôts reçus et affichait « Complet » dès le premier rendu.
+  return getDb().prepare(`
+    SELECT t.*, t.published AS is_published,
+           CASE WHEN t.group_id IS NOT NULL
+             THEN (SELECT COUNT(*) FROM group_members WHERE group_id = t.group_id)
+             ELSE (SELECT COUNT(*) FROM students WHERE promo_id = t.promo_id)
+           END AS students_total
+    FROM travaux t WHERE t.id = ?
+  `).get(travailId);
 }
 
 function deleteTravail(id) {

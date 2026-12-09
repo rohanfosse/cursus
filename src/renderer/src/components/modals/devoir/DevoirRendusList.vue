@@ -7,6 +7,8 @@
 
   interface Props {
     depots: Depot[]
+    /** Rendus attendus ; à défaut, le nombre de dépôts. */
+    expected?: number
   }
 
   const props = defineProps<Props>()
@@ -15,7 +17,7 @@
   const submittedDepots = computed(() => props.depots.filter(d => d.submitted_at))
   const notedDepots     = computed(() => props.depots.filter(d => d.note != null))
   const pendingDepots   = computed(() => props.depots.filter(d => !d.submitted_at))
-  const totalCount      = computed(() => props.depots.length)
+  const totalCount      = computed(() => Math.max(props.depots.length, props.expected ?? 0))
   const submitPct       = computed(() =>
     totalCount.value ? Math.round((submittedDepots.value.length / totalCount.value) * 100) : 0,
   )
@@ -65,8 +67,10 @@
       >{{ g.grade }} <strong>{{ g.count }}</strong></span>
     </div>
 
+    <p v-if="!depots.length" class="gd-empty-text">Aucun rendu pour l'instant.</p>
+
     <!-- Unified student list -->
-    <div class="gd-student-list">
+    <div v-else class="gd-student-list">
       <div
         v-for="d in visibleStudents" :key="d.id"
         class="gd-student-row"
@@ -104,7 +108,7 @@
 
     <!-- More button -->
     <button v-if="hasMore" class="gd-link-btn gd-see-all" @click="emit('open-depots')">
-      Voir les {{ totalCount }} étudiants &rarr;
+      Voir les {{ depots.length }} rendus &rarr;
     </button>
     <button v-else class="gd-link-btn gd-see-all" @click="emit('open-depots')">
       Gérer les dépôts &rarr;

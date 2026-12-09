@@ -65,6 +65,9 @@
   const travail = computed(() => travauxStore.currentDevoir)
   const depots  = computed(() => travauxStore.depots)
 
+  // Le total est le nombre de rendus attendus (students_total) : la table des
+  // dépôts ne contient que les rendus reçus, et « Complet » s'affichait dès
+  // le premier.
   const depotsCounts = computed(() => {
     const all = depots.value
     const submitted = all.filter(d => d.submitted_at)
@@ -72,7 +75,7 @@
       submitted: submitted.length,
       noted: all.filter(d => d.note != null).length,
       pending: all.filter(d => !d.submitted_at).length,
-      total: all.length,
+      total: Math.max(all.length, travail.value?.students_total ?? 0),
     }
   })
 
@@ -318,6 +321,7 @@
         <!-- ═══ 2. RENDUS (unified list) ═══ -->
         <DevoirRendusList
           :depots="depots"
+          :expected="depotsCounts.total"
           @open-depots="openDepots"
         />
 
