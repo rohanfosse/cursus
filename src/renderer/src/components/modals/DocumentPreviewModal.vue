@@ -4,14 +4,13 @@ import { Download, ExternalLink, FileText, Image, Video, File, Table2, BookOpen,
 import { useDocumentsStore } from '@/stores/documents'
 import { useOpenExternal }   from '@/composables/useOpenExternal'
 import Modal from '@/components/ui/Modal.vue'
-// Lazy : pdfjs (~3 MB), mammoth (~1.5 MB), exceljs (~2 MB) et DOMPurify ne
+// Lazy : pdfjs (~3 MB), mammoth (~1.5 MB), read-excel-file et DOMPurify ne
 // se chargent qu a l ouverture de la preview. Le modal reste leger tant que
 // le user ne clique pas sur un fichier Word/Excel/PDF.
 const PdfViewer = defineAsyncComponent(() => import('@/components/ui/PdfViewer.vue'))
 async function loadMammoth() { return (await import('mammoth')) }
-async function loadExcelJS() { return (await import('exceljs')).default }
+async function loadXlsxPreview() { return import('@/utils/xlsxPreview') }
 async function loadDOMPurify() { return (await import('dompurify')).default }
-import { escapeHtml } from '@/utils/html'
 import { base64ToUint8Array, base64ToArrayBuffer, base64ToBlobUrl } from '@/utils/base64'
 import { isImage, isVideo, isPdf, isText, isWord, isExcel } from '@/utils/mimeTypes'
 
@@ -122,25 +121,12 @@ watch(() => props.modelValue, async (open) => {
       wordHtml.value = DOMPurify.sanitize(result.value)
 
     } else if (isExcel(mime.value)) {
-      const [ExcelJS, DOMPurify] = await Promise.all([loadExcelJS(), loadDOMPurify()])
-      const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(base64ToArrayBuffer(b64))
-      const ws = wb.worksheets[0]
-      if (ws) {
-        const rows: string[] = ['<table>']
-        ws.eachRow((row) => {
-          rows.push('<tr>')
-          row.eachCell({ includeEmpty: true }, (cell) => {
-            rows.push(`<td>${escapeHtml(cell.text)}</td>`)
-          })
-          rows.push('</tr>')
-        })
-        rows.push('</table>')
-        excelHtml.value = DOMPurify.sanitize(rows.join(''), {
-          ALLOWED_TAGS: ['table', 'tr', 'td', 'th'],
-          ALLOWED_ATTR: [],
-        })
-      }
+      const [{ xlsxToHtmlTable }, DOMPurify] = await Promise.all([loadXlsxPreview(), loadDOMPurify()])
+      const table = await xlsxToHtmlTable(base64ToArrayBuffer(b64))
+      excelHtml.value = DOMPurify.sanitize(table, {
+        ALLOWED_TAGS: ['table', 'tr', 'td', 'th'],
+        ALLOWED_ATTR: [],
+      })
     }
   } catch (e) {
     console.error('[DocumentPreview] Parse error:', e, { content: doc.value?.content, mime: mime.value })
@@ -245,7 +231,7 @@ function openWith() {
         <div class="preview-word-content" v-html="wordHtml" />
       </div>
 
-      <!-- Excel (.xlsx) → tableau HTML via ExcelJS -->
+      <!-- Excel (.xlsx) → tableau HTML (utils/xlsxPreview) -->
       <div v-else-if="previewType === 'excel'" class="preview-excel">
         <div class="preview-word-toolbar">
           <Table2 :size="13" style="color:#1D6F42" />

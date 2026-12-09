@@ -24,6 +24,33 @@
 - `check-runtime-deps` (jobs de release) charge reellement better-sqlite3 au
   lieu de chercher un dossier de compilation qui n'existe plus.
 
+npm audit : 19 alertes -> 17 (2 hautes : pdfjs-dist, et `tar` des outils de
+build).
+
+## v2.354.1 (2026-12-09)
+
+### Rapidite de l'application
+
+Mesure de depart (Lighthouse, page de connexion) : 474 Ko, affichage en
+~2 s, score 97 sur mobile et 77 sur ordinateur.
+
+- **Page de connexion** : elle telechargeait deja le tableau de bord
+  (~76 Ko), parce que `/` redirige vers `/dashboard` et que le routeur charge
+  la vue cible meme quand l'ecran de connexion la remplace. Sans session, la
+  navigation est mise en attente puis reprise apres la connexion, lien
+  profond compris (`resumeAfterLogin`, tests dans `tests/frontend/router`).
+- **Apercu des tableurs** : read-excel-file (20 Ko compresses) remplace
+  exceljs (264 Ko, et une faille sans correctif dans sa dependance unzipper).
+  Les dates s'affichent au format francais au lieu de la chaine JavaScript
+  brute. Teste sur un vrai .xlsx (`utils/xlsxPreview.ts`).
+- **Cache** : les fichiers de Vite (`/assets/`, nom hache) sont gardes un an
+  au lieu de 7 jours ; les autres fichiers statiques un jour, sans
+  `immutable` (un logo modifie restait bloque 7 jours). Un seul en-tete
+  Cache-Control au lieu de deux (`config/nginx.conf`, applique sur le VPS).
+
+npm audit : 25 alertes -> 19 (4 hautes : Electron et son extract-zip,
+pdfjs-dist, et `tar` des outils de build).
+
 ## v2.354.0 (2026-12-09)
 
 ### Securite
@@ -43,10 +70,11 @@
 - Detection des secrets et blocage des pushs qui en contiennent actives sur
   le depot.
 
-### Image serveur : 705 Mo -> 258 Mo
+### Image serveur : 705 Mo -> 366 Mo
 
 Les bibliotheques de l'interface passent en devDependencies : Vite les
-embarque deja, l'image serveur n'a plus a les installer. L'application de
+embarque deja, l'image serveur n'a plus a les installer. (Taille mesuree par
+Docker sur le VPS ; podman annoncait 258 Mo en local.) L'application de
 bureau s'allege d'autant (app.asar : 41 Mo).
 
 ### Application de bureau publiee une fois par semaine

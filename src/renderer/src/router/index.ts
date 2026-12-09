@@ -78,7 +78,23 @@ const { isEnabled, loadModules } = useModules()
  */
 const TEACHER_BYPASS_MODULES = new Set<string>(['games'])
 
+// Route demandee avant la connexion, reprise ensuite par resumeAfterLogin().
+let routeAvantConnexion: string | null = null
+
+function sessionPresente(): boolean {
+  try { return !!localStorage.getItem(STORAGE_KEYS.SESSION) } catch { return false }
+}
+
 router.beforeEach(async (to, _from, next) => {
+  // Sans session, App.vue affiche l'ecran de connexion a la place du
+  // RouterView : telecharger la vue demandee ne sert a rien (le tableau de
+  // bord pesait ~76 Ko sur la page de connexion). On la retient pour la
+  // reprendre une fois connecte.
+  if (!to.meta.public && !sessionPresente()) {
+    routeAvantConnexion = to.fullPath
+    return next(false)
+  }
+
   let role: Role = 'student'
   try {
     const raw = localStorage.getItem('cc_session')
@@ -117,6 +133,18 @@ router.afterEach((to) => {
     )
   } catch { /* quota / private mode : on ignore silencieusement */ }
 })
+
+/**
+ * Apres une connexion : reprend la navigation suspendue faute de session (lien
+ * profond compris), sinon la vue d'accueil. Sans effet si une vue est deja
+ * affichee (deconnexion puis reconnexion, connexion depuis /demo).
+ */
+export function resumeAfterLogin(): void {
+  if (router.currentRoute.value.matched.length) return
+  const cible = routeAvantConnexion
+  routeAvantConnexion = null
+  router.replace(cible && cible !== '/' ? cible : resolveStartRoute())
+}
 
 /**
  * Determine la route a afficher au demarrage (apres restauration de session).
