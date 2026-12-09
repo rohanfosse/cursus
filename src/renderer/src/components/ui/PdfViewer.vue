@@ -40,8 +40,17 @@ const SCALE_MIN = 0.5
 const SCALE_MAX = 3.0
 const SCALE_STEP = 0.2
 
+// pdf.js 6 : un document se libere par sa tache de chargement
+// (PDFDocumentProxy.destroy() n'existe plus). Detruire la tache annule aussi
+// un chargement en cours, que l'ancien code laissait fuir.
+let currentTask: pdfjsLib.PDFDocumentLoadingTask | null = null
 let currentPdf: pdfjsLib.PDFDocumentProxy | null = null
 let renderGeneration = 0
+
+function releasePdf() {
+  if (currentTask) { void currentTask.destroy(); currentTask = null }
+  currentPdf = null
+}
 
 function zoomIn() {
   if (scale.value < SCALE_MAX) {
@@ -253,7 +262,9 @@ async function loadPdf(data: Uint8Array, gen: number) {
   loading.value = true
   error.value = null
   try {
-    const pdf = await pdfjsLib.getDocument({ data }).promise
+    const task = pdfjsLib.getDocument({ data })
+    currentTask = task
+    const pdf = await task.promise
     if (gen !== renderGeneration) return
     currentPdf = pdf
     pageCount.value = pdf.numPages
@@ -270,7 +281,7 @@ async function loadPdf(data: Uint8Array, gen: number) {
 watch(() => props.content, (content) => {
   renderGeneration++
   const gen = renderGeneration
-  if (currentPdf) { currentPdf.destroy(); currentPdf = null }
+  releasePdf()
   pageCount.value = 0
   if (!content) { error.value = 'Aucun contenu PDF'; return }
   const data = resolveContent(content)
@@ -289,7 +300,7 @@ onBeforeUnmount(() => {
   if (searchTimer) clearTimeout(searchTimer)
   renderGeneration++
   searchGeneration++
-  if (currentPdf) { currentPdf.destroy(); currentPdf = null }
+  releasePdf()
 })
 </script>
 

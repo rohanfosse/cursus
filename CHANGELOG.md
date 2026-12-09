@@ -1,5 +1,23 @@
 # Changelog
 
+## v2.355.1 (2026-12-09)
+
+### Securite : pdfjs-dist 5.7 -> 6.5
+
+- Fin de la derniere alerte haute qui touchait le code de l'application
+  (GHSA-hq66-cqwq-w95j). Risque reel faible pour Cursus : la faille vise la
+  visionneuse PDF.js avec `enableScripting`, que Cursus n'utilise pas (rendu
+  maison par `getDocument` et `render`), et la CSP bloque les scripts injectes.
+- pdf.js 6 retire `PDFDocumentProxy.destroy()` : le visualiseur libere
+  desormais le document par sa tache de chargement, ce qui annule aussi un
+  chargement en cours quand on change de document (il fuyait jusqu'ici).
+- Verifie dans Chromium sur le vrai composant, en build de production :
+  rendu de 2 pages, recherche (`page 2` : 1/1), changement de document en
+  plein chargement, demontage sans erreur.
+
+npm audit : 17 alertes -> 16, une seule haute : `tar`, utilise uniquement par
+electron-builder pour construire les installeurs.
+
 ## v2.355.0 (2026-12-09)
 
 ### Application de bureau : Electron 38 -> 45

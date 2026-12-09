@@ -1,6 +1,6 @@
 {
   "name": "cursus",
-  "version": "2.355.0",
+  "version": "2.355.1",
   "description": "Cursus - Suivez votre parcours de formation",
   "main": "out/main/index.js",
   "scripts": {
@@ -96,7 +96,7 @@
     "lucide-vue-next": "0.577.0",
     "mammoth": "^1.12.0",
     "marked": "^17.0.5",
-    "pdfjs-dist": "^5.6.205",
+    "pdfjs-dist": "^6.5.438",
     "pinia": "^2.3.1",
     "png-to-ico": "^3.0.1",
     "prettier": "^3.4.2",
