@@ -22,6 +22,7 @@ import { Beaker, ChevronDown, Check, PartyPopper, RotateCcw } from 'lucide-vue-n
 import { useAppStore } from '@/stores/app'
 import { useDemoMode } from '@/composables/useDemoMode'
 import { useDemoMission, DEMO_MISSION_TARGET_ROUTES, trackDemoPath } from '@/composables/useDemoMission'
+import { useRegistrationStatus } from '@/composables/useRegistrationStatus'
 import { STORAGE_KEYS } from '@/constants'
 import type { User } from '@/types'
 
@@ -74,7 +75,12 @@ function onKeydown(e: KeyboardEvent) {
   }
 }
 
+// Inscription fermée pendant la bêta (comptes créés par import) : on ne
+// propose pas de « créer un compte » qui aboutirait à un refus.
+const { registrationOpen, load: loadRegistration } = useRegistrationStatus()
+
 onMounted(() => {
+  void loadRegistration()
   document.addEventListener('click', onDocClick)
   document.addEventListener('keydown', onKeydown)
 
@@ -171,7 +177,7 @@ function createAccount() {
         :class="{ 'demo-mission-pill--done': allDone }"
         :aria-expanded="expanded"
         aria-controls="demo-mission-panel"
-        :title="allDone ? 'Tour complet ! Créez un compte pour garder ces données.' : 'Suivi des actions à découvrir'"
+        :title="allDone ? 'Tour complet !' : 'Suivi des étapes à découvrir'"
         @click="togglePanel"
       >
         <span class="demo-mission-progress" aria-hidden="true">
@@ -196,7 +202,8 @@ function createAccount() {
           <div class="demo-mission-head">
             <span class="demo-mission-title">{{ allDone ? 'Tour complet !' : `Découvrez Cursus en ${totalCount} étapes` }}</span>
             <span class="demo-mission-sub" v-if="!allDone">Cliquez sur une étape pour y aller. Cochez au passage.</span>
-            <span class="demo-mission-sub" v-else>Vous avez vu l'essentiel. Créez un compte pour garder vos données.</span>
+            <span class="demo-mission-sub" v-else-if="registrationOpen">Vous avez vu l'essentiel. Créez un compte pour garder vos données.</span>
+            <span class="demo-mission-sub" v-else>Vous avez vu l'essentiel. Pour un vrai compte, demandez vos identifiants à votre établissement.</span>
           </div>
           <ul class="demo-mission-list">
             <li
@@ -222,7 +229,7 @@ function createAccount() {
                  discret pour le visiteur convaincu qui veut sauter la fin
                  du tour sans avoir a passer par "Quitter" -> login. -->
             <button
-              v-if="allDone"
+              v-if="allDone && registrationOpen"
               type="button"
               class="demo-mission-create"
               @click="createAccount"
@@ -230,7 +237,7 @@ function createAccount() {
               Créer un compte gratuit
             </button>
             <button
-              v-else
+              v-else-if="!allDone && registrationOpen"
               type="button"
               class="demo-mission-soft-cta"
               @click="createAccount"

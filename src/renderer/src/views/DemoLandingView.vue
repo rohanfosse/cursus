@@ -206,7 +206,6 @@ onMounted(() => {
         <Info :size="13" />
         <span>
           Vos données de démo sont isolées des autres visiteurs et seront effacées automatiquement.
-          À tout moment, vous pouvez <a href="https://app.cursus.school/login">créer un compte</a> pour conserver vos données.
         </span>
       </div>
     </div>
