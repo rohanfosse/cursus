@@ -1,5 +1,29 @@
 # Changelog
 
+## v2.353.1 (2026-12-09)
+
+### Securite : evenements du mode examen surveille
+
+Les routes `/api/exam-events` venues de main n'avaient pas les gardes de
+l'audit du 04/12.
+
+- **Lecture entre enseignants** : `GET /api/exam-events` et `/summary`
+  passaient par `requirePromo`, qui laisse passer tout compte non etudiant.
+  N'importe quel enseignant lisait les evenements d'examen (sorties de focus,
+  collages bloques, eleves concernes) de n'importe quelle promo. Garde
+  `requirePromoAdmin` : seuls l'enseignant responsable de la promo du travail
+  et l'admin y accedent.
+- **Ecriture reservee aux eleves** : un enseignant qui appelait
+  `POST /api/exam-events` obtenait une erreur 500 (son id negatif cassait la
+  cle etrangere `student_id`). Il recoit maintenant un 403.
+- **Codes d'erreur** : la route posait `err.status`, que `wrap` ne lit pas.
+  Un devoir qui n'est pas un examen renvoyait 500 (et une erreur au journal)
+  au lieu de 400, un devoir inexistant 400 au lieu de 404. Elle utilise
+  maintenant `AppError` et `NotFoundError`.
+
+Tests de non-regression dans `tests/backend/routes/exam-events-routes.test.js`
+(12 tests, 5 echouent sans le correctif).
+
 ## v2.353.0 (2026-12-09)
 
 ### Fusion de main : le mode examen surveille rejoint la refonte

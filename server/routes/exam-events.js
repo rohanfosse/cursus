@@ -16,7 +16,18 @@ const queries = require('../db/index')
 const { getDb } = require('../db/connection')
 const { validate } = require('../middleware/validate')
 const wrap         = require('../utils/wrap')
-const { requirePromo, requireRole } = require('../middleware/authorize')
+const { AppError, NotFoundError } = require('../utils/errors')
+const { requirePromo, requirePromoAdmin } = require('../middleware/authorize')
+
+// Seul l'eleve qui passe l'examen ecrit ses evenements. Un compte enseignant
+// porte un id negatif : sans cette garde, l'insertion echouait sur la cle
+// etrangere student_id (500) au lieu d'un refus net.
+function requireStudent(req, res, next) {
+  if (req.user?.type !== 'student') {
+    return res.status(403).json({ ok: false, error: 'Réservé aux étudiants.' })
+  }
+  next()
+}
 
 const eventSchema = z.object({
   travailId: z.number().int().positive(),
@@ -32,14 +43,14 @@ function recordEvent(req) {
   const { travailId, type, ts, payload } = req.body
   const travail = queries.getTravailById(travailId)
   if (!travail) {
-    const err = new Error('Devoir introuvable.'); err.status = 404; throw err
+    throw new NotFoundError('Devoir introuvable.')
   }
   if (!travail.exam_mode) {
-    const err = new Error('Devoir non marque comme examen surveille.'); err.status = 400; throw err
+    throw new AppError('Devoir non marque comme examen surveille.', 400)
   }
   const studentId = req.user?.id
   if (!studentId) {
-    const err = new Error('Utilisateur non authentifie.'); err.status = 401; throw err
+    throw new AppError('Utilisateur non authentifie.', 401)
   }
   queries.addExamEvent({
     travailId,
@@ -61,13 +72,16 @@ function promoFromBodyTravail(req) {
 }
 
 router.post('/',
+  requireStudent,
   validate(eventSchema),
   requirePromo(promoFromBodyTravail),
   wrap(recordEvent),
 )
 
 // ── Lecture cote prof (post-mortem) ──────────────────────────────────────
-// Restreint aux profs/admins de la promo du travail.
+// Restreint aux enseignants responsables de la promo du travail (et aux
+// admins). requirePromo laissait passer tout compte non etudiant : n'importe
+// quel enseignant lisait les evenements d'examen de n'importe quelle promo.
 
 function promoFromQueryTravail(req) {
   const travailId = Number(req.query?.travailId)
@@ -88,14 +102,12 @@ function readSummary(req) {
 }
 
 router.get('/',
-  requireRole('teacher'),
-  requirePromo(promoFromQueryTravail),
+  requirePromoAdmin(promoFromQueryTravail),
   wrap(readEvents),
 )
 
 router.get('/summary',
-  requireRole('teacher'),
-  requirePromo(promoFromQueryTravail),
+  requirePromoAdmin(promoFromQueryTravail),
   wrap(readSummary),
 )
 
