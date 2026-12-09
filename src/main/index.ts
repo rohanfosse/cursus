@@ -400,7 +400,7 @@ app.whenReady().then(() => {
       type: 'error',
       title: 'Erreur de base de données',
       message: 'Impossible d\'initialiser la base de données.',
-      detail: `${msg}\n\nConsultez les logs pour plus de detail, ou contactez le support.`,
+      detail: `${msg}\n\nConsultez les logs pour plus de détails, ou contactez le support.`,
       buttons: ['Ouvrir les logs', 'Quitter'],
       defaultId: 0,
       cancelId: 1,
@@ -442,7 +442,7 @@ app.whenReady().then(() => {
     if (pending) {
       items.push({ type: 'separator' })
       items.push({
-        label: `Redemarrer pour installer v${pending.version}`,
+        label: `Redémarrer pour installer v${pending.version}`,
         click: () => { isQuitting = true; quitAndInstall() },
       })
     }
@@ -457,7 +457,7 @@ app.whenReady().then(() => {
     items.push({ type: 'separator' })
     items.push({ label: 'Quitter', click: () => { isQuitting = true; app.quit() } })
     tray.setContextMenu(Menu.buildFromTemplate(items))
-    tray.setToolTip(pending ? `Cursus — mise a jour v${pending.version} prete` : 'Cursus')
+    tray.setToolTip(pending ? `Cursus — mise à jour v${pending.version} prête` : 'Cursus')
   }
 
   rebuildTrayMenu()
@@ -481,8 +481,8 @@ app.whenReady().then(() => {
   const { response } = await dialog.showMessageBox({
     type: 'error',
     title: 'Erreur au démarrage',
-    message: 'Cursus n\'a pas pu demarrer correctement.',
-    detail: `${err.message}\n\nConsultez les logs pour plus de detail.`,
+    message: 'Cursus n\'a pas pu démarrer correctement.',
+    detail: `${err.message}\n\nConsultez les logs pour plus de détails.`,
     buttons: ['Ouvrir les logs', 'Quitter'],
     defaultId: 0,
     cancelId: 1,

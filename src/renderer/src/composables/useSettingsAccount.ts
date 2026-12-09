@@ -91,12 +91,12 @@ export function useSettingsAccount(emit: (evt: 'update:modelValue', v: boolean) 
 
   // ── Logout ─────────────────────────────────────────────────────────────────
   async function handleLogout() {
-    const ok = await confirmAction('Vos preferences locales seront conservees. Voulez-vous vous deconnecter ?', 'warning', 'Se deconnecter')
+    const ok = await confirmAction('Vos préférences locales seront conservées. Voulez-vous vous déconnecter ?', 'warning', 'Se déconnecter')
     if (!ok) return
     emit('update:modelValue', false)
     appStore.logout()
     router.replace('/')
-    showToast('Deconnexion reussie.', 'info')
+    showToast('Déconnexion réussie.', 'info')
   }
 
   // ── Export data ────────────────────────────────────────────────────────────
@@ -188,7 +188,7 @@ export function useSettingsAccount(emit: (evt: 'update:modelValue', v: boolean) 
       emit('update:modelValue', false)
       appStore.logout()
       router.replace('/')
-      showToast('Compte supprime. Vos donnees ont ete anonymisees.', 'info')
+      showToast('Compte supprimé. Vos données ont été anonymisées.', 'info')
     } catch (e: unknown) {
       showToast(e instanceof Error ? e.message : 'Erreur lors de la suppression.', 'error')
     } finally {

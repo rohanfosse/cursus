@@ -24,7 +24,7 @@ export const STUDENT_PRESETS: LayoutPreset[] = [
   {
     id: 'essentiel',
     label: 'Essentiel',
-    description: '4 widgets : echeances, projet, cours, semaine',
+    description: '4 widgets : échéances, projet, cours, semaine',
     config: {
       order: ['echeances', 'project', 'weekplanner'],
       hidden: ['exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'grades', 'bookmarks', 'countdown', 'group', 'streak'],
@@ -51,7 +51,7 @@ export const STUDENT_PRESETS: LayoutPreset[] = [
   {
     id: 'focus',
     label: 'Focus projet',
-    description: 'Projet en grand, echeances et notes',
+    description: 'Projet en grand, échéances et notes',
     config: {
       order: ['project', 'echeances', 'grades'],
       hidden: ['exams', 'livrables', 'soutenances', 'feedback', 'recentDoc', 'dailyGoal', 'promoActivity', 'clock', 'quote', 'calendar', 'progress', 'quicklinks', 'pomodoro', 'bookmarks', 'countdown', 'group', 'streak', 'weekplanner'],
@@ -85,7 +85,7 @@ export const TEACHER_PRESETS: LayoutPreset[] = [
   {
     id: 'communication',
     label: 'Communication',
-    description: 'Messages, mentions et activite en priorite',
+    description: 'Messages, mentions et activité en priorité',
     config: {
       order: ['messages', 'activity', 'focus', 'stat-soumis', 'stat-noter', 'stat-moyenne', 'stat-online', 'schedule', 'todo'],
       hidden: ['actions', 'clock', 'quote', 'pomodoro', 'quicklinks', 'dm-files', 'week-cal', 'signatures'],

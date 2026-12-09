@@ -134,8 +134,8 @@ function notifyUpdateReady(version: string): void {
   if (!Notification.isSupported()) return
   try {
     const notif = new Notification({
-      title: 'Cursus — Mise a jour prete',
-      body:  `La version ${version} est telechargee. Redemarrez pour l'appliquer.`,
+      title: 'Cursus — Mise à jour prête',
+      body:  `La version ${version} est téléchargée. Redémarrez pour l'appliquer.`,
       silent: false,
     })
     // macOS non signe (Electron 42+) : 'failed' au lieu d'un affichage. Le

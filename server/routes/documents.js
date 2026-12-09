@@ -41,7 +41,7 @@ function validateDocSecurity(payload) {
     }
     const ext = extensionOf(payload.name) || extensionOf(raw)
     if (ext && BLOCKED_EXTENSIONS.has(ext)) {
-      throw new AppError('Type de fichier non autorise.')
+      throw new AppError('Type de fichier non autorisé.')
     }
   } else if (payload.type === 'link') {
     const raw = String(payload.pathOrUrl || '').trim()
@@ -50,7 +50,7 @@ function validateDocSecurity(payload) {
       throw new AppError('URL invalide.')
     }
     if (!ALLOWED_LINK_PROTOCOLS.has(url.protocol)) {
-      throw new AppError('URL invalide : seuls http/https sont autorises.')
+      throw new AppError('URL invalide : seuls http/https sont autorisés.')
     }
   }
   if (payload.fileSize && payload.fileSize > MAX_FILE_SIZE) {

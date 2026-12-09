@@ -90,7 +90,7 @@ export function useMessagesDragDrop(onAfterDmUpload?: () => void) {
         // Path indisponible : drop depuis un navigateur ou un site web,
         // pas depuis l'explorateur OS. On signale plutot que de rester
         // silencieux (cas Electron 38+ ou utilisateur sur web build).
-        showToast('Glisse le fichier depuis l\'explorateur Windows / Finder, pas depuis un navigateur.', 'error')
+        showToast('Glissez le fichier depuis l\'explorateur Windows / Finder, pas depuis un navigateur.', 'error')
         return
       }
       pendingDoc.value = { name: file.name, path }
@@ -105,7 +105,7 @@ export function useMessagesDragDrop(onAfterDmUpload?: () => void) {
     try {
       const up = await uploadDmFile(file)
       if (!up) {
-        showToast("Echec de l'upload.", 'error')
+        showToast("Échec de l'envoi.", 'error')
         return
       }
       const sizedUrl = up.fileSize ? `${up.url}#size=${up.fileSize}` : up.url
@@ -113,7 +113,7 @@ export function useMessagesDragDrop(onAfterDmUpload?: () => void) {
       injectMd(isImage ? `![${file.name}](${sizedUrl})` : `[📎 ${file.name}](${sizedUrl})`)
       onAfterDmUpload?.()
     } catch {
-      showToast("Erreur lors de l'upload.", 'error')
+      showToast("Erreur lors de l'envoi.", 'error')
     } finally {
       dmUploading.value = false
     }
@@ -135,7 +135,7 @@ export function useMessagesDragDrop(onAfterDmUpload?: () => void) {
         'upload',
       )
       if (result !== null) {
-        showToast(`"${docAddName.value || pendingDoc.value.name}" ajoute aux documents.`, 'success')
+        showToast(`"${docAddName.value || pendingDoc.value.name}" ajouté aux documents.`, 'success')
         pendingDoc.value = null
       }
     } finally {

@@ -37,9 +37,9 @@ vi.mock('@/constants', () => ({
     MUTED_DMS: 'cc_muted_dms',
   },
   NOTIFICATION_HISTORY_LIMIT: 50,
-  ROLE_LABELS: { admin: 'Admin', teacher: 'Responsable', ta: 'Intervenant', student: 'Etudiant' },
+  ROLE_LABELS: { admin: 'Admin', teacher: 'Responsable', ta: 'Intervenant', student: 'Étudiant' },
   roleLabel: (t: string | undefined | null) => {
-    const labels: Record<string, string> = { admin: 'Admin', teacher: 'Responsable', ta: 'Intervenant', student: 'Etudiant' }
+    const labels: Record<string, string> = { admin: 'Admin', teacher: 'Responsable', ta: 'Intervenant', student: 'Étudiant' }
     return labels[t ?? ''] ?? t ?? ''
   },
 }))
@@ -165,7 +165,7 @@ describe('useSettingsAccount', () => {
       ['admin', 'Admin'],
       ['teacher', 'Responsable'],
       ['ta', 'Intervenant'],
-      ['student', 'Etudiant'],
+      ['student', 'Étudiant'],
     ]
     for (const [type, expected] of cases) {
       setupUser(type)

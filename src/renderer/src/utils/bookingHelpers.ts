@@ -78,10 +78,10 @@ export function bookingHasRealTutor(bk: BookingLike | null | undefined): boolean
  */
 export function bookingErrorTitle(code?: string): string {
   switch (code) {
-    case 'closed':         return 'Reservations fermees'
+    case 'closed':         return 'Réservations fermées'
     case 'inactive':       return 'Type de RDV indisponible'
     case 'not_found':      return 'Lien introuvable'
-    case 'already_booked': return 'Tu as deja reserve'
+    case 'already_booked': return 'Vous avez déjà réservé'
     case 'invalid_link':   return 'Lien invalide'
     default:               return 'Lien invalide'
   }

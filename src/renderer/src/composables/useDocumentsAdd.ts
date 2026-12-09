@@ -144,7 +144,7 @@ export function useDocumentsAdd() {
           travailId: addTravailId.value ?? null,
         })
         if (!uploadRes?.ok || !uploadRes.data) {
-          showToast(`Erreur upload : ${file.name}`, 'error')
+          showToast(`Erreur d'envoi : ${file.name}`, 'error')
           continue
         }
         const docName = addFiles.value.length === 1 ? addName.value.trim() : file.name
@@ -184,7 +184,7 @@ export function useDocumentsAdd() {
 
   async function submitLink() {
     if (!isValidLink(addLink.value)) {
-      showToast('URL invalide : seuls les liens http:// et https:// sont autorises.', 'error')
+      showToast('URL invalide : seuls les liens http:// et https:// sont autorisés.', 'error')
       return
     }
     adding.value = true

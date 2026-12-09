@@ -28,7 +28,7 @@ const limiter = rateLimit({
   windowMs: 60_000, max: 60,
   keyGenerator: (req) => `unfurl:${req.user?.id ?? 'anon'}`,
   standardHeaders: true, legacyHeaders: false,
-  message: { ok: false, error: 'Trop de previews demandees. Reessayez dans une minute.' },
+  message: { ok: false, error: 'Trop d\'aperçus demandés. Réessayez dans une minute.' },
   validate: { xForwardedForHeader: false },
 })
 

@@ -58,16 +58,16 @@ const DEMO_BOOKMARKS_BASELINE = [
   { bookmark_id: 9001, bookmark_note: null, bookmarked_at: new Date(Date.now() - 1 * 86400_000).toISOString(),
     id: 14201, channel_id: 1, dm_student_id: null, author_id: -1, author_name: 'Prof. Lemaire',
     author_type: 'teacher', author_initials: 'PL', author_photo: null,
-    content: 'Reunion de mi-semestre mardi 14h en B204. Ordre du jour pousse dans Documents.',
+    content: 'Réunion de mi-semestre mardi 14h en B204. Ordre du jour poussé dans Documents.',
     created_at: new Date(Date.now() - 1 * 86400_000).toISOString(), edited: 0, is_pinned: 0,
     reply_to_author: null, reply_to_preview: null, channel_name: 'general', dm_peer_name: null },
   { bookmark_id: 9002, bookmark_note: null, bookmarked_at: new Date(Date.now() - 4 * 86400_000).toISOString(),
     id: 16502, channel_id: 2, dm_student_id: null, author_id: 6, author_name: 'Mehdi Chaouki',
     author_type: 'student', author_initials: 'MC', author_photo: null,
-    content: 'Mon schema rotations AVL : github.com/mehdi-c/avl-cheatsheet',
+    content: 'Mon schéma rotations AVL : github.com/mehdi-c/avl-cheatsheet',
     created_at: new Date(Date.now() - 4 * 86400_000).toISOString(), edited: 0, is_pinned: 0,
     reply_to_author: null, reply_to_preview: null, channel_name: 'algorithmique', dm_peer_name: null },
-  { bookmark_id: 9003, bookmark_note: 'a relire', bookmarked_at: new Date(Date.now() - 3 * 86400_000).toISOString(),
+  { bookmark_id: 9003, bookmark_note: 'à relire', bookmarked_at: new Date(Date.now() - 3 * 86400_000).toISOString(),
     id: 17803, channel_id: 3, dm_student_id: null, author_id: 1, author_name: 'Emma Lefevre',
     author_type: 'student', author_initials: 'EL', author_photo: null,
     content: "J'ai push l'archi initiale sur feat/auth-module. Quelqu'un peut review ?",
@@ -233,7 +233,7 @@ router.post('/messages/reactions', (req, res) => {
   try {
     const parsed = JSON.parse(reactionsJson)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return res.status(400).json({ ok: false, error: 'reactionsJson doit etre un objet.' })
+      return res.status(400).json({ ok: false, error: 'reactionsJson doit être un objet.' })
     }
   } catch {
     return res.status(400).json({ ok: false, error: 'reactionsJson n\'est pas un JSON valide.' })
@@ -258,7 +258,7 @@ router.delete('/messages/:id', (req, res) => {
   const msg = getOwnership(db, req.tenantId, messageId)
   if (!msg) return res.status(404).json({ ok: false, error: 'Message introuvable.' })
   if (msg.author_id !== req.demoUser.id) {
-    return res.status(403).json({ ok: false, error: 'Tu ne peux supprimer que tes propres messages.' })
+    return res.status(403).json({ ok: false, error: 'Vous ne pouvez supprimer que vos propres messages.' })
   }
   db.prepare(
     `DELETE FROM demo_messages WHERE id = ? AND tenant_id = ?`
@@ -274,13 +274,13 @@ router.patch('/messages/:id', (req, res) => {
   }
   if (!content) return res.status(400).json({ ok: false, error: 'content requis.' })
   if (content.length > 10_000) {
-    return res.status(400).json({ ok: false, error: 'Message trop long (max 10000 caracteres).' })
+    return res.status(400).json({ ok: false, error: 'Message trop long (max 10 000 caractères).' })
   }
   const db = getDemoDb()
   const msg = getOwnership(db, req.tenantId, messageId)
   if (!msg) return res.status(404).json({ ok: false, error: 'Message introuvable.' })
   if (msg.author_id !== req.demoUser.id) {
-    return res.status(403).json({ ok: false, error: 'Tu ne peux editer que tes propres messages.' })
+    return res.status(403).json({ ok: false, error: 'Vous ne pouvez modifier que vos propres messages.' })
   }
   db.prepare(
     `UPDATE demo_messages SET content = ?, edited = 1 WHERE id = ? AND tenant_id = ?`

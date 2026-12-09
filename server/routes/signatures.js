@@ -70,7 +70,7 @@ function hashFile(filePath) {
 function validateSignaturePng(base64Str) {
   const mimeMatch = base64Str.match(/^data:image\/(png);base64,/)
   if (!mimeMatch) {
-    throw Object.assign(new Error('Format de signature invalide. Seul PNG est accepte.'), { statusCode: 400 })
+    throw Object.assign(new Error('Format de signature invalide. Seul le PNG est accepté.'), { statusCode: 400 })
   }
   const b64 = base64Str.slice(mimeMatch[0].length)
   const buf = Buffer.from(b64, 'base64')
@@ -79,7 +79,7 @@ function validateSignaturePng(base64Str) {
   }
   // PNG magic bytes : 89 50 4E 47 0D 0A 1A 0A
   if (buf.length < 24 || buf[0] !== 0x89 || buf[1] !== 0x50 || buf[2] !== 0x4E || buf[3] !== 0x47) {
-    throw Object.assign(new Error('Image signature corrompue (entete PNG invalide).'), { statusCode: 400 })
+    throw Object.assign(new Error('Image de signature corrompue (en-tête PNG invalide).'), { statusCode: 400 })
   }
   // Les 4 octets apres "IHDR" (bytes 16-19 = width BE, 20-23 = height BE) donnent les dimensions.
   const width  = buf.readUInt32BE(16)
@@ -234,7 +234,7 @@ router.post('/:id/sign', requireRole('teacher'), signLimiter, validate(signSchem
     try {
       signedPdfBytes = await stampSignature(pdfBytes, sigPng.buffer, signerName, sigReq.id)
     } catch (err) {
-      return res.status(500).json({ ok: false, error: 'Echec du tamponnage PDF. Le fichier est peut-etre corrompu ou chiffre.' })
+      return res.status(500).json({ ok: false, error: 'Échec du tamponnage PDF. Le fichier est peut-être corrompu ou chiffré.' })
     }
 
     // Nom de fichier sécurisé (16 bytes aléatoires, pas de nom original pour éviter path traversal)
@@ -306,7 +306,7 @@ router.post('/:id/reject', requireRole('teacher'), validate(rejectSchema), wrap(
 router.get('/by-message/:messageId', wrap((req) => {
   const result = queries.getSignatureByMessageId(Number(req.params.messageId))
   if (req.user.type === 'student' && result && result.dm_student_id !== req.user.id) {
-    throw Object.assign(new Error('Acces non autorise.'), { statusCode: 403 })
+    throw Object.assign(new Error('Accès non autorisé.'), { statusCode: 403 })
   }
   return result
 }))

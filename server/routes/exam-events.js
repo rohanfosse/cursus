@@ -46,11 +46,11 @@ function recordEvent(req) {
     throw new NotFoundError('Devoir introuvable.')
   }
   if (!travail.exam_mode) {
-    throw new AppError('Devoir non marque comme examen surveille.', 400)
+    throw new AppError('Devoir non marqué comme examen surveillé.', 400)
   }
   const studentId = req.user?.id
   if (!studentId) {
-    throw new AppError('Utilisateur non authentifie.', 401)
+    throw new AppError('Utilisateur non authentifié.', 401)
   }
   queries.addExamEvent({
     travailId,

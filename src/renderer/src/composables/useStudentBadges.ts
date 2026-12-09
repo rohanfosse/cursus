@@ -48,7 +48,7 @@ export function useStudentBadges() {
         id: 'all-submitted',
         label: 'Zéro retard',
         emoji: '⚡',
-        description: 'Tous les devoirs rendus a temps',
+        description: 'Tous les devoirs rendus à temps',
         earned: devoirs.length > 0 && devoirs.every(t => t.depot_id != null || t.requires_submission === 0),
       },
       {

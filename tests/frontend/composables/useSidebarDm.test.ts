@@ -27,9 +27,9 @@ vi.mock('@/constants', () => ({
   },
   NOTIFICATION_HISTORY_LIMIT: 50,
   DM_RECENT_LIMIT: 10,
-  ROLE_LABELS: { admin: 'Admin', teacher: 'Responsable', ta: 'Intervenant', student: 'Etudiant' },
+  ROLE_LABELS: { admin: 'Admin', teacher: 'Responsable', ta: 'Intervenant', student: 'Étudiant' },
   roleLabel: (t: string | undefined | null) => {
-    const labels: Record<string, string> = { admin: 'Admin', teacher: 'Responsable', ta: 'Intervenant', student: 'Etudiant' }
+    const labels: Record<string, string> = { admin: 'Admin', teacher: 'Responsable', ta: 'Intervenant', student: 'Étudiant' }
     return labels[t ?? ''] ?? t ?? ''
   },
 }))

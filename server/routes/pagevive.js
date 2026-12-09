@@ -42,18 +42,18 @@ const enseignantId = (req) => Math.abs(Number(req.user.id))
 function traduire(err, contexte) {
   switch (err.code) {
     case 'cle-invalide':
-      if (contexte === 'cle-neuve') return { status: 400, error: 'Page vive refuse cette clé. Vérifie-la, ou crées-en une autre dans Page vive.' }
+      if (contexte === 'cle-neuve') return { status: 400, error: 'Page vive refuse cette clé. Vérifiez-la, ou créez-en une autre dans Page vive.' }
       if (contexte === 'liaison') return { status: 409, error: "La liaison de cette promo avec Page vive ne marche plus : l'enseignant qui l'a faite doit renouveler sa clé." }
-      return { status: 409, error: "Ta clé Page vive n'est plus acceptée : remplace-la dans Réglages, Intégrations." }
+      return { status: 409, error: "Votre clé Page vive n'est plus acceptée : remplacez-la dans Réglages, Intégrations." }
     case 'introuvable':
       if (contexte === 'liaison') return { status: 404, error: "L'espace Page vive de cette promo n'existe plus : elle doit être reliée à nouveau." }
       return { status: 404, error: 'Introuvable dans Page vive.' }
     case 'trop-de-requetes':
-      return { status: 429, error: 'Page vive est très sollicité, réessaie dans un instant.' }
+      return { status: 429, error: 'Page vive est très sollicité, réessayez dans un instant.' }
     default:
       // wrap() remplace tout message 5xx par « Erreur interne » : la panne de
       // Page vive doit rester lisible, d'ou ce traitement a part.
-      return { status: 502, error: 'Page vive ne répond pas, réessaie dans un moment.' }
+      return { status: 502, error: 'Page vive ne répond pas, réessayez dans un moment.' }
   }
 }
 
@@ -74,7 +74,7 @@ function route(fn, { contexte = 'cle' } = {}) {
 
 function cleRequise(req) {
   const cle = model.getCle(enseignantId(req))
-  if (!cle) throw new AppError("Ajoute d'abord ta clé Page vive dans Réglages, Intégrations.", 409)
+  if (!cle) throw new AppError("Ajoutez d'abord votre clé Page vive dans Réglages, Intégrations.", 409)
   return cle
 }
 
@@ -147,7 +147,7 @@ router.get('/cle', route((req) => ({ cle: model.getCleInfo(enseignantId(req)) })
 router.put('/cle', route(async (req) => {
   const cle = typeof req.body?.cle === 'string' ? req.body.cle.trim() : ''
   if (!FORMAT_CLE.test(cle)) {
-    throw new AppError('Clé invalide : copie-la depuis Page vive, elle commence par pv_.', 400)
+    throw new AppError('Clé invalide : copiez-la depuis Page vive, elle commence par pv_.', 400)
   }
   const me = enseignantId(req)
   const promos = await listerPromos(cle)
@@ -197,7 +197,7 @@ router.put('/liaisons/:promoId', promoAdmin, route(async (req) => {
 
   const promos = await listerPromos(cleRequise(req))
   const choix = trouver(promos, pagevivePromoId, espace)
-  if (!choix) throw new NotFoundError("Cet espace n'est pas parmi ceux de ta clé Page vive.")
+  if (!choix) throw new NotFoundError("Cet espace n'est pas parmi ceux de votre clé Page vive.")
   return {
     liaison: model.setLiaison(promoId, {
       teacherId:        enseignantId(req),

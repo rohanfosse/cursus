@@ -12,7 +12,7 @@ const { hasRole, isSystemAdmin } = require('../../permissions')
 // ── Middleware : acces reserve aux enseignants et admins (modules promo) ─────
 function requireAdmin(req, res, next) {
   if (!hasRole(req.user?.type, 'teacher')) {
-    return res.status(403).json({ ok: false, error: 'Acces reserve aux enseignants.' })
+    return res.status(403).json({ ok: false, error: 'Accès réservé aux enseignants.' })
   }
   next()
 }
@@ -20,7 +20,7 @@ function requireAdmin(req, res, next) {
 // ── Middleware : acces reserve a l'administrateur systeme ────────────────────
 function requireSystemAdmin(req, res, next) {
   if (!isSystemAdmin(req.user?.type)) {
-    return res.status(403).json({ ok: false, error: 'Acces reserve a l\'administrateur systeme.' })
+    return res.status(403).json({ ok: false, error: 'Accès réservé à l\'administrateur système.' })
   }
   next()
 }

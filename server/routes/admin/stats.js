@@ -115,7 +115,7 @@ router.get('/boot-errors', (req, res) => {
     const path = require('path')
     const dbPath = process.env.DB_PATH || path.join(__dirname, '../../../data/db/cursus.db')
     const logFile = path.join(path.dirname(dbPath), 'boot-errors.log')
-    if (!fs.existsSync(logFile)) return res.json({ ok: true, data: { entries: [], message: 'Pas de boot failures enregistrees.' } })
+    if (!fs.existsSync(logFile)) return res.json({ ok: true, data: { entries: [], message: 'Aucun échec de démarrage enregistré.' } })
     const raw = fs.readFileSync(logFile, 'utf8')
     const entries = raw.split('\n').filter(Boolean).slice(-200).map(line => {
       try { return JSON.parse(line) } catch { return { raw: line } }

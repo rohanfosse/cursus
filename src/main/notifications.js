@@ -16,9 +16,9 @@ let _onFallback = null
 function formatHoursLeft(deadlineStr) {
   const ms = new Date(deadlineStr).getTime() - Date.now()
   const h  = Math.round(ms / 3_600_000)
-  if (h >= 24) return `${Math.floor(h / 24)}j ${h % 24}h`
-  if (h >= 1)  return `${h}h`
-  return 'moins d\'1h'
+  if (h >= 24) return `${Math.floor(h / 24)} j ${h % 24} h`
+  if (h >= 1)  return `${h} h`
+  return 'moins d\'1 h'
 }
 
 function checkAndNotify() {

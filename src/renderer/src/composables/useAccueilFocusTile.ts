@@ -51,8 +51,8 @@ export function useAccueilFocusTile(args: UseAccueilFocusTileArgs) {
       return {
         type: 'grade',
         urgency: args.aNoterCount.value >= 10 ? 'critical' : 'warning',
-        title: `${args.aNoterCount.value} rendu${args.aNoterCount.value > 1 ? 's' : ''} a noter`,
-        subtitle: gradeAction?.subtitle ?? 'Des travaux attendent votre evaluation',
+        title: `${args.aNoterCount.value} rendu${args.aNoterCount.value > 1 ? 's' : ''} à noter`,
+        subtitle: gradeAction?.subtitle ?? 'Des travaux attendent votre évaluation',
         actionLabel: 'Corriger',
         action: gradeAction?.action ?? null,
       }
@@ -77,8 +77,8 @@ export function useAccueilFocusTile(args: UseAccueilFocusTileArgs) {
       return {
         type: 'draft',
         urgency: 'normal',
-        title: `${count} brouillon${count > 1 ? 's' : ''} non publie${count > 1 ? 's' : ''}`,
-        subtitle: "Des devoirs attendent d'etre publies",
+        title: `${count} brouillon${count > 1 ? 's' : ''} non publié${count > 1 ? 's' : ''}`,
+        subtitle: "Des devoirs attendent d'être publiés",
         actionLabel: 'Publier',
         action: count === 1
           ? () => args.onPublishSingleDraft(args.forgottenDrafts.value[0].id)
@@ -90,7 +90,7 @@ export function useAccueilFocusTile(args: UseAccueilFocusTileArgs) {
     return {
       type: 'clear',
       urgency: 'clear',
-      title: 'Tout est a jour',
+      title: 'Tout est à jour',
       subtitle: 'Aucune action urgente requise',
       actionLabel: '',
       action: null,

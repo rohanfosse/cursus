@@ -68,7 +68,7 @@ export function usePublicBooking(identifier: string, mode: PublicBookingMode = '
     if (res.ok && res.data) {
       eventInfo.value = res.data
     } else {
-      error.value = res.error || 'Lien de reservation invalide.'
+      error.value = res.error || 'Lien de réservation invalide.'
       errorCode.value = res.code || ''
     }
     loading.value = false
@@ -133,7 +133,7 @@ export function usePublicBooking(identifier: string, mode: PublicBookingMode = '
       loading.value = false
       return true
     }
-    error.value = res.error || 'Erreur lors de la reservation.'
+    error.value = res.error || 'Erreur lors de la réservation.'
     errorCode.value = res.code || ''
     loading.value = false
     return false

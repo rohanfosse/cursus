@@ -83,11 +83,11 @@ export function useDashboardStudent() {
       const diffMs = new Date(t.deadline).getTime() - now
       const diffDays = Math.ceil(diffMs / 86_400_000)
       let urgency: string
-      if (diffMs < 0) urgency = `En retard de ${Math.abs(diffDays)}j`
+      if (diffMs < 0) urgency = `En retard de ${Math.abs(diffDays)} j`
       else if (diffDays <= 1) urgency = "Aujourd'hui"
-      else if (diffDays <= 3) urgency = `Dans ${diffDays}j`
+      else if (diffDays <= 3) urgency = `Dans ${diffDays} j`
       else if (diffDays <= 7) urgency = `Cette semaine`
-      else urgency = `Dans ${diffDays}j`
+      else urgency = `Dans ${diffDays} j`
       return { ...t, urgency, isOverdue: diffMs < 0 }
     })
   })

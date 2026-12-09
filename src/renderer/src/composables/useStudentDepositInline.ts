@@ -108,7 +108,7 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
     } catch (err) {
       showToast(reportError(err, {
         tag: 'deposit', op: 'upload_file_picker',
-        userMessage: 'Erreur reseau lors de l\'upload. Verifie ta connexion.',
+        userMessage: 'Erreur réseau lors de l\'envoi. Vérifiez votre connexion.',
       }), 'error')
     } finally {
       uploading.value = false
@@ -137,7 +137,7 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
     const files = e.dataTransfer?.files
     if (!files || files.length === 0) return
     if (files.length > 1) {
-      showToast('Depose un seul fichier a la fois.', 'error')
+      showToast('Déposez un seul fichier à la fois.', 'error')
       return
     }
     const dropped = files[0]
@@ -149,7 +149,7 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
     // qui renvoie '' si le fichier ne vient pas d'un drop OS.
     const filePath = window.api.getPathForFile?.(dropped) || ''
     if (!filePath) {
-      showToast('Depose le fichier depuis l\'explorateur Windows/macOS, pas depuis un navigateur.', 'error')
+      showToast('Déposez le fichier depuis l\'explorateur Windows/macOS, pas depuis un navigateur.', 'error')
       return
     }
 
@@ -168,7 +168,7 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
       showToast(reportError(err, {
         tag: 'deposit', op: 'upload_file_drop',
         meta: { fileName: dropped.name, fileSize: dropped.size },
-        userMessage: 'Erreur reseau lors de l\'upload.',
+        userMessage: 'Erreur réseau lors de l\'envoi.',
       }), 'error')
     } finally {
       uploading.value = false
@@ -179,7 +179,7 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
   async function submit(devoir: Devoir) {
     if (depositing.value || !appStore.currentUser) return
     if (isExpired(devoir.deadline)) {
-      showToast('La date limite est depassee.', 'error')
+      showToast('La date limite est dépassée.', 'error')
       return
     }
 
@@ -188,7 +188,7 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
 
     if (mode.value === 'file') {
       if (!file.value) {
-        showToast('Selectionne un fichier avant de deposer.', 'error')
+        showToast('Sélectionnez un fichier avant de déposer.', 'error')
         return
       }
       content = file.value
@@ -212,7 +212,7 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
         file_name,
       })
       if (ok) {
-        showToast('Depot enregistre.', 'success')
+        showToast('Dépôt enregistré.', 'success')
         // Celebration : depot a l'heure (la validation isExpired plus haut
         // garantit qu'on est bien avant la deadline). Cosmetique, respecte
         // prefers-reduced-motion.
@@ -220,13 +220,13 @@ export function useStudentDepositInline(isExpired: (deadline: string) => boolean
         cancel()
         await travauxStore.fetchStudentDevoirs()
       } else {
-        showToast('Erreur lors du depot. Reessaie dans un instant.', 'error')
+        showToast('Erreur lors du dépôt. Réessayez dans un instant.', 'error')
       }
     } catch (err) {
       showToast(reportError(err, {
         tag: 'deposit', op: 'submit',
         meta: { devoirId: devoir.id, mode: mode.value, hasFile: !!file.value },
-        userMessage: 'Erreur reseau lors du depot.',
+        userMessage: 'Erreur réseau lors du dépôt.',
       }), 'error')
     } finally {
       depositing.value = false

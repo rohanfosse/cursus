@@ -196,7 +196,7 @@ describe('useFileDrop', () => {
 
       await onDrop(e)
 
-      expect(mockShowToast).toHaveBeenCalledWith('Erreur lors de l\'upload du fichier.', 'error')
+      expect(mockShowToast).toHaveBeenCalledWith('Erreur lors de l\'envoi du fichier.', 'error')
       expect(pendingFile.value).toBeNull()
 
       vi.unstubAllGlobals()

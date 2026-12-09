@@ -160,7 +160,7 @@ describe('useCampaigns', () => {
       expect(result?.id).toBe(99)
       expect(getBookingCampaigns).toHaveBeenCalled()
       expect(showToast).toHaveBeenCalledWith(
-        expect.stringContaining('15 etudiants pre-invites'),
+        expect.stringContaining('15 étudiants pré-invités'),
         'success',
       )
     })
@@ -178,7 +178,7 @@ describe('useCampaigns', () => {
       const c = useCampaigns()
       const result = await c.createCampaign(draft)
       expect(result).toBeNull()
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('creation'), 'error')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('création'), 'error')
     })
 
     it('affiche "0 etudiants pre-invites" quand invite_count est absent', async () => {
@@ -190,7 +190,7 @@ describe('useCampaigns', () => {
       const c = useCampaigns()
       await c.createCampaign(draft)
       expect(showToast).toHaveBeenCalledWith(
-        expect.stringContaining('0 etudiants'),
+        expect.stringContaining('0 étudiants'),
         'success',
       )
     })
@@ -204,7 +204,7 @@ describe('useCampaigns', () => {
       getBookingCampaigns.mockResolvedValue({ ok: true, data: [] })
       const c = useCampaigns()
       expect(await c.updateCampaign(1, { title: 'Nouveau titre' })).toBe(true)
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('mise a jour'), 'success')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('mise à jour'), 'success')
     })
 
     it('renvoie false quand l\'API repond ok=false', async () => {
@@ -236,7 +236,7 @@ describe('useCampaigns', () => {
       getBookingCampaigns.mockResolvedValue({ ok: true, data: [] })
       const c = useCampaigns()
       expect(await c.deleteCampaign(1)).toBe(true)
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('supprimee'), 'success')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('supprimée'), 'success')
     })
 
     it('retourne false et toast erreur quand l\'API rejette', async () => {
@@ -256,7 +256,7 @@ describe('useCampaigns', () => {
       const c = useCampaigns()
       expect(await c.launchCampaign(1)).toBe(true)
       expect(showToast).toHaveBeenCalledWith(
-        expect.stringContaining('12 mail(s) envoye(s)'),
+        expect.stringContaining('12 e-mails envoyés'),
         'success',
       )
     })
@@ -277,7 +277,7 @@ describe('useCampaigns', () => {
       const c = useCampaigns()
       expect(await c.remindCampaign(1)).toBe(true)
       expect(showToast).toHaveBeenCalledWith(
-        expect.stringContaining('3 relance(s)') && expect.stringContaining('5 en attente'),
+        expect.stringContaining('3 relances envoyées') && expect.stringContaining('5 en attente'),
         'success',
       )
     })
@@ -298,7 +298,7 @@ describe('useCampaigns', () => {
       getBookingCampaigns.mockResolvedValue({ ok: true, data: [] })
       const c = useCampaigns()
       expect(await c.closeCampaign(1)).toBe(true)
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('cloturee'), 'success')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('clôturée'), 'success')
     })
 
     it('renvoie false silencieusement si exception (cas non bloquant)', async () => {

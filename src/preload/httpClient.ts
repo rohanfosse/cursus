@@ -52,12 +52,12 @@ export async function apiFetch(path: string, options: RequestInit = {}, retries 
         jwtToken = null
         onUnauthorized?.()
         authExpired.emit()
-        return { ok: false, error: 'Session expiree. Veuillez vous reconnecter.' }
+        return { ok: false, error: 'Session expirée. Veuillez vous reconnecter.' }
       }
       try {
         return await res.json()
       } catch {
-        return { ok: false, error: 'Reponse serveur invalide (JSON attendu)' }
+        return { ok: false, error: 'Réponse serveur invalide (JSON attendu)' }
       }
     } catch (e: unknown) {
       const isAbort = e instanceof Error && e.name === 'AbortError'
@@ -66,7 +66,7 @@ export async function apiFetch(path: string, options: RequestInit = {}, retries 
       console.warn(`[API] ${path} tentative ${attempt + 1}/${retries + 1} echouee:`, errMsg, errCode ? `(${errCode})` : '')
       if (attempt === retries) {
         const detail = isAbort
-          ? `Timeout apres ${FETCH_TIMEOUT / 1000}s sur ${SERVER_URL}${path}`
+          ? `Timeout après ${FETCH_TIMEOUT / 1000} s sur ${SERVER_URL}${path}`
           : `${errMsg}${errCode ? ` [${errCode}]` : ''} -> ${SERVER_URL}${path}`
         console.error(`[API] ECHEC FINAL: ${detail}`)
         return { ok: false, error: detail }
@@ -74,7 +74,7 @@ export async function apiFetch(path: string, options: RequestInit = {}, retries 
       await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)))
     }
   }
-  return { ok: false, error: 'Erreur reseau' }
+  return { ok: false, error: 'Erreur réseau' }
 }
 
 export function get(path: string): Promise<unknown> { return apiFetch(path) }

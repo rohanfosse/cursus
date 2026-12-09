@@ -161,7 +161,7 @@ describe('useStudentDepositInline', () => {
     d.file.value = null
     await d.submit(makeDevoir())
     expect(spy).not.toHaveBeenCalled()
-    expect(showToast).toHaveBeenCalledWith(expect.stringMatching(/selectionne/i), 'error')
+    expect(showToast).toHaveBeenCalledWith(expect.stringMatching(/sélectionnez/i), 'error')
   })
 
   it('pickFile sets url, name and size', async () => {
@@ -190,7 +190,7 @@ describe('useStudentDepositInline', () => {
     d.fileName.value = 'x.pdf'
     await d.submit(makeDevoir())
     expect(spy).not.toHaveBeenCalled()
-    expect(showToast).toHaveBeenCalledWith(expect.stringMatching(/depasse|dépasse/i), 'error')
+    expect(showToast).toHaveBeenCalledWith(expect.stringMatching(/dépassée/i), 'error')
   })
 
   it('refuses submit if no authenticated user', async () => {
@@ -240,7 +240,7 @@ describe('useStudentDepositInline', () => {
       content: 'https://cdn/x.pdf',
       file_name: 'x.pdf',
     }))
-    expect(showToast).toHaveBeenCalledWith(expect.stringMatching(/enregistre/i), 'success')
+    expect(showToast).toHaveBeenCalledWith(expect.stringMatching(/enregistré/i), 'success')
     expect(d.depositingDevoirId.value).toBeNull()
   })
 

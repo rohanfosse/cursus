@@ -26,13 +26,13 @@ module.exports = function processScheduledDevoirs(io, queries) {
             authorName: 'Cursus',
             authorId: null,
             authorType: 'system',
-            content: `**Nouveau devoir publie** : ${devoir.title}${devoir.deadline ? ` (a rendre le ${devoir.deadline})` : ''}`,
+            content: `**Nouveau devoir publié** : ${devoir.title}${devoir.deadline ? ` (à rendre le ${devoir.deadline})` : ''}`,
           })
           io.to(`promo:${devoir.promo_id}`).emit('msg:new', {
             channelId: devoir.channel_id,
             authorName: 'Cursus',
             promoId: devoir.promo_id,
-            preview: `Nouveau devoir publie : ${devoir.title}`,
+            preview: `Nouveau devoir publié : ${devoir.title}`,
           })
         }
 

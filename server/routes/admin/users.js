@@ -147,7 +147,7 @@ const ASSIGNABLE_ROLES = new Set(['teacher', 'ta', 'admin'])
 function requireSystemAdmin(req, res, next) {
   const { isSystemAdmin } = require('../../permissions')
   if (!isSystemAdmin(req.user?.type)) {
-    return res.status(403).json({ ok: false, error: 'Accès réservé à l\'administrateur systeme.' })
+    return res.status(403).json({ ok: false, error: 'Accès réservé à l\'administrateur système.' })
   }
   next()
 }

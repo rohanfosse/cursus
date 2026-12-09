@@ -84,7 +84,7 @@ describe('POST /api/calendar/outlook/events (validation)', () => {
       .set('Authorization', `Bearer ${teacherToken}`)
       .send({ subject: 'Test', startDateTime: '2026-04-20T11:00:00Z', endDateTime: '2026-04-20T10:00:00Z' })
     expect(res.status).toBe(400)
-    expect(res.body.error).toMatch(/apres startDateTime/)
+    expect(res.body.error).toMatch(/après startDateTime/)
   })
 
   it('returns 400 for oversize subject', async () => {

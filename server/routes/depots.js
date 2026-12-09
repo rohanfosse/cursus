@@ -57,7 +57,7 @@ function validateDepotContent(type, content) {
     let url
     try { url = new URL(content) } catch { return 'URL invalide' }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-      return 'Seules les URLs http(s) sont autorisees'
+      return 'Seules les URL http(s) sont autorisées'
     }
     return null
   }

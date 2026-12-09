@@ -45,7 +45,7 @@ export function useDevoirContextMenu(loadView: () => Promise<void>) {
       showToast(reportError(err, {
         tag: 'devoir', op: 'publish_toggle',
         meta: { devoirId: d.id, newVal },
-        userMessage: 'Erreur lors de la (de)publication du devoir.',
+        userMessage: 'Erreur lors de la (dé)publication du devoir.',
       }), 'error')
     }
     closeCtxMenu()

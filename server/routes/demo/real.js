@@ -105,7 +105,7 @@ router.post('/messages', (req, res) => {
     return res.status(400).json({ ok: false, error: 'content requis.' })
   }
   if (content.length > 10_000) {
-    return res.status(400).json({ ok: false, error: 'Message trop long (max 10000 caracteres).' })
+    return res.status(400).json({ ok: false, error: 'Message trop long (max 10 000 caractères).' })
   }
 
   const u = req.demoUser
@@ -198,17 +198,17 @@ router.get('/students/:studentId/assignments', (req, res) => {
   // grille de notation. La rotation par id evite l'effet "tous identiques".
   const FEEDBACKS = {
     livrable: [
-      'Bon travail dans l\'ensemble. Architecture claire, tests presents. Manque un peu de documentation sur les choix de structure de donnees.',
-      'Solution correcte et bien documentee. Les benchmarks sont rigoureux. Penser a expliciter la complexite spatiale dans le rapport.',
-      'Code propre et lisible. La gestion des cas limites est complete. Quelques noms de variables pourraient gagner en clarte.',
+      'Bon travail dans l\'ensemble. Architecture claire, tests présents. Manque un peu de documentation sur les choix de structure de données.',
+      'Solution correcte et bien documentée. Les benchmarks sont rigoureux. Penser à expliciter la complexité spatiale dans le rapport.',
+      'Code propre et lisible. La gestion des cas limites est complète. Quelques noms de variables pourraient gagner en clarté.',
     ],
     soutenance: [
-      'Presentation claire, bonne maitrise du sujet. Les Q/R ont montre une bonne comprehension des points sensibles. Diapos un peu chargees.',
-      'Demonstration vivante, l\'equipe a su repondre aux questions techniques avec aisance. Travailler la conclusion pour la prochaine soutenance.',
+      'Présentation claire, bonne maîtrise du sujet. Les Q/R ont montré une bonne compréhension des points sensibles. Diapos un peu chargées.',
+      'Démonstration vivante, l\'équipe a su répondre aux questions techniques avec aisance. Travailler la conclusion pour la prochaine soutenance.',
     ],
     cctl: [
       null, // Les cctl/quiz n\'ont pas toujours de feedback ecrit.
-      'Bons reflexes sur les complexites, faites attention aux pieges sur les tableaux a indices negatifs.',
+      'Bons réflexes sur les complexités, faites attention aux pièges sur les tableaux à indices négatifs.',
     ],
     autre: [null],
   }

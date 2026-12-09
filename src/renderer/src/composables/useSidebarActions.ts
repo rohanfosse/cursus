@@ -175,7 +175,7 @@ export function useSidebarActions(
           label: 'Archiver',
           icon:  Archive,
           action: async () => {
-            if (!await confirm(`Archiver le canal « #${ch.name} » ? Il sera masque et en lecture seule.`, 'warning', 'Archiver')) return
+            if (!await confirm(`Archiver le canal « #${ch.name} » ? Il sera masqué et en lecture seule.`, 'warning', 'Archiver')) return
             archiveChannel(ch.id)
           },
         },
@@ -205,14 +205,14 @@ export function useSidebarActions(
     if (res === null) return
     if (appStore.activeChannelId === channelId) appStore.closeActiveConversation()
     await loadTeacherChannels()
-    showToast('Canal archive.', 'success')
+    showToast('Canal archivé.', 'success')
   }
 
   async function restoreChannel(channelId: number) {
     const res = await api(() => window.api.restoreChannel(channelId), 'channel')
     if (res === null) return
     await loadTeacherChannels()
-    showToast('Canal restaure.', 'success')
+    showToast('Canal restauré.', 'success')
   }
 
   // ── Drag & drop ─────────────────────────────────────────────────────────

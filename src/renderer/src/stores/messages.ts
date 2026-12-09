@@ -389,7 +389,7 @@ export const useMessagesStore = defineStore('messages', () => {
         return
       }
       dequeue()
-      showToast('Message envoye depuis la file d\'attente.', 'success')
+      showToast('Message envoyé depuis la file d\'attente.', 'success')
     }
   }
 

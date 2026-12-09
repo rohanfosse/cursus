@@ -94,7 +94,7 @@ export function useStudentDeposit(now: { value: number }) {
       const author = devoir.depot_author_name || 'un autre membre'
       const existingName = devoir.file_name || devoir.link_url || 'un rendu'
       const ok = await confirm({
-        message: `${author} a deja depose "${existingName}" pour ce devoir de groupe. Votre fichier va le remplacer (la version precedente sera perdue).`,
+        message: `${author} a déjà déposé "${existingName}" pour ce devoir de groupe. Votre fichier va le remplacer (la version précédente sera perdue).`,
         variant: 'warning',
         confirmLabel: 'Remplacer',
       })

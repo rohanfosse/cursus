@@ -47,7 +47,7 @@ export function useCalendarFeed() {
         token.value = data.token
         url.value = data.url
         createdAt.value = data.createdAt ?? null
-        showToast('Lien d\'abonnement genere', 'success')
+        showToast('Lien d\'abonnement généré', 'success')
       }
     } finally {
       loading.value = false
@@ -64,7 +64,7 @@ export function useCalendarFeed() {
         token.value = null
         url.value = null
         createdAt.value = null
-        showToast('Abonnement revoque', 'success')
+        showToast('Abonnement révoqué', 'success')
       }
     } finally {
       loading.value = false
@@ -75,9 +75,9 @@ export function useCalendarFeed() {
     if (!url.value) return
     try {
       await navigator.clipboard.writeText(url.value)
-      showToast('URL copiee', 'success')
+      showToast('URL copiée', 'success')
     } catch {
-      showToast('Impossible de copier — selectionne manuellement', 'error')
+      showToast('Impossible de copier — sélectionnez manuellement', 'error')
     }
   }
 

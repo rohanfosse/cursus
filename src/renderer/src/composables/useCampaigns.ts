@@ -135,16 +135,16 @@ export function useCampaigns() {
         const c = res.data as Campaign
         window.api.logToFile?.('info', 'campaign', 'create_ok', { id: c.id, title: c.title, inviteCount: c.invite_count ?? 0 })
         await fetchAll()
-        showToast(`Campagne "${c.title}" creee — ${c.invite_count ?? 0} etudiants pre-invites`, 'success')
+        showToast(`Campagne "${c.title}" créée — ${c.invite_count ?? 0} étudiants pré-invités`, 'success')
         return c
       }
       window.api.logToFile?.('error', 'campaign', 'create_failed', { ...logPayload, serverError: res.error ?? null })
-      showToast(res.error || 'Erreur a la creation', 'error')
+      showToast(res.error || 'Erreur à la création', 'error')
       return null
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
       window.api.logToFile?.('error', 'campaign', 'create_threw', { ...logPayload, error: msg })
-      showToast('Erreur a la creation', 'error')
+      showToast('Erreur à la création', 'error')
       return null
     }
   }
@@ -154,30 +154,30 @@ export function useCampaigns() {
       const res = await window.api.updateBookingCampaign(id, toRawPayload(fields))
       if (res.ok) {
         await fetchAll()
-        showToast('Campagne mise a jour', 'success')
+        showToast('Campagne mise à jour', 'success')
         return true
       }
-      showToast(res.error || 'Erreur a la mise a jour', 'error')
+      showToast(res.error || 'Erreur à la mise à jour', 'error')
       return false
     } catch {
-      showToast('Erreur a la mise a jour', 'error')
+      showToast('Erreur à la mise à jour', 'error')
       return false
     }
   }
 
   async function deleteCampaign(id: number) {
-    if (!confirm('Supprimer cette campagne ? Les invitations envoyees seront invalidees.')) return false
+    if (!confirm('Supprimer cette campagne ? Les invitations envoyées seront invalidées.')) return false
     try {
       const res = await window.api.deleteBookingCampaign(id)
       if (res.ok) {
         await fetchAll()
-        showToast('Campagne supprimee', 'success')
+        showToast('Campagne supprimée', 'success')
         return true
       }
       showToast(res.error || 'Erreur', 'error')
       return false
     } catch {
-      showToast('Erreur a la suppression', 'error')
+      showToast('Erreur à la suppression', 'error')
       return false
     }
   }
@@ -189,18 +189,18 @@ export function useCampaigns() {
         await fetchAll()
         const { sent, skipped, alreadyInvited } = res.data as { sent: number; skipped: number; alreadyInvited: number }
         if (sent > 0) {
-          showToast(`Campagne lancee : ${sent} mail(s) envoye(s)`, 'success')
+          showToast(`Campagne lancée : ${sent} e-mail${sent > 1 ? 's' : ''} envoyé${sent > 1 ? 's' : ''}`, 'success')
         } else if (skipped > 0) {
           // Skipped > 0 alors que sent = 0 : SMTP non configure ou en echec.
           // On bascule sur un toast info avec consigne (la campagne est
           // lancee, juste les mails ne sont pas partis — l'utilisateur
           // peut copier les liens manuellement).
           showToast(
-            `Campagne active. Aucun mail envoye (${skipped} en attente) — verifie la config SMTP ou copie les liens individuels.`,
+            `Campagne active. Aucun e-mail envoyé (${skipped} en attente) — vérifiez la config SMTP ou copiez les liens individuels.`,
             'info',
           )
         } else if (alreadyInvited > 0) {
-          showToast(`Tous les etudiants ont deja ete invites (${alreadyInvited}).`, 'info')
+          showToast(`Tous les étudiants ont déjà été invités (${alreadyInvited}).`, 'info')
         } else {
           showToast('Campagne active.', 'success')
         }
@@ -220,21 +220,21 @@ export function useCampaigns() {
       if (res.ok && res.data) {
         const { sent, pending } = res.data as { sent: number; pending: number }
         if (sent > 0) {
-          showToast(`${sent} relance(s) envoyee(s) sur ${pending} en attente`, 'success')
+          showToast(`${sent} relance${sent > 1 ? 's' : ''} envoyée${sent > 1 ? 's' : ''} sur ${pending} en attente`, 'success')
         } else if (pending > 0) {
           showToast(
-            `${pending} etudiant(s) en attente mais aucun mail envoye — verifie la config SMTP ou copie les liens individuels.`,
+            `${pending} étudiant${pending > 1 ? 's' : ''} en attente mais aucun e-mail envoyé — vérifiez la config SMTP ou copiez les liens individuels.`,
             'info',
           )
         } else {
-          showToast('Aucun etudiant en attente de relance.', 'info')
+          showToast('Aucun étudiant en attente de relance.', 'info')
         }
         return true
       }
       showToast(res.error || 'Erreur', 'error')
       return false
     } catch {
-      showToast('Erreur a la relance', 'error')
+      showToast('Erreur à la relance', 'error')
       return false
     }
   }
@@ -244,7 +244,7 @@ export function useCampaigns() {
       const res = await window.api.closeBookingCampaign(id)
       if (res.ok) {
         await fetchAll()
-        showToast('Campagne cloturee', 'success')
+        showToast('Campagne clôturée', 'success')
         return true
       }
       return false
