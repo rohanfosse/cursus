@@ -35,6 +35,14 @@ export function isoForDatetimeLocal(d: Date = new Date()): string {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }
 
+/**
+ * Date locale au format AAAA-MM-JJ. `d.toISOString().slice(0, 10)` donne la
+ * date UTC : pour un minuit local en France (UTC+1 ou +2), c'est la veille.
+ */
+export function localIsoDate(d: Date = new Date()): string {
+  return isoForDatetimeLocal(d).slice(0, 10)
+}
+
 // ─── Deadlines ───────────────────────────────────────────────────────────────
 
 export type DeadlineClass =

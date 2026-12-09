@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.355.4 (2026-12-09)
+
+### Rendez-vous : le bon jour
+
+- **Calendrier des rendez-vous** : un clic sur un créneau envoyait la date de
+  la veille à la fenêtre de création (lundi devenait dimanche), et « aujourd'hui »
+  était surligné un jour trop tard. La date était calculée en UTC à partir d'un
+  minuit local ; elle l'est désormais en heure locale.
+
 ## v2.355.2 (2026-12-09)
 
 ### Tableaux de bord : des chiffres qui se recoupent
