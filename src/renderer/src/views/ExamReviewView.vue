@@ -200,6 +200,7 @@ onMounted(load)
         <button type="button" class="exam-review-row-header" @click="toggleStudent(depot.student_id)">
           <span class="student-name">{{ depot.student_name }}</span>
           <span class="badges">
+            <span v-if="riskClass(summary[depot.student_id]) === 'risk-high'" class="badge badge--risk">À vérifier</span>
             <span v-if="summary[depot.student_id]?.timed_out_at" class="badge badge--timeout">
               <Clock :size="11" /> Temps écoulé
             </span>
@@ -275,10 +276,6 @@ onMounted(load)
   border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--bg-elevated); overflow: hidden;
 }
-.exam-review-row.risk-medium { border-left: 3px solid #e6a23c; }
-.exam-review-row.risk-high   { border-left: 3px solid #d33; }
-.exam-review-row.risk-low    { border-left: 3px solid #67c23a; }
-.exam-review-row.risk-none   { border-left: 3px solid var(--border); }
 
 .exam-review-row-header {
   width: 100%; display: grid; grid-template-columns: minmax(180px, 1fr) auto auto;
@@ -297,6 +294,7 @@ onMounted(load)
 .badge--focus   { background: rgba(230, 162, 60, .15);  color: #b07a18; }
 .badge--paste   { background: rgba(220, 50, 50, .15);   color: #b32d2d; }
 .badge--timeout { background: rgba(150, 150, 150, .2);  color: #555; }
+.badge--risk    { background: rgba(220, 50, 50, .15);   color: #b32d2d; font-weight: 600; }
 .badge--graded  { background: rgba(var(--accent-rgb), .15); color: var(--accent); }
 .submitted-at { font-size: 12px; color: var(--text-muted); }
 

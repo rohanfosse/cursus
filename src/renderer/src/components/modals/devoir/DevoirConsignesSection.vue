@@ -134,7 +134,7 @@
 .gd-description {
   font-size: 13px; color: var(--text-secondary); line-height: 1.5;
   padding: 8px 12px; background: var(--bg-elevated); border-radius: var(--radius-sm);
-  border-left: 3px solid var(--border-input); cursor: pointer;
+  border: 1px solid var(--border); cursor: pointer;
   transition: background var(--t-fast);
 }
 .gd-description:hover { background: var(--bg-hover); }

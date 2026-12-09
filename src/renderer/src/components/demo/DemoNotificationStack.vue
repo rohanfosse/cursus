@@ -201,13 +201,8 @@ onUnmounted(() => {
   transition: transform .2s, box-shadow .2s;
 }
 .demo-notif:hover {
-  transform: translateX(-3px);
-  box-shadow: 0 22px 50px -16px rgba(15, 23, 42, .3), 0 6px 16px -4px rgba(15, 23, 42, .16);
+  border-color: var(--border-hover);
 }
-
-.demo-notif--mention { border-left: 3px solid #F59E0B; }
-.demo-notif--dm      { border-left: 3px solid var(--accent); }
-.demo-notif--channel { border-left: 3px solid #94A3B8; }
 
 .demo-notif-head {
   display: flex;

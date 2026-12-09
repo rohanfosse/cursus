@@ -45,7 +45,6 @@ function shortHost(url: string): string {
   padding: 10px;
   background: var(--bg-hover);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
   border-radius: var(--radius-sm);
   cursor: pointer;
   max-width: 520px;

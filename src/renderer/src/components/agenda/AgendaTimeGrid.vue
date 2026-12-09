@@ -344,7 +344,6 @@ const offHoursPmTop = computed(() => Math.max(0, ((18 * 60 - props.timeFrom) / p
             gridRow: ad.rowIndex + 1,
             background: `color-mix(in srgb, ${allDayColor(ad.ev)} 18%, var(--bg-main))`,
             color: `color-mix(in srgb, ${allDayColor(ad.ev)} 88%, var(--text-primary))`,
-            borderLeftColor: allDayColor(ad.ev),
           }"
           :title="ad.ev.title"
           :draggable="ad.ev.draggable"
@@ -536,7 +535,6 @@ const offHoursPmTop = computed(() => Math.max(0, ((18 * 60 - props.timeFrom) / p
 .tg-allday-ev {
   display: flex; align-items: center;
   padding: 0 8px;
-  border-left: 3px solid var(--accent);
   border-radius: var(--radius-xs);
   font-size: 11px; font-weight: 600;
   cursor: pointer;
@@ -621,7 +619,6 @@ const offHoursPmTop = computed(() => Math.max(0, ((18 * 60 - props.timeFrom) / p
   margin-left: 2px;
   padding: 4px 8px;
   border-radius: var(--radius-sm);
-  border-left: 3px solid var(--accent);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.3;

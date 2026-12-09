@@ -564,7 +564,6 @@ onUnmounted(() => {
 .type-card {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--ic, var(--color-rex));
   border-radius: var(--radius);
   overflow: hidden;
   transition: transform var(--motion-fast) var(--ease-out),

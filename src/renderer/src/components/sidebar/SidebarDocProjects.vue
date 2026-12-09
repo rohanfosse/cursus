@@ -132,13 +132,12 @@ function selectCategory(cat: string) {
 /* Items */
 .sb-docs-item {
   display: flex; align-items: center; gap: 6px; width: 100%;
-  padding: 6px 8px; border-radius: var(--radius-sm); border: none; border-left: 2px solid transparent;
+  padding: 6px 8px; border-radius: var(--radius-sm); border: none;
   background: transparent; cursor: pointer; text-align: left; font-family: inherit; transition: all 0.1s;
 }
 .sb-docs-item:hover { background: var(--bg-hover); }
 .sb-docs-item.is-active {
   background: var(--bg-active, rgba(var(--accent-rgb), .16));
-  border-left-color: var(--accent);
 }
 
 .sb-docs-all { margin-bottom: 4px; font-size: 12px; font-weight: 500; color: var(--text-secondary); }

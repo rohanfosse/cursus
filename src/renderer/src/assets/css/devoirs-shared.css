@@ -85,9 +85,6 @@
   background: var(--bg-elevated);
   box-shadow: var(--elevation-1);
 }
-.dv-next-card--exam      { border-left: 3px solid var(--color-cctl); }
-.dv-next-card--livrable  { border-left: 3px solid var(--accent); }
-.dv-next-card--soutenance { border-left: 3px solid var(--color-warning); }
 .dv-next-card-header {
   display: flex; align-items: center; gap: 8px;
   font-size: 14px; font-weight: 700; color: var(--text-primary);

@@ -452,13 +452,11 @@ const dateGroups = computed<DateGroup[]>(() => {
 /* ── Highlight resultat de recherche / jump to message ── */
 .msg-highlight {
   animation: highlight-flash 2s ease-out forwards;
-  border-left: 3px solid var(--color-warning);
-  padding-left: 5px;
 }
 @keyframes highlight-flash {
   0%   { background: color-mix(in srgb, var(--color-warning) 35%, transparent); }
   30%  { background: color-mix(in srgb, var(--color-warning) 28%, transparent); }
-  100% { background: transparent; border-left-color: transparent; }
+  100% { background: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
   .msg-highlight { animation: none; background: color-mix(in srgb, var(--color-warning) 10%, transparent); }

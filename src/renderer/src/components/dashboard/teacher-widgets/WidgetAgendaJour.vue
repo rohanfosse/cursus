@@ -117,12 +117,10 @@ function goToAgenda() {
   gap: var(--space-sm);
   padding: 6px var(--space-sm);
   border-radius: var(--radius-sm);
-  border-left: 2px solid transparent;
   transition: background var(--motion-fast) var(--ease-out);
 }
 .waj-item--next {
   background: var(--accent-subtle);
-  border-left-color: var(--accent);
 }
 
 .waj-dot {

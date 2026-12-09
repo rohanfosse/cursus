@@ -196,7 +196,7 @@ onMounted(load)
           Aucun abonnement. Ajoutez-en un ci-dessus pour afficher des cours dans le calendrier de vos étudiants.
         </div>
         <ul v-else class="ecm-subs">
-          <li v-for="s in subscriptions" :key="s.id" class="ecm-sub" :style="{ borderLeftColor: s.color || s.promo_color || 'var(--accent)' }">
+          <li v-for="s in subscriptions" :key="s.id" class="ecm-sub">
             <div class="ecm-sub-main">
               <div class="ecm-sub-row">
                 <span class="ecm-sub-label">{{ s.label }}</span>
@@ -327,7 +327,6 @@ onMounted(load)
   padding: 10px 12px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
   border-radius: var(--radius);
 }
 .ecm-sub-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }

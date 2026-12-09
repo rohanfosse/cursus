@@ -150,19 +150,6 @@
     min-width: 300px;
   }
 
-  /* Barre d'accent gauche tintee par type — echo des NavRail sectorielles */
-  #app-toast::before,
-  .toast-stack-item::before {
-    content: '';
-    position: absolute;
-    top: 8px;
-    bottom: 8px;
-    left: 0;
-    width: 3px;
-    border-radius: 0 2px 2px 0;
-    background: var(--toast-accent, var(--accent));
-  }
-
   #app-toast {
     position: fixed;
     top: 16px;

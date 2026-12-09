@@ -243,7 +243,6 @@ onMounted(async () => {
   width: 100%;
   padding: 16px 18px;
   border: 1.5px solid #DCE7FA;
-  border-left: 4px solid var(--type-accent);
   border-radius: 14px;
   background: #FFFFFF;
   cursor: pointer;

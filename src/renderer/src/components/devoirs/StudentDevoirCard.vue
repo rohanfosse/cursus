@@ -275,23 +275,11 @@ function openCardContextMenu(ev: MouseEvent) {
 .devoir-card {
   background: var(--bg-sidebar);
   border: 1px solid var(--border);
-  border-left-width: 4px;
   border-radius: var(--radius);
   padding: 16px;
   transition: border-color var(--t-base);
 }
-.devoir-card:hover { border-color: rgba(var(--accent-rgb), 0.3); }
-
-.devoir-card--overdue   { border-left-color: var(--color-danger); }
-.devoir-card--overdue:hover   { border-left-color: var(--color-danger); }
-.devoir-card--urgent    { border-left-color: var(--color-warning); }
-.devoir-card--urgent:hover    { border-left-color: var(--color-warning); }
-.devoir-card--pending   { border-left-color: var(--accent); }
-.devoir-card--pending:hover   { border-left-color: var(--accent); }
-.devoir-card--submitted { border-left-color: var(--color-success); }
-.devoir-card--submitted:hover { border-left-color: var(--color-success); border-color: rgba(var(--color-success-rgb), 0.3); }
-.devoir-card--event     { border-left-color: var(--color-cctl); }
-.devoir-card--event:hover     { border-left-color: var(--color-cctl); border-color: rgba(var(--color-cctl-rgb), 0.3); }
+.devoir-card:hover { border-color: var(--border-hover); }
 
 .devoir-card-header {
   display: flex;

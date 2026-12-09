@@ -140,8 +140,6 @@ function goToMessage(b: BookmarkItem) {
         class="bm-item"
         :class="b.channel_id ? 'bm-item--channel' : 'bm-item--dm'"
       >
-        <span class="bm-stripe" aria-hidden="true" />
-
         <div
           class="bm-main"
           role="button"
@@ -297,7 +295,7 @@ function goToMessage(b: BookmarkItem) {
   display: flex;
   gap: var(--space-md);
   align-items: stretch;
-  padding: var(--space-md) var(--space-md) var(--space-md) calc(var(--space-md) + 6px);
+  padding: var(--space-md);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
@@ -314,20 +312,6 @@ function goToMessage(b: BookmarkItem) {
 
 .bm-item:hover {
   border-color: var(--border-hover);
-}
-.bm-item:hover .bm-stripe { width: 5px; }
-
-/* Stripe gauche */
-.bm-stripe {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: linear-gradient(180deg,
-    var(--bm-accent),
-    color-mix(in srgb, var(--bm-accent) 40%, transparent));
-  transition: width var(--motion-fast) var(--ease-out);
 }
 
 .bm-main {
@@ -400,16 +384,14 @@ function goToMessage(b: BookmarkItem) {
   position: relative;
   margin: 0;
   padding: var(--space-sm) var(--space-md) var(--space-sm) calc(var(--space-md) + 8px);
-  background: color-mix(in srgb, var(--bm-accent) 4%, var(--bg-elevated, var(--bg-hover)));
+  background: var(--bg-elevated, var(--bg-hover));
   border-radius: var(--radius);
-  border-left: 3px solid color-mix(in srgb, var(--bm-accent) 35%, transparent);
 }
 .bm-quote-icon {
   position: absolute;
   top: 8px;
   left: 10px;
-  color: color-mix(in srgb, var(--bm-accent) 55%, transparent);
-  opacity: .9;
+  color: var(--text-muted);
 }
 .bm-content {
   padding-left: 18px;
@@ -466,7 +448,7 @@ function goToMessage(b: BookmarkItem) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bm-item, .bm-stripe, .bm-chip, .bm-remove { transition: none !important; }
+  .bm-item, .bm-chip, .bm-remove { transition: none !important; }
   .bm-item:hover { transform: none; }
 }
 

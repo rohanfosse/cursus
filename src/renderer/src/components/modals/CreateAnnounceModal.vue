@@ -424,16 +424,10 @@ function submitAndSend() {
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  border-left-width: 3px;
+  background: var(--bg-hover);
   position: relative;
   overflow: hidden;
 }
-.can-preview--accent  { border-left-color: var(--accent);        background: rgba(var(--accent-rgb), .06); }
-.can-preview--info    { border-left-color: var(--color-info);    background: rgba(var(--color-info-rgb), .06); }
-.can-preview--warning { border-left-color: var(--color-warning); background: rgba(var(--color-warning-rgb), .06); }
-.can-preview--danger  { border-left-color: var(--color-danger);  background: rgba(var(--color-danger-rgb), .06); }
-.can-preview--success { border-left-color: var(--color-success); background: rgba(var(--color-success-rgb), .06); }
 
 .can-preview-header {
   display: flex;
@@ -457,9 +451,7 @@ function submitAndSend() {
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--text-secondary);
-  padding-left: 24px;
-  border-left: 2px solid var(--border);
-  margin-left: 2px;
+  padding-left: 26px;
   padding-top: 2px;
   padding-bottom: 2px;
 }

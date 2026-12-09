@@ -519,9 +519,8 @@ const globalPct = computed(() => {
 /* ── Student accueil specifics ───────────────────────────────────────────── */
 .sdv-next-section { margin-bottom: 4px; }
 .sdv-next-card-list { display: flex; flex-direction: column; gap: 8px; }
-.sdv-next-header--exam      { color: var(--color-cctl); }
-.sdv-next-header--livrable  { color: var(--accent); }
-.sdv-next-header--soutenance { color: var(--color-warning); }
+/* Types en gris (règle 1A) : l'icône et le libellé suffisent. */
+.dv-next-card-header svg { color: var(--text-muted); }
 
 /* ── Scroll to top button ── */
 .devoirs-scroll-top {
