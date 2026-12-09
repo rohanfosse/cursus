@@ -259,7 +259,7 @@ function goTo(gameId: string) {
 .sbg-top-row--me .sbg-top-rank { color: var(--accent); }
 .sbg-top-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sbg-top-score {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-weight: 800; font-variant-numeric: tabular-nums;
   font-size: 11.5px; color: var(--text-primary);
 }
@@ -285,7 +285,7 @@ function goTo(gameId: string) {
   color: var(--text-muted); font-weight: 700;
 }
 .sbg-stat-value {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 14px; font-weight: 800;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;

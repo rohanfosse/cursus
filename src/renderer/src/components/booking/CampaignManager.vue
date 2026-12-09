@@ -21,6 +21,7 @@ import UiPill from '@/components/ui/UiPill.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import Modal from '@/components/ui/Modal.vue'
 import BookingPreviewModal from '@/components/booking/BookingPreviewModal.vue'
+import { localIsoDate } from '@/utils/date'
 import type { BookingFlowInfo } from '@/components/booking/bookingFlow.types'
 
 const props = defineProps<{
@@ -54,8 +55,8 @@ const dayShort   = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 const dayLong    = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
 const dayIsoToFr = [1, 2, 3, 4, 5, 6, 0] // index FR -> dayOfWeek (0=dim)
 
-const todayStr = new Date().toISOString().slice(0, 10)
-const inThreeWeeks = new Date(Date.now() + 21 * 24 * 3600 * 1000).toISOString().slice(0, 10)
+const todayStr = localIsoDate()
+const inThreeWeeks = localIsoDate(new Date(Date.now() + 21 * 24 * 3600 * 1000))
 
 // Palette restreinte (cf. base.css couleurs sectorielles).
 const COLOR_PALETTE = [

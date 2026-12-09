@@ -51,6 +51,20 @@ export function localIsoDate(d: Date = new Date()): string {
   return isoForDatetimeLocal(d).slice(0, 10)
 }
 
+/**
+ * Jour local (AAAA-MM-JJ) d'un horodatage renvoyé par le serveur.
+ * `datetime('now')` de SQLite donne « AAAA-MM-JJ HH:MM:SS » en UTC, sans
+ * fuseau : couper les 10 premiers caractères donne le jour UTC, soit la
+ * veille pour un dépôt fait entre minuit et 1 h (2 h l'été) à Paris.
+ * Une date seule (AAAA-MM-JJ) est renvoyée telle quelle.
+ */
+export function localDateKey(ts: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ts)) return ts
+  const sqliteUtc = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(ts)
+  const d = new Date(sqliteUtc ? `${ts.replace(' ', 'T')}Z` : ts)
+  return isNaN(d.getTime()) ? ts.slice(0, 10) : localIsoDate(d)
+}
+
 // ─── Deadlines ───────────────────────────────────────────────────────────────
 
 export type DeadlineClass =

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { deadlineClass, deadlineLabel, formatDateSeparator, relativeTime, isoForDatetimeLocal, capitalizeFirst, localIsoDate } from '@/utils/date'
+import { deadlineClass, deadlineLabel, formatDateSeparator, relativeTime, isoForDatetimeLocal, capitalizeFirst, localIsoDate, localDateKey } from '@/utils/date'
 
 describe('deadlineClass', () => {
   beforeEach(() => {
@@ -201,5 +201,27 @@ describe('localIsoDate', () => {
 
   it('donne la date locale juste avant minuit', () => {
     expect(localIsoDate(new Date(2026, 11, 7, 23, 59))).toBe('2026-12-07')
+  })
+})
+
+describe('localDateKey', () => {
+  it('traite un horodatage SQLite sans fuseau comme de l\'UTC', () => {
+    // 00:30 à Paris le 8 = 23:30 UTC le 7, tel que stocké par datetime('now').
+    const local = new Date(2026, 11, 8, 0, 30)
+    const sqlite = local.toISOString().slice(0, 19).replace('T', ' ')
+    expect(localDateKey(sqlite)).toBe('2026-12-08')
+  })
+
+  it('convertit un ISO avec fuseau en jour local', () => {
+    const local = new Date(2026, 11, 8, 0, 30)
+    expect(localDateKey(local.toISOString())).toBe('2026-12-08')
+  })
+
+  it('laisse une date seule inchangée', () => {
+    expect(localDateKey('2026-12-08')).toBe('2026-12-08')
+  })
+
+  it('retombe sur les 10 premiers caractères si la valeur est illisible', () => {
+    expect(localDateKey('2026-12-08 bientôt')).toBe('2026-12-08')
   })
 })

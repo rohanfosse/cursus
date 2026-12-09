@@ -17,6 +17,7 @@ const groups: ShortcutGroup[] = [
       { keys: ['Ctrl', '4'], label: 'Aller aux Ressources' },
       { keys: ['Ctrl', 'N'], label: 'Ouvrir la palette de commandes' },
       { keys: ['Ctrl', 'K'], label: 'Recherche rapide' },
+      { keys: ['Ctrl', ','], label: 'Ouvrir les réglages' },
       { keys: ['Échap'], label: 'Fermer la modale / annuler' },
     ],
   },

@@ -45,7 +45,7 @@ const emit = defineEmits<{
 }>()
 
 const WEEKDAY_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
-const TODAY_ISO = () => new Date().toISOString().slice(0, 10)
+const TODAY_ISO = () => toIso(new Date())
 
 function pad(n: number): string { return String(n).padStart(2, '0') }
 function toIso(d: Date): string { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }

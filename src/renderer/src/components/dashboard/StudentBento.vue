@@ -412,7 +412,7 @@ function onReset() {
 }
 .sb-add-hint-text { font-weight: 600; }
 .sb-add-hint-count {
-  font-family: var(--font-mono, ui-monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
   opacity: 0.7;

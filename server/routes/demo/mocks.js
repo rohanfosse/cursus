@@ -361,17 +361,20 @@ router.get('/teacher-notes/promo/:id/summary', (_req, res) => res.json({
 }))
 
 // ── Engagement / scheduled ───────────────────────────────────────────
-// Engagement par etudiant pour la promo : metriques de participation
-// (messages envoyes, devoirs rendus a temps, %).
+// Engagement par etudiant pour la promo, meme forme que la vraie route
+// (server/db/models/engagement.js > computeEngagementScores) : sinon l'onglet
+// Engagement n'affiche ni noms, ni rendus, ni etudiants a risque. Scores
+// calcules avec la meme formule sur 5 devoirs, tries par score decroissant.
+const ilYA = (heures) => new Date(Date.now() - heures * 3600_000).toISOString()
 router.get('/engagement/:promoId', (_req, res) => res.json({
   ok: true,
   data: [
-    { student_id: 1, student_name: 'Emma Lefevre',     messages: 87, devoirs_on_time: 4, devoirs_late: 0, last_active_at: new Date(Date.now() -    3600_000).toISOString(), score: 92 },
-    { student_id: 2, student_name: 'Jean Dupont',      messages: 64, devoirs_on_time: 4, devoirs_late: 0, last_active_at: new Date(Date.now() -  2 * 3600_000).toISOString(), score: 85 },
-    { student_id: 3, student_name: 'Sara Bouhassoun',  messages: 41, devoirs_on_time: 3, devoirs_late: 1, last_active_at: new Date(Date.now() -  6 * 3600_000).toISOString(), score: 64 },
-    { student_id: 4, student_name: 'Thomas Martin',    messages: 28, devoirs_on_time: 3, devoirs_late: 0, last_active_at: new Date(Date.now() - 24 * 3600_000).toISOString(), score: 58 },
-    { student_id: 5, student_name: 'Lina Fernandez',   messages: 52, devoirs_on_time: 4, devoirs_late: 0, last_active_at: new Date(Date.now() -  4 * 3600_000).toISOString(), score: 78 },
-    { student_id: 6, student_name: 'Lucas Bernard',    messages: 19, devoirs_on_time: 2, devoirs_late: 2, last_active_at: new Date(Date.now() - 48 * 3600_000).toISOString(), score: 38 },
+    { studentId: 1, name: 'Emma Lefevre',    score: 91, messages: 12, onTime: 5, late: 0, missing: 0, totalDevoirs: 5, submitted: 5, lastActivity: ilYA(1),       atRisk: false },
+    { studentId: 2, name: 'Jean Dupont',     score: 80, messages: 10, onTime: 4, late: 1, missing: 0, totalDevoirs: 5, submitted: 5, lastActivity: ilYA(2),       atRisk: false },
+    { studentId: 5, name: 'Lina Fernandez',  score: 66, messages:  8, onTime: 4, late: 0, missing: 1, totalDevoirs: 5, submitted: 4, lastActivity: ilYA(4),       atRisk: false },
+    { studentId: 3, name: 'Sara Bouhassoun', score: 54, messages:  6, onTime: 3, late: 1, missing: 1, totalDevoirs: 5, submitted: 4, lastActivity: ilYA(6),       atRisk: false },
+    { studentId: 4, name: 'Thomas Martin',   score: 40, messages:  4, onTime: 3, late: 0, missing: 2, totalDevoirs: 5, submitted: 3, lastActivity: ilYA(24),      atRisk: false },
+    { studentId: 6, name: 'Lucas Bernard',   score: 11, messages:  3, onTime: 1, late: 2, missing: 2, totalDevoirs: 5, submitted: 3, lastActivity: ilYA(9 * 24),  atRisk: true },
   ],
 }))
 // Messages programmes : 2 messages prepares pour envoi differe
@@ -465,6 +468,20 @@ router.get('/typerace/me', (_req, res) => res.json({
     today:   { plays: 1 },
     week:    { bestScore: 92 },
     history: [{ wpm: 48 }, { wpm: 52 }, { wpm: 55 }, { wpm: 51 }, { wpm: 58 }, { wpm: 62 }, { wpm: 60 }],
+  },
+}))
+
+// ── Jeux arcade (snake, space_invaders, tetris...) ───────────────────
+// Meme forme que getGameUserStats : le wildcard `[]` faisait lever
+// `stats.week.bestScore` dans chaque carte du hub /jeux (un toast par jeu).
+// Le classement reste vide (wildcard) : aucune partie jouee en demo.
+router.get('/games/:gameId/me', (_req, res) => res.json({
+  ok: true,
+  data: {
+    allTime: { plays: 0, bestScore: 0, avgScore: 0 },
+    today:   { bestScore: 0, plays: 0 },
+    week:    { bestScore: 0 },
+    history: [],
   },
 }))
 

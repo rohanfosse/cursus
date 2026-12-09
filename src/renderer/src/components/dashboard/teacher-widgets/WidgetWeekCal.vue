@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { CalendarDays } from 'lucide-vue-next'
 import type { AgendaItem } from '@/composables/useDashboardWidgets'
 import UiWidgetCard from '@/components/ui/UiWidgetCard.vue'
+import { localIsoDate } from '@/utils/date'
 
 const props = defineProps<{ items: AgendaItem[] }>()
 
@@ -14,13 +15,13 @@ const weekDays = computed(() => {
   for (let i = 0; i < 7; i++) {
     const d = new Date(today)
     d.setDate(d.getDate() + i)
-    const dateStr = d.toISOString().slice(0, 10)
+    const dateStr = localIsoDate(d)
     days.push({
       label: i === 0 ? 'Auj.' : JOURS[d.getDay()],
       date: `${d.getDate()}/${d.getMonth() + 1}`,
       isToday: i === 0,
       items: props.items.filter(it => {
-        const itDate = new Date(it.time).toISOString().slice(0, 10)
+        const itDate = localIsoDate(new Date(it.time))
         return itDate === dateStr
       }),
     })

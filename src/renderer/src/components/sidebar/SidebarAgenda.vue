@@ -4,11 +4,11 @@
  */
 import { ref, computed } from 'vue'
 import { ChevronLeft, ChevronRight, Download, ExternalLink, AlertCircle, Clock } from 'lucide-vue-next'
-import { useAgendaStore } from '@/stores/agenda'
+import { useAgendaStore, findNextDeadline } from '@/stores/agenda'
 import { useAppStore } from '@/stores/app'
 import { useToast } from '@/composables/useToast'
 import { useAgendaFilters } from '@/composables/useAgendaFilters'
-import { countdown } from '@/utils/date'
+import { countdown, localIsoDate } from '@/utils/date'
 
 const agenda = useAgendaStore()
 const appStore = useAppStore()
@@ -94,8 +94,8 @@ const thisWeekDeadlines = computed(() => {
   monday.setDate(now.getDate() - ((now.getDay() + 6) % 7))
   const sunday = new Date(monday)
   sunday.setDate(monday.getDate() + 6)
-  const start = monday.toISOString().slice(0, 10)
-  const end = sunday.toISOString().slice(0, 10)
+  const start = localIsoDate(monday)
+  const end = localIsoDate(sunday)
   return agenda.events.filter((e) => e.eventType === 'deadline' && e.start >= start && e.start <= end)
 })
 
@@ -104,10 +104,7 @@ const thisWeekRendus = computed(() => thisWeekDeadlines.value.filter((e) => e.re
 const thisWeekSubmitted = computed(() => thisWeekRendus.value.filter((e) => e.submissionStatus === 'submitted').length)
 const thisWeekTotal = computed(() => thisWeekRendus.value.length)
 
-const nextDeadline = computed(() => {
-  const now = new Date().toISOString().slice(0, 10)
-  return agenda.events.find((e) => e.eventType === 'deadline' && e.start >= now && e.submissionStatus !== 'submitted') ?? null
-})
+const nextDeadline = computed(() => findNextDeadline(agenda.events))
 
 // ── Promos toggleables (style Outlook) ────────────────────────────────
 // State partage avec AgendaView via useAgendaFilters singleton : un toggle
@@ -147,7 +144,7 @@ function copyIcalUrl() {
       <div v-if="nextDeadline" class="sb-week-next">
         <AlertCircle :size="11" />
         <span>{{ nextDeadline.title }}</span>
-        <span class="sb-week-countdown">{{ countdown(nextDeadline.start) }}</span>
+        <span class="sb-week-countdown">{{ countdown(nextDeadline.deadlineAt ?? nextDeadline.start) }}</span>
       </div>
     </div>
 

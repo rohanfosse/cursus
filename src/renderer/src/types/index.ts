@@ -348,6 +348,8 @@ export interface CalendarEvent {
   sourceId: number
   category?: string | null
   submissionStatus?: 'submitted' | 'pending' | 'late' | 'upcoming'
+  /** Échéance complète (date et heure) d'un devoir : `start` n'en garde que le jour. */
+  deadlineAt?: string
   /** false pour un examen ou une soutenance : rien à déposer. */
   requiresSubmission?: boolean
   depotsCount?: number

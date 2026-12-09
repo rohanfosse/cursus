@@ -2,7 +2,7 @@
  * Tests pour useToast — systeme de toast global (singleton).
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { useToast, toastState } from '@/composables/useToast'
+import { useToast, toastState, toastQueue } from '@/composables/useToast'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -11,6 +11,7 @@ beforeEach(() => {
   toastState.type = 'error'
   toastState.detail = undefined
   toastState.onUndo = undefined
+  toastQueue.value = []
 })
 
 afterEach(() => {
@@ -152,5 +153,34 @@ describe('showUndoToast', () => {
     expect(toastState.visible).toBe(true)
     vi.advanceTimersByTime(1)
     expect(toastState.visible).toBe(false)
+  })
+})
+
+describe('toast queue deduplication', () => {
+  it('does not stack identical toasts', () => {
+    const { showToast } = useToast()
+    showToast('Une erreur est survenue.', 'error')
+    showToast('Une erreur est survenue.', 'error')
+    showToast('Une erreur est survenue.', 'error')
+    expect(toastQueue.value).toHaveLength(1)
+  })
+
+  it('restarts the timer of the existing toast', () => {
+    const { showToast } = useToast()
+    showToast('Encore', 'success')
+    vi.advanceTimersByTime(3000)
+    showToast('Encore', 'success')
+    vi.advanceTimersByTime(3000)
+    expect(toastQueue.value).toHaveLength(1)
+    vi.advanceTimersByTime(1000)
+    expect(toastQueue.value).toHaveLength(0)
+  })
+
+  it('keeps toasts that differ by type or detail', () => {
+    const { showToast } = useToast()
+    showToast('Message', 'error')
+    showToast('Message', 'info')
+    showToast('Message', 'error', 'Détail')
+    expect(toastQueue.value).toHaveLength(3)
   })
 })

@@ -54,3 +54,95 @@ function formatDateRange(start?: string, end?: string): string {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Repris de StudentProjetFiche.vue, dont le bloc <style> global servait aussi ici. */
+/* Breadcrumb */
+.spf-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.spf-bread-link {
+  cursor: pointer;
+  color: var(--accent);
+  transition: color var(--t-fast);
+}
+.spf-bread-link:hover { color: var(--accent-hover); text-decoration: underline; }
+.spf-bread-sep { color: var(--text-muted); opacity: .5; }
+.spf-bread-current { color: var(--text-primary); font-weight: 600; }
+
+.spf-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-family: var(--font);
+  cursor: pointer;
+  padding: 2px 6px 2px 2px;
+  border-radius: var(--radius-xs);
+  transition: color var(--t-fast), background var(--t-fast);
+}
+.spf-back-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+.spf-header-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.spf-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius);
+  background: rgba(var(--color-cctl-rgb),.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.spf-project-icon { color: var(--color-cctl); }
+
+.spf-header-text { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.spf-project-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.2;
+}
+.spf-project-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.spf-project-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.spf-project-dates {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.spf-group-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: rgba(var(--color-cctl-rgb),.12);
+  color: var(--color-cctl);
+}
+</style>

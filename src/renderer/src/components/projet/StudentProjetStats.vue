@@ -50,3 +50,61 @@ defineProps<{
     <span><strong>Prochaine échéance :</strong> {{ nextDeadlineSoon.title }} &mdash; {{ nextDeadlineSoon.label }}</span>
   </div>
 </template>
+
+<style scoped>
+/* Repris de StudentProjetFiche.vue, dont le bloc <style> global servait aussi ici. */
+/* Stats chips */
+.spf-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.spf-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+}
+.spf-chip-green  { background: rgba(var(--color-success-rgb),.12);   color: var(--color-success); border-color: rgba(var(--color-success-rgb),.25); }
+.spf-chip-orange { background: rgba(var(--color-warning-rgb),.12);  color: var(--color-warning); border-color: rgba(var(--color-warning-rgb),.25); }
+.spf-chip-red    { background: rgba(var(--color-danger-rgb),.12);   color: var(--color-danger);  border-color: rgba(var(--color-danger-rgb),.25); }
+.spf-chip-blue   { background: rgba(var(--accent-rgb),.12);  color: var(--accent);        border-color: rgba(var(--accent-rgb),.25); }
+.spf-chip-muted  { background: var(--bg-elevated); color: var(--text-muted);    border-color: var(--border); }
+.spf-chip-pct    { font-size: 10px; opacity: .7; }
+
+/* Barre de progression globale */
+.spf-global-progress { padding: 0; }
+.spf-global-bar {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--bg-hover);
+  overflow: hidden;
+}
+.spf-global-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width var(--motion-slow) var(--ease-out);
+  opacity: .8;
+}
+.spf-global-fill.fill-good     { opacity: 1; }
+.spf-global-fill.fill-complete { background: var(--color-success); opacity: 1; }
+
+/* Deadline banner */
+.spf-deadline-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--color-warning-rgb),.1);
+  border: 1px solid rgba(var(--color-warning-rgb),.25);
+  color: var(--color-warning);
+  font-size: 12px;
+  font-weight: 500;
+}
+</style>

@@ -229,7 +229,7 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
 .wt-row--bronze .wt-bar-fill { background: #c2884d; }
 
 .wt-score {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   font-size: 11px;
@@ -281,7 +281,7 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
   font-weight: 700;
 }
 .wt-perso-value {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 800;
   color: var(--text-primary);

@@ -362,9 +362,9 @@ function onFormKeydown(e: KeyboardEvent, t: Devoir): void {
   </template>
 </template>
 
-<style>
-/* Styles spf-* herites du parent (StudentProjetFiche.vue, non-scoped) */
-/* Seuls les styles specifiques a ce composant restent ici */
+<style scoped>
+/* Scoped : en global, .deadline-*, .type-*, .grade-* et .badge-new
+   écrasaient les classes du même nom dans toute l'application. */
 .spf-section-label {
   display: flex; align-items: center; gap: 6px;
   font-size: 11px; font-weight: 700;
@@ -415,9 +415,9 @@ function onFormKeydown(e: KeyboardEvent, t: Devoir): void {
   border-radius: var(--radius-sm); flex-shrink: 0;
 }
 .deadline-ok       { background: rgba(var(--color-success-rgb),.1);  color: var(--color-success); }
-.deadline-warning  { background: rgba(var(--color-warning-rgb),.1); color: #F39C12; }
+.deadline-warning  { background: rgba(var(--color-warning-rgb),.1); color: var(--color-warning); }
 .deadline-soon     { background: rgba(var(--color-warning-rgb),.12); color: var(--color-warning); }
-.deadline-critical { background: rgba(var(--color-danger-rgb),.12); color: #ff7b6b; }
+.deadline-critical { background: rgba(var(--color-danger-rgb),.12); color: var(--color-danger); }
 /* Dates passees : neutre (anti-anxiogene), coherent avec l'app globale */
 .deadline-passed   { background: var(--bg-hover); color: var(--text-muted); }
 
@@ -489,6 +489,7 @@ function onFormKeydown(e: KeyboardEvent, t: Devoir): void {
 .spf-file-zone:hover { border-color: var(--color-cctl); background: rgba(var(--color-cctl-rgb),.05); }
 .spf-file-zone:focus-visible { outline: 2px solid var(--color-cctl); outline-offset: 2px; border-color: var(--color-cctl); }
 .spf-file-zone--drag { border-color: var(--color-cctl); background: rgba(var(--color-cctl-rgb),.10); border-style: solid; }
+.spf-file-zone--drag span { color: var(--color-cctl); font-weight: 600; }
 .spf-file-zone-icon { opacity: .5; }
 .spf-file-selected {
   display: flex; align-items: center; gap: 8px;

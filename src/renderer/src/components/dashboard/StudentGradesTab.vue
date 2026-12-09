@@ -234,7 +234,7 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
   display: flex; align-items: baseline; gap: 6px;
 }
 .sgt-summary-value {
-  font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 22px; font-weight: 800; color: var(--text-primary);
 }
 .sgt-summary-label {
@@ -252,7 +252,7 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
   font-size: 13px; font-weight: 800;
 }
 .sgt-pill-count {
-  font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 12px; font-weight: 700;
 }
 
@@ -271,7 +271,7 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
   transition: width .3s cubic-bezier(.4, 0, .2, 1);
 }
 .sgt-bar-count {
-  font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 11px; font-weight: 600; color: var(--text-muted);
   width: 20px; text-align: right;
 }

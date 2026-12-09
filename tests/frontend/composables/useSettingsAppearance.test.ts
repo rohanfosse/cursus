@@ -47,7 +47,7 @@ const matchMediaMock = vi.fn().mockReturnValue({
 })
 Object.defineProperty(window, 'matchMedia', { value: matchMediaMock, writable: true })
 
-import { useSettingsAppearance, THEMES } from '@/composables/useSettingsAppearance'
+import { useSettingsAppearance, THEMES, applyCustomAccent } from '@/composables/useSettingsAppearance'
 
 beforeEach(() => {
   scope = effectScope()
@@ -253,5 +253,42 @@ describe('useSettingsAppearance', () => {
     expect(s.fontSize.value).toBe('large')
     expect(s.density.value).toBe('cozy')
     expect(s.animationsEnabled.value).toBe(false)
+  })
+})
+
+describe('applyCustomAccent', () => {
+  beforeEach(() => { document.body.style.cssText = '' })
+
+  it('pose l\'accent et les variables CTA sur body', () => {
+    applyCustomAccent('#0e7490')
+    const st = document.body.style
+    expect(st.getPropertyValue('--accent')).toBe('#0e7490')
+    expect(st.getPropertyValue('--accent-rgb')).toBe('14,116,144')
+    expect(st.getPropertyValue('--cta')).toBe('#0e7490')
+    expect(st.getPropertyValue('--cta-rgb')).toBe('14,116,144')
+    expect(st.getPropertyValue('--cta-hover')).toBe(st.getPropertyValue('--accent-hover'))
+    expect(st.getPropertyValue('--cta-dark')).toBe(st.getPropertyValue('--accent-dark'))
+    expect(st.getPropertyValue('--cta-subtle')).toBe('rgba(14,116,144, .14)')
+  })
+
+  it('retire toutes les variables quand l\'accent est vidé', () => {
+    applyCustomAccent('#0e7490')
+    applyCustomAccent('')
+    const st = document.body.style
+    expect(st.getPropertyValue('--accent')).toBe('')
+    expect(st.getPropertyValue('--cta')).toBe('')
+    expect(st.getPropertyValue('--cta-rgb')).toBe('')
+  })
+
+  it('ignore une valeur illisible sans toucher à l\'accent en place', () => {
+    applyCustomAccent('#0e7490')
+    applyCustomAccent('pas-une-couleur')
+    expect(document.body.style.getPropertyValue('--cta')).toBe('#0e7490')
+  })
+
+  it('le composable applique l\'accent enregistré, CTA compris', () => {
+    store['cc_prefs'] = JSON.stringify({ customAccent: '#0e7490' })
+    scope.run(() => useSettingsAppearance())
+    expect(document.body.style.getPropertyValue('--cta')).toBe('#0e7490')
   })
 })

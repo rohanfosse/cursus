@@ -10,6 +10,7 @@
   import { useStatusesStore } from '@/stores/statuses'
   import { useScheduledStore } from '@/stores/scheduled'
   import { usePrefs }       from '@/composables/usePrefs'
+  import { applyCustomAccent } from '@/composables/useSettingsAppearance'
   import { useToast }       from '@/composables/useToast'
   import { useAppListeners } from '@/composables/useAppListeners'
   import { useSwipeNav }    from '@/composables/useSwipeNav'
@@ -291,6 +292,11 @@
     const theme = getPref('theme') ?? 'light'
     document.body.classList.remove('light', 'night', 'marine', 'cursus')
     if (theme !== 'dark') document.body.classList.add(theme)
+
+    // Accent personnalise (Reglages > Apparence) : sans cet appel, il n'etait
+    // applique qu'au montage de la modale Reglages, donc apres connexion.
+    const accent = getPref('customAccent')
+    if (accent) applyCustomAccent(accent)
 
     // Appliquer la taille de police sauvegardée
     const fs = getPref('fontSize') ?? 'default'

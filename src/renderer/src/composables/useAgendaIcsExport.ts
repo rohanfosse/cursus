@@ -10,6 +10,7 @@
  *  - Download : ancre appendée au DOM (Firefox safety) + revoke différé
  */
 import { useToast } from '@/composables/useToast'
+import { localIsoDate } from '@/utils/date'
 import type { CalendarEvent } from '@/types'
 
 // ─── Format RFC 5545 ─────────────────────────────────────────────────────────
@@ -224,7 +225,7 @@ export function useAgendaIcsExport() {
     try {
       const content = buildIcs(events)
       const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
-      triggerDownload(blob, `cursus-agenda-${new Date().toISOString().slice(0, 10)}.ics`)
+      triggerDownload(blob, `cursus-agenda-${localIsoDate()}.ics`)
       showToast(
         `${events.length} événement${events.length > 1 ? 's' : ''} exporté${events.length > 1 ? 's' : ''} en ICS.`,
         'success',

@@ -228,6 +228,14 @@ function assertRegistrationAllowed(email) {
   }
 }
 
+// GET /api/auth/registration  (public)
+// Dit seulement si l'inscription libre est ouverte, pour que l'écran de
+// connexion masque « Créer un compte étudiant » quand elle est fermée. La
+// liste des domaines autorisés n'est pas exposée.
+router.get('/registration', (_req, res) => {
+  res.json({ ok: true, data: { registrationOpen: registrationPolicy().open } })
+})
+
 // POST /api/auth/register
 router.post('/register', registerLimiter, validate(registerSchema), wrap((req) => {
   assertRegistrationAllowed(req.body.email)

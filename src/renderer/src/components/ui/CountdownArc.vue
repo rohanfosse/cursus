@@ -99,7 +99,7 @@ const dashOffset = computed(() =>
   flex-shrink: 0;
 }
 .countdown-arc-label {
-  font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 </style>

@@ -35,36 +35,34 @@ const loading = ref(false)
 // passent par /api/games/:gameId (v2.172+). Les trois jeux actuels (typerace,
 // snake, space_invaders) remplissent leur leaderboard des qu une partie est
 // enregistree — donc la carte reflete la DB.
+//
+// Le podium est decoratif : un echec (reseau, reponse vide ou mal formee, en
+// demo par exemple) laisse la carte telle quelle, sans toast. Sans catch,
+// `stats.week.bestScore` sur une reponse `[]` levait une promesse rejetee
+// que le handler global transformait en toast d'erreur, un par carte.
+type MyStats = { week?: { bestScore?: number }; allTime?: { plays?: number } }
+
 async function refresh() {
   loading.value = true
   try {
-    if (props.game.id === 'typerace') {
-      const [lb, stats] = await Promise.all([
-        api<LbRow[]>(() => window.api.typeRaceLeaderboard('day'), { silent: true }),
-        api<{ week: { bestScore: number }; allTime: { plays: number } }>(
-          () => window.api.typeRaceMyStats(),
-          { silent: true },
-        ),
-      ])
-      if (lb) top.value = lb.slice(0, 3)
-      if (stats) {
-        myBest.value = stats.week.bestScore ?? 0
-        myPlays.value = stats.allTime?.plays ?? 0
-      }
-    } else {
-      const [lb, stats] = await Promise.all([
-        api<LbRow[]>(() => window.api.gameLeaderboard(props.game.id, 'day'), { silent: true }),
-        api<{ week: { bestScore: number }; allTime: { plays: number } }>(
-          () => window.api.gameMyStats(props.game.id),
-          { silent: true },
-        ),
-      ])
-      if (lb) top.value = lb.slice(0, 3)
-      if (stats) {
-        myBest.value = stats.week.bestScore ?? 0
-        myPlays.value = stats.allTime?.plays ?? 0
-      }
+    const isTypeRace = props.game.id === 'typerace'
+    const [lb, stats] = await Promise.all([
+      api<LbRow[]>(
+        () => isTypeRace ? window.api.typeRaceLeaderboard('day') : window.api.gameLeaderboard(props.game.id, 'day'),
+        { silent: true },
+      ),
+      api<MyStats>(
+        () => isTypeRace ? window.api.typeRaceMyStats() : window.api.gameMyStats(props.game.id),
+        { silent: true },
+      ),
+    ])
+    if (Array.isArray(lb)) top.value = lb.slice(0, 3)
+    if (stats && !Array.isArray(stats)) {
+      myBest.value = stats.week?.bestScore ?? 0
+      myPlays.value = stats.allTime?.plays ?? 0
     }
+  } catch (err) {
+    console.warn(`[GameCard] podium indisponible pour ${props.game.id}`, err)
   } finally {
     loading.value = false
   }
@@ -319,7 +317,7 @@ function play() { router.push(props.game.route) }
 .gc-row--bronze .gc-bar-fill { background: #c2884d; }
 
 .gc-score {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   font-size: 12px;
@@ -355,7 +353,7 @@ function play() { router.push(props.game.route) }
 }
 .gc-mybest-plays { text-transform: none; letter-spacing: 0; font-weight: 600; margin-left: 3px; }
 .gc-mybest-value {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 800;
   color: var(--text-primary);

@@ -8,6 +8,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import { useTravauxStore } from '@/stores/travaux'
 import { avatarColor, initials } from '@/utils/format'
 import { typeLabel } from '@/utils/devoir'
+import { localIsoDate } from '@/utils/date'
 import type { Devoir, GanttRow } from '@/types'
 
 const props = defineProps<{
@@ -117,7 +118,7 @@ function exportCSV() {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `rendus-${new Date().toISOString().slice(0, 10)}.csv`
+  a.download = `rendus-${localIsoDate()}.csv`
   a.click()
   URL.revokeObjectURL(url)
 }

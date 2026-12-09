@@ -18,6 +18,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { Calendar, Clock, Search, Users, X, Check } from 'lucide-vue-next'
 import Modal from '@/components/ui/Modal.vue'
 import UiButton from '@/components/ui/UiButton.vue'
+import { localIsoDate } from '@/utils/date'
 import type { BookingHandle, EventType } from '@/composables/useBooking'
 
 interface Student {
@@ -76,7 +77,7 @@ function initForm() {
   if (props.prefill?.date) {
     date.value = props.prefill.date
   } else {
-    date.value = new Date().toISOString().slice(0, 10)
+    date.value = localIsoDate()
   }
   if (props.prefill?.startTime) {
     startTime.value = props.prefill.startTime

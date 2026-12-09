@@ -287,6 +287,34 @@ describe('Wildcard fallback (mocks.js)', () => {
     expect(res.body.data[0]).toHaveProperty('type')
   })
 
+  it('GET /engagement/:promoId a la forme de la vraie route (TabEngagement)', async () => {
+    const res = await request(app)
+      .get('/api/demo/engagement/1')
+      .set('Authorization', `Bearer ${token}`)
+    expect(res.status).toBe(200)
+    const rows = res.body.data
+    expect(rows.length).toBeGreaterThan(0)
+    for (const r of rows) {
+      expect(Object.keys(r).sort()).toEqual([
+        'atRisk', 'lastActivity', 'late', 'messages', 'missing', 'name',
+        'onTime', 'score', 'studentId', 'submitted', 'totalDevoirs',
+      ])
+      expect(r.atRisk).toBe(r.score < 30)
+    }
+    expect(rows.some((r) => r.atRisk)).toBe(true)
+    const scores = rows.map((r) => r.score)
+    expect(scores).toEqual([...scores].sort((a, b) => b - a))
+  })
+
+  it('GET /games/:gameId/me renvoie des stats structurees (cartes du hub /jeux)', async () => {
+    const res = await request(app)
+      .get('/api/demo/games/snake/me')
+      .set('Authorization', `Bearer ${token}`)
+    expect(res.status).toBe(200)
+    expect(res.body.data.week.bestScore).toBe(0)
+    expect(res.body.data.allTime.plays).toBe(0)
+  })
+
   it('DEMO_STRICT=1 fait que le wildcard renvoie 501', async () => {
     process.env.DEMO_STRICT = '1'
     try {

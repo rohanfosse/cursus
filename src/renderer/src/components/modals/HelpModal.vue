@@ -45,6 +45,7 @@ const shortcuts: ShortcutRow[] = [
   { keys: ['Ctrl', '3'], label: 'Ouvrir les devoirs' },
   { keys: ['Ctrl', '4'], label: 'Ouvrir les documents' },
   { keys: ['Ctrl', 'N'], label: 'Palette de commandes' },
+  { keys: ['Ctrl', ','], label: 'Ouvrir les réglages' },
   { keys: ['Entrée'], label: 'Envoyer le message' },
   { keys: ['Maj', 'Entrée'], label: 'Saut de ligne' },
   { keys: ['Échap'], label: 'Fermer l\'autocomplétion' },

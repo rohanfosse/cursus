@@ -1,5 +1,31 @@
 # Changelog
 
+## v2.358.1 (2026-12-09)
+
+### Correctifs relevés par l'audit d'interface
+
+- **Échéances** : le widget de l'accueil étudiant affichait « à l'instant »
+  pour toute échéance future ; il indique maintenant « Dans 2 jours ».
+- **Compte à rebours** : il visait minuit UTC au lieu de l'heure réelle de
+  l'échéance, soit plusieurs heures d'écart.
+- **Dates du calendrier** : un clic sur une case de l'agenda, le glisser-
+  déposer, le statut « en retard », l'objectif du jour ou un nom de fichier
+  exporté prenaient parfois la veille, faute de calculer le jour en heure
+  locale.
+- **Démo** : l'onglet Engagement s'affiche avec ses noms, rendus et un
+  étudiant à risque ; le hub Jeux ne lève plus trois messages d'erreur, et un
+  message identique n'est plus empilé.
+- **Connexion** : « Créer un compte étudiant » n'apparaît que si l'inscription
+  est ouverte. Pendant la bêta, un court message invite à demander ses
+  identifiants. Même règle pour les boutons de création de compte de la démo.
+- **Accent personnalisé** : appliqué dès le démarrage, et aux boutons d'action
+  (Envoyer, Créer, Enregistrer) qui gardaient le bleu du thème.
+- **Raccourci** : Ctrl+, (Cmd+, sur macOS) ouvre les réglages.
+- **Fiche projet étudiant** : ses styles ne débordent plus sur le reste de
+  l'application (un orange #F39C12 remplaçait celui des échéances).
+- **Chiffres** : scores, compteurs et anneaux de progression passent en
+  chiffres tabulaires au lieu de la police à chasse fixe.
+
 ## v2.358.0 (2026-12-09)
 
 ### Refonte visuelle, étape 3 : une navigation plus courte
