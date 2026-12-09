@@ -83,7 +83,7 @@ const MAX_RETRIES   = 2
 // qui retourne le prof seed). Sans ce rewrite, le token demo etait rejete
 // par le middleware d'auth prod -> 401 -> cursus:auth-expired -> logout
 // immediat de l'utilisateur juste apres le start (cf. test E2E demo).
-const AUTH_ONLY_ROUTES = /^\/api\/auth\/(login|register|refresh|change-password|logout)(\/|$)/
+const AUTH_ONLY_ROUTES = /^\/api\/auth\/(login|register|registration|refresh|change-password|logout)(\/|$)/
 function rewriteDemoPath(path: string): string {
   if (!jwtToken || !jwtToken.startsWith('demo-')) return path
   if (!path.startsWith('/api/')) return path
@@ -417,6 +417,7 @@ const apiImpl = {
   exportPersonalData:(studentId: number) => get(`/api/auth/export/${studentId}`),
   getStudentByEmail: (email: string)     => get(`/api/auth/student-by-email?email=${encodeURIComponent(email)}`),
   registerStudent:   (payload: unknown)  => post('/api/auth/register', payload),
+  getRegistrationStatus: ()             => get('/api/auth/registration'),
 
   // ── Promotions & canaux ─────────────────────────────────────────────────────
   getPromotions:  () => get('/api/promotions'),

@@ -166,6 +166,7 @@ contextBridge.exposeInMainWorld('api', {
 
   getStudentByEmail: (email: string) => get(`/api/auth/student-by-email?email=${encodeURIComponent(email)}`),
   registerStudent:   (payload: unknown) => post('/api/auth/register', payload),
+  getRegistrationStatus: () => get('/api/auth/registration'),
 
   importStudents: async (promoId: number, path?: string) => {
     // Si un path est fourni (drag-drop), on skippe le dialog natif.

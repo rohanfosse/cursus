@@ -1,10 +1,11 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { ref, onMounted } from 'vue'
   import { Eye, EyeOff } from 'lucide-vue-next'
   import { useLoginForm } from '@/composables/useLoginForm'
   import { useRegisterForm } from '@/composables/useRegisterForm'
   import { useSimpleFileDrop } from '@/composables/useSimpleFileDrop'
   import { useForgotPassword } from '@/composables/useForgotPassword'
+  import { useRegistrationStatus } from '@/composables/useRegistrationStatus'
   import logoUrl from '@/assets/logo.png'
 
   type Screen = 'login' | 'register' | 'forgot'
@@ -48,6 +49,11 @@
     maxBytes: 5 * 1024 * 1024,
     onDrop: ([item]) => { if (item) loadPhotoFromFile(item.file) },
   })
+
+  // Inscription fermée en production (bêta) : on ne propose pas un
+  // formulaire que le serveur refuserait.
+  const { registrationOpen, load: loadRegistrationStatus } = useRegistrationStatus()
+  onMounted(loadRegistrationStatus)
 
   async function goRegister() {
     await registerForm.loadPromotions()
@@ -161,9 +167,12 @@
 
           <div class="auth-divider"><span>Pas encore de compte ?</span></div>
 
-          <button class="auth-secondary-btn" @click="goRegister">
+          <button v-if="registrationOpen" class="auth-secondary-btn" @click="goRegister">
             Créer un compte étudiant
           </button>
+          <p v-else class="auth-closed-hint">
+            Votre compte est créé par votre responsable pédagogique. Demandez-lui vos identifiants.
+          </p>
 
           <router-link to="/demo" class="auth-demo-link">
             Ou tester en démonstration (sans inscription)
@@ -644,6 +653,15 @@
   background: var(--bg-hover);
   border-color: var(--border);
   color: var(--text-primary);
+}
+
+/* Inscription fermée : à la place du bouton « Créer un compte étudiant » */
+.auth-closed-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
 /* Lien discret vers le mode demo (sandbox sans inscription) */

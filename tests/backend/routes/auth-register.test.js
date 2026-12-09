@@ -155,3 +155,35 @@ describe('POST /api/auth/register — politique REGISTER_ALLOWED_DOMAINS', () =>
     expect(res.status).toBe(200)
   })
 })
+
+describe('GET /api/auth/registration', () => {
+  const ORIGINAL_ENV = process.env.NODE_ENV
+  const ORIGINAL_DOMAINS = process.env.REGISTER_ALLOWED_DOMAINS
+  afterEach(() => {
+    process.env.NODE_ENV = ORIGINAL_ENV
+    if (ORIGINAL_DOMAINS === undefined) delete process.env.REGISTER_ALLOWED_DOMAINS
+    else process.env.REGISTER_ALLOWED_DOMAINS = ORIGINAL_DOMAINS
+  })
+
+  it('annonce une inscription fermée en production sans REGISTER_ALLOWED_DOMAINS', async () => {
+    process.env.NODE_ENV = 'production'
+    delete process.env.REGISTER_ALLOWED_DOMAINS
+    const res = await request(app).get('/api/auth/registration')
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ ok: true, data: { registrationOpen: false } })
+  })
+
+  it('annonce une inscription ouverte avec une liste de domaines, sans la divulguer', async () => {
+    process.env.NODE_ENV = 'production'
+    process.env.REGISTER_ALLOWED_DOMAINS = 'viacesi.fr'
+    const res = await request(app).get('/api/auth/registration')
+    expect(res.body).toEqual({ ok: true, data: { registrationOpen: true } })
+  })
+
+  it('annonce une inscription ouverte en développement', async () => {
+    process.env.NODE_ENV = 'development'
+    delete process.env.REGISTER_ALLOWED_DOMAINS
+    const res = await request(app).get('/api/auth/registration')
+    expect(res.body.data.registrationOpen).toBe(true)
+  })
+})
