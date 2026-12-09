@@ -184,7 +184,7 @@ function dotClassForGroup(group: PositionedGroup) {
 }
 .fc-milestone:hover .fc-ms-labels { opacity: 1; transform: translateY(0); }
 .fc-ms-label { font-size: 11px; font-weight: 600; white-space: nowrap; }
-.fc-ms-date { font-size: 9px; font-weight: 500; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.fc-ms-date { font-size: 9px; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 /* Dot */
 .fc-dot {

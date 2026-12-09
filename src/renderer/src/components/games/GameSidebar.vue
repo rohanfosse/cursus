@@ -220,7 +220,7 @@ function formatDuration(ms: number): string {
   text-overflow: ellipsis;
 }
 .gs-stat-value {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 16px;
   font-weight: 800;
   color: var(--text-primary);
@@ -331,7 +331,7 @@ function formatDuration(ms: number): string {
 .gs-lb-row--silver .gs-lb-bar-fill { background: #94a3b8; }
 .gs-lb-row--bronze .gs-lb-bar-fill { background: #c2884d; }
 .gs-lb-score {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   font-size: 12px;
@@ -370,7 +370,7 @@ function formatDuration(ms: number): string {
 }
 .gs-history-row:hover { background: var(--bg-hover); }
 .gs-history-score {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);

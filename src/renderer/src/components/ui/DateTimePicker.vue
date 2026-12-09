@@ -382,7 +382,7 @@ onBeforeUnmount(() => {
 .dtp-time-value {
   font-size: 18px; font-weight: 700; color: var(--text-primary);
   font-variant-numeric: tabular-nums; min-width: 28px; text-align: center;
-  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
 }
 .dtp-time-sep { font-size: 18px; font-weight: 700; color: var(--text-muted); }
 

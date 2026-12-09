@@ -189,7 +189,7 @@ function clearDone(listId: string) {
 .ttw-list-name { flex: 1; }
 .ttw-list-count {
   font-size: 10px; font-weight: 700; color: var(--text-muted);
-  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
 }
 .ttw-clear-btn {
   display: flex; align-items: center; justify-content: center;

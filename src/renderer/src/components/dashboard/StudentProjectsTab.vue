@@ -140,7 +140,7 @@ function openProjectCtx(ev: MouseEvent, p: StudentProjectCard) {
 }
 
 .spt-card-rendus {
-  font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 11px; color: var(--text-muted);
 }
 

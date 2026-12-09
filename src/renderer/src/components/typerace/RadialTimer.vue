@@ -101,7 +101,7 @@ const secondsLeft = computed(() => Math.ceil(props.remainingMs / 1000))
   display: inline-flex;
   align-items: baseline;
   gap: 2px;
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }

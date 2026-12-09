@@ -72,7 +72,7 @@ const dashOffset = computed(() =>
   flex-shrink: 0;
 }
 .micro-ring-label {
-  font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--text-muted);
   white-space: nowrap;

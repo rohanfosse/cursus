@@ -174,7 +174,7 @@ function scoreLabel(score: number): string {
   flex: 1; min-width: 140px;
 }
 .te-card--danger { border-color: rgba(239,68,68,.2); background: rgba(239,68,68,.04); color: #ef4444; }
-.te-card-value { font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--text-primary); }
+.te-card-value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 .te-card--danger .te-card-value { color: #ef4444; }
 .te-card-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
 
@@ -219,7 +219,7 @@ function scoreLabel(score: number): string {
 .te-col-score { display: flex; align-items: center; gap: 6px; }
 .te-score-bar { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.06); overflow: hidden; }
 .te-score-fill { height: 100%; border-radius: 3px; transition: width var(--motion-slow) var(--ease-out); min-width: 2px; }
-.te-score-value { font-size: 12px; font-weight: 700; font-family: 'JetBrains Mono', monospace; min-width: 32px; }
+.te-score-value { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 32px; }
 .te-score-label { font-size: 10px; color: var(--text-muted); }
 .te-col-stat { display: flex; align-items: center; gap: 4px; font-size: 12px; }
 .te-stat--warn { color: #f59e0b; }

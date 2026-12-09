@@ -317,7 +317,7 @@ function play() { router.push(props.game.route) }
 .gc-row--bronze .gc-bar-fill { background: #c2884d; }
 
 .gc-score {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   font-size: 12px;
@@ -353,7 +353,7 @@ function play() { router.push(props.game.route) }
 }
 .gc-mybest-plays { text-transform: none; letter-spacing: 0; font-weight: 600; margin-left: 3px; }
 .gc-mybest-value {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 800;
   color: var(--text-primary);
