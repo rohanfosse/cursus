@@ -1,24 +1,18 @@
 <script setup lang="ts">
   import { ref, watch, onMounted, computed } from 'vue'
-  import { useRoute, useRouter } from 'vue-router'
-  import { Plus, ChevronDown, BookOpen, Pencil, Trash2, Search, X } from 'lucide-vue-next'
-  import type { ProjectMeta } from '@/components/modals/NewProjectModal.vue'
+  import { useRoute } from 'vue-router'
+  import { useSidebarRoute } from '@/composables/useSidebarRoute'
+  import { Plus, ChevronDown, BookOpen, Trash2, Search, X } from 'lucide-vue-next'
   import ContextMenu from '@/components/ui/ContextMenu.vue'
-  import type { ContextMenuItem } from '@/components/ui/ContextMenu.vue'
   import { parseCategoryIcon } from '@/utils/categoryIcon'
   import { useAppStore }       from '@/stores/app'
   import { useModalsStore }    from '@/stores/modals'
   import PromoRail          from './PromoRail.vue'
   import ChannelItem        from './ChannelItem.vue'
-  import SidebarDashboard   from './SidebarDashboard.vue'
-  import SidebarProjects    from './SidebarProjects.vue'
   import SidebarDocProjects from './SidebarDocProjects.vue'
-  import SidebarAgenda      from './SidebarAgenda.vue'
   import SidebarFichiers    from './SidebarFichiers.vue'
-  import SidebarBooking     from './SidebarBooking.vue'
   import SidebarDmList      from './SidebarDmList.vue'
   import SidebarArchivedChannels from './SidebarArchivedChannels.vue'
-  import SidebarGames       from './SidebarGames.vue'
   import SkeletonLoader     from '@/components/ui/SkeletonLoader.vue'
   import { useFichiersStore } from '@/stores/fichiers'
 
@@ -29,7 +23,6 @@
   import { useSidebarNav }      from '@/composables/useSidebarNav'
   import { useSidebarArchivedChannels } from '@/composables/useSidebarArchivedChannels'
   import { useSidebarCategoryDrag } from '@/composables/useSidebarCategoryDrag'
-  import { useSidebarDashboardSummary } from '@/composables/useSidebarDashboardSummary'
   import { useSidebarDocsHelpers } from '@/composables/useSidebarDocsHelpers'
   import { useSidebarKeyboardNav } from '@/composables/useSidebarKeyboardNav'
 
@@ -42,11 +35,11 @@
   const modals     = useModalsStore()
   const fichiersStore = useFichiersStore()
   const route      = useRoute()
-  const router     = useRouter()
+  const { hasSidebar } = useSidebarRoute()
 
   // ── Composables ───────────────────────────────────────────────────────────
   const {
-    promotions, channels, students, loading, user, activePromoName,
+    promotions, channels, loading, user, activePromoName,
     loadTeacherChannels, load, visibleChannels, channelGroups, sortedChannelGroups, reorderCategories, dmStudents,
     selectPromo, setLoadRecentDmContacts,
   } = useSidebarData()
@@ -87,11 +80,10 @@
     showNewDmSearch, newDmQuery, newDmFilteredStudents, startNewDm, toggleNewDmSearch,
   } = useSidebarDm(dmStudents, ctx, emit)
 
+  // Les projets ne s'affichent plus que dans Documents ; Devoirs les gère
+  // dans sa propre page (en-tête et cartes).
   const {
-    allProjects, projectStats, loadCustomProjects, loadDbProjects,
-    onProjectCreated, selectProject, dashboardProjectGroups,
-    editingProject, getProjectMeta, saveProjectMeta, deleteProject, getProjectColor,
-    projectTimePct, isProjectDone,
+    allProjects, loadCustomProjects, loadDbProjects, dashboardProjectGroups,
   } = useSidebarProjects(visibleChannels)
 
   // ── Canaux archives (staff only) ──────────────────────────────────────────
@@ -106,25 +98,6 @@
   // ── Documents sidebar helpers ────────────────────────────────────────────
   const { docCategories, projectDocCounts, docCatCounts } = useSidebarDocsHelpers()
 
-  // ── Project context menu ──────────────────────────────────────────────────
-  function openProjectCtx(e: MouseEvent, proj: string) {
-    const isCustom = (() => {
-      try {
-        const raw = JSON.parse(localStorage.getItem('cc_custom_projects') ?? '[]') as string[]
-        return raw.includes(proj)
-      } catch { return false }
-    })()
-
-    const items: ContextMenuItem[] = [
-      { label: 'Modifier', icon: Pencil, action: () => { editingProject.value = proj } },
-    ]
-    if (isCustom) {
-      items.push({ label: 'Supprimer', icon: Trash2, danger: true, action: () => { deleteProject(proj) } })
-    }
-
-    ctx.value = { x: e.clientX, y: e.clientY, items }
-  }
-
   // ── Drag & drop categories (reorder) ─────────────────────────────────────
   const {
     dragging: draggingCategory,
@@ -134,16 +107,8 @@
     onEnd: onCategoryDragEnd,
   } = useSidebarCategoryDrag(sortedChannelGroups, reorderCategories)
 
-  function onProjectEditSave(proj: string, meta: ProjectMeta) {
-    saveProjectMeta(proj, meta)
-    editingProject.value = null
-  }
-
   // Wire up DM loading into data composable so load*Sidebar calls it
   setLoadRecentDmContacts(loadRecentDmContacts)
-
-  // ── Resume promo + activite recente (sidebar dashboard) ──────────────────
-  const { activePromoObj, promoSummary, recentActivity } = useSidebarDashboardSummary(promotions, students)
 
   // ── Réactivité ────────────────────────────────────────────────────────────
   onMounted(() => {
@@ -188,36 +153,9 @@
       <!-- Squelette de chargement -->
       <SkeletonLoader v-if="loading" variant="list" :rows="5" />
 
-      <!-- Tableau de bord -->
-      <template v-else-if="route.name === 'dashboard'">
-        <SidebarDashboard
-          :all-projects="allProjects"
-          :project-stats="projectStats"
-          :get-project-color="getProjectColor"
-          :active-promo-obj="activePromoObj"
-          :recent-activity="recentActivity"
-          @select-project="selectProject"
-          @project-created="onProjectCreated"
-        />
-      </template>
-
-      <!-- Liste des projets (section Devoirs) -->
-      <template v-else-if="route.name === 'devoirs'">
-        <SidebarProjects
-          :all-projects="allProjects"
-          :project-stats="projectStats"
-          :get-project-color="getProjectColor"
-          :editing-project="editingProject"
-          :get-project-meta="getProjectMeta"
-          :project-time-pct="projectTimePct"
-          :is-project-done="isProjectDone"
-          @select-project="selectProject"
-          @open-project-ctx="(e, proj) => openProjectCtx(e, proj)"
-          @project-edit-save="(proj, data) => onProjectEditSave(proj, data)"
-          @cancel-edit="editingProject = null"
-          @project-created="onProjectCreated"
-        />
-      </template>
+      <!-- Pages sans liste (Accueil, Devoirs, Agenda, Rendez-vous, Jeux…) :
+           la barre est masquée (cf. useSidebarRoute), on n'y rend rien. -->
+      <template v-else-if="!hasSidebar" />
 
       <!-- Liste des projets (section Documents) -->
       <template v-else-if="route.name === 'documents'">
@@ -238,24 +176,6 @@
           @select-student="(id: number | null) => fichiersStore.selectStudent(id)"
           @filter-type="(t: 'all' | 'images' | 'docs') => fichiersStore.setFilterType(t)"
         />
-      </template>
-
-      <!-- Agenda (sidebar mini-cal + events, v2.108) -->
-      <template v-else-if="route.name === 'agenda'">
-        <SidebarAgenda
-          @select-date="(d: string) => router.push({ name: 'agenda', query: { date: d } })"
-          @new-reminder="router.push({ name: 'agenda', query: { action: 'new-reminder' } })"
-        />
-      </template>
-
-      <!-- Rendez-vous (prof) : stats compactes + prochains RDV + raccourci -->
-      <template v-else-if="route.name === 'booking'">
-        <SidebarBooking />
-      </template>
-
-      <!-- Jeux (hub + vues des jeux) : sidebar dediee, pas de canaux. -->
-      <template v-else-if="['jeux', 'typerace', 'snake', 'space-invaders'].includes(route.name as string)">
-        <SidebarGames />
       </template>
 
       <!-- Salons groupes par categorie (autres sections) -->

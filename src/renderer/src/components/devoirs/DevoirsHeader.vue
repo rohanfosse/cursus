@@ -4,14 +4,56 @@
  * (Messages, Lumen, Agenda, Documents). Cf. design-system/cursus/MASTER.md §7.
  */
 <script setup lang="ts">
-import { BookOpen, Plus } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { BookOpen, Plus, FolderPlus, Pencil, Trash2 } from 'lucide-vue-next'
 import { useAppStore }    from '@/stores/app'
 import { useModalsStore } from '@/stores/modals'
 import UiPageHeader from '@/components/ui/UiPageHeader.vue'
 import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
+import PromoSelect from '@/components/ui/PromoSelect.vue'
+import Modal from '@/components/ui/Modal.vue'
+import NewProjectModal, { type ProjectMeta } from '@/components/modals/NewProjectModal.vue'
+import ProjectEditPanel from '@/components/sidebar/ProjectEditPanel.vue'
+import { useSidebarProjects } from '@/composables/useSidebarProjects'
+import { STORAGE_KEYS } from '@/constants'
 
 const appStore = useAppStore()
 const modals   = useModalsStore()
+
+// La liste des projets a quitté la barre latérale (navigation B) : on crée,
+// renomme et supprime un projet depuis l'en-tête de la page Devoirs.
+const { getProjectMeta, saveProjectMeta, deleteProject, getProjectColor, loadCustomProjects } =
+  useSidebarProjects(ref([]))
+
+const showNewProject  = ref(false)
+const showEditProject = ref(false)
+
+const isCustomProject = computed(() => {
+  const key = appStore.activeProject
+  if (!key) return false
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_PROJECTS) ?? '[]') as string[]
+    return raw.includes(key)
+  } catch { return false }
+})
+
+function onProjectCreated(name: string) {
+  loadCustomProjects()
+  appStore.activeProject = name
+}
+
+function onProjectSaved(meta: ProjectMeta) {
+  if (appStore.activeProject) saveProjectMeta(appStore.activeProject, meta)
+  showEditProject.value = false
+}
+
+function onDeleteProject() {
+  const key = appStore.activeProject
+  if (!key) return
+  if (!window.confirm(`Supprimer le projet « ${key} » ? Ses devoirs ne sont pas supprimés.`)) return
+  deleteProject(key)
+  showEditProject.value = false
+}
 </script>
 
 <template>
@@ -41,14 +83,60 @@ const modals   = useModalsStore()
     </template>
 
     <template #actions>
-      <button v-if="appStore.isTeacher" class="btn-cta dh-new" @click="modals.newDevoir = true">
-        <Plus :size="14" /> Nouveau devoir
-      </button>
+      <PromoSelect v-if="appStore.isStaff" />
+      <template v-if="appStore.isTeacher">
+        <button v-if="appStore.activeProject" type="button" class="btn-ghost dh-secondary" @click="showEditProject = true">
+          <Pencil :size="14" /> Modifier le projet
+        </button>
+        <button v-else type="button" class="btn-ghost dh-secondary" @click="showNewProject = true">
+          <FolderPlus :size="14" /> Nouveau projet
+        </button>
+        <button class="btn-cta dh-new" aria-label="Nouveau devoir" @click="modals.newDevoir = true">
+          <Plus :size="14" /> <span class="dh-new-label">Nouveau devoir</span>
+        </button>
+      </template>
     </template>
   </UiPageHeader>
+
+  <NewProjectModal v-if="appStore.isTeacher" v-model="showNewProject" @created="onProjectCreated" />
+
+  <Modal v-if="appStore.isTeacher && appStore.activeProject" v-model="showEditProject" title="Modifier le projet" max-width="460px">
+    <ProjectEditPanel
+      :project-key="appStore.activeProject"
+      :meta="getProjectMeta(appStore.activeProject)"
+      :color="getProjectColor(appStore.activeProject)"
+      @save="onProjectSaved"
+      @cancel="showEditProject = false"
+    />
+    <div v-if="isCustomProject" class="dh-delete-row">
+      <button type="button" class="btn-ghost dh-delete" @click="onDeleteProject">
+        <Trash2 :size="14" /> Supprimer le projet
+      </button>
+    </div>
+  </Modal>
 </template>
 
 <style scoped>
+.dh-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.dh-delete-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 16px 16px;
+}
+.dh-delete { color: var(--color-danger); }
+/* Mobile : l'en-tête se réduit au titre, au sélecteur de promo et à un
+   bouton « + » (choix « Mobile A » de l'audit). */
+@media (max-width: 768px) {
+  .dh-secondary { display: none; }
+  .dh-new-label { display: none; }
+  .dh-new { padding-inline: 10px; }
+  :deep(.promo-select) { max-width: 150px; }
+}
 .dh-title {
   display: flex;
   align-items: center;

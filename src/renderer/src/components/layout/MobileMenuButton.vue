@@ -11,12 +11,15 @@
 <script setup lang="ts">
 import { Menu } from 'lucide-vue-next'
 import { useUiStore } from '@/stores/ui'
+import { useSidebarRoute } from '@/composables/useSidebarRoute'
 
 const props = defineProps<{
   onTap?: () => void
 }>()
 
 const ui = useUiStore()
+// Sans barre latérale sur cette page, le menu n'ouvrirait qu'un tiroir vide.
+const { hasSidebar } = useSidebarRoute()
 
 function handleTap(): void {
   if (props.onTap) props.onTap()
@@ -26,6 +29,7 @@ function handleTap(): void {
 
 <template>
   <button
+    v-if="hasSidebar || onTap"
     class="mobile-menu-btn"
     aria-label="Ouvrir le menu"
     type="button"

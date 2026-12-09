@@ -72,7 +72,9 @@
 
 /* Bouton de navigation - icône + label */
 .nav-btn {
-  width: 56px;
+  /* 64 px : « Rendez-vous » et « Documents » tiennent sans être coupés
+     dans le rail de 72 px. */
+  width: 64px;
   min-height: 50px;
   display: flex;
   flex-direction: column;
@@ -119,6 +121,7 @@
 .nav-label {
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: -.01em;
   line-height: 1;
   color: inherit;
   user-select: none;
@@ -223,6 +226,9 @@
   overflow: hidden;
   border-right: none;
 }
+/* Pages sans liste (Accueil, Devoirs, Agenda…) : la barre reste montée pour
+   ses chargements, mais ne prend aucune place. Cf. useSidebarRoute. */
+.sidebar-wrapper--none { display: none !important; }
 
 .sidebar {
   display: flex;

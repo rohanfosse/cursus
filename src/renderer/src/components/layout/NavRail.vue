@@ -25,7 +25,7 @@ import logoUrl from '@/assets/logo.png'
 import NotificationPanel from './NotificationPanel.vue'
 
 // ── Props / émits ───────────────────────────────────────────────────────────
-defineProps<{ sidebarCollapsed?: boolean }>()
+withDefaults(defineProps<{ sidebarCollapsed?: boolean; hasSidebar?: boolean }>(), { hasSidebar: true })
 const emit = defineEmits<{ 'toggle-sidebar': [] }>()
 
 // ── Stores & composables ────────────────────────────────────────────────────
@@ -514,6 +514,7 @@ function openAvatarContextMenu(ev: MouseEvent) {
 
     <!-- ── Toggle sidebar collapse ──────────────────────────────────── -->
     <button
+      v-if="hasSidebar"
       class="nav-btn nav-btn--collapse"
       :title="sidebarCollapsed ? 'Ouvrir la barre latérale' : 'Fermer la barre latérale'"
       :aria-label="sidebarCollapsed ? 'Ouvrir la barre latérale' : 'Fermer la barre latérale'"

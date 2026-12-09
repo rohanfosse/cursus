@@ -1,5 +1,25 @@
 # Changelog
 
+## v2.358.0 (2026-12-09)
+
+### Refonte visuelle, étape 3 : une navigation plus courte
+
+- **La barre latérale ne s'ouvre que là où elle porte une liste** : Messages
+  (les salons), Documents (les dossiers) et Fichiers (les étudiants). Accueil,
+  Devoirs, Agenda, Rendez-vous et Jeux rendent ces 240 px au contenu.
+- **Devoirs** : le choix de la promotion, « Nouveau projet » et « Modifier le
+  projet » passent dans l'en-tête de la page. Sur mobile, l'en-tête se réduit
+  au titre, au sélecteur de promo et à un bouton « + ».
+- **Rendez-vous** : « Copier mon lien », l'adresse publique à coller en
+  signature, rejoint l'en-tête de la page.
+- **Un seul nom par destination**, identique sur ordinateur et sur mobile :
+  « Agenda » (au lieu de « Calendrier ») et « Rendez-vous » (au lieu de
+  « RDV »).
+- **Étudiants** : Agenda et Documents apparaissent dans le rail, démo
+  comprise. Les documents de la promo se consultent en lecture.
+- Le sélecteur Accueil / Frise de la barre latérale disparaît : il ne suivait
+  pas les onglets du tableau de bord et menait l'étudiant à une page vide.
+
 ## v2.357.0 (2026-12-09)
 
 ### Refonte visuelle, étape 2 : quatre règles appliquées partout

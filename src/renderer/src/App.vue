@@ -13,6 +13,7 @@
   import { useToast }       from '@/composables/useToast'
   import { useAppListeners } from '@/composables/useAppListeners'
   import { useSwipeNav }    from '@/composables/useSwipeNav'
+  import { useSidebarRoute } from '@/composables/useSidebarRoute'
   import { useMobileKeyboard } from '@/composables/useMobileKeyboard'
   import { useFocusTrap }   from '@/composables/useFocusTrap'
   import { useModules }     from '@/composables/useModules'
@@ -122,8 +123,17 @@
   const closeSidebar  = uiStore.closeSidebar
   const toggleSidebarCollapse = uiStore.toggleSidebarCollapsed
 
+  // ── Barre latérale : seulement là où elle porte une liste ─────────────────
+  // (Messages, Documents, Fichiers). Ailleurs elle reste montée mais masquée,
+  // et rien ne doit ouvrir un tiroir vide sur mobile.
+  const { hasSidebar } = useSidebarRoute()
+  watch(hasSidebar, (has) => { if (!has) closeSidebar() })
+  function toggleSidebarIfAny() {
+    if (hasSidebar.value || sidebarOpen.value) toggleSidebar()
+  }
+
   // ── Mobile swipe navigation (ouvre/ferme la sidebar par glissement) ───────
-  useSwipeNav(sidebarOpen, toggleSidebar)
+  useSwipeNav(sidebarOpen, toggleSidebarIfAny)
 
   // ── Visual Viewport : detecte le clavier mobile et expose --mobile-kb-h ───
   useMobileKeyboard()
@@ -417,7 +427,7 @@
 
     <!-- Colonnes nav + sidebar + main -->
     <div class="app-columns">
-    <NavRail :sidebar-collapsed="sidebarCollapsed" @toggle-sidebar="toggleSidebarCollapse" />
+    <NavRail :sidebar-collapsed="sidebarCollapsed" :has-sidebar="hasSidebar" @toggle-sidebar="toggleSidebarCollapse" />
 
     <!-- Bandeau hors-ligne -->
     <div v-if="!appStore.isOnline || isOffline" class="offline-banner offline-banner-yellow">
@@ -481,7 +491,7 @@
     <aside
       ref="sidebarEl"
       class="sidebar-wrapper"
-      :class="{ 'sidebar-with-banner': appStore.isSimulating || !appStore.isOnline, 'mobile-open': sidebarOpen, 'sidebar-wrapper--collapsed': sidebarCollapsed }"
+      :class="{ 'sidebar-with-banner': appStore.isSimulating || !appStore.isOnline, 'mobile-open': sidebarOpen, 'sidebar-wrapper--collapsed': sidebarCollapsed, 'sidebar-wrapper--none': !hasSidebar }"
       :role="sidebarOpen ? 'dialog' : undefined"
       :aria-modal="sidebarOpen ? 'true' : undefined"
       :aria-label="sidebarOpen ? 'Menu latéral' : undefined"

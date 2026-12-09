@@ -474,7 +474,7 @@ watch(() => route.query, (q) => {
           <button type="button" class="ag-nav-btn" title="Période précédente" aria-label="Période précédente" @click="goPrev"><ChevronLeft :size="16" aria-hidden="true" /></button>
           <button type="button" class="ag-nav-btn" title="Période suivante" aria-label="Période suivante" @click="goNext"><ChevronRight :size="16" aria-hidden="true" /></button>
         </div>
-        <h1 class="ag-current-title" aria-live="polite">{{ currentTitle || 'Calendrier' }}</h1>
+        <h1 class="ag-current-title" aria-live="polite">{{ currentTitle || 'Agenda' }}</h1>
       </div>
       <div class="agenda-toolbar-right">
         <div class="ag-search" :class="{ 'ag-search--filled': !!searchQuery }">

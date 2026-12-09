@@ -67,10 +67,13 @@ export function useNavItems(): {
     { id: 'devoirs',   label: 'Devoirs',       title: 'Devoirs',                                          icon: BookOpen,        visible: true },
     // Remplace Cours (Lumen) et Live : le contenu pedagogique vit dans Page vive.
     { id: 'pagevive',  label: 'Page vive',     title: 'Page vive : espace de la promo',                   icon: Library,         visible: !isDemo() },
-    { id: 'documents', label: 'Documents',     title: 'Documents',                                        icon: FileText,        visible: appStore.isStaff },
+    // Ouvert aux étudiants : ils lisent les documents de leur promo (le serveur
+    // l'autorise déjà) ; l'ajout reste réservé aux enseignants dans la vue.
+    { id: 'documents', label: 'Documents',     title: 'Documents',                                        icon: FileText,        visible: true },
     { id: 'fichiers',  label: 'Fichiers',      title: 'Fichiers partagés par les étudiants',             icon: Paperclip,       visible: appStore.isTeacher && !isDemoTeacher() },
-    { id: 'agenda',    label: 'Calendrier',    title: 'Calendrier',                                       icon: Calendar,        visible: !isDemo() },
-    { id: 'booking',   label: 'RDV',           title: 'Rendez-vous (mini-Calendly + campagnes)',          icon: CalendarCheck,   visible: appStore.isTeacher },
+    // Un seul nom partout : « Agenda » (bureau, mobile, démo).
+    { id: 'agenda',    label: 'Agenda',        title: 'Agenda',                                           icon: Calendar,        visible: true },
+    { id: 'booking',   label: 'Rendez-vous',   title: 'Rendez-vous : créneaux et campagnes',              icon: CalendarCheck,   visible: appStore.isTeacher },
     { id: 'jeux',      label: 'Jeux',          title: 'Jeux (TypeRace, Snake, Space Invaders, ...)',      icon: Gamepad2,        visible: (appStore.isTeacher || isEnabled('games')) && !isDemoTeacher(), activeRoutes: ['jeux', 'typerace', 'snake', 'space-invaders'] },
     { id: 'admin',     label: 'Administration', title: 'Administration',                                  icon: Shield,          visible: appStore.isAdmin },
   ])
