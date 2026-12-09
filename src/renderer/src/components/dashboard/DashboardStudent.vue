@@ -1,17 +1,18 @@
 /**
  * DashboardStudent.vue
- * Orchestrator for the student dashboard - composes header, urgent actions,
- * stats, projects grid, and frise sub-components.
+ * Accueil étudiant : en-tête, onglets (Accueil, Mes projets, Mes notes,
+ * Planning). L'onglet Accueil montre « Les 7 prochains jours » (StudentAccueil).
  */
 <script setup lang="ts">
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
-import { FolderOpen, Award, CalendarDays, Home, Settings } from 'lucide-vue-next'
+import { computed, onMounted, onBeforeUnmount } from 'vue'
+import { FolderOpen, Award, CalendarDays, Home } from 'lucide-vue-next'
 import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
 import type { StudentProjectCard } from '@/composables/useDashboardStudent'
+import { weekSummary, type WeekItem, type WeekDay } from '@/composables/useStudentHome'
 import type { FriseMilestone, FrisePromo } from '@/composables/useFrise'
 import type { GradedDevoir } from './StudentGradesTab.vue'
 
-import StudentBento from './StudentBento.vue'
+import StudentAccueil from './StudentAccueil.vue'
 import StudentProjectsTab from './StudentProjectsTab.vue'
 import StudentGradesTab from './StudentGradesTab.vue'
 import TabFrise from './TabFrise.vue'
@@ -28,24 +29,16 @@ const props = defineProps<{
   greetingName: string
   today: string
   loadingStudent: boolean
-  showOnboarding: boolean
 
-  // Stats
+  // Stats (mention la plus fréquente, onglet Mes notes)
   studentStats: { pending: number; submitted: number; graded: number; modeGrade: string | null }
 
-  // Urgent actions
-  urgentActions: { id: number; title: string; isOverdue: boolean; urgency: string; category?: string | null }[]
-  // Tout ce qui arrive, examens compris (widgets Échéances, compte à rebours, calendrier)
-  upcomingDeadlines: { id: number; title: string; isOverdue: boolean; urgency: string; category?: string | null; deadline?: string; type?: string }[]
-
-  // Recent grades
-  recentGrades: { title: string; note: string }[]
+  // Accueil : les 7 prochains jours, dernière note
+  week: { overdue: WeekItem[]; days: WeekDay[] }
+  lastGrade: { title: string; note: string } | null
 
   // All graded devoirs (for Mes notes tab)
   allGradedDevoirs: GradedDevoir[]
-
-  // Recent feedback
-  recentFeedback?: { title: string; feedback: string; note: string | null; category: string | null }[]
 
   // Projects
   studentProjectCards: StudentProjectCard[]
@@ -66,13 +59,12 @@ const props = defineProps<{
   projectLineStyle: (milestones: FriseMilestone[]) => Record<string, string>
 }>()
 
-const bentoRef = ref<InstanceType<typeof StudentBento> | null>(null)
+const summary = computed(() => weekSummary(props.week))
 
 // ── Emits ────────────────────────────────────────────────────────────────────
 const emit = defineEmits<{
   'update:dashTab': [tab: 'accueil' | 'projets' | 'notes' | 'planning']
   'update:friseOffset': [val: number]
-  dismissOnboarding: []
   goToProject: [key: string]
   onFriseWheel: [e: WheelEvent]
   onFriseDragStart: [e: MouseEvent]
@@ -125,17 +117,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
         <MobileMenuButton />
         <div>
           <h1 class="db-title">Bonjour, {{ greetingName }}</h1>
-          <p class="db-date">{{ today }}</p>
+          <p class="db-date">{{ today }}<template v-if="dashTab === 'accueil'"> · {{ summary }}</template></p>
         </div>
       </div>
-    </div>
-
-    <!-- Compact welcome banner -->
-    <div v-if="showOnboarding" class="db-welcome-banner">
-      <div class="db-welcome-text">
-        <strong>Bienvenue sur Cursus</strong> – Retrouvez vos devoirs, messages et documents au même endroit.
-      </div>
-      <button class="db-welcome-dismiss" @click="emit('dismissOnboarding')">OK</button>
     </div>
 
     <!-- Tabs -->
@@ -152,28 +136,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       <button v-if="isEnabled('frise')" class="db-tab" role="tab" :aria-selected="dashTab === 'planning'" :class="{ active: dashTab === 'planning' }" @click="emit('update:dashTab', 'planning')">
         <CalendarDays :size="13" /> Planning
       </button>
-      <button
-        v-if="dashTab === 'accueil'"
-        class="db-tab db-tab--settings"
-        title="Personnaliser le tableau de bord"
-        aria-label="Personnaliser le tableau de bord"
-        @click="bentoRef?.toggleCustomizer()"
-      >
-        <Settings :size="13" />
-      </button>
     </div>
 
     <!-- Tab: Accueil -->
-    <StudentBento
+    <StudentAccueil
       v-if="dashTab === 'accueil'"
-      ref="bentoRef"
-      :student-stats="studentStats"
-      :urgent-actions="urgentActions"
-      :upcoming-deadlines="upcomingDeadlines"
-      :recent-grades="recentGrades"
-      :recent-feedback="recentFeedback"
-      :student-project-cards="studentProjectCards"
+      :week="week"
+      :last-grade="lastGrade"
       @go-to-project="(k) => emit('goToProject', k)"
+      @open-notes="emit('update:dashTab', 'notes')"
     />
 
     <!-- Tab: Mes projets -->
@@ -218,66 +189,4 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
 <style scoped>
 /* Header, tabs, loading skeleton: see dashboard-shared.css */
 
-/* ── Welcome banner (compact) ── */
-.db-welcome-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  max-height: 48px;
-  padding: 10px 16px;
-  background: rgba(var(--accent-rgb),.06);
-  border: 1px solid rgba(var(--accent-rgb),.18);
-  border-radius: var(--radius);
-}
-.db-welcome-text {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.4;
-  min-width: 0;
-}
-.db-welcome-text strong {
-  color: var(--text-primary);
-  font-weight: 700;
-}
-.db-welcome-dismiss {
-  flex-shrink: 0;
-  padding: 4px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font);
-  transition: background var(--t-fast), color var(--t-fast);
-}
-.db-welcome-dismiss:hover {
-  background: var(--bg-active);
-  color: var(--text-primary);
-}
-
-/* ── Coming soon placeholder ── */
-.db-coming-placeholder {
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  text-align: center; gap: 12px;
-  padding: 60px 24px;
-}
-.db-coming-icon { color: var(--text-muted); opacity: .3; }
-.db-coming-title {
-  font-size: 18px; font-weight: 700; color: var(--text-primary);
-  margin: 0;
-}
-.db-coming-desc {
-  font-size: 13px; color: var(--text-muted);
-  max-width: 360px; line-height: 1.5; margin: 0;
-}
-.db-coming-badge {
-  font-size: 11px; font-weight: 600;
-  padding: 4px 12px; border-radius: 20px;
-  background: rgba(var(--accent-rgb),.1);
-  color: var(--accent);
-}
 </style>

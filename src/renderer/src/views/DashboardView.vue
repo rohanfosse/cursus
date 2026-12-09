@@ -22,14 +22,6 @@ const travauxStore = useTravauxStore()
 const router       = useRouter()
 const route        = useRoute()
 
-// ── Onboarding première visite ──────────────────────────────────────────────
-const ONBOARDING_KEY = 'cc_onboarding_seen'
-const showOnboarding = ref(!localStorage.getItem(ONBOARDING_KEY) && appStore.isStudent)
-function dismissOnboarding() {
-  showOnboarding.value = false
-  localStorage.setItem(ONBOARDING_KEY, '1')
-}
-
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const greetingName = computed(() => (appStore.currentUser?.name ?? '').split(' ')[0])
 const today = computed(() =>
@@ -84,7 +76,8 @@ const {
 
 const {
   loadingStudent,
-  studentStats, recentGrades, allGradedDevoirs, recentFeedback, urgentActions, upcomingDeadlines, studentProjectCards,
+  studentStats, allGradedDevoirs, studentProjectCards,
+  week, lastGrade,
   loadStudentData, cleanupTimers,
 } = useDashboardStudent()
 
@@ -200,13 +193,10 @@ onUnmounted(() => {
       :greeting-name="greetingName"
       :today="today"
       :loading-student="loadingStudent"
-      :show-onboarding="showOnboarding"
       :student-stats="studentStats"
-      :urgent-actions="urgentActions"
-      :upcoming-deadlines="upcomingDeadlines"
-      :recent-grades="recentGrades"
+      :week="week"
+      :last-grade="lastGrade"
       :all-graded-devoirs="allGradedDevoirs"
-      :recent-feedback="recentFeedback"
       :student-project-cards="studentProjectCards"
       :dash-tab="dashTab"
       :frise-offset="friseOffset"
@@ -219,7 +209,6 @@ onUnmounted(() => {
       :project-line-style="projectLineStyle"
       @update:dash-tab="(t: DashTab) => { dashTab = t; router.replace({ query: { ...route.query, tab: t === 'accueil' ? undefined : t } }) }"
       @update:frise-offset="friseOffset = $event"
-      @dismiss-onboarding="dismissOnboarding"
       @go-to-project="goToProject"
       @on-frise-wheel="onFriseWheel"
       @on-frise-drag-start="onFriseDragStart"
