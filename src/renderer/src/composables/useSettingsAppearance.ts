@@ -88,6 +88,54 @@ function migrateThemePref(
   return migrated
 }
 
+/** Variables dérivées de l'accent, posées en style inline sur body. */
+const ACCENT_VARS = [
+  '--accent', '--accent-rgb', '--accent-hover', '--accent-dark', '--accent-light', '--accent-subtle',
+  '--cta', '--cta-rgb', '--cta-hover', '--cta-dark', '--cta-subtle',
+] as const
+
+/**
+ * Applique l'accent custom : recalcule TOUTES les vars derivees a
+ * partir du hex fourni. Sans ca (bug v2.285) seuls --accent / --light
+ * / --subtle etaient mis a jour, laissant tous les rgba(var(--accent-rgb))
+ * sur la valeur du theme — les hovers/borders/focus n'etaient pas
+ * customises.
+ *
+ * Les variables --cta suivent : « un seul bleu pour agir », le CTA vaut
+ * l'accent dans tous les themes (base.css). Sans elles, Envoyer, Creer et
+ * Enregistrer gardaient le bleu du theme malgre l'accent choisi.
+ *
+ * Exportee pour App.vue, qui l'applique au demarrage : la modale Reglages
+ * n'est montee qu'une fois connecte, l'accent n'etait donc pas applique
+ * avant (ecran de connexion, premier rendu).
+ */
+export function applyCustomAccent(hex: string): void {
+  // Sur body et non sur html : les themes clair, sepia et marine
+  // redefinissent --accent et --cta sur body, ce qui masquait l'accent choisi.
+  const root = document.body
+  if (!hex) {
+    for (const v of ACCENT_VARS) root.style.removeProperty(v)
+    return
+  }
+  const tokens = buildAccentTokens(hex)
+  if (!tokens) return
+  const subtle = `rgba(${tokens.rgb}, .14)`
+  const values: Record<(typeof ACCENT_VARS)[number], string> = {
+    '--accent': tokens.hex,
+    '--accent-rgb': tokens.rgb,
+    '--accent-hover': tokens.hover,
+    '--accent-dark': tokens.dark,
+    '--accent-light': tokens.hover,
+    '--accent-subtle': subtle,
+    '--cta': tokens.hex,
+    '--cta-rgb': tokens.rgb,
+    '--cta-hover': tokens.hover,
+    '--cta-dark': tokens.dark,
+    '--cta-subtle': subtle,
+  }
+  for (const v of ACCENT_VARS) root.style.setProperty(v, values[v])
+}
+
 export function useSettingsAppearance() {
   const { getPref, setPref } = usePrefs()
 
@@ -136,36 +184,6 @@ export function useSettingsAppearance() {
     document.documentElement.style.setProperty('--radius', radii[v])
     document.documentElement.style.setProperty('--radius-sm', v === 'sharp' ? '2px' : v === 'round' ? '10px' : '6px')
   })
-
-  /**
-   * Applique l'accent custom : recalcule TOUTES les vars derivees a
-   * partir du hex fourni. Sans ca (bug v2.285) seuls --accent / --light
-   * / --subtle etaient mis a jour, laissant tous les rgba(var(--accent-rgb))
-   * sur la valeur du theme — les hovers/borders/focus n'etaient pas
-   * customises.
-   */
-  function applyCustomAccent(hex: string): void {
-    // Sur body et non sur html : les themes clair, sepia et marine
-    // redefinissent --accent sur body, ce qui masquait l'accent choisi.
-    const root = document.body
-    if (!hex) {
-      root.style.removeProperty('--accent')
-      root.style.removeProperty('--accent-rgb')
-      root.style.removeProperty('--accent-hover')
-      root.style.removeProperty('--accent-dark')
-      root.style.removeProperty('--accent-light')
-      root.style.removeProperty('--accent-subtle')
-      return
-    }
-    const tokens = buildAccentTokens(hex)
-    if (!tokens) return
-    root.style.setProperty('--accent', tokens.hex)
-    root.style.setProperty('--accent-rgb', tokens.rgb)
-    root.style.setProperty('--accent-hover', tokens.hover)
-    root.style.setProperty('--accent-dark', tokens.dark)
-    root.style.setProperty('--accent-light', tokens.hover)
-    root.style.setProperty('--accent-subtle', `rgba(${tokens.rgb}, .14)`)
-  }
 
   watch(customAccent, (v) => {
     setPref('customAccent', v)
