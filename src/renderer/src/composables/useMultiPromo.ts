@@ -28,6 +28,8 @@ export interface GanttRow {
   channel_name: string
   depots_count: number
   students_total: number
+  /** 0 = evenement en salle (CCTL, soutenance) : pas de rendu attendu. */
+  requires_submission?: number
 }
 
 export interface RenduRow {

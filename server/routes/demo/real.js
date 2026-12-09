@@ -12,6 +12,7 @@
  */
 const router  = require('express').Router()
 const { getDemoDb } = require('../../db/demo-connection')
+const { attendDepot } = require('./devoirs')
 
 // ────────────────────────────────────────────────────────────────────
 //  Promotions / channels / students
@@ -250,7 +251,7 @@ router.get('/students/:studentId/assignments', (req, res) => {
       group_name: null,
       note,
       feedback,
-      requires_submission: r.type === 'cctl' ? 0 : 1,
+      requires_submission: attendDepot(r.type),
       promo_id: r.promo_id,
       submitted_at: isPast ? new Date(new Date(r.deadline).getTime() - 86400_000).toISOString() : null,
     }

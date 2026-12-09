@@ -92,6 +92,20 @@ export function useDashboardStudent() {
     })
   })
 
+  // ── Prochaines échéances (examens compris) ─────────────────────────────────
+  // urgentActions ne garde que les rendus à faire, et seulement 5 : les CCTL
+  // et soutenances n'y figurent jamais, et quelques retards suffisent à en
+  // chasser l'avenir. Les widgets "Échéances", compte à rebours et calendrier
+  // lisent donc cette liste-ci : tout ce qui arrive, sauf ce qui est déjà rendu.
+  const upcomingDeadlines = computed(() => {
+    const now = studentNow.value
+    return travauxStore.devoirs
+      .filter(t => t.deadline && new Date(t.deadline).getTime() > now)
+      .filter(t => !needsSub(t) || t.depot_id == null)
+      .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
+      .map(t => ({ ...t, urgency: '', isOverdue: false }))
+  })
+
   // ── Projets étudiant ──────────────────────────────────────────────────────
   const studentProjectCards = computed((): StudentProjectCard[] => {
     const map = groupByCategory(travauxStore.devoirs)
@@ -131,7 +145,7 @@ export function useDashboardStudent() {
 
   return {
     loadingStudent, studentNow,
-    studentStats, recentGrades, allGradedDevoirs, recentFeedback, urgentActions, studentProjectCards,
+    studentStats, recentGrades, allGradedDevoirs, recentFeedback, urgentActions, upcomingDeadlines, studentProjectCards,
     loadStudentData, cleanupTimers,
   }
 }

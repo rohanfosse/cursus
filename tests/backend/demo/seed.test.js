@@ -182,7 +182,7 @@ describe('demo-seed: seedTenant', () => {
       expect(types).toContain('livrable')
     })
 
-    it('toutes les deadlines sont au format YYYY-MM-DD et incluent passes + futurs', () => {
+    it('toutes les deadlines ont une heure locale et incluent passes + futurs', () => {
       const assignments = db.prepare(
         'SELECT deadline FROM demo_assignments WHERE tenant_id = ?'
       ).all(tenantId)
@@ -190,7 +190,9 @@ describe('demo-seed: seedTenant', () => {
       const past = []
       const upcoming = []
       for (const a of assignments) {
-        expect(a.deadline).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+        // Meme format que les vraies deadlines : une date seule serait lue
+        // comme minuit UTC et toute la demo afficherait 01:00.
+        expect(a.deadline).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/)
         if (a.deadline < today) past.push(a.deadline)
         else upcoming.push(a.deadline)
       }

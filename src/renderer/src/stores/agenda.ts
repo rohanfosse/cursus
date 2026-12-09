@@ -136,6 +136,7 @@ function buildDeadlineEvent(row: GanttRow, nowDate: string): CalendarEvent | nul
     sourceId: row.id,
     category: row.category ?? null,
     submissionStatus: status,
+    requiresSubmission: row.requires_submission !== 0,
     depotsCount: row.depots_count ?? 0,
     studentsTotal: row.students_total ?? 0,
     promoId: row.promo_id ?? undefined,
@@ -153,7 +154,9 @@ function buildStartEvent(row: GanttRow): CalendarEvent | null {
     id: `start-${row.id}`,
     start: row.start_date.substring(0, 10),
     end: row.start_date.substring(0, 10),
-    title: row.title,
+    // Même titre et même couleur que l'échéance : sans préfixe, le début
+    // d'un devoir se lisait comme une deuxième date de rendu.
+    title: `Début : ${row.title}`,
     color: promoColor,
     eventType: 'start_date',
     sourceId: row.id,

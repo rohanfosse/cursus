@@ -74,6 +74,26 @@ const CHANNELS = [
   { name: 'projets',         description: 'Coordination projets de groupe',    category: 'Projets' },
 ]
 
+// Dates des devoirs : jour J+n a l'heure de Paris, au format des vraies
+// deadlines ("YYYY-MM-DDTHH:mm:00", heure locale). Une date seule
+// ("YYYY-MM-DD") serait lue comme minuit UTC, soit 01:00 a Paris : c'est
+// l'heure qu'affichait toute la demo.
+const JOUR_PARIS = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',
+})
+function dateLocale(n, heure) {
+  return `${JOUR_PARIS.format(new Date(Date.now() + n * 86400_000))}T${heure}:00`
+}
+
+// Le Projet Web E4 est annonce dans un message du prof : sa date et son
+// heure sont calculees, pas ecrites en dur, pour rester justes quel que
+// soit le jour ou la demo est lancee.
+const PROJET_WEB_JOURS = 7
+const PROJET_WEB_HEURE = '18:00'
+const PROJET_WEB_ANNONCE = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long',
+})
+
 // Messages historiques (relatifs au moment du seed pour rester coherents).
 //
 // Le visiteur demo doit voir des canaux **deja habites** : threads longs avec
@@ -124,7 +144,7 @@ function makeMessages(channelIds, students, teacher) {
     // ────────────────────────────────────────────────────────────────────
     // #developpement-web — coeur de la demo, thread long sur le projet
     // ────────────────────────────────────────────────────────────────────
-    { channel_id: chWeb, author: teacher, content: '**Projet Web E4** : rendu vendredi 17h dans le tab _Devoirs_. CDC complet et bareme dans Documents > Projet Web E4.', created_at: day(4), is_pinned: 1, reactions: rx({ '👀': [emma.id, lucas.id, alice.id, jean.id], '😅': [sara.id] }) },
+    { channel_id: chWeb, author: teacher, content: `**Projet Web E4** : rendu le ${PROJET_WEB_ANNONCE.format(new Date(Date.now() + PROJET_WEB_JOURS * 86400_000))} à 18 h dans le tab _Devoirs_. CDC complet et bareme dans Documents > Projet Web E4.`, created_at: day(4), is_pinned: 1, reactions: rx({ '👀': [emma.id, lucas.id, alice.id, jean.id], '😅': [sara.id] }) },
     { channel_id: chWeb, author: emma,    content: 'On peut travailler en equipe de 2 ou 3 ?', created_at: day(4) },
     { channel_id: chWeb, author: teacher, content: 'Oui, groupes de 2-3. Utilisez ce canal pour coordonner. Pensez a `/devoir Projet Web E4` pour epingler vos questions.', created_at: day(4) },
     { channel_id: chWeb, author: lucas,   content: 'On a commence avec @sara sur la partie auth. Quelqu\'un fait le front ?', created_at: day(2) },
@@ -198,10 +218,7 @@ function makeAssignments(channelIds) {
   // chGeneral n'est volontairement pas utilise : aucun devoir dans le canal
   // d'accueil de la promo. La destructuration documente l'ordre attendu.
   const [, chWeb, chAlgo, chProjets] = channelIds
-  const days = (n) => {
-    const d = new Date(Date.now() + n * 86400_000)
-    return d.toISOString().slice(0, 10)
-  }
+  const days = (n, heure = '23:59') => dateLocale(n, heure)
   // Mix passe + futur : un dashboard etudiant vide laisse l'impression que
   // l'app n'a pas demarre. On seed 4 devoirs deja rendus + notes (passes)
   // pour peupler "Mes notes", "Recents feedbacks" et les statistiques, et
@@ -210,15 +227,15 @@ function makeAssignments(channelIds) {
     // ── Passes (ranges chronologiquement) : notes + feedback synthetises
     //    cote endpoint a partir de l'id (cf. real.js, /students/:id/assignments).
     { channel_id: chAlgo,    title: 'TP3 Tri rapide',          description: 'Implementation d\'un quicksort optimise et benchmark vs tri fusion.', type: 'livrable',   deadline: days(-32) },
-    { channel_id: chAlgo,    title: 'Quiz Spark 1',            description: 'Quiz de 10 questions sur la complexite asymptotique.',                  type: 'cctl',       deadline: days(-21) },
+    { channel_id: chAlgo,    title: 'Quiz Spark 1',            description: 'Quiz de 10 questions sur la complexite asymptotique.',                  type: 'cctl',       deadline: days(-21, '10:00') },
     { channel_id: chWeb,     title: 'TP HTML/CSS Layout',      description: 'Reproduction d\'une maquette Figma en flexbox + grid responsive.',     type: 'livrable',   deadline: days(-16) },
-    { channel_id: chProjets, title: 'Soutenance projet S1',    description: 'Presentation du projet de groupe semestre 1 (10 min + Q/R).',           type: 'soutenance', deadline: days(-9)  },
+    { channel_id: chProjets, title: 'Soutenance projet S1',    description: 'Presentation du projet de groupe semestre 1 (10 min + Q/R).',           type: 'soutenance', deadline: days(-9, '14:00') },
 
     // ── A venir : 3 deja prevus + 1 soutenance pour avoir les 3 types couverts
-    { channel_id: chAlgo,    title: 'Quiz Spark 2',            description: 'Quiz de 10 questions sur les arbres equilibres (en classe).',          type: 'cctl',       deadline: days(2)   },
+    { channel_id: chAlgo,    title: 'Quiz Spark 2',            description: 'Quiz de 10 questions sur les arbres equilibres (en classe).',          type: 'cctl',       deadline: days(2, '10:00') },
     { channel_id: chAlgo,    title: 'TP4 Arbres AVL',          description: 'Implementation d\'un AVL avec rotations simples et doubles.',          type: 'livrable',   deadline: days(3)   },
-    { channel_id: chWeb,     title: 'Projet Web E4',           description: 'Application web responsive avec auth + CRUD. Equipes de 2-3.',         type: 'livrable',   deadline: days(7)   },
-    { channel_id: chProjets, title: 'Soutenance Projet Web',   description: 'Presentation du Projet Web E4 devant le jury (15 min + Q/R).',         type: 'soutenance', deadline: days(14)  },
+    { channel_id: chWeb,     title: 'Projet Web E4',           description: 'Application web responsive avec auth + CRUD. Equipes de 2-3.',         type: 'livrable',   deadline: days(PROJET_WEB_JOURS, PROJET_WEB_HEURE) },
+    { channel_id: chProjets, title: 'Soutenance Projet Web',   description: 'Presentation du Projet Web E4 devant le jury (15 min + Q/R).',         type: 'soutenance', deadline: days(14, '14:00') },
   ]
 }
 

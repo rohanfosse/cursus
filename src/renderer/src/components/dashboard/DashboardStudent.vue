@@ -35,6 +35,8 @@ const props = defineProps<{
 
   // Urgent actions
   urgentActions: { id: number; title: string; isOverdue: boolean; urgency: string; category?: string | null }[]
+  // Tout ce qui arrive, examens compris (widgets Échéances, compte à rebours, calendrier)
+  upcomingDeadlines: { id: number; title: string; isOverdue: boolean; urgency: string; category?: string | null; deadline?: string; type?: string }[]
 
   // Recent grades
   recentGrades: { title: string; note: string }[]
@@ -167,6 +169,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       ref="bentoRef"
       :student-stats="studentStats"
       :urgent-actions="urgentActions"
+      :upcoming-deadlines="upcomingDeadlines"
       :recent-grades="recentGrades"
       :recent-feedback="recentFeedback"
       :student-project-cards="studentProjectCards"

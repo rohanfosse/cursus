@@ -14,6 +14,7 @@ import { useDashboardWidgets } from '@/composables/useDashboardWidgets'
 import { useFrise }            from '@/composables/useFrise'
 import { useTeacherAnalytics } from '@/composables/useTeacherAnalytics'
 import { useActionCenter }     from '@/composables/useActionCenter'
+import { needsSubmission }     from '@/utils/devoir'
 
 const appStore     = useAppStore()
 const modals       = useModalsStore()
@@ -77,7 +78,7 @@ const {
 
 const {
   loadingStudent,
-  studentStats, recentGrades, allGradedDevoirs, recentFeedback, urgentActions, studentProjectCards,
+  studentStats, recentGrades, allGradedDevoirs, recentFeedback, urgentActions, upcomingDeadlines, studentProjectCards,
   loadStudentData, cleanupTimers,
 } = useDashboardStudent()
 
@@ -122,7 +123,7 @@ async function changePromoColor(promoId: number, color: string) {
 const globalSubmissionRate = computed(() => {
   let depots = 0, expected = 0
   for (const t of ganttFiltered.value) {
-    if (!t.published) continue
+    if (!t.published || !needsSubmission(t)) continue
     depots   += t.depots_count  ?? 0
     expected += t.students_total ?? 0
   }
@@ -265,6 +266,7 @@ onUnmounted(() => {
       :show-onboarding="showOnboarding"
       :student-stats="studentStats"
       :urgent-actions="urgentActions"
+      :upcoming-deadlines="upcomingDeadlines"
       :recent-grades="recentGrades"
       :all-graded-devoirs="allGradedDevoirs"
       :recent-feedback="recentFeedback"

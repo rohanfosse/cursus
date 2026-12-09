@@ -99,8 +99,10 @@ const thisWeekDeadlines = computed(() => {
   return agenda.events.filter((e) => e.eventType === 'deadline' && e.start >= start && e.start <= end)
 })
 
-const thisWeekSubmitted = computed(() => thisWeekDeadlines.value.filter((e) => e.submissionStatus === 'submitted').length)
-const thisWeekTotal = computed(() => thisWeekDeadlines.value.length)
+// Un CCTL n'a rien à rendre : le compter donnait "0/2 rendus" pour un seul devoir.
+const thisWeekRendus = computed(() => thisWeekDeadlines.value.filter((e) => e.requiresSubmission !== false))
+const thisWeekSubmitted = computed(() => thisWeekRendus.value.filter((e) => e.submissionStatus === 'submitted').length)
+const thisWeekTotal = computed(() => thisWeekRendus.value.length)
 
 const nextDeadline = computed(() => {
   const now = new Date().toISOString().slice(0, 10)
