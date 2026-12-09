@@ -23,7 +23,7 @@ import { useAgendaOutlookPolling } from '@/composables/useAgendaOutlookPolling'
 import { useAgendaKeyboardShortcuts } from '@/composables/useAgendaKeyboardShortcuts'
 import { useConfirm } from '@/composables/useConfirm'
 import { useFocusTrap } from '@/composables/useFocusTrap'
-import { getISOWeekNumber, startOfISOWeek, capitalizeFirst } from '@/utils/date'
+import { getISOWeekNumber, startOfISOWeek, capitalizeFirst, localIsoDate } from '@/utils/date'
 import { enrichExternalEvent, colorForKind } from '@/utils/externalEventEnrichment'
 import type { CalendarEvent } from '@/types'
 
@@ -62,7 +62,7 @@ const dayHero = computed(() => {
   const d = new Date(selectedDate.value)
   if (isNaN(d.getTime())) return null
 
-  const todayIso = new Date().toISOString().slice(0, 10)
+  const todayIso = localIsoDate()
 
   if (activeView.value === 'day') {
     const iso = selectedDate.value
@@ -85,8 +85,8 @@ const dayHero = computed(() => {
   // Week
   const start = startOfISOWeek(d)
   const end = new Date(start); end.setDate(start.getDate() + 6)
-  const startIso = start.toISOString().slice(0, 10)
-  const endIso = end.toISOString().slice(0, 10)
+  const startIso = localIsoDate(start)
+  const endIso = localIsoDate(end)
   let total = 0, deadlines = 0
   for (const ev of filteredEvents.value) {
     const meta = ev._meta
@@ -111,13 +111,13 @@ const dayHero = computed(() => {
 })
 
 function onCellClick(date: Date) {
-  selectedDate.value = date.toISOString().slice(0, 10)
+  selectedDate.value = localIsoDate(date)
   activeView.value = 'day'
 }
 
 function onCellDblClick(date: Date) {
   if (!isTeacher.value) return
-  formDate.value = date.toISOString().slice(0, 10)
+  formDate.value = localIsoDate(date)
   // Format HH:MM for time if we clicked on a time slot
   const hours = date.getHours()
   const minutes = date.getMinutes()
@@ -166,7 +166,7 @@ function onEventContextMenu(e: MouseEvent, event: { _meta?: CalendarEvent }) {
 
 function onCellContextMenu(e: MouseEvent, date: Date) {
   if (!isTeacher.value) return
-  const dateStr = date.toISOString().slice(0, 10)
+  const dateStr = localIsoDate(date)
   const hours = date.getHours()
   const minutes = date.getMinutes()
   const timeStr = (hours || minutes) ? `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}` : ''
@@ -339,8 +339,8 @@ async function onGridEventDrop(ev: GridEvent, newDate: Date) {
 
   // Pour les rappels timed : garder l'heure du drop, sinon date pure
   const iso = meta.allDay || ev.allDay
-    ? newDate.toISOString().slice(0, 10)
-    : `${newDate.toISOString().slice(0, 10)} ${String(newDate.getHours()).padStart(2, '0')}:${String(newDate.getMinutes()).padStart(2, '0')}`
+    ? localIsoDate(newDate)
+    : `${localIsoDate(newDate)} ${String(newDate.getHours()).padStart(2, '0')}:${String(newDate.getMinutes()).padStart(2, '0')}`
   const success = await agenda.updateEventDate(meta.id, iso)
   if (!success) return
 

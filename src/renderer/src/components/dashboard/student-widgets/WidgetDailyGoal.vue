@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { Target, Check } from 'lucide-vue-next'
 import UiWidgetCard from '@/components/ui/UiWidgetCard.vue'
+import { localIsoDate } from '@/utils/date'
 
 const STORAGE_KEY = 'student_daily_goal'
 const MAX_CHARS = 200
@@ -12,7 +13,7 @@ interface DailyGoal {
   done: boolean
 }
 
-const todayKey = (): string => new Date().toISOString().slice(0, 10)
+const todayKey = (): string => localIsoDate()
 const goal = ref<DailyGoal>({ date: todayKey(), text: '', done: false })
 const initialized = ref(false)
 

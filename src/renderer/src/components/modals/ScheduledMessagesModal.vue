@@ -9,7 +9,7 @@ import { Clock, Trash2, AlertTriangle, CheckCircle2, Hash, User, Edit3 } from 'l
 import Modal from '@/components/ui/Modal.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useScheduledMessages, type ScheduledMessage } from '@/composables/useScheduledMessages'
-import { formatDate } from '@/utils/date'
+import { formatDate, localIsoDate } from '@/utils/date'
 
 const props = defineProps<{ modelValue: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [v: boolean] }>()
@@ -42,7 +42,7 @@ function formatWhen(iso: string): string {
 function startEdit(m: ScheduledMessage) {
   editingId.value = m.id
   const d = new Date(m.send_at)
-  editDate.value = d.toISOString().slice(0, 10)
+  editDate.value = localIsoDate(d)
   editTime.value = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 

@@ -76,7 +76,7 @@ const monthLabel = computed(() => {
   return currentMonth.value.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 })
 
-const todayIso = new Date().toISOString().slice(0, 10)
+const todayIso = toIso(new Date())
 
 /** Map "YYYY-MM-DD" -> nb de slots dispo. Utilise pour griser les jours sans slot. */
 const slotsByDate = computed<Record<string, Slot[]>>(() => {

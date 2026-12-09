@@ -5,6 +5,7 @@ import { useModalsStore }  from '@/stores/modals'
 import { useTravauxStore } from '@/stores/travaux'
 import { MAX_ACTION_ITEMS, URGENCY_ORDER } from '@/constants'
 import { needsSubmission } from '@/utils/devoir'
+import { localIsoDate, localDateKey } from '@/utils/date'
 import type { Ref }        from 'vue'
 import type { GanttRow }   from './useDashboardTeacher'
 
@@ -124,7 +125,7 @@ export function useActionCenter(ganttFiltered: Ref<GanttRow[]>) {
     const countsByDate = new Map<string, number>()
     for (const r of travauxStore.allRendus) {
       if (r.submitted_at) {
-        const dayKey = r.submitted_at.slice(0, 10)
+        const dayKey = localDateKey(r.submitted_at)
         countsByDate.set(dayKey, (countsByDate.get(dayKey) ?? 0) + 1)
       }
     }
@@ -132,7 +133,7 @@ export function useActionCenter(ganttFiltered: Ref<GanttRow[]>) {
     for (let i = 6; i >= 0; i--) {
       const d = new Date(now)
       d.setDate(d.getDate() - i)
-      const dayStr = d.toISOString().slice(0, 10)
+      const dayStr = localIsoDate(d)
       days.push({
         label: d.toLocaleDateString('fr-FR', { weekday: 'short' }),
         count: countsByDate.get(dayStr) ?? 0,

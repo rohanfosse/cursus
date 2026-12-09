@@ -226,5 +226,42 @@ describe('useActionCenter', () => {
       const todayEntry = submissionTrend.value.days[submissionTrend.value.days.length - 1]
       expect(todayEntry.count).toBe(2)
     })
+
+    // Dépôt à 00:30 heure de Paris = 23:30 UTC la veille, stocké par SQLite
+    // (datetime('now')) sans fuseau. Il compte pour aujourd'hui, pas pour hier.
+    it('range un dépôt fait juste après minuit dans le jour local', () => {
+      if (new Date(2026, 11, 10).getTimezoneOffset() >= 0) return // n'a de sens qu'à l'est de UTC (TZ=Europe/Paris)
+      vi.useFakeTimers()
+      try {
+        vi.setSystemTime(new Date(2026, 11, 10, 9, 0)) // jeudi 10 décembre, 9 h locale
+        const justAfterMidnight = new Date(2026, 11, 10, 0, 30)
+        const sqliteUtc = justAfterMidnight.toISOString().slice(0, 19).replace('T', ' ')
+        travauxStore.allRendus = [
+          { travail_id: 1, student_name: 'A', submitted_at: sqliteUtc, note: null },
+        ] as any[]
+        const { submissionTrend } = useActionCenter(ref<GanttRow[]>([]))
+        const days = submissionTrend.value.days
+        expect(days[days.length - 1].count).toBe(1) // aujourd'hui
+        expect(days[days.length - 2].count).toBe(0) // hier
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('aligne les barres sur les jours locaux, même juste après minuit', () => {
+      vi.useFakeTimers()
+      try {
+        vi.setSystemTime(new Date(2026, 11, 10, 0, 15)) // 00:15 locale
+        travauxStore.allRendus = [
+          { travail_id: 1, student_name: 'A', submitted_at: '2026-12-10T00:05:00', note: null },
+        ] as any[]
+        const { submissionTrend } = useActionCenter(ref<GanttRow[]>([]))
+        const days = submissionTrend.value.days
+        expect(days[days.length - 1].label).toBe(new Date(2026, 11, 10).toLocaleDateString('fr-FR', { weekday: 'short' }))
+        expect(days[days.length - 1].count).toBe(1)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
   })
 })

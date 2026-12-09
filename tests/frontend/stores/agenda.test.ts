@@ -74,6 +74,19 @@ describe('agenda store', () => {
     expect(byId('deadline-2')?.requiresSubmission).toBe(false)
   })
 
+  it('compare les échéances au jour local (rendu de la veille en retard juste après minuit)', () => {
+    vi.useFakeTimers()
+    try {
+      // 00:30 à Paris le 10 avril = 22:30 UTC le 9 : le jour UTC serait encore le 9.
+      vi.setSystemTime(new Date(2026, 3, 10, 0, 30))
+      const s = useAgendaStore()
+      s.ganttRows = [{ id: 1, title: 'TP1', deadline: '2026-04-09T18:00:00', start_date: null, requires_submission: 1 }]
+      expect(s.events.find(e => e.id === 'deadline-1')?.submissionStatus).toBe('late')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('flags deadline/start_date/date-only reminders as allDay for agenda top bar', () => {
     const s = useAgendaStore()
     s.ganttRows = [

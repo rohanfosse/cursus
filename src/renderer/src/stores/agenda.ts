@@ -88,7 +88,7 @@ const BOOKING_COLOR  = '#0e7490'
 const EXTERNAL_COLOR = '#0ea5e9'
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
+  return fmtDateOnly(new Date())
 }
 
 function pad2(n: number): string {
