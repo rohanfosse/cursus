@@ -7,6 +7,7 @@
 import { ref, computed } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { bookingHasRealTutor } from '@/utils/bookingHelpers'
+import { localIsoDate } from '@/utils/date'
 import type { Booking, EventType } from '@/composables/useBooking'
 
 const props = defineProps<{
@@ -73,7 +74,7 @@ const days = computed(() => {
     result.push({
       date: d,
       label: d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }),
-      iso: d.toISOString().slice(0, 10),
+      iso: localIsoDate(d),
     })
   }
   return result
@@ -142,7 +143,7 @@ const nowPosition = computed(() => {
   return (min / totalMin) * 100
 })
 
-const todayIso = new Date().toISOString().slice(0, 10)
+const todayIso = localIsoDate()
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.355.3 (2026-12-09)
+## v2.355.5 (2026-12-09)
 
 ### Une interface en français soigné
 
@@ -16,6 +16,15 @@
 - **Page Devoirs** : la carte projet compte les mêmes rendus que l'en-tête
   (39/80, plus 39/120) et les types s'accordent au pluriel (« 4 Livrables »).
 - **Démo** : textes relus, rappel du Projet Web cohérent avec le message épinglé.
+
+## v2.355.4 (2026-12-09)
+
+### Rendez-vous : le bon jour
+
+- **Calendrier des rendez-vous** : un clic sur un créneau envoyait la date de
+  la veille à la fenêtre de création (lundi devenait dimanche), et « aujourd'hui »
+  était surligné un jour trop tard. La date était calculée en UTC à partir d'un
+  minuit local ; elle l'est désormais en heure locale.
 
 ## v2.355.2 (2026-12-09)
 

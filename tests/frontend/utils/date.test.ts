@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { deadlineClass, deadlineLabel, formatDateSeparator, relativeTime, isoForDatetimeLocal, capitalizeFirst } from '@/utils/date'
+import { deadlineClass, deadlineLabel, formatDateSeparator, relativeTime, isoForDatetimeLocal, capitalizeFirst, localIsoDate } from '@/utils/date'
 
 describe('deadlineClass', () => {
   beforeEach(() => {
@@ -189,5 +189,17 @@ describe('capitalizeFirst', () => {
 
   it('laisse la chaine vide intacte', () => {
     expect(capitalizeFirst('')).toBe('')
+  })
+})
+
+describe('localIsoDate', () => {
+  it('donne la date locale d\'un minuit local, pas la veille en UTC', () => {
+    // Minuit local : en France, toISOString() tombe la veille à 23 h UTC.
+    const lundi = new Date(2026, 11, 7, 0, 0, 0, 0)
+    expect(localIsoDate(lundi)).toBe('2026-12-07')
+  })
+
+  it('donne la date locale juste avant minuit', () => {
+    expect(localIsoDate(new Date(2026, 11, 7, 23, 59))).toBe('2026-12-07')
   })
 })
