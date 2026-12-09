@@ -41,10 +41,9 @@ vi.mock('@/stores/documents', () => ({
   }),
 }))
 
+const { modalsMock } = vi.hoisted(() => ({ modalsMock: { cmdPalette: false, settings: false } }))
 vi.mock('@/stores/modals', () => ({
-  useModalsStore: () => ({
-    cmdPalette: false,
-  }),
+  useModalsStore: () => modalsMock,
 }))
 
 const { showToastMock } = vi.hoisted(() => ({ showToastMock: vi.fn() }))
@@ -208,6 +207,37 @@ describe('useAppListeners', () => {
     listeners.initListeners()
     document.dispatchEvent(new KeyboardEvent('keydown', { key: '1', ctrlKey: true, altKey: true, bubbles: true }))
     expect(routerPushMock).not.toHaveBeenCalled()
+    listeners.cleanupListeners()
+  })
+
+  it('Ctrl+, ouvre les réglages une fois connecté', () => {
+    modalsMock.settings = false
+    useAppStore().currentUser = { id: 1, name: 'Test', type: 'student' } as never
+    const listeners = useAppListeners()
+    listeners.initListeners()
+    const ev = new KeyboardEvent('keydown', { key: ',', ctrlKey: true, bubbles: true, cancelable: true })
+    document.dispatchEvent(ev)
+    expect(modalsMock.settings).toBe(true)
+    expect(ev.defaultPrevented).toBe(true)
+    listeners.cleanupListeners()
+  })
+
+  it('Cmd+, ouvre les réglages sur macOS', () => {
+    modalsMock.settings = false
+    useAppStore().currentUser = { id: 1, name: 'Test', type: 'student' } as never
+    const listeners = useAppListeners()
+    listeners.initListeners()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ',', metaKey: true, bubbles: true }))
+    expect(modalsMock.settings).toBe(true)
+    listeners.cleanupListeners()
+  })
+
+  it('Ctrl+, ne fait rien sans session (écran de connexion)', () => {
+    modalsMock.settings = false
+    const listeners = useAppListeners()
+    listeners.initListeners()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ',', ctrlKey: true, bubbles: true }))
+    expect(modalsMock.settings).toBe(false)
     listeners.cleanupListeners()
   })
 

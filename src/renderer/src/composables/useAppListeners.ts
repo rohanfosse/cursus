@@ -30,6 +30,12 @@ export function useAppListeners() {
       if (e.key === '4') { e.preventDefault(); router.push('/documents') }
       if (e.key === 'n') { e.preventDefault(); modals.cmdPalette = true }
     }
+    // Ctrl+, (Cmd+, sur macOS) : réglages, convention des applis de bureau.
+    // SettingsModal n'est montée qu'une fois connecté.
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key === ',' && appStore.currentUser) {
+      e.preventDefault()
+      modals.settings = true
+    }
   }
 
   // ── Core listeners ───────────────────────────────────────────────────────
