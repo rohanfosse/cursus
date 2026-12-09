@@ -1,5 +1,55 @@
 # Changelog
 
+## v2.353.4 (2026-12-09)
+
+### Deploiement : webhook fiabilise et verifie
+
+Le 2026-12-09, un runner GitHub n'a pas pu ouvrir de connexion vers le VPS
+pendant 4 min 30 (aucune requete dans nginx, alors que d'autres runners
+passaient) : le job a echoue en exit 28, sans le dire, et le tag et la release
+ont ete sautes. Les appels precedents au webhook avaient d'ailleurs tous
+echoue en silence depuis mai.
+
+- `scripts/trigger-deploy.sh`, commun a `test.yml` et `deploy-docker.yml` :
+  attend jusqu'a 5 min que le serveur soit joignable, explique chaque echec
+  (code curl), reessaie le webhook, signale un secret refuse (403), puis
+  **verifie** que `/health` repond la version de `package.json` sur un
+  serveur redemarre. Le tag de version n'est cree qu'apres cette
+  verification. Diagnostic reseau (IP du runner, DNS) si le serveur reste
+  injoignable ; l'URL et le secret ne sont jamais affiches.
+- `scripts/deploy.sh` redevient la source de `/opt/cursus/deploy.sh` (les deux
+  avaient diverge) : attente du controle de sante du conteneur, page
+  d'accueil mise a jour, plus de nettoyage global du VPS (conteneurs
+  arretes, journald, apt), qui touchait aux autres services de la machine.
+
+### Sauvegardes internes : elles ne survivaient pas aux redeploiements
+
+- Sans `BACKUP_DIR` (cas de la production), le backup quotidien ecrivait dans
+  `/app/backups`, dans le conteneur : chaque redeploiement l'effacait. Et la
+  restauration automatique au demarrage cherchait dans un autre dossier
+  (`<base>/../backups`) : elle n'aurait jamais rien trouve. Un seul
+  `getBackupDir()` (`server/db/connection.js`) : `backups/` a cote de la base,
+  soit `/data/db/backups`, sur le volume. Tests dans `restore.test.js`.
+- `scripts/restore-db.js` refait pour Docker : livre dans l'image, verifie la
+  sauvegarde (`integrity_check`) avant de remplacer la base, lit les `.db.gz`
+  du VPS, ne restaure plus rien sans argument (liste seulement), et n'ecrase
+  jamais une copie mise de cote.
+
+### Scripts : mise a jour et menage
+
+- `configure-smtp.sh` : un mot de passe contenant `/`, `&` ou `\` est ecrit
+  tel quel ; retrait de la migration du compose, deja faite.
+- `postinstall.js` : un echec de recompilation de better-sqlite3 pour
+  Electron est signale comme tel (il passait pour « Electron absent »).
+- `docker-compose.prod.yml` : port 3001 lie a `127.0.0.1`, comme sur le VPS
+  (docker contourne ufw).
+- `setup-fedora.sh` : nvm 0.41.0.
+- Retires : `build-logo-transparent.js` (sa source n'existait plus) et
+  `resources/icons-app/` qu'il produisait et que rien n'utilisait,
+  `seed-promo-calendars.js` (amorcage du pilote, avec un secret de repli en
+  dur), la configuration PM2 et `npm run server:pm2` (la production tourne
+  sous Docker).
+
 ## v2.353.3 (2026-12-09)
 
 ### Correctif : nom des pieces jointes dans les messages

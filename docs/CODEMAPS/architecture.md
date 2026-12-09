@@ -50,7 +50,7 @@
 │   ├── services/          # scheduler, socket handler
 │   ├── utils/             # logger, error handling, wrap()
 │   └── public/            # admin monitoring UI
-├── config/                # PM2, ecosystem config
+├── config/                # nginx (app, admin, landing)
 ├── resources/             # Icons, installer assets
 ├── docs/                  # User guides, CODEMAPS/
 └── tests/                 # Vitest (unit + integration)
@@ -94,7 +94,7 @@
 - **Production**:
   - Desktop: `npm run build:win|mac|linux` (Electron Builder)
   - Web: `npm run build:web` (Vite + SPA fallback)
-  - Server: `npm run server:pm2` (PM2 + ecosystem.config.js)
+  - Server: image Docker publiee sur GHCR (`docker-compose.prod.yml`, voir docs/DEPLOYMENT.md)
 
 ## Performance Optimizations
 - Better-sqlite3: synchronous, no connection pool overhead

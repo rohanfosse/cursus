@@ -82,7 +82,7 @@ AZURE_CLIENT_SECRET=<secret-valeur-copiée-plus-haut>
 # AZURE_REDIRECT_URI=https://app.cursus.school/api/bookings/oauth/callback
 ```
 
-Redémarrer le serveur : `npm run server` ou `pm2 restart cursus`.
+Redémarrer le serveur : `npm run server` en local, `cd /opt/cursus && docker compose up -d` en production (relit le `.env`).
 
 ## Côté prof
 
