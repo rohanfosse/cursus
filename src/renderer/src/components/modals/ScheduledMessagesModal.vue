@@ -67,7 +67,7 @@ function cancelEdit() {
         v-else-if="!items.length"
         :icon="Clock"
         title="Aucun message programmé"
-        subtitle="Écris un message puis clique sur l'icône horloge pour le programmer."
+        subtitle="Écrivez un message puis cliquez sur l'icône horloge pour le programmer."
         size="md"
         tone="accent"
       />
@@ -85,7 +85,7 @@ function cancelEdit() {
               {{ formatWhen(m.send_at) }}
             </span>
             <span v-if="m.failed_at" class="smm-badge smm-badge-failed">
-              <AlertTriangle :size="11" /> Echec
+              <AlertTriangle :size="11" /> Échec
             </span>
             <span v-else class="smm-badge smm-badge-pending">
               <CheckCircle2 :size="11" /> En attente
@@ -95,7 +95,7 @@ function cancelEdit() {
           <div class="smm-preview">{{ m.content.slice(0, 240) }}{{ m.content.length > 240 ? '…' : '' }}</div>
 
           <div v-if="m.failed_at" class="smm-error">
-            {{ m.error || 'Echec inconnu. Modifiez la date pour relancer.' }}
+            {{ m.error || 'Échec inconnu. Modifiez la date pour relancer.' }}
           </div>
 
           <div v-if="editingId === m.id" class="smm-edit">

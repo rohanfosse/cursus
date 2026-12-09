@@ -62,7 +62,7 @@
           </div>
           <div class="mpc-stat" :class="{ 'mpc-stat--danger': m.toGrade > 0 }">
             <span class="mpc-stat-value">{{ m.toGrade }}</span>
-            <span class="mpc-stat-label">a noter</span>
+            <span class="mpc-stat-label">à noter</span>
           </div>
           <div class="mpc-stat" title="Part des rendus déjà notés">
             <span class="mpc-stat-value">{{ m.progressPct }}%</span>
@@ -91,7 +91,7 @@
             <ChevronRight :size="11" />
           </button>
         </div>
-        <div v-else class="mpc-empty">Aucun devoir a venir</div>
+        <div v-else class="mpc-empty">Aucun devoir à venir</div>
       </div>
     </div>
   </div>

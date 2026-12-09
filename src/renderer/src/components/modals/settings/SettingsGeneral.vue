@@ -6,7 +6,7 @@ import { ROLE_LABELS } from '@/constants'
 
 const appStore = useAppStore()
 
-const connectionStatus = appStore.socketConnected ? 'Connecte' : 'Deconnecte'
+const connectionStatus = appStore.socketConnected ? 'Connecté' : 'Déconnecté'
 const loginTime = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
 const roleLabels = ROLE_LABELS
@@ -23,7 +23,7 @@ const roleBadgeClass: Record<string, string> = {
   <section class="stg-section">
     <div class="stg-section-header">
       <Home :size="18" />
-      <h3 class="stg-section-title">General</h3>
+      <h3 class="stg-section-title">Général</h3>
     </div>
 
     <!-- Profil resume -->
@@ -38,7 +38,7 @@ const roleBadgeClass: Record<string, string> = {
           <span class="stg-info-value">{{ appStore.currentUser?.name ?? '-' }}</span>
         </div>
         <div class="stg-info-cell">
-          <span class="stg-info-label">Role</span>
+          <span class="stg-info-label">Rôle</span>
           <span class="stg-info-value">
             <span class="stg-role-badge" :class="roleBadgeClass[appStore.currentUser?.type ?? '']">
               {{ roleLabels[appStore.currentUser?.type ?? ''] ?? '-' }}
@@ -46,7 +46,7 @@ const roleBadgeClass: Record<string, string> = {
           </span>
         </div>
         <div v-if="appStore.currentUser?.email" class="stg-info-cell">
-          <span class="stg-info-label"><Mail :size="11" style="display:inline;vertical-align:-1px;margin-right:3px" /> Email</span>
+          <span class="stg-info-label"><Mail :size="11" style="display:inline;vertical-align:-1px;margin-right:3px" /> E-mail</span>
           <span class="stg-info-value stg-info-mono">{{ appStore.currentUser.email }}</span>
         </div>
         <div class="stg-info-cell">
@@ -63,7 +63,7 @@ const roleBadgeClass: Record<string, string> = {
         <h4 class="stg-group-title">Langue</h4>
       </div>
       <div class="stg-info-chip">
-        <span>Francais</span>
+        <span>Français</span>
         <span class="stg-chip-badge">Seule langue disponible</span>
       </div>
     </div>
@@ -72,11 +72,11 @@ const roleBadgeClass: Record<string, string> = {
     <div class="stg-group">
       <div class="stg-group-header">
         <Shield :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">Securite</h4>
+        <h4 class="stg-group-title">Sécurité</h4>
       </div>
       <div class="stg-info-chip">
         <span>Mot de passe</span>
-        <span class="stg-chip-badge stg-chip-ok">Defini</span>
+        <span class="stg-chip-badge stg-chip-ok">Défini</span>
       </div>
     </div>
 
@@ -95,7 +95,7 @@ const roleBadgeClass: Record<string, string> = {
           </span>
         </div>
         <div class="stg-info-cell">
-          <span class="stg-info-label">Connecte depuis</span>
+          <span class="stg-info-label">Connecté depuis</span>
           <span class="stg-info-value">{{ loginTime }}</span>
         </div>
       </div>

@@ -33,7 +33,7 @@ const myRank = computed(() =>
 )
 
 const scopeLabel = computed(() => {
-  if (props.scope === 'day')  return 'Aujourd hui'
+  if (props.scope === 'day')  return 'Aujourd\'hui'
   if (props.scope === 'week') return '7 derniers jours'
   return 'Tout temps'
 })
@@ -41,7 +41,7 @@ const scopeLabel = computed(() => {
 function formatAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.round(diff / 60_000)
-  if (m < 1) return 'a l instant'
+  if (m < 1) return 'à l\'instant'
   if (m < 60) return `il y a ${m} min`
   const h = Math.round(m / 60)
   if (h < 24) return `il y a ${h} h`
@@ -68,11 +68,11 @@ function formatDuration(ms: number): string {
       </header>
       <div class="gs-stats-grid">
         <div class="gs-stat">
-          <span class="gs-stat-label">Best total</span>
+          <span class="gs-stat-label">Record total</span>
           <span class="gs-stat-value">{{ myStats?.allTime.bestScore ?? 0 }}</span>
         </div>
         <div class="gs-stat">
-          <span class="gs-stat-label">Best aujourd hui</span>
+          <span class="gs-stat-label">Record du jour</span>
           <span class="gs-stat-value">{{ myStats?.today.bestScore ?? 0 }}</span>
         </div>
         <div class="gs-stat">
@@ -138,7 +138,7 @@ function formatDuration(ms: number): string {
         </li>
       </ol>
       <p v-else class="gs-empty">
-        {{ scope === 'day' ? 'Sois le premier a jouer aujourd hui.' : 'Aucun score sur cette periode.' }}
+        {{ scope === 'day' ? 'Soyez le premier à jouer aujourd\'hui.' : 'Aucun score sur cette période.' }}
       </p>
     </section>
 
@@ -146,7 +146,7 @@ function formatDuration(ms: number): string {
     <section v-if="myStats && myStats.history.length" class="gs-block gs-history">
       <header class="gs-block-header">
         <Clock :size="12" />
-        <span>Mes dernieres parties</span>
+        <span>Mes dernières parties</span>
       </header>
       <ul class="gs-history-list">
         <li v-for="h in myStats.history.slice(0, 5)" :key="h.id" class="gs-history-row">
@@ -160,7 +160,7 @@ function formatDuration(ms: number): string {
       </ul>
     </section>
 
-    <p class="gs-scope-hint" :aria-label="`Periode selectionnee : ${scopeLabel}`">
+    <p class="gs-scope-hint" :aria-label="`Période sélectionnée : ${scopeLabel}`">
       {{ scopeLabel }}
     </p>
   </aside>

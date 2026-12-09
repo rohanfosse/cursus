@@ -61,41 +61,41 @@ const alerts = computed<Alert[]>(() => {
   if (!s) return out
 
   // DB down = critique
-  if (!s.db.ok) out.push({ level: 'critical', message: `Base de donnees inaccessible : ${s.db.error || 'erreur inconnue'}` })
+  if (!s.db.ok) out.push({ level: 'critical', message: `Base de données inaccessible : ${s.db.error || 'erreur inconnue'}` })
 
   // Disque
   const disk = s.disk.rootDisk
   if (disk) {
-    if (disk.usedPct >= 90) out.push({ level: 'critical', message: `Disque sature : ${disk.usedPct}% utilise (${disk.availGB} GB libre)` })
-    else if (disk.usedPct >= 75) out.push({ level: 'warn', message: `Disque a ${disk.usedPct}% — penser au nettoyage` })
+    if (disk.usedPct >= 90) out.push({ level: 'critical', message: `Disque saturé : ${disk.usedPct}% utilisé (${disk.availGB} GB libre)` })
+    else if (disk.usedPct >= 75) out.push({ level: 'warn', message: `Disque à ${disk.usedPct}% — penser au nettoyage` })
   }
 
   // Memoire (heuristique : > 1 GB RSS pour un pilote 150 users, c'est suspect)
   if (s.system.memory.rssMB > 1024) {
-    out.push({ level: 'warn', message: `Memoire RSS elevee : ${s.system.memory.rssMB} MB` })
+    out.push({ level: 'warn', message: `Mémoire RSS élevée : ${s.system.memory.rssMB} MB` })
   }
 
   // Backup
   if (s.backup.configured) {
     if (s.backup.lastBackupAgeHours == null) {
-      out.push({ level: 'warn', message: 'Aucun backup detecte dans /backups' })
+      out.push({ level: 'warn', message: 'Aucun backup détecté dans /backups' })
     } else if (s.backup.lastBackupAgeHours > 48) {
-      out.push({ level: 'critical', message: `Dernier backup il y a ${s.backup.lastBackupAgeHours}h (> 48h)` })
+      out.push({ level: 'critical', message: `Dernier backup il y a ${s.backup.lastBackupAgeHours} h (> 48 h)` })
     } else if (s.backup.lastBackupAgeHours > 24) {
-      out.push({ level: 'warn', message: `Dernier backup il y a ${s.backup.lastBackupAgeHours}h` })
+      out.push({ level: 'warn', message: `Dernier backup il y a ${s.backup.lastBackupAgeHours} h` })
     }
   }
 
   // Errors critiques 24h
   if (s.errors24h && s.errors24h.critical > 0) {
-    out.push({ level: 'critical', message: `${s.errors24h.critical} erreurs critiques en 24h (boot / uncaught)` })
+    out.push({ level: 'critical', message: `${s.errors24h.critical} erreurs critiques en 24 h (boot / uncaught)` })
   } else if (s.errors24h && s.errors24h.total > 50) {
-    out.push({ level: 'warn', message: `${s.errors24h.total} erreurs en 24h` })
+    out.push({ level: 'warn', message: `${s.errors24h.total} erreur${s.errors24h.total > 1 ? 's' : ''} en 24 h` })
   }
 
   // SMTP non configure (warn seulement, fonctionnalite mail OFF)
   if (!s.smtp.configured) {
-    out.push({ level: 'warn', message: 'SMTP non configure — pas d\'envoi de mails' })
+    out.push({ level: 'warn', message: 'SMTP non configuré — pas d\'envoi de mails' })
   }
 
   return out
@@ -160,7 +160,7 @@ const dbRowsList = computed(() => {
       </div>
       <div class="banner-main">
         <h1 class="banner-title">
-          Etat : <span :class="statusBadge.class">{{ statusBadge.label }}</span>
+          État : <span :class="statusBadge.class">{{ statusBadge.label }}</span>
         </h1>
         <p class="banner-subtitle">
           <template v-if="snapshot">
@@ -173,7 +173,7 @@ const dbRowsList = computed(() => {
             <span v-if="lastFetchAt" class="banner-fetched">Maj {{ relativeTime(new Date(lastFetchAt).toISOString()) }}</span>
           </template>
           <template v-else-if="loading">Chargement…</template>
-          <template v-else>Impossible de recuperer le snapshot</template>
+          <template v-else>Impossible de récupérer le snapshot</template>
         </p>
       </div>
       <div class="banner-actions">
@@ -220,7 +220,7 @@ const dbRowsList = computed(() => {
       <section class="health-card">
         <header class="card-head"><Activity :size="16" /> Mémoire</header>
         <dl class="kv">
-          <div><dt>Heap utilise</dt><dd>{{ snapshot.system.memory.heapUsedMB }} / {{ snapshot.system.memory.heapTotalMB }} MB</dd></div>
+          <div><dt>Heap utilisé</dt><dd>{{ snapshot.system.memory.heapUsedMB }} / {{ snapshot.system.memory.heapTotalMB }} MB</dd></div>
           <div><dt>RSS</dt>
             <dd :class="{ 'kv-warn': snapshot.system.memory.rssMB > 1024 }">
               {{ snapshot.system.memory.rssMB }} MB
@@ -291,7 +291,7 @@ const dbRowsList = computed(() => {
       <section class="health-card">
         <header class="card-head"><FolderArchive :size="16" /> Backups</header>
         <dl class="kv">
-          <div><dt>Configure</dt><dd>{{ snapshot.backup.configured ? 'Oui' : 'Non' }}</dd></div>
+          <div><dt>Configuré</dt><dd>{{ snapshot.backup.configured ? 'Oui' : 'Non' }}</dd></div>
           <template v-if="snapshot.backup.lastBackup">
             <div>
               <dt>Dernier</dt>
@@ -304,7 +304,7 @@ const dbRowsList = computed(() => {
             <div><dt>Nom</dt><dd><code>{{ snapshot.backup.lastBackup.name }}</code></dd></div>
           </template>
           <template v-else-if="snapshot.backup.configured">
-            <div><dd class="kv-warn">Aucun backup detecte</dd></div>
+            <div><dd class="kv-warn">Aucun backup détecté</dd></div>
           </template>
         </dl>
       </section>
@@ -315,7 +315,7 @@ const dbRowsList = computed(() => {
         <dl class="kv">
           <div><dt>Socket.io clients</dt><dd>{{ snapshot.sockets.socketIo?.clients ?? '?' }}</dd></div>
           <div v-if="snapshot.activity">
-            <dt>Users actifs (5min)</dt>
+            <dt>Utilisateurs actifs (5 min)</dt>
             <dd>{{ snapshot.activity.activeUsers5min }}</dd>
           </div>
         </dl>
@@ -325,8 +325,8 @@ const dbRowsList = computed(() => {
       <section v-if="snapshot.activity" class="health-card">
         <header class="card-head"><Activity :size="16" /> Activité</header>
         <dl class="kv">
-          <div><dt>Messages (1h)</dt><dd>{{ snapshot.activity.messagesLast1h }}</dd></div>
-          <div><dt>Dépôts (24h)</dt><dd>{{ snapshot.activity.depotsLast24h }}</dd></div>
+          <div><dt>Messages (1 h)</dt><dd>{{ snapshot.activity.messagesLast1h }}</dd></div>
+          <div><dt>Dépôts (24 h)</dt><dd>{{ snapshot.activity.depotsLast24h }}</dd></div>
         </dl>
       </section>
 
@@ -334,7 +334,7 @@ const dbRowsList = computed(() => {
       <section class="health-card">
         <header class="card-head"><Wrench :size="16" /> Scheduler</header>
         <dl class="kv">
-          <div><dt>Messages programmes en attente</dt><dd>{{ snapshot.scheduler.pendingMessages ?? '?' }}</dd></div>
+          <div><dt>Messages programmés en attente</dt><dd>{{ snapshot.scheduler.pendingMessages ?? '?' }}</dd></div>
           <div v-if="snapshot.scheduler.nextScheduledAt">
             <dt>Prochain</dt><dd>{{ relativeTime(snapshot.scheduler.nextScheduledAt) }}</dd>
           </div>
@@ -345,7 +345,7 @@ const dbRowsList = computed(() => {
       <section v-if="snapshot.errors24h" class="health-card">
         <header class="card-head">
           <AlertTriangle :size="16" />
-          Erreurs 24h
+          Erreurs 24 h
           <span
             v-if="snapshot.errors24h.critical > 0"
             class="card-head-badge card-head-badge--alert"
@@ -368,9 +368,9 @@ const dbRowsList = computed(() => {
           <span v-if="!snapshot.smtp.configured" class="card-head-badge card-head-badge--warn">OFF</span>
         </header>
         <dl class="kv">
-          <div><dt>Configure</dt><dd>{{ snapshot.smtp.configured ? 'Oui' : 'Non' }}</dd></div>
+          <div><dt>Configuré</dt><dd>{{ snapshot.smtp.configured ? 'Oui' : 'Non' }}</dd></div>
           <div v-if="snapshot.smtp.host"><dt>Host</dt><dd><code>{{ snapshot.smtp.host }}:{{ snapshot.smtp.port }}</code></dd></div>
-          <div><dt>Alerte mail admin</dt><dd>{{ snapshot.smtp.adminNotifyEmail ? 'Active' : 'Non' }}</dd></div>
+          <div><dt>Alerte mail admin</dt><dd>{{ snapshot.smtp.adminNotifyEmail ? 'Activée' : 'Non' }}</dd></div>
         </dl>
       </section>
 
@@ -392,7 +392,7 @@ const dbRowsList = computed(() => {
       <!-- Collection errors -->
       <section v-if="snapshot.collectionErrors.length" class="health-card health-card--warn">
         <header class="card-head"><Zap :size="16" /> Sections en erreur</header>
-        <p class="muted-help">Le snapshot a ete construit mais ces sections ont leve une exception :</p>
+        <p class="muted-help">Le snapshot a été construit mais ces sections ont levé une exception :</p>
         <ul class="kv-list">
           <li v-for="e in snapshot.collectionErrors" :key="e.section">
             <code>{{ e.section }}</code> : {{ e.error }}

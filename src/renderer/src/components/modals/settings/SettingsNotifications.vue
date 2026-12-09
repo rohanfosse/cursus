@@ -23,19 +23,19 @@ function previewSound() {
     <div class="stg-section-header">
       <BellRing :size="18" />
       <h3 class="stg-section-title">Notifications</h3>
-      <span v-if="isDndActive" class="stg-dnd-badge">Ne pas deranger</span>
+      <span v-if="isDndActive" class="stg-dnd-badge">Ne pas déranger</span>
     </div>
 
     <!-- Notifications generales -->
     <div class="stg-group">
       <div class="stg-group-header">
         <BellRing :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">General</h4>
+        <h4 class="stg-group-title">Général</h4>
       </div>
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
           <span class="stg-toggle-label">Notifications bureau</span>
-          <span class="stg-toggle-desc">Afficher les notifications systeme pour les nouveaux messages.</span>
+          <span class="stg-toggle-desc">Afficher les notifications système pour les nouveaux messages.</span>
         </div>
         <div class="stg-switch" :class="{ on: notifDesktop }" role="switch" :aria-checked="notifDesktop" tabindex="0" @click="notifDesktop = !notifDesktop" @keydown.enter.prevent="notifDesktop = !notifDesktop" @keydown.space.prevent="notifDesktop = !notifDesktop">
           <div class="stg-switch-thumb" />
@@ -44,7 +44,7 @@ function previewSound() {
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
           <span class="stg-toggle-label">Son de notification</span>
-          <span class="stg-toggle-desc">Jouer un son lors de la reception d'un message.</span>
+          <span class="stg-toggle-desc">Jouer un son lors de la réception d'un message.</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <button v-if="notifSound" class="stg-sound-preview" title="Tester le son" @click.stop="previewSound">
@@ -75,7 +75,7 @@ function previewSound() {
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
           <span class="stg-toggle-label"><MessageSquare :size="12" style="display:inline;vertical-align:-2px;margin-right:4px" /> Messages directs</span>
-          <span class="stg-toggle-desc">Quand vous recevez un message prive.</span>
+          <span class="stg-toggle-desc">Quand vous recevez un message privé.</span>
         </div>
         <div class="stg-switch" :class="{ on: notifDms }" role="switch" :aria-checked="notifDms" tabindex="0" @click="notifDms = !notifDms" @keydown.enter.prevent="notifDms = !notifDms" @keydown.space.prevent="notifDms = !notifDms">
           <div class="stg-switch-thumb" />
@@ -84,7 +84,7 @@ function previewSound() {
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
           <span class="stg-toggle-label"><BookOpen :size="12" style="display:inline;vertical-align:-2px;margin-right:4px" /> Devoirs et notes</span>
-          <span class="stg-toggle-desc">Nouvelles notes, deadlines proches, rendus a corriger.</span>
+          <span class="stg-toggle-desc">Nouvelles notes, échéances proches, rendus à corriger.</span>
         </div>
         <div class="stg-switch" :class="{ on: notifDevoirs }" role="switch" :aria-checked="notifDevoirs" tabindex="0" @click="notifDevoirs = !notifDevoirs" @keydown.enter.prevent="notifDevoirs = !notifDevoirs" @keydown.space.prevent="notifDevoirs = !notifDevoirs">
           <div class="stg-switch-thumb" />
@@ -101,7 +101,7 @@ function previewSound() {
       </label>
       <div class="stg-info-row">
         <Zap :size="12" style="color:#eab308;flex-shrink:0" />
-        <span class="stg-toggle-desc">Les invitations Live sont toujours notifiees pour ne pas manquer une session en direct.</span>
+        <span class="stg-toggle-desc">Les invitations Live sont toujours notifiées pour ne pas manquer une session en direct.</span>
       </div>
     </div>
 
@@ -109,12 +109,12 @@ function previewSound() {
     <div class="stg-group">
       <div class="stg-group-header">
         <MoonStar :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">Ne pas deranger</h4>
+        <h4 class="stg-group-title">Ne pas déranger</h4>
       </div>
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
           <span class="stg-toggle-label">Activer le mode silence</span>
-          <span class="stg-toggle-desc">Aucune notification sonore ni visuelle pendant les heures definies.</span>
+          <span class="stg-toggle-desc">Aucune notification sonore ni visuelle pendant les heures définies.</span>
         </div>
         <div class="stg-switch" :class="{ on: dndEnabled }" role="switch" :aria-checked="dndEnabled" tabindex="0" @click="dndEnabled = !dndEnabled" @keydown.enter.prevent="dndEnabled = !dndEnabled" @keydown.space.prevent="dndEnabled = !dndEnabled">
           <div class="stg-switch-thumb" />
@@ -128,7 +128,7 @@ function previewSound() {
             <input v-model="dndStart" type="time" class="stg-dnd-input" />
           </label>
           <label class="stg-dnd-label">
-            a
+            à
             <input v-model="dndEnd" type="time" class="stg-dnd-input" />
           </label>
         </div>

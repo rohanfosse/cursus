@@ -42,10 +42,10 @@ function onAddSlot(day: number) {
   <div class="col col-availability">
     <!-- Sous-titre informatif (pas de gros titre repete : la tab le dit). -->
     <p class="col-subtitle">
-      Definis tes plages hebdomadaires recurrentes — Cursus s'en sert pour proposer
-      des creneaux aux etudiants.
+      Définissez vos plages hebdomadaires récurrentes — Cursus s'en sert pour proposer
+      des créneaux aux étudiants.
       <span v-if="totalRules > 0" class="col-subtitle-meta">
-        <span aria-hidden="true">·</span> {{ totalRules }} creneau<template v-if="totalRules > 1">x</template>
+        <span aria-hidden="true">·</span> {{ totalRules }} créneau<template v-if="totalRules > 1">x</template>
       </span>
     </p>
 
@@ -60,14 +60,14 @@ function onAddSlot(day: number) {
             <button
               type="button"
               class="btn-icon btn-danger"
-              :aria-label="`Supprimer le creneau ${booking.formatTime(rule.start_time)} - ${booking.formatTime(rule.end_time)}`"
+              :aria-label="`Supprimer le créneau ${booking.formatTime(rule.start_time)} – ${booking.formatTime(rule.end_time)}`"
               @click="booking.removeSlot(rule)"
             >
               <Trash2 :size="11" />
             </button>
           </div>
           <div v-if="(booking.rulesByDay.value[day] ?? []).length === 0" class="no-rules">
-            Aucun creneau
+            Aucun créneau
           </div>
         </div>
         <div class="add-slot-row">
@@ -75,7 +75,7 @@ function onAddSlot(day: number) {
             v-model="newSlots[day].start"
             type="time"
             class="input-field time-input"
-            :aria-label="`Heure de debut ${DAY_NAMES[day]}`"
+            :aria-label="`Heure de début ${DAY_NAMES[day]}`"
           />
           <span class="slot-sep" aria-hidden="true">–</span>
           <input
@@ -87,7 +87,7 @@ function onAddSlot(day: number) {
           <button
             type="button"
             class="btn-icon btn-add"
-            :aria-label="`Ajouter un creneau ${DAY_NAMES[day]}`"
+            :aria-label="`Ajouter un créneau ${DAY_NAMES[day]}`"
             @click="onAddSlot(day)"
           >
             <Plus :size="12" />

@@ -26,7 +26,7 @@ const startView = ref<'last' | 'dashboard' | 'messages'>(getPref('startView') ??
 watch(startView, (v) => { setPref('startView', v) })
 
 const START_VIEW_OPTIONS: Array<{ value: 'last' | 'dashboard' | 'messages'; label: string; desc: string }> = [
-  { value: 'last',      label: 'Reprendre ou j\'etais',  desc: 'Ouvre l\'app sur la derniere page visitee.' },
+  { value: 'last',      label: 'Reprendre où j\'en étais',  desc: 'Ouvre l\'app sur la dernière page visitée.' },
   { value: 'dashboard', label: 'Toujours le tableau de bord', desc: 'Ouvre l\'app sur la vue d\'ensemble (devoirs, promos, etc.).' },
   { value: 'messages',  label: 'Toujours les messages',       desc: 'Ouvre l\'app directement sur la liste des conversations.' },
 ]
@@ -57,7 +57,7 @@ function canToggle(type: string): boolean {
   <section class="stg-section">
     <div class="stg-section-header">
       <Settings :size="18" />
-      <h3 class="stg-section-title">Preferences</h3>
+      <h3 class="stg-section-title">Préférences</h3>
     </div>
 
     <!-- Connexion -->
@@ -81,9 +81,9 @@ function canToggle(type: string): boolean {
     <div class="stg-group">
       <div class="stg-group-header">
         <Home :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">Au demarrage</h4>
+        <h4 class="stg-group-title">Au démarrage</h4>
       </div>
-      <div class="stg-start-view-options" role="radiogroup" aria-label="Vue affichee au demarrage de l'application">
+      <div class="stg-start-view-options" role="radiogroup" aria-label="Vue affichée au démarrage de l'application">
         <label
           v-for="opt in START_VIEW_OPTIONS"
           :key="opt.value"
@@ -113,8 +113,8 @@ function canToggle(type: string): boolean {
       </div>
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
-          <span class="stg-toggle-label">Entree pour envoyer</span>
-          <span class="stg-toggle-desc">Appuyer sur Entree envoie le message. Desactive : Ctrl+Entree pour envoyer.</span>
+          <span class="stg-toggle-label">Entrée pour envoyer</span>
+          <span class="stg-toggle-desc">Appuyer sur Entrée envoie le message. Désactivé : Ctrl+Entrée pour envoyer.</span>
         </div>
         <div class="stg-switch" :class="{ on: enterToSend }" role="switch" :aria-checked="enterToSend" tabindex="0" @click="enterToSend = !enterToSend" @keydown.enter.prevent="enterToSend = !enterToSend" @keydown.space.prevent="enterToSend = !enterToSend">
           <div class="stg-switch-thumb" />
@@ -129,9 +129,9 @@ function canToggle(type: string): boolean {
         <h4 class="stg-group-title">Réactions rapides</h4>
       </div>
       <div class="stg-toggle-info stg-reacts-intro">
-        <span class="stg-toggle-label">Tes {{ MAX_SLOTS }} réactions favorites</span>
+        <span class="stg-toggle-label">Vos {{ MAX_SLOTS }} réactions favorites</span>
         <span class="stg-toggle-desc">
-          Apparaissent au survol d'un message et au clic-droit, dans l'ordre choisi. Clique sur un emoji pour l'ajouter ou le retirer ({{ quickReactTypes.length }}/{{ MAX_SLOTS }}).
+          Apparaissent au survol d'un message et au clic-droit, dans l'ordre choisi. Cliquez sur un emoji pour l'ajouter ou le retirer ({{ quickReactTypes.length }}/{{ MAX_SLOTS }}).
         </span>
       </div>
 
@@ -161,7 +161,7 @@ function canToggle(type: string): boolean {
           :class="{ 'stg-react-chip--on': isSelected(r.type) }"
           :disabled="!canToggle(r.type)"
           :aria-pressed="isSelected(r.type)"
-          :title="canToggle(r.type) ? (isSelected(r.type) ? `Retirer ${r.label}` : `Ajouter ${r.label}`) : `Désélectionne un autre emoji d'abord`"
+          :title="canToggle(r.type) ? (isSelected(r.type) ? `Retirer ${r.label}` : `Ajouter ${r.label}`) : `Désélectionnez d'abord un autre emoji`"
           @click="toggleQuickReact(r.type)"
         >
           <span class="stg-react-chip-emoji">{{ r.emoji }}</span>
@@ -185,8 +185,8 @@ function canToggle(type: string): boolean {
       </div>
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
-          <span class="stg-toggle-label">Ouvrir dans l'explorateur par defaut</span>
-          <span class="stg-toggle-desc">Double-clic sur un fichier l'ouvre directement avec l'application systeme.</span>
+          <span class="stg-toggle-label">Ouvrir dans l'explorateur par défaut</span>
+          <span class="stg-toggle-desc">Double-clic sur un fichier l'ouvre directement avec l'application système.</span>
         </div>
         <div class="stg-switch" :class="{ on: docsDefault }" role="switch" :aria-checked="docsDefault" tabindex="0" @click="docsDefault = !docsDefault" @keydown.enter.prevent="docsDefault = !docsDefault" @keydown.space.prevent="docsDefault = !docsDefault">
           <div class="stg-switch-thumb" />
@@ -198,16 +198,16 @@ function canToggle(type: string): boolean {
     <div v-if="appStore.isTeacher" class="stg-group">
       <div class="stg-group-header">
         <RotateCcw :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">Donnees de demonstration</h4>
+        <h4 class="stg-group-title">Données de démonstration</h4>
       </div>
       <div class="stg-action-row stg-action-danger">
         <div class="stg-toggle-info">
-          <span class="stg-toggle-label">Reinitialiser les donnees</span>
-          <span class="stg-toggle-desc">Recharge les promotions d'exemple avec devoirs, depots et documents de test.</span>
+          <span class="stg-toggle-label">Réinitialiser les données</span>
+          <span class="stg-toggle-desc">Recharge les promotions d'exemple avec devoirs, dépôts et documents de test.</span>
         </div>
         <button class="stg-btn stg-btn-danger" :disabled="resetting" @click="resetDemoData">
           <RotateCcw :size="13" />
-          {{ resetting ? 'En cours...' : 'Reinitialiser' }}
+          {{ resetting ? 'En cours...' : 'Réinitialiser' }}
         </button>
       </div>
     </div>

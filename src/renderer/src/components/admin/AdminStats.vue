@@ -91,7 +91,7 @@ const dauRatio = computed(() => {
         <div class="adm-card-icon" style="color: var(--color-info)"><Users :size="16" /></div>
         <div>
           <div class="adm-card-val">{{ stats?.counts.students ?? '...' }}</div>
-          <div class="adm-card-lbl">Etudiants</div>
+          <div class="adm-card-lbl">Étudiants</div>
         </div>
       </div>
       <div class="adm-card">
@@ -112,7 +112,7 @@ const dauRatio = computed(() => {
         <div class="adm-card-icon" style="color: var(--color-warn, #f59e0b)"><FileText :size="16" /></div>
         <div>
           <div class="adm-card-val">{{ stats?.counts.depots?.toLocaleString() ?? '...' }}</div>
-          <div class="adm-card-lbl">Depots</div>
+          <div class="adm-card-lbl">Dépôts</div>
         </div>
       </div>
       <div class="adm-card adm-card--live">
@@ -132,7 +132,7 @@ const dauRatio = computed(() => {
       <section class="adm-panel">
         <div class="adm-panel-head">
           <Activity :size="14" />
-          <h2>Activite dernieres 24h</h2>
+          <h2>Activité des dernières 24 h</h2>
         </div>
         <div class="adm-activity">
           <div>
@@ -141,7 +141,7 @@ const dauRatio = computed(() => {
           </div>
           <div>
             <div class="adm-activity-val">{{ stats?.activity24h?.depots_24h ?? 0 }}</div>
-            <div class="adm-activity-lbl">depots</div>
+            <div class="adm-activity-lbl">dépôts</div>
           </div>
         </div>
       </section>
@@ -159,7 +159,7 @@ const dauRatio = computed(() => {
       <section class="adm-panel">
         <div class="adm-panel-head">
           <TrendingUp :size="14" />
-          <h2>Depots / jour <span class="adm-panel-sub">30 derniers jours</span></h2>
+          <h2>Dépôts / jour <span class="adm-panel-sub">30 derniers jours</span></h2>
         </div>
         <SparklineWpm :samples="depotsTrend" :width="260" :height="48" :y-min="1" class="adm-spark adm-spark--warn" />
       </section>
@@ -174,19 +174,19 @@ const dauRatio = computed(() => {
       <div class="adm-adoption">
         <div class="adm-adoption-metric">
           <div class="adm-adoption-val">{{ adoption?.dau ?? '...' }}</div>
-          <div class="adm-adoption-lbl">DAU <span>(24h)</span></div>
-          <div v-if="adoption" class="adm-adoption-ratio">{{ dauRatio }}% des etudiants</div>
+          <div class="adm-adoption-lbl">DAU <span>(24 h)</span></div>
+          <div v-if="adoption" class="adm-adoption-ratio">{{ dauRatio }}% des étudiants</div>
         </div>
         <div class="adm-adoption-metric">
           <div class="adm-adoption-val">{{ adoption?.wau ?? '...' }}</div>
-          <div class="adm-adoption-lbl">WAU <span>(7j)</span></div>
+          <div class="adm-adoption-lbl">WAU <span>(7 j)</span></div>
         </div>
         <div class="adm-adoption-metric">
           <div class="adm-adoption-val">{{ adoption?.mau ?? '...' }}</div>
-          <div class="adm-adoption-lbl">MAU <span>(30j)</span></div>
+          <div class="adm-adoption-lbl">MAU <span>(30 j)</span></div>
         </div>
         <div class="adm-adoption-trend">
-          <div class="adm-adoption-trend-lbl">DAU sur 14j</div>
+          <div class="adm-adoption-trend-lbl">DAU sur 14 j</div>
           <SparklineWpm :samples="dauTrend" :width="260" :height="48" :y-min="1" class="adm-spark adm-spark--info" />
         </div>
       </div>
@@ -196,9 +196,9 @@ const dauRatio = computed(() => {
     <section class="adm-panel adm-panel--wide">
       <div class="adm-panel-head">
         <Activity :size="14" />
-        <h2>Heatmap d'activite <span class="adm-panel-sub">90 derniers jours · par jour &amp; heure</span></h2>
+        <h2>Heatmap d'activité <span class="adm-panel-sub">90 derniers jours · par jour &amp; heure</span></h2>
       </div>
-      <div class="adm-heatmap" role="img" aria-label="Heatmap activite par jour et heure">
+      <div class="adm-heatmap" role="img" aria-label="Heatmap d'activité par jour et heure">
         <div class="adm-heatmap-hours">
           <span v-for="h in [0, 6, 12, 18, 23]" :key="h" :style="{ left: (h / 23 * 100) + '%' }">
             {{ h.toString().padStart(2, '0') }}h
@@ -212,7 +212,7 @@ const dauRatio = computed(() => {
               :key="h - 1"
               class="adm-heatmap-cell"
               :data-intensity="heatmapIntensity(heatmapCell(d - 1, h - 1))"
-              :title="`${DAYS[d - 1]} ${(h - 1).toString().padStart(2, '0')}h : ${heatmapCell(d - 1, h - 1)} message(s)`"
+              :title="`${DAYS[d - 1]} ${(h - 1).toString().padStart(2, '0')}h : ${heatmapCell(d - 1, h - 1)} message${heatmapCell(d - 1, h - 1) > 1 ? 's' : ''}`"
             />
           </div>
         </div>
@@ -232,7 +232,7 @@ const dauRatio = computed(() => {
     <section class="adm-panel adm-panel--wide">
       <div class="adm-panel-head">
         <UserX :size="14" />
-        <h2>Etudiants inactifs</h2>
+        <h2>Étudiants inactifs</h2>
         <div class="adm-inactive-filter">
           <label for="inactive-days">Depuis</label>
           <select id="inactive-days" v-model.number="inactiveDays" @change="loadInactive">
@@ -244,19 +244,19 @@ const dauRatio = computed(() => {
         </div>
       </div>
       <div v-if="!inactive.length" class="adm-inactive-empty">
-        <Clock :size="14" /> Aucun etudiant inactif sur cette periode.
+        <Clock :size="14" /> Aucun étudiant inactif sur cette période.
       </div>
       <ul v-else class="adm-inactive-list">
         <li v-for="s in inactive.slice(0, 20)" :key="s.id">
           <span class="adm-inactive-name">{{ s.name }}</span>
           <span class="adm-inactive-promo">{{ s.promo_name ?? '-' }}</span>
           <span class="adm-inactive-last">
-            {{ s.last_seen ? `vu ${relativeTime(s.last_seen)}` : 'jamais connecte' }}
+            {{ s.last_seen ? `vu ${relativeTime(s.last_seen)}` : 'jamais connecté' }}
           </span>
         </li>
       </ul>
       <div v-if="inactive.length > 20" class="adm-inactive-more">
-        +{{ inactive.length - 20 }} autre(s)
+        +{{ inactive.length - 20 }} autre{{ inactive.length - 20 > 1 ? 's' : '' }}
       </div>
     </section>
   </div>

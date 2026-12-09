@@ -98,7 +98,7 @@ watch(() => props.modelValue, async (open) => {
     if (!res?.ok || !res.data) {
       console.error('[DocumentPreview] readFileBase64 failed:', { res, content: doc.value.content })
       error.value = res?.error
-        ? `Lecture echouee : ${res.error}`
+        ? `Lecture échouée : ${res.error}`
         : 'Impossible de lire le fichier.'
       return
     }
@@ -180,7 +180,7 @@ function openWith() {
         <File :size="36" style="color:var(--color-danger);opacity:.6" />
         <p style="color:var(--color-danger);font-size:13px;max-width:480px;text-align:center">{{ error }}</p>
         <p style="color:var(--text-muted);font-size:11px;max-width:480px;text-align:center;margin-top:-6px">
-          Si l'aperçu ne charge pas, télécharge le fichier ou ouvre-le avec une app externe.
+          Si l'aperçu ne charge pas, téléchargez le fichier ou ouvrez-le avec une app externe.
         </p>
         <div style="display:flex;gap:8px;margin-top:4px">
           <button class="btn-primary" @click="download">
@@ -235,7 +235,7 @@ function openWith() {
       <div v-else-if="previewType === 'excel'" class="preview-excel">
         <div class="preview-word-toolbar">
           <Table2 :size="13" style="color:#1D6F42" />
-          <span>Classeur Excel - {{ doc?.name }}</span>
+          <span>Classeur Excel – {{ doc?.name }}</span>
           <button class="btn-ghost preview-toolbar-btn" @click="openWith">Ouvrir avec Excel</button>
         </div>
         <div class="preview-excel-wrap">

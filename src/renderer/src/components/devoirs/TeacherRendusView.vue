@@ -151,7 +151,7 @@ function filterLabel(f: LocalFilter): string {
     v-else-if="rendusByDevoir.length === 0"
     :icon="Users"
     title="Aucun rendu pour cette promotion"
-    subtitle="Les rendus des etudiants apparaitront ici."
+    subtitle="Les rendus des étudiants apparaîtront ici."
   />
 
   <div v-else class="devoirs-list">

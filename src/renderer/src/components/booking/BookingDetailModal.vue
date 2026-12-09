@@ -88,7 +88,7 @@ async function copyVisio() {
   try {
     await navigator.clipboard.writeText(props.booking.visio_url)
     copyState.value = 'copied'
-    showToast('Lien copie dans le presse-papier', 'success')
+    showToast('Lien copié dans le presse-papier', 'success')
     setTimeout(() => { copyState.value = 'idle' }, 1500)
   } catch {
     showToast('Impossible de copier le lien', 'error')
@@ -136,12 +136,12 @@ async function saveRoom() {
       props.booking.room = cleaned || null
       emit('updated', { ...props.booking })
       editingRoom.value = false
-      showToast(cleaned ? 'Salle enregistree' : 'Salle supprimee', 'success')
+      showToast(cleaned ? 'Salle enregistrée' : 'Salle supprimée', 'success')
     } else {
-      showToast(res.error || 'Echec enregistrement', 'error')
+      showToast(res.error || 'Échec de l\'enregistrement', 'error')
     }
   } catch {
-    showToast('Erreur reseau', 'error')
+    showToast('Erreur réseau', 'error')
   } finally {
     savingRoom.value = false
   }
@@ -182,14 +182,14 @@ async function saveRoom() {
               <Hourglass :size="12" aria-hidden="true" />
               {{ durationLabel }}
             </span>
-            <span v-if="isPast" class="bdm-hero-chip bdm-hero-chip--past">passe</span>
+            <span v-if="isPast" class="bdm-hero-chip bdm-hero-chip--past">passé</span>
           </div>
         </div>
       </header>
 
       <!-- Sections -->
       <section v-if="booking.event_type_title || (isTeacher && booking.student_name) || (!isTeacher && booking.teacher_name) || hasRealTutor" class="bdm-section">
-        <h3 class="bdm-section-title">Participants &amp; details</h3>
+        <h3 class="bdm-section-title">Participants &amp; détails</h3>
         <ul class="bdm-rows" role="list">
           <li v-if="booking.event_type_title" class="bdm-row">
             <Tag :size="15" aria-hidden="true" />
@@ -202,7 +202,7 @@ async function saveRoom() {
           <li v-if="isTeacher && booking.student_name" class="bdm-row">
             <User :size="15" aria-hidden="true" />
             <div>
-              <span class="bdm-row-label">Etudiant</span>
+              <span class="bdm-row-label">Étudiant</span>
               <span class="bdm-row-value">{{ booking.student_name }}</span>
             </div>
           </li>
@@ -226,7 +226,7 @@ async function saveRoom() {
 
       <!-- Visio conference : si lien existe, carte cliquable + copie. -->
       <section v-if="booking.visio_url" class="bdm-section bdm-section--visio">
-        <h3 class="bdm-section-title">Visioconference</h3>
+        <h3 class="bdm-section-title">Visioconférence</h3>
         <div class="bdm-visio-card">
           <Video :size="18" aria-hidden="true" class="bdm-visio-icon" />
           <a :href="booking.visio_url" target="_blank" rel="noopener" class="bdm-visio-link" :title="booking.visio_url">
@@ -235,8 +235,8 @@ async function saveRoom() {
           <button
             type="button"
             class="bdm-copy-btn"
-            :aria-label="copyState === 'copied' ? 'Lien copie' : 'Copier le lien visio'"
-            :title="copyState === 'copied' ? 'Lien copie' : 'Copier'"
+            :aria-label="copyState === 'copied' ? 'Lien copié' : 'Copier le lien visio'"
+            :title="copyState === 'copied' ? 'Lien copié' : 'Copier'"
             @click="copyVisio"
           >
             <Check v-if="copyState === 'copied'" :size="14" aria-hidden="true" />
@@ -249,7 +249,7 @@ async function saveRoom() {
            lecture seule pour l'etudiant. Si pas de salle et pas de visio :
            le prof voit un bouton "Ajouter une salle". -->
       <section v-if="!hasVisio" class="bdm-section bdm-section--room">
-        <h3 class="bdm-section-title">Salle (presentiel)</h3>
+        <h3 class="bdm-section-title">Salle (présentiel)</h3>
         <!-- Mode edition (prof uniquement) -->
         <div v-if="editingRoom && isTeacher" class="bdm-room-edit">
           <MapPin :size="16" aria-hidden="true" class="bdm-room-icon" />
@@ -284,7 +284,7 @@ async function saveRoom() {
         </button>
         <div v-else class="bdm-room-empty">
           <MapPin :size="14" aria-hidden="true" />
-          Salle non precisee
+          Salle non précisée
         </div>
       </section>
 

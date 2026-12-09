@@ -69,9 +69,9 @@ const groupSubmitterName = (): string | null => {
 // ── Popover choix de rappel ──────────────────────────────────────────────
 const reminderOpen = ref(false)
 const REMINDER_OPTIONS: { hours: number; label: string }[] = [
-  { hours: 1,  label: '1h avant' },
-  { hours: 3,  label: '3h avant' },
-  { hours: 24, label: '24h avant' },
+  { hours: 1,  label: '1 h avant' },
+  { hours: 3,  label: '3 h avant' },
+  { hours: 24, label: '24 h avant' },
   { hours: 72, label: '3 jours avant' },
 ]
 
@@ -108,14 +108,14 @@ function openCardContextMenu(ev: MouseEvent) {
   const items: ContextMenuItem[] = [
     { label: 'Copier le titre', icon: Copy, action: async () => {
       await navigator.clipboard.writeText(d.title)
-      showToast('Titre copie', 'success')
+      showToast('Titre copié', 'success')
     } },
   ]
   if (props.variant === 'pending' || props.variant === 'urgent') {
     if (hasReminder(d.id)) {
       items.push({ label: 'Annuler le rappel', icon: BellOff, action: () => removeReminder(d.id) })
     } else {
-      items.push({ label: 'Me rappeler 24h avant', icon: Bell, action: () => addReminder(d.id, d.title, d.deadline, 24) })
+      items.push({ label: 'Me rappeler 24 h avant', icon: Bell, action: () => addReminder(d.id, d.title, d.deadline, 24) })
     }
   }
   if (d.category) {
@@ -184,12 +184,12 @@ function openCardContextMenu(ev: MouseEvent) {
       <template v-if="devoir.exam_mode">
         <div class="devoir-exam-notice">
           <Lock :size="14" class="devoir-exam-icon" />
-          <span>Examen surveille - app verrouillee pendant l'epreuve</span>
+          <span>Examen surveillé : app verrouillée pendant l'épreuve</span>
         </div>
         <div class="devoir-card-footer">
           <span class="devoir-deadline-date">Date : {{ formatDate(devoir.deadline) }}</span>
           <router-link :to="{ name: 'exam-session', params: { travailId: devoir.id } }" class="btn-cta btn-exam-start">
-            <Lock :size="12" /> Demarrer l'examen
+            <Lock :size="12" /> Démarrer l'examen
           </router-link>
         </div>
       </template>
@@ -197,7 +197,7 @@ function openCardContextMenu(ev: MouseEvent) {
       <template v-else>
         <div class="devoir-presence-notice">
           <Calendar :size="14" class="devoir-presence-icon" />
-          <span>Présence requise - pas de dépôt fichier</span>
+          <span>Présence requise : pas de dépôt de fichier</span>
         </div>
         <div class="devoir-card-footer">
           <span class="devoir-deadline-date">Date : {{ formatDate(devoir.deadline) }}</span>

@@ -22,7 +22,7 @@ function onOpenExternal() {
   <Transition name="lightbox-fade">
     <div v-if="url" class="lightbox-overlay" @click.self="emit('close')">
       <div class="lightbox-toolbar">
-        <a :href="authUrl(url)" download class="lightbox-btn" title="Telecharger" aria-label="Telecharger l'image" @click.stop>
+        <a :href="authUrl(url)" download class="lightbox-btn" title="Télécharger" aria-label="Télécharger l'image" @click.stop>
           <Download :size="18" />
         </a>
         <button class="lightbox-btn" title="Ouvrir dans le navigateur" aria-label="Ouvrir dans le navigateur" @click.stop="onOpenExternal">

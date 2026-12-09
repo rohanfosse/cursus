@@ -33,9 +33,9 @@ const appStore = useAppStore()
 
 type TeacherRole = 'teacher' | 'ta' | 'admin'
 const TEACHER_ROLE_OPTIONS: Array<{ value: TeacherRole; hint: string }> = [
-  { value: 'admin',   hint: 'Acces complet : securite, maintenance, stats globales.' },
-  { value: 'teacher', hint: 'Admin de ses promos : stats, moderation, devoirs.' },
-  { value: 'ta',      hint: 'Correction des projets assignes uniquement.' },
+  { value: 'admin',   hint: 'Accès complet : sécurité, maintenance, stats globales.' },
+  { value: 'teacher', hint: 'Admin de ses promos : stats, modération, devoirs.' },
+  { value: 'ta',      hint: 'Correction des projets assignés uniquement.' },
 ]
 
 interface UserDetail {
@@ -201,19 +201,19 @@ async function saveUser() {
   try {
     const res = await window.api.adminUpdateUser(props.userId, toRawPayload(payload))
     if (res?.ok) {
-      showToast('Utilisateur mis a jour.', 'success')
+      showToast('Utilisateur mis à jour.', 'success')
       emit('updated')
       await loadDetail()
     } else {
       window.api.logToFile?.('error', 'admin', 'update_user_business_error',
         { userId: props.userId, fields: Object.keys(payload), serverError: res?.error ?? null })
-      showToast(res?.error ?? 'Erreur lors de la mise a jour.', 'error')
+      showToast(res?.error ?? 'Erreur lors de la mise à jour.', 'error')
     }
   } catch (err) {
     showToast(reportError(err, {
       tag: 'admin', op: 'update_user',
       meta: { userId: props.userId, fields: Object.keys(payload) },
-      userMessage: 'Erreur lors de la mise a jour.',
+      userMessage: 'Erreur lors de la mise à jour.',
     }), 'error')
   } finally {
     saving.value = false
@@ -222,28 +222,28 @@ async function saveUser() {
 
 async function resetPassword() {
   const ok = await confirm({
-    message: `Reinitialiser le mot de passe de ${detail.value?.name} ? Un mot de passe temporaire sera affiche.`,
+    message: `Réinitialiser le mot de passe de ${detail.value?.name} ? Un mot de passe temporaire sera affiché.`,
     variant: 'warning',
-    confirmLabel: 'Reinitialiser',
+    confirmLabel: 'Réinitialiser',
   })
   if (!ok) return
 
   const res = await window.api.adminResetPassword(props.userId)
   if (res?.ok && res.data?.tempPassword) {
     tempPassword.value = res.data.tempPassword
-    showToast('Mot de passe reinitialise. Transmets-le a l\'utilisateur.', 'success')
+    showToast('Mot de passe réinitialisé. Transmettez-le à l\'utilisateur.', 'success')
   } else {
-    showToast(res?.error ?? 'Erreur lors de la reinitialisation.', 'error')
+    showToast(res?.error ?? 'Erreur lors de la réinitialisation.', 'error')
   }
 }
 
 async function deleteUser() {
   if (!detail.value || detail.value.type === 'teacher') {
-    showToast('Impossible de supprimer un Responsable Pedagogique.', 'error')
+    showToast('Impossible de supprimer un Responsable Pédagogique.', 'error')
     return
   }
   const ok = await confirm({
-    message: `Supprimer definitivement ${detail.value?.name} ? Les donnees associees (messages, depots) seront retirees.`,
+    message: `Supprimer définitivement ${detail.value?.name} ? Les données associées (messages, dépôts) seront retirées.`,
     variant: 'danger',
     confirmLabel: 'Supprimer',
   })
@@ -252,7 +252,7 @@ async function deleteUser() {
   try {
     const res = await window.api.adminDeleteUser(props.userId)
     if (res?.ok) {
-      showToast('Utilisateur supprime.', 'success')
+      showToast('Utilisateur supprimé.', 'success')
       emit('updated')
       emit('close')
     } else {
@@ -273,9 +273,9 @@ async function copyTempPassword() {
   if (!tempPassword.value) return
   try {
     await navigator.clipboard.writeText(tempPassword.value)
-    showToast('Mot de passe copie.', 'info')
+    showToast('Mot de passe copié.', 'info')
   } catch {
-    showToast('Copie impossible — selectionne le texte manuellement.', 'error')
+    showToast('Copie impossible — sélectionnez le texte manuellement.', 'error')
   }
 }
 
@@ -297,7 +297,7 @@ async function copyTempPassword() {
           <div class="adm-det-name">{{ detail.name }}</div>
           <div class="adm-det-type">
             <UiRoleBadge v-if="detail.type !== 'student'" :role="detail.type" size="xs" />
-            <span v-else>Etudiant</span>
+            <span v-else>Étudiant</span>
             <span v-if="detail.promo_name"> · {{ detail.promo_name }}</span>
           </div>
         </div>
@@ -312,7 +312,7 @@ async function copyTempPassword() {
         <div class="adm-det-stat">
           <FileText :size="14" />
           <span class="adm-det-stat-val">{{ detail.depotCount }}</span>
-          <span class="adm-det-stat-lbl">depots</span>
+          <span class="adm-det-stat-lbl">dépôts</span>
         </div>
         <div class="adm-det-stat">
           <Calendar :size="14" />
@@ -329,7 +329,7 @@ async function copyTempPassword() {
           <code>{{ tempPassword }}</code>
           <button class="adm-det-copy" @click="copyTempPassword"><Copy :size="13" /></button>
         </div>
-        <div class="adm-det-temp-hint">L'utilisateur devra le changer a sa prochaine connexion.</div>
+        <div class="adm-det-temp-hint">L'utilisateur devra le changer à sa prochaine connexion.</div>
       </div>
 
       <div class="adm-det-form">
@@ -338,7 +338,7 @@ async function copyTempPassword() {
           <input v-model="form.name" type="text" />
         </label>
         <label class="adm-det-field">
-          <span><Mail :size="12" /> Email</span>
+          <span><Mail :size="12" /> E-mail</span>
           <input v-model="form.email" type="email" />
         </label>
         <label v-if="!isTeacherLike" class="adm-det-field">
@@ -417,12 +417,12 @@ async function copyTempPassword() {
 
       <div class="adm-det-actions">
         <button class="adm-det-btn adm-det-btn--ghost" @click="resetPassword">
-          <KeyRound :size="13" /> Reset mot de passe
+          <KeyRound :size="13" /> Réinitialiser le mot de passe
         </button>
         <button
           class="adm-det-btn adm-det-btn--danger"
           :disabled="detail.type === 'teacher'"
-          :title="detail.type === 'teacher' ? 'Impossible de supprimer un Responsable Pedagogique' : 'Supprimer cet utilisateur'"
+          :title="detail.type === 'teacher' ? 'Impossible de supprimer un Responsable Pédagogique' : 'Supprimer cet utilisateur'"
           @click="deleteUser"
         >
           <UserX :size="13" /> Supprimer

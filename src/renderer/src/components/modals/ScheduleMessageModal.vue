@@ -44,8 +44,8 @@ const quickPresets = computed(() => {
   nextMonday.setHours(9, 0, 0, 0)
   return [
     { label: 'Dans 1 heure', at: in1h },
-    { label: 'Demain 9h',    at: tomorrow9 },
-    { label: 'Lundi prochain 9h', at: nextMonday },
+    { label: 'Demain 9 h',    at: tomorrow9 },
+    { label: 'Lundi prochain 9 h', at: nextMonday },
   ]
 })
 

@@ -10,16 +10,16 @@ const {
 } = useSettingsAppearance()
 
 const ACCENT_PRESETS = [
-  { color: '', label: 'Theme par defaut' },
+  { color: '', label: 'Thème par défaut' },
   { color: '#6366F1', label: 'Indigo' },
   { color: '#3b82f6', label: 'Bleu' },
-  { color: '#059669', label: 'Emeraude' },
+  { color: '#059669', label: 'Émeraude' },
   { color: '#22c55e', label: 'Vert' },
   { color: '#f59e0b', label: 'Ambre' },
   { color: '#ef4444', label: 'Rouge' },
   { color: '#8b5cf6', label: 'Violet' },
   { color: '#ec4899', label: 'Rose' },
-  { color: '#14b8a6', label: 'Teal' },
+  { color: '#14b8a6', label: 'Turquoise' },
 ]
 
 /** Synchronise density et msgSpacing en un seul controle. */
@@ -37,9 +37,9 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
     <div class="stg-section-header">
       <Palette :size="18" />
       <h3 class="stg-section-title">Apparence</h3>
-      <button class="stg-reset-btn" title="Reinitialiser l'apparence" @click="resetAllAppearance">
+      <button class="stg-reset-btn" title="Réinitialiser l'apparence" @click="resetAllAppearance">
         <RotateCcw :size="12" />
-        Reinitialiser
+        Réinitialiser
       </button>
     </div>
 
@@ -47,7 +47,7 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
     <div class="stg-group">
       <div class="stg-group-header">
         <Palette :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">Theme</h4>
+        <h4 class="stg-group-title">Thème</h4>
       </div>
       <div class="stg-theme-grid">
         <button
@@ -84,7 +84,7 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
         </button>
       </div>
       <div class="sa-preview" :style="{ fontSize: fontSizePreview[fontSize] }">
-        Bonjour, ceci est un apercu de la taille du texte choisie.
+        Bonjour, ceci est un aperçu de la taille du texte choisie.
       </div>
     </div>
 
@@ -92,9 +92,9 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
     <div class="stg-group">
       <div class="stg-group-header">
         <Maximize2 :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">Densite d'affichage</h4>
+        <h4 class="stg-group-title">Densité d'affichage</h4>
       </div>
-      <p class="stg-group-desc">Ajuste l'espacement global des composants et des messages.</p>
+      <p class="stg-group-desc">Ajustez l'espacement global des composants et des messages.</p>
       <div class="stg-segmented">
         <button v-for="d in [{ id: 'compact', label: 'Compact' }, { id: 'default', label: 'Normal' }, { id: 'cozy', label: 'Confortable' }]"
           :key="d.id" class="stg-segmented-btn" :class="{ active: density === d.id }" @click="setDensity(d.id)">
@@ -117,7 +117,7 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
       </div>
       <div class="sa-radius-preview">
         <div class="sa-radius-card" :style="{ borderRadius: { sharp: '4px', default: '12px', round: '20px' }[borderRadius] }">
-          Apercu
+          Aperçu
         </div>
       </div>
     </div>
@@ -129,8 +129,8 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
         <h4 class="stg-group-title">Couleur d'accent</h4>
       </div>
       <p class="stg-group-desc">
-        Personnalise la couleur principale de l'interface — boutons, liens,
-        surlignages. Le choix par defaut suit la couleur du theme.
+        Personnalisez la couleur principale de l'interface — boutons, liens,
+        surlignages. Le choix par défaut suit la couleur du thème.
       </p>
 
       <!-- Grille presets : tile + label, sans hover-tooltip seulement -->
@@ -160,22 +160,22 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
             type="color"
             class="sa-accent-custom-input"
             :value="customAccent || '#6366F1'"
-            aria-label="Choisir une couleur personnalisee"
+            aria-label="Choisir une couleur personnalisée"
             @input="(e) => customAccent = (e.target as HTMLInputElement).value"
           />
           <span class="sa-accent-custom-text">
-            <span class="sa-accent-custom-title">Couleur personnalisee</span>
+            <span class="sa-accent-custom-title">Couleur personnalisée</span>
             <span class="sa-accent-custom-value">{{ customAccent || 'aucune' }}</span>
           </span>
         </label>
       </div>
 
       <!-- Apercu live : montre l'effet sur des elements typiques -->
-      <div class="sa-accent-preview" aria-label="Apercu de la couleur d'accent">
-        <span class="sa-accent-preview-label">Apercu</span>
+      <div class="sa-accent-preview" aria-label="Aperçu de la couleur d'accent">
+        <span class="sa-accent-preview-label">Aperçu</span>
         <button type="button" class="sa-accent-preview-btn" tabindex="-1">Bouton</button>
         <a class="sa-accent-preview-link" tabindex="-1">Un lien</a>
-        <span class="sa-accent-preview-mark">surligne</span>
+        <span class="sa-accent-preview-mark">surligné</span>
       </div>
     </div>
 
@@ -183,12 +183,12 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
     <div class="stg-group">
       <div class="stg-group-header">
         <Eye :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">Accessibilite</h4>
+        <h4 class="stg-group-title">Accessibilité</h4>
       </div>
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
-          <span class="stg-toggle-label">Contraste eleve</span>
-          <span class="stg-toggle-desc">Renforce les bordures et les contrastes pour une meilleure lisibilite.</span>
+          <span class="stg-toggle-label">Contraste élevé</span>
+          <span class="stg-toggle-desc">Renforce les bordures et les contrastes pour une meilleure lisibilité.</span>
         </div>
         <div class="stg-switch" :class="{ on: highContrast }" role="switch" :aria-checked="highContrast || undefined" tabindex="0" @click="highContrast = !highContrast" @keydown.enter.prevent="highContrast = !highContrast" @keydown.space.prevent="highContrast = !highContrast">
           <div class="stg-switch-thumb" />
@@ -197,7 +197,7 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
           <span class="stg-toggle-label">Activer les animations</span>
-          <span class="stg-toggle-desc">Desactiver pour reduire les mouvements a l'ecran.</span>
+          <span class="stg-toggle-desc">Désactiver pour réduire les mouvements à l'écran.</span>
         </div>
         <div class="stg-switch" :class="{ on: animationsEnabled }" role="switch" :aria-checked="animationsEnabled" tabindex="0" @click="animationsEnabled = !animationsEnabled" @keydown.enter.prevent="animationsEnabled = !animationsEnabled" @keydown.space.prevent="animationsEnabled = !animationsEnabled">
           <div class="stg-switch-thumb" />
@@ -223,7 +223,7 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
       <label class="stg-toggle-row">
         <div class="stg-toggle-info">
           <span class="stg-toggle-label">Images compactes</span>
-          <span class="stg-toggle-desc">Reduire la taille des apercus d'images dans les messages.</span>
+          <span class="stg-toggle-desc">Réduire la taille des aperçus d'images dans les messages.</span>
         </div>
         <div class="stg-switch" :class="{ on: compactImages }" role="switch" :aria-checked="compactImages" tabindex="0" @click="compactImages = !compactImages" @keydown.enter.prevent="compactImages = !compactImages" @keydown.space.prevent="compactImages = !compactImages">
           <div class="stg-switch-thumb" />

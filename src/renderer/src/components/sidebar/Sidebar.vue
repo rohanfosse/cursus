@@ -181,7 +181,7 @@
         </div>
         <div class="sb-student-promo-text">
           <span class="sb-student-promo-name">{{ activePromoName }}</span>
-          <span class="sb-student-promo-badge">Etudiant</span>
+          <span class="sb-student-promo-badge">Étudiant</span>
         </div>
       </div>
 

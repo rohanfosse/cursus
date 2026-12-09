@@ -124,7 +124,7 @@ const emit = defineEmits<{
             <template v-else>
               <span class="tp-card-name">{{ p.name }}</span>
               <span v-if="activePromoId === p.id" class="tp-badge-active">Active</span>
-              <button v-else class="tp-btn tp-btn--sm" @click="emit('update:activePromoId', p.id)">Selectionner</button>
+              <button v-else class="tp-btn tp-btn--sm" @click="emit('update:activePromoId', p.id)">Sélectionner</button>
             </template>
           </div>
 
@@ -148,9 +148,9 @@ const emit = defineEmits<{
 
         <!-- Stat pills -->
         <div class="tp-stat-pills">
-          <span class="tp-pill"><Users :size="11" /> {{ promoStats.get(p.id)?.students ?? 0 }} Etudiants</span>
-          <span class="tp-pill"><BookOpen :size="11" /> {{ promoStats.get(p.id)?.published ?? 0 }} Publies</span>
-          <span class="tp-pill"><FileText :size="11" /> {{ promoStats.get(p.id)?.drafts ?? 0 }} Brouillons</span>
+          <span class="tp-pill"><Users :size="11" /> {{ promoStats.get(p.id)?.students ?? 0 }} étudiant{{ (promoStats.get(p.id)?.students ?? 0) > 1 ? 's' : '' }}</span>
+          <span class="tp-pill"><BookOpen :size="11" /> {{ promoStats.get(p.id)?.published ?? 0 }} publié{{ (promoStats.get(p.id)?.published ?? 0) > 1 ? 's' : '' }}</span>
+          <span class="tp-pill"><FileText :size="11" /> {{ promoStats.get(p.id)?.drafts ?? 0 }} brouillon{{ (promoStats.get(p.id)?.drafts ?? 0) > 1 ? 's' : '' }}</span>
           <span class="tp-pill tp-pill--accent"><TrendingUp :size="11" /> {{ promoStats.get(p.id)?.avgSubmission ?? 0 }}%</span>
         </div>
 

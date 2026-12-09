@@ -55,8 +55,8 @@ function onToggle(id: string) {
     <div class="wpc-header">
       <h3 class="wpc-title">Personnaliser les widgets</h3>
       <div class="wpc-header-actions">
-        <button class="wpc-btn-reset" title="Reinitialiser par defaut" @click="emit('reset')">
-          <RotateCcw :size="11" /> Reinitialiser
+        <button class="wpc-btn-reset" title="Réinitialiser par défaut" @click="emit('reset')">
+          <RotateCcw :size="11" /> Réinitialiser
         </button>
         <button class="wpc-btn-close" aria-label="Fermer" @click="emit('close')">
           <X :size="14" />
@@ -64,7 +64,7 @@ function onToggle(id: string) {
       </div>
     </div>
 
-    <p class="wpc-hint">Glissez pour reordonner. Cliquez pour activer/desactiver.</p>
+    <p class="wpc-hint">Glissez pour réordonner. Cliquez pour activer/désactiver.</p>
 
     <!-- Section: Widgets actifs -->
     <div class="wpc-section">
@@ -81,7 +81,7 @@ function onToggle(id: string) {
           class="wpc-card wpc-card--active"
           :class="{ 'wpc-card--just-toggled': lastToggled === w.id }"
         >
-          <div class="wpc-drag-handle" title="Glisser pour reordonner">
+          <div class="wpc-drag-handle" title="Glisser pour réordonner">
             <GripVertical :size="14" />
           </div>
 

@@ -198,7 +198,7 @@
     creating.value = true
     try {
       if (!isEventType.value && startDate.value > deadline.value) {
-        showToast('La date de début doit être avant la deadline.', 'error')
+        showToast('La date de début doit être avant la date limite.', 'error')
         return
       }
       const res = await travauxStore.createTravail({
@@ -223,7 +223,7 @@
       if (!res) { showToast('Erreur lors de la création.', 'error'); return }
       clearDraft()
       const msg = scheduledPublishAt.value
-        ? 'Publication programmee.'
+        ? 'Publication programmée.'
         : isDraft.value ? 'Brouillon enregistré.' : 'Devoir publié.'
       showToast(msg, 'success')
       emit('update:modelValue', false)
@@ -269,7 +269,7 @@
       <template v-if="isEventType">
         <div class="nd-row">
           <div class="nd-field nd-flex1">
-            <DateTimePicker v-model="deadline" label="Date de l'epreuve" required :presets="false" />
+            <DateTimePicker v-model="deadline" label="Date de l'épreuve" required :presets="false" />
           </div>
           <div class="nd-field nd-flex1">
             <label class="nd-label">Session</label>
@@ -288,10 +288,10 @@
               <option :value="20">20 min</option>
               <option :value="30">30 min</option>
               <option :value="45">45 min</option>
-              <option :value="60">1h</option>
-              <option :value="90">1h30</option>
-              <option :value="120">2h</option>
-              <option :value="180">3h</option>
+              <option :value="60">1 h</option>
+              <option :value="90">1 h 30</option>
+              <option :value="120">2 h</option>
+              <option :value="180">3 h</option>
             </select>
           </div>
           <div class="nd-field nd-flex1">
@@ -327,7 +327,7 @@
             spellcheck="false"
           />
           <p class="nd-hint" style="margin-top:4px">
-            🔒 Plein écran forcé, paste externe bloqué, focus loss logué. Pas d'enregistrement caméra/écran.
+            🔒 Plein écran forcé, collage externe bloqué, pertes de focus journalisées. Pas d'enregistrement caméra/écran.
           </p>
         </div>
 
@@ -366,7 +366,7 @@
         </div>
         <div v-if="durationDays" class="nd-duration-bar">
           <div class="nd-duration-fill" />
-          <span class="nd-duration-label">{{ durationDays }} jours</span>
+          <span class="nd-duration-label">{{ durationDays }} jour{{ durationDays > 1 ? 's' : '' }}</span>
         </div>
       </template>
 
@@ -403,10 +403,10 @@
         </div>
 
         <div class="nd-field">
-          <label class="nd-label"><Clock :size="12" /> Publication programmee <span class="nd-hint">(optionnel)</span></label>
+          <label class="nd-label"><Clock :size="12" /> Publication programmée <span class="nd-hint">(optionnel)</span></label>
           <DateTimePicker v-model="scheduledPublishAt" label="Publier automatiquement le" :min="new Date().toISOString()" />
           <p v-if="scheduledPublishAt" class="nd-hint" style="margin-top:4px">
-            Le devoir sera cree en brouillon et publie automatiquement a la date choisie.
+            Le devoir sera créé en brouillon et publié automatiquement à la date choisie.
           </p>
         </div>
       </div>
@@ -419,7 +419,7 @@
         </label>
         <Transition name="saved-fade">
           <span v-if="justSaved" class="nd-saved-indicator" role="status">
-            ✓ Brouillon enregistre
+            ✓ Brouillon enregistré
           </span>
         </Transition>
         <div class="nd-footer-actions">
@@ -427,7 +427,7 @@
           <button
             type="submit" class="btn-primary nd-submit"
             :disabled="!canSubmit"
-            :title="canSubmit ? '' : (!title.trim() ? 'Renseigne un titre' : channelId == null ? 'Selectionne un canal (Options avancees)' : '')"
+            :title="canSubmit ? '' : (!title.trim() ? 'Renseignez un titre' : channelId == null ? 'Sélectionnez un canal (Options avancées)' : '')"
             :style="{ background: canSubmit ? activeType.color : undefined }"
           >
             {{ creating ? 'Création…' : isDraft ? 'Enregistrer' : 'Publier' }}

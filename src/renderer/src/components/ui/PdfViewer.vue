@@ -285,7 +285,7 @@ watch(() => props.content, (content) => {
   pageCount.value = 0
   if (!content) { error.value = 'Aucun contenu PDF'; return }
   const data = resolveContent(content)
-  if (!data) { error.value = 'Format de donnees PDF invalide'; return }
+  if (!data) { error.value = 'Format de données PDF invalide'; return }
   loadPdf(data, gen)
 }, { immediate: true })
 
@@ -311,7 +311,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="pdf-viewer-tool-btn"
-        title="Zoom arriere"
+        title="Zoom arrière"
         :disabled="scale <= SCALE_MIN"
         @click="zoomOut"
       >
@@ -330,7 +330,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="pdf-viewer-tool-btn"
-        title="Ajuster a la largeur"
+        title="Ajuster à la largeur"
         @click="fitWidth"
       >
         <Maximize :size="14" />
@@ -338,7 +338,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="pdf-viewer-tool-btn"
-        title="Telecharger le PDF"
+        title="Télécharger le PDF"
         :disabled="!content"
         @click="downloadPdf"
       >
@@ -369,9 +369,9 @@ onBeforeUnmount(() => {
         @keydown.escape.prevent="toggleSearch"
       />
       <span v-if="searchQuery" class="pdf-viewer-search-count">
-        {{ searchResults > 0 ? `${searchCurrent}/${searchResults}` : 'Aucun resultat' }}
+        {{ searchResults > 0 ? `${searchCurrent}/${searchResults}` : 'Aucun résultat' }}
       </span>
-      <button v-if="searchResults > 1" type="button" class="pdf-viewer-tool-btn pdf-viewer-tool-btn--sm" title="Precedent" @click="searchPrev">&#9650;</button>
+      <button v-if="searchResults > 1" type="button" class="pdf-viewer-tool-btn pdf-viewer-tool-btn--sm" title="Précédent" @click="searchPrev">&#9650;</button>
       <button v-if="searchResults > 1" type="button" class="pdf-viewer-tool-btn pdf-viewer-tool-btn--sm" title="Suivant" @click="searchNext">&#9660;</button>
       <button type="button" class="pdf-viewer-tool-btn pdf-viewer-tool-btn--sm" title="Fermer" @click="toggleSearch">
         <X :size="12" />

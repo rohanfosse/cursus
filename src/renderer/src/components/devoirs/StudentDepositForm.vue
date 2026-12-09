@@ -91,7 +91,7 @@ const {
       >
         <Upload :size="20" class="deposit-file-zone-icon" />
         <span class="deposit-file-zone-label">
-          <template v-if="isDragOver">Relacher pour deposer</template>
+          <template v-if="isDragOver">Relâcher pour déposer</template>
           <template v-else>Glisser un fichier ou cliquer pour choisir</template>
         </span>
         <span class="deposit-file-zone-hint">PDF, images, archives... &middot; Max 50 Mo</span>
@@ -118,11 +118,11 @@ const {
         class="btn-cta btn-deposit-submit"
         :disabled="depositing || expired || (depositMode === 'file' ? !depositFile : !depositLink.trim())"
         :title="expired
-          ? 'La date limite est depassee'
+          ? 'La date limite est dépassée'
           : depositMode === 'file' && !depositFile
-            ? 'Selectionne un fichier d\'abord'
+            ? 'Sélectionnez d\'abord un fichier'
             : depositMode === 'link' && !depositLink.trim()
-              ? 'Colle un lien d\'abord'
+              ? 'Collez d\'abord un lien'
               : ''"
         @click="$emit('submit')"
       >
