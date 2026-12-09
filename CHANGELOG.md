@@ -13,6 +13,12 @@
 - Le bandeau « Bienvenue sur Cursus », les cartes d'accueil et le tableau de
   widgets personnalisable disparaissent.
 
+### Survol
+
+- Les cartes cliquables ne décollent plus au survol : seule la bordure fonce.
+  Les halos colorés des disponibilités et du jour choisi dans la prise de
+  rendez-vous disparaissent aussi.
+
 ## v2.359.0 (2026-12-09)
 
 ### Accueil enseignant : « À faire » d'abord
