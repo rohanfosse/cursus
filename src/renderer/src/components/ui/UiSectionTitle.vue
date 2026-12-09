@@ -99,10 +99,8 @@
   margin-bottom: var(--space-sm);
 }
 .ui-section-title--label .ui-section-title__main {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .08em;
   color: var(--text-muted);
 }
 </style>

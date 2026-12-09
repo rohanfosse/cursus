@@ -436,11 +436,9 @@ function onKeydown(e: KeyboardEvent) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .5px;
 }
 .cdt-label-hint {
   font-weight: 500;
@@ -529,10 +527,8 @@ function onKeydown(e: KeyboardEvent) {
   box-shadow: 0 0 0 1px var(--accent) inset;
 }
 .cdt-format-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .5px;
   color: var(--text-muted);
 }
 .cdt-format.is-active .cdt-format-label { color: var(--accent); }
@@ -619,7 +615,6 @@ function onKeydown(e: KeyboardEvent) {
 }
 .cdt-btn-primary:hover:not(:disabled) {
   background: var(--cta-hover);
-  transform: translateY(-1px);
 }
 .cdt-btn-primary:disabled {
   opacity: .45;

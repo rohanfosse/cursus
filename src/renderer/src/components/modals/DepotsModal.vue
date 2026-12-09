@@ -669,19 +669,17 @@
 
 /* Badge type travail */
 .travail-type-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .5px;
   padding: 2px 7px;
   border-radius: var(--radius-xs);
 }
-.type-livrable     { background: rgba(var(--accent-rgb),.2);   color: var(--accent); }
-.type-soutenance   { background: rgba(var(--color-warning-rgb),.2);   color: var(--color-warning); }
-.type-cctl         { background: rgba(var(--color-cctl-rgb),.2);  color: var(--color-cctl); }
-.type-etude_de_cas { background: rgba(var(--color-success-rgb),.2);    color: var(--color-success); }
-.type-memoire      { background: rgba(var(--color-danger-rgb),.2);    color: var(--color-danger); }
-.type-autre        { background: rgba(127,140,141,.2);  color: var(--color-autre); }
+.type-livrable     { background: var(--tag-bg);   color: var(--text-secondary); }
+.type-soutenance   { background: var(--tag-bg);   color: var(--text-secondary); }
+.type-cctl         { background: var(--tag-bg);  color: var(--text-secondary); }
+.type-etude_de_cas { background: var(--tag-bg);    color: var(--text-secondary); }
+.type-memoire      { background: var(--tag-bg);    color: var(--text-secondary); }
+.type-autre        { background: var(--tag-bg);  color: var(--text-secondary); }
 
 /* Distribution des notes (#3) */
 .depots-grade-dist {
@@ -941,7 +939,7 @@
   transition: all var(--t-fast);
 }
 
-.batch-grade-btn:hover { border-color: currentColor; transform: translateY(-2px); }
+.batch-grade-btn:hover { border-color: currentColor; }
 .batch-grade-btn.active.grade-a { background: var(--color-grade-a); color: #fff; border-color: transparent; }
 .batch-grade-btn.active.grade-b { background: var(--color-grade-b); color: #fff; border-color: transparent; }
 .batch-grade-btn.active.grade-c { background: var(--color-grade-c); color: #fff; border-color: transparent; }

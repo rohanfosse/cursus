@@ -97,18 +97,17 @@ function navigateToDocuments() {
 }
 
 .wrd-pill {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 5px;
   border-radius: var(--radius-xs);
   background: rgba(var(--accent-rgb), .12);
   color: var(--accent);
-  text-transform: uppercase;
   flex-shrink: 0;
 }
 
 .wrd-date {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
   color: var(--text-muted);
   flex-shrink: 0;

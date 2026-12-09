@@ -238,7 +238,7 @@ function notifCategory(n: typeof appStore.notificationHistory[number]): string {
   display: flex; align-items: center; gap: 6px;
   padding: 10px 12px 8px; border-bottom: 1px solid var(--border); flex-shrink: 0;
 }
-.notif-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .5px; }
+.notif-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
 .notif-badge {
   font-size: 10px; font-weight: 700; color: #fff;
   background: var(--color-danger); border-radius: var(--radius); padding: 1px 6px;
@@ -289,7 +289,7 @@ function notifCategory(n: typeof appStore.notificationHistory[number]): string {
 
 /* Groupes */
 .notif-group-label {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  font-size: 11px; font-weight: 700;
   color: var(--text-muted); padding: 8px 12px 4px;
   background: var(--bg-modal); position: sticky; top: 0; z-index: 1;
 }

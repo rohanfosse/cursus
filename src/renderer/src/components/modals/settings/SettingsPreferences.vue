@@ -305,9 +305,8 @@ function canToggle(type: string): boolean {
               transform    var(--motion-fast) var(--ease-spring);
 }
 .stg-react-chip:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  border-color: var(--border-hover);
   background: var(--bg-hover);
-  transform: translateY(-1px);
 }
 .stg-react-chip:focus-visible {
   outline: none;

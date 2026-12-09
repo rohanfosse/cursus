@@ -164,7 +164,7 @@
 }
 
 .mpc-stat-value { font-size: 18px; font-weight: 800; }
-.mpc-stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+.mpc-stat-label { font-size: 11px; color: var(--text-muted); }
 
 .mpc-stat--danger .mpc-stat-value { color: var(--color-danger, #E74C3C); }
 .mpc-stat--danger { background: rgba(231, 76, 60, 0.06); }

@@ -356,8 +356,8 @@ onUnmounted(() => {
   font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2;
 }
 .sb-bk-subtitle {
-  font-size: 10px; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .04em; font-weight: 600;
+  font-size: 11px; color: var(--text-muted);
+  font-weight: 600;
 }
 
 /* ── CTA primaire ── */
@@ -394,10 +394,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .04em;
   color: var(--accent);
 }
 .sb-bk-profile-link-head > span { flex: 1; }
@@ -422,7 +420,7 @@ onUnmounted(() => {
   border: none;
   border-radius: var(--radius-xs);
   background: var(--bg-elevated);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   font-weight: 600;
   color: var(--text-secondary);
@@ -494,8 +492,7 @@ onUnmounted(() => {
 .sb-bk-section-header {
   display: flex; align-items: center; gap: 6px;
   margin: 4px 4px 0;
-  font-size: 10px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .06em;
+  font-size: 11px; font-weight: 700;
   color: var(--text-muted);
 }
 
@@ -557,11 +554,9 @@ onUnmounted(() => {
   line-height: 1.1;
 }
 .sb-bk-upcoming-when {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: .04em;
 }
 .sb-bk-upcoming-title {
   font-size: 12px;

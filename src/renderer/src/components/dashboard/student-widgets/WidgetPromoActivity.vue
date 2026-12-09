@@ -70,7 +70,7 @@ const hasData = computed(() => onlineCount.value > 0 || rendusTotal.value > 0)
 }
 
 .wpa-mono {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
 }
 </style>

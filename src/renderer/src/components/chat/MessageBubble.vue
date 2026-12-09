@@ -864,8 +864,6 @@ const renderedContentWithoutPoll = computed(() => {
 :deep(.msg-text table th) {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .4px;
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -1149,8 +1147,6 @@ const renderedContentWithoutPoll = computed(() => {
 /* Survol rebondissant */
 .msg-reaction-pill:hover {
   background: var(--bg-elevated);
-  transform: translateY(-2px) scale(1.06);
-  box-shadow: 0 4px 12px rgba(0,0,0,.25);
 }
 
 /* Réaction de l'utilisateur courant - visuel accentué (opacités scale cohérent 12/28/45) */
@@ -1205,8 +1201,6 @@ const renderedContentWithoutPoll = computed(() => {
   border-color: rgba(var(--accent-rgb), .45);
   color: var(--accent);
   outline: none;
-  transform: translateY(-1px) scale(1.04);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
 }
 .msg-reaction-add-plus {
   /* Petit "+" dans une pastille, comme dans Slack */

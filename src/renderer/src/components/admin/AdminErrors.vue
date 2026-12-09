@@ -434,12 +434,11 @@ function safeMeta(json: string | null): string {
   font-family: inherit;
   transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
 }
-.adm-stat-card:hover { background: var(--bg-active); transform: translateY(-1px); }
+.adm-stat-card:hover { background: var(--bg-active); border-color: var(--border-hover); }
 .adm-stat-card-top {
   display: flex; align-items: center; gap: 8px;
   font-size: 12px; font-weight: 600;
   color: var(--text-secondary);
-  text-transform: uppercase; letter-spacing: .5px;
 }
 .adm-stat-card-count {
   font-size: 28px; font-weight: 700;
@@ -571,14 +570,11 @@ function safeMeta(json: string | null): string {
 .adm-error-source {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .5px;
   color: var(--text-muted);
 }
 .adm-error-level {
   display: inline-flex; justify-content: center;
-  font-size: 10px; font-weight: 700;
-  text-transform: uppercase;
+  font-size: 11px; font-weight: 700;
   padding: 2px 6px;
   border-radius: var(--radius-sm);
 }

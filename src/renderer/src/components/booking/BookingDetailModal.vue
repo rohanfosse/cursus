@@ -338,8 +338,6 @@ async function saveRoom() {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 11px; font-weight: 700;
   color: var(--bdm-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 .bdm-hero-dot {
   width: 8px; height: 8px; border-radius: 50%;
@@ -349,9 +347,8 @@ async function saveRoom() {
 .bdm-status {
   margin-left: auto;
   display: inline-flex;
-  font-size: 10px; font-weight: 700;
+  font-size: 11px; font-weight: 700;
   padding: 3px 9px; border-radius: 999px;
-  text-transform: uppercase; letter-spacing: .04em;
 }
 .bdm-status.badge-success {
   background: color-mix(in srgb, var(--color-success) 15%, transparent);
@@ -400,9 +397,7 @@ async function saveRoom() {
 .bdm-hero-chip--past {
   background: var(--bg-hover);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 5px 9px;
 }
@@ -416,8 +411,6 @@ async function saveRoom() {
 .bdm-section-title {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--text-muted);
   margin: 0 0 10px;
 }
@@ -440,8 +433,7 @@ async function saveRoom() {
   min-width: 0; flex: 1;
 }
 .bdm-row-label {
-  font-size: 10.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .04em;
+  font-size: 11px; font-weight: 700;
   color: var(--text-muted);
 }
 .bdm-row-value {
@@ -461,7 +453,7 @@ async function saveRoom() {
   flex: 1; min-width: 0;
   font-size: 12.5px;
   color: var(--bdm-accent);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
   word-break: break-all;
   overflow: hidden;
@@ -589,7 +581,7 @@ async function saveRoom() {
   color: #fff;
   box-shadow: 0 2px 10px color-mix(in srgb, var(--cta) 26%, transparent);
 }
-.bdm-btn--cta:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.bdm-btn--cta:hover { filter: brightness(1.06); }
 .bdm-btn-trailing { opacity: 0.7; }
 .bdm-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 </style>

@@ -274,7 +274,7 @@ onMounted(load)
 .ecm-form-row > .ecm-label:last-child { flex: 0 0 auto; }
 .ecm-label {
   display: flex; flex-direction: column; gap: 4px;
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: 11px; font-weight: 700;
   color: var(--text-muted);
 }
 .ecm-input {
@@ -312,7 +312,7 @@ onMounted(load)
 
 /* List */
 .ecm-section-title {
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  font-size: 11px; font-weight: 700;
   color: var(--text-muted); margin: 0 0 8px;
 }
 .ecm-empty {
@@ -335,9 +335,8 @@ onMounted(load)
 .ecm-sub-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
 .ecm-sub-promo {
   display: inline-flex; align-items: center;
-  font-size: 10px; font-weight: 700;
+  font-size: 11px; font-weight: 700;
   padding: 2px 8px; border-radius: 999px;
-  text-transform: uppercase; letter-spacing: 0.03em;
 }
 .ecm-sub-meta { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
 .ecm-sub-url { word-break: break-all; }

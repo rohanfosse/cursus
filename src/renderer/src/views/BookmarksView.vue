@@ -313,10 +313,7 @@ function goToMessage(b: BookmarkItem) {
 }
 
 .bm-item:hover {
-  transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--bm-accent) 50%, var(--border));
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .08),
-              0 2px 6px rgba(var(--bm-accent-rgb), .12);
+  border-color: var(--border-hover);
 }
 .bm-item:hover .bm-stripe { width: 5px; }
 

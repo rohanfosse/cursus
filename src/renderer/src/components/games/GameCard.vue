@@ -173,10 +173,7 @@ function play() { router.push(props.game.route) }
 }
 
 .game-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--accent-rgb), .35);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, .08),
-              0 0 0 1px rgba(var(--accent-rgb), .08);
+  border-color: var(--border-hover);
 }
 
 .gc-head {
@@ -224,10 +221,8 @@ function play() { router.push(props.game.route) }
   padding: 3px 8px;
   border-radius: 999px;
   font-family: var(--font-display);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: .06em;
-  text-transform: uppercase;
   flex-shrink: 0;
 }
 .gc-badge--new {
@@ -260,10 +255,8 @@ function play() { router.push(props.game.route) }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: .5px;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -356,9 +349,7 @@ function play() { router.push(props.game.route) }
 
 .gc-mybest { display: flex; flex-direction: column; line-height: 1.1; }
 .gc-mybest-label {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: .4px;
+  font-size: 11px;
   color: var(--text-muted);
   font-weight: 700;
 }
@@ -394,9 +385,7 @@ function play() { router.push(props.game.route) }
   flex-shrink: 0;
 }
 .gc-cta:hover {
-  transform: translateY(-1px);
   filter: brightness(1.05);
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb), .32);
   background: var(--accent-hover);
 }
 .gc-cta:active {

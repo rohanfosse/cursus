@@ -171,10 +171,8 @@ function openExternalOps() {
 }
 .adm-side-label {
   margin: 0 0 var(--space-sm) var(--space-sm);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .08em;
   color: var(--text-muted);
   user-select: none;
 }

@@ -133,7 +133,7 @@ function goToAgenda() {
 }
 
 .waj-time {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--text-muted);

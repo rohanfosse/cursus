@@ -152,8 +152,6 @@ function onAddSlot(day: number) {
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: .06em;
-  text-transform: uppercase;
   color: var(--color-rex);
   margin-bottom: 6px;
 }
@@ -170,7 +168,7 @@ function onAddSlot(day: number) {
 }
 .rule-row:hover { background: color-mix(in srgb, var(--color-rex) 14%, transparent); }
 .rule-time {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
   color: var(--color-rex);
@@ -182,7 +180,7 @@ function onAddSlot(day: number) {
   padding: 4px 0;
 }
 .add-slot-row { display: flex; align-items: center; gap: 4px; }
-.time-input { width: 80px; font-size: 11px; padding: 3px 6px; font-family: var(--font-mono); }
+.time-input { width: 80px; font-size: 11px; padding: 3px 6px; font-variant-numeric: tabular-nums; }
 .slot-sep { font-size: 11px; color: var(--text-muted); }
 .btn-add { color: var(--color-rex); }
 .save-avail-btn { align-self: flex-end; }

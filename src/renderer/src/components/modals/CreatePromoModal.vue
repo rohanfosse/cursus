@@ -173,8 +173,6 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: .04em;
 }
 
 .cp-input {

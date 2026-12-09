@@ -153,8 +153,6 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
   gap: 5px;
   font-size: var(--text-xs);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .4px;
   color: var(--text-muted);
 }
 .wt-plays {
@@ -278,9 +276,7 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
   line-height: 1.1;
 }
 .wt-perso-label {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: .4px;
+  font-size: 11px;
   color: var(--text-muted);
   font-weight: 700;
 }
@@ -311,9 +307,7 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
   flex-shrink: 0;
 }
 .wt-cta:hover {
-  transform: translateY(-1px);
   filter: brightness(1.08);
-  box-shadow: 0 4px 10px rgba(var(--accent-rgb), .35);
 }
 .wt-cta:active {
   transform: translateY(0);

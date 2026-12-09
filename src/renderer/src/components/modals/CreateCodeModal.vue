@@ -446,10 +446,8 @@ const charCount = computed(() => code.value.length)
   padding: 8px 14px;
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .5px;
   color: var(--text-muted);
 }
 .ccd-panel-label { color: var(--text-muted); }
@@ -586,7 +584,6 @@ const charCount = computed(() => code.value.length)
 }
 .ccd-btn-primary:hover:not(:disabled) {
   background: var(--cta-hover);
-  transform: translateY(-1px);
 }
 .ccd-btn-primary:disabled {
   opacity: .45;

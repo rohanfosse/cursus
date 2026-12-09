@@ -84,15 +84,13 @@ function goToDevoirs() {
 }
 
 .wr-type {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 5px;
   border-radius: var(--radius-xs);
   background: var(--bg-input);
   color: var(--text-muted);
-  text-transform: uppercase;
   flex-shrink: 0;
-  letter-spacing: 0.03em;
 }
 
 .wr-title {

@@ -636,10 +636,8 @@ function openAvatarContextMenu(ev: MouseEvent) {
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--color-danger) 12%, transparent);
   color: var(--color-danger);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .5px;
   animation: offline-pulse 2s ease-in-out infinite;
 }
 
@@ -726,10 +724,8 @@ function openAvatarContextMenu(ev: MouseEvent) {
   z-index: 1000;
 }
 .nav-more-popup-title {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .6px;
   color: var(--text-muted);
   padding: 2px 6px 8px;
 }
@@ -762,7 +758,6 @@ function openAvatarContextMenu(ev: MouseEvent) {
 .nav-more-tile:hover {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-  transform: translateY(-1px);
 }
 .nav-more-tile:hover :deep(svg) { transform: scale(1.08); }
 .nav-more-tile:focus-visible {
@@ -879,9 +874,7 @@ function openAvatarContextMenu(ev: MouseEvent) {
   transition: transform var(--motion-fast) var(--ease-spring),
               filter    var(--motion-base) var(--ease-out);
 }
-.nav-btn:hover :deep(svg) {
-  transform: translateY(-1px);
-}
+
 
 
 /* ── Couleurs sectorielles (alignement landing) ──────────────────────────

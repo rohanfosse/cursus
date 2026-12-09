@@ -623,7 +623,7 @@
 .gd-rubric-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .gd-rubric-table th {
   text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .3px; padding: 6px 8px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--border);
 }
 .gd-rubric-table td { padding: 6px 8px; color: var(--text-secondary); border-bottom: 1px solid var(--border); }

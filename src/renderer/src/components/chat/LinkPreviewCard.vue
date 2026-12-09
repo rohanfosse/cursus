@@ -88,8 +88,6 @@ function shortHost(url: string): string {
   gap: 3px;
   font-size: 11px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .3px;
   font-weight: 600;
 }
 .link-preview-title {

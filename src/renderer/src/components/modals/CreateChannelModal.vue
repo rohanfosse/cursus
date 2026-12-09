@@ -300,8 +300,6 @@
 .cc-label {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -539,8 +537,8 @@
   border-radius: var(--radius-sm);
 }
 .cc-preview-label {
-  font-size: 9.5px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .5px; color: var(--text-muted); margin-bottom: 6px; display: block;
+  font-size: 11px; font-weight: 700;
+  color: var(--text-muted); margin-bottom: 6px; display: block;
 }
 .cc-preview-item {
   display: flex; align-items: center; gap: 6px;

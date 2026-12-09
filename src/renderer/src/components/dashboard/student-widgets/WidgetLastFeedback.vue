@@ -74,7 +74,7 @@ function handleClick() {
 }
 
 .wlf-grade {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-lg);
   font-weight: 800;
   flex-shrink: 0;

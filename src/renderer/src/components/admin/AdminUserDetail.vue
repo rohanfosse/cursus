@@ -505,8 +505,6 @@ async function copyTempPassword() {
   font-size: 11px;
   color: var(--color-warn, #f59e0b);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 .adm-det-temp-value {
   display: flex;

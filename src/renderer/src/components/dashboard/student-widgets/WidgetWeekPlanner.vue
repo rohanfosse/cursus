@@ -134,11 +134,9 @@
 }
 
 .wp-day-name {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
   color: var(--text-muted);
-  letter-spacing: 0.3px;
 }
 
 .wp-day-num {

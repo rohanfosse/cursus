@@ -132,7 +132,7 @@ onUnmounted(() => {
 }
 
 .wp-time {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 36px;
   font-weight: 700;
   color: var(--text-primary);

@@ -368,7 +368,6 @@ function onFormKeydown(e: KeyboardEvent, t: Devoir): void {
 .spf-section-label {
   display: flex; align-items: center; gap: 6px;
   font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .06em;
   color: var(--text-muted); margin-bottom: 6px;
 }
 .spf-section-toggle { cursor: pointer; user-select: none; }
@@ -402,12 +401,12 @@ function onFormKeydown(e: KeyboardEvent, t: Devoir): void {
 
 .spf-card-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .spf-type-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: var(--radius-xs); flex-shrink: 0; }
-.type-livrable     { background: rgba(var(--accent-rgb),.2);   color: var(--accent); }
-.type-soutenance   { background: rgba(var(--color-warning-rgb),.2);   color: var(--color-warning); }
-.type-cctl         { background: rgba(var(--color-cctl-rgb),.2);  color: var(--color-cctl); }
-.type-etude_de_cas { background: rgba(var(--color-success-rgb),.2);    color: var(--color-success); }
-.type-memoire      { background: rgba(var(--color-danger-rgb),.2);    color: var(--color-danger); }
-.type-autre        { background: rgba(127,140,141,.2);  color: var(--color-autre); }
+.type-livrable     { background: var(--tag-bg);   color: var(--text-secondary); }
+.type-soutenance   { background: var(--tag-bg);   color: var(--text-secondary); }
+.type-cctl         { background: var(--tag-bg);  color: var(--text-secondary); }
+.type-etude_de_cas { background: var(--tag-bg);    color: var(--text-secondary); }
+.type-memoire      { background: var(--tag-bg);    color: var(--text-secondary); }
+.type-autre        { background: var(--tag-bg);  color: var(--text-secondary); }
 
 .spf-card-title { flex: 1; font-size: 13.5px; font-weight: 600; color: var(--text-primary); min-width: 0; }
 .spf-deadline-badge {

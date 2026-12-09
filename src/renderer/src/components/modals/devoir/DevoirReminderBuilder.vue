@@ -185,8 +185,8 @@
   margin-bottom: 12px;
 }
 .reminder-preview-label {
-  font-size: 10px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .4px; color: var(--text-muted); display: block; margin-bottom: 6px;
+  font-size: 11px; font-weight: 700;
+  color: var(--text-muted); display: block; margin-bottom: 6px;
 }
 .reminder-preview-text {
   font-size: 13px; color: var(--text-primary); white-space: pre-line; line-height: 1.5;

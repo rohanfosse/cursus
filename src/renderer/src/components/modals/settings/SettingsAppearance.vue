@@ -381,10 +381,8 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
   border-radius: var(--radius-sm);
 }
 .sa-accent-preview-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
   color: var(--text-muted);
 }
 .sa-accent-preview-btn {

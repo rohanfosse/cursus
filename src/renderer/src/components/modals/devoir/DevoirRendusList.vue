@@ -126,8 +126,7 @@
   display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;
 }
 .gd-section-label {
-  font-size: 10px; font-weight: 700; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .4px;
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
 }
 .gd-rendus-counts {
   font-size: 12px; font-weight: 600; color: var(--text-secondary);

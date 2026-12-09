@@ -161,8 +161,7 @@ const emit = defineEmits<{
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 .tr-card:hover {
-  border-color: var(--card-accent, var(--border));
-  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  border-color: var(--border-hover);
 }
 
 /* ── Icon ── */

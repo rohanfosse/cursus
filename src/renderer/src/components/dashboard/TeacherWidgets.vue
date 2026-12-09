@@ -345,7 +345,7 @@ const emit = defineEmits<{
 }
 .db-draft-publish:hover { filter: brightness(1.12); }
 .db-draft-urgent {
-  color: var(--color-danger); font-weight: 700; font-size: 10px;
-  text-transform: uppercase; margin-left: 4px;
+  color: var(--color-danger); font-weight: 700; font-size: 11px;
+  margin-left: 4px;
 }
 </style>

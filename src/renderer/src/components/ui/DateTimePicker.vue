@@ -348,8 +348,8 @@ onBeforeUnmount(() => {
 .dtp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .dtp-day-headers { margin-bottom: 2px; }
 .dtp-day-header {
-  font-size: 10px; font-weight: 700; color: var(--text-muted);
-  text-align: center; padding: 4px 0; text-transform: uppercase; letter-spacing: .04em;
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
+  text-align: center; padding: 4px 0;
 }
 
 .dtp-cell {

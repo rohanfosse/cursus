@@ -360,7 +360,6 @@ function close() { emit('update:modelValue', false) }
 .cbm-label {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .04em;
   color: var(--text-muted);
 }
 .cbm-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -482,8 +481,6 @@ function close() { emit('update:modelValue', false) }
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .04em;
   color: var(--text-secondary);
   cursor: pointer;
   text-align: left;

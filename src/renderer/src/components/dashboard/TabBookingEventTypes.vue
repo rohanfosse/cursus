@@ -572,8 +572,7 @@ onUnmounted(() => {
               border-color var(--motion-fast) var(--ease-out);
 }
 .type-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--ic, var(--color-rex)) 16%, transparent);
+  border-color: var(--border-hover);
 }
 .type-row {
   display: flex;
@@ -603,7 +602,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
   padding: 3px 8px;

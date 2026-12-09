@@ -41,7 +41,7 @@ defineProps<{ grades: GradeEntry[] }>()
 }
 
 .wg-badge {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   font-weight: 700;
   min-width: 28px;

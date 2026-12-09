@@ -490,8 +490,6 @@
 .sidebar-section-indicator {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .8px;
   padding: 6px 16px 5px;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
@@ -920,8 +918,6 @@
 }
 .dm-all-header {
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .04em;
   color: var(--text-muted);
   padding: 10px 14px 4px;
   font-weight: 700;
@@ -1039,8 +1035,6 @@
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .05em;
   font-family: var(--font);
   transition: color var(--t-fast);
   text-align: left;
@@ -1132,9 +1126,8 @@
   line-height: 1.2;
 }
 .sb-student-promo-badge {
-  font-size: 9px; font-weight: 600;
+  font-size: 11px; font-weight: 600;
   color: var(--accent); opacity: .7;
-  text-transform: uppercase; letter-spacing: .04em;
 }
 
 .sb-promo-card {

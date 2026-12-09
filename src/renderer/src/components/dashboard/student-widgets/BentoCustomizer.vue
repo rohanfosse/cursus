@@ -190,7 +190,6 @@ function onToggle(id: string) {
 .wpc-section-header {
   display: flex; align-items: center; gap: 6px;
   font-size: 11px; font-weight: 700; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .5px;
   margin-bottom: 8px; padding-left: 2px;
 }
 .wpc-section-count {

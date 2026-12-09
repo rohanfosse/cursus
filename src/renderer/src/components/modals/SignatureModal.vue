@@ -336,7 +336,7 @@ async function doReject() {
 .sig-pad-section, .sig-reject-section { padding: 16px 20px; border-top: 1px solid var(--border); }
 
 .sig-pad-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.sig-pad-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); }
+.sig-pad-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
 .sig-saved-hint {
   display: inline-flex; align-items: center; gap: 3px;
   font-size: 10.5px; color: var(--color-success, #059669);

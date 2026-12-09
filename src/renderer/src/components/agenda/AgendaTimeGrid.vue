@@ -480,8 +480,7 @@ const offHoursPmTop = computed(() => Math.max(0, ((18 * 60 - props.timeFrom) / p
   border-right: 1px solid var(--tg-border);
   display: flex; align-items: center; justify-content: flex-end;
   padding-right: 10px;
-  font-size: 10px; font-weight: 600; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: 0.5px;
+  font-size: 11px; font-weight: 600; color: var(--text-muted);
   box-sizing: border-box;
 }
 .tg-gutter--allday { align-items: center; }
@@ -496,9 +495,8 @@ const offHoursPmTop = computed(() => Math.max(0, ((18 * 60 - props.timeFrom) / p
 .tg-day-head:last-child { border-right: none; }
 .tg-day-name {
   font-family: var(--font-display);
-  font-size: 10px; font-weight: 700;
+  font-size: 11px; font-weight: 700;
   color: var(--text-secondary);
-  text-transform: uppercase; letter-spacing: 0.8px;
 }
 .tg-day-num {
   font-family: var(--font-display);
@@ -635,8 +633,6 @@ const offHoursPmTop = computed(() => Math.max(0, ((18 * 60 - props.timeFrom) / p
   z-index: 1;
 }
 .tg-event:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.18);
   filter: brightness(1.05);
   z-index: 5;
 }

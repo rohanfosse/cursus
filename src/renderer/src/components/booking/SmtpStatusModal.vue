@@ -270,8 +270,6 @@ function close() { emit('update:modelValue', false) }
   font-weight: 600;
   color: var(--text-muted);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .04em;
 }
 .ssm-detail-row dd {
   margin: 0;
@@ -287,11 +285,9 @@ function close() { emit('update:modelValue', false) }
   background: var(--color-warning);
   color: #fff;
   font-family: var(--font);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   border-radius: 3px;
-  text-transform: uppercase;
-  letter-spacing: .05em;
 }
 .ssm-source { font-family: var(--font); }
 .ssm-source--default { color: var(--color-danger); font-weight: 600; }
@@ -308,7 +304,6 @@ function close() { emit('update:modelValue', false) }
 .ssm-test-label {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .04em;
   color: var(--text-muted);
 }
 .ssm-test-row { display: flex; gap: 8px; align-items: center; }

@@ -281,9 +281,8 @@ onMounted(() => {
     transform var(--motion-fast) var(--ease-spring);
 }
 .demo-role:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--border-hover);
   background: color-mix(in srgb, var(--accent) 5%, var(--bg-main));
-  transform: translateY(-1px);
 }
 .demo-role:focus-visible {
   outline: none;

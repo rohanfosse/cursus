@@ -442,9 +442,7 @@ function toggleCollapse(studentId: number) {
   position: relative;
 }
 .fv-card:hover {
-  border-color: rgba(var(--accent-rgb),.35);
-  box-shadow: 0 8px 24px rgba(0,0,0,.15), 0 0 0 1px rgba(var(--accent-rgb),.1);
-  transform: translateY(-2px);
+  border-color: var(--border-hover);
 }
 
 /* Thumbnail */
@@ -623,7 +621,7 @@ function toggleCollapse(studentId: number) {
   box-shadow: 0 4px 16px rgba(var(--accent-rgb),.3);
   transition: transform .15s;
 }
-.fv-lightbox-dl:hover { transform: translateY(-1px); }
+
 
 .lb-enter-active, .lb-leave-active { transition: opacity .18s; }
 .lb-enter-from, .lb-leave-to { opacity: 0; }

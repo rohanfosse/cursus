@@ -176,7 +176,7 @@ function scoreLabel(score: number): string {
 .te-card--danger { border-color: rgba(239,68,68,.2); background: rgba(239,68,68,.04); color: #ef4444; }
 .te-card-value { font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--text-primary); }
 .te-card--danger .te-card-value { color: #ef4444; }
-.te-card-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.te-card-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
 
 /* Filters */
 .te-filters { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -200,7 +200,7 @@ function scoreLabel(score: number): string {
 .te-table { display: flex; flex-direction: column; gap: 2px; }
 .te-table-header, .te-row { display: grid; grid-template-columns: 2fr 1.5fr repeat(4, 0.8fr) 1.2fr; gap: 8px; align-items: center; padding: 8px 12px; }
 .te-table-header {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  font-size: 11px; font-weight: 700;
   color: var(--text-muted); border-bottom: 1px solid var(--border);
 }
 .te-row {

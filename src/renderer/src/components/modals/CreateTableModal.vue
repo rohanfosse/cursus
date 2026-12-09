@@ -1025,8 +1025,6 @@ function submitAndSend() {
   font-size: 11.5px;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .4px;
   cursor: pointer;
   list-style: none;
   display: flex;
@@ -1209,7 +1207,6 @@ function submitAndSend() {
 }
 .ctm-csv-import-btn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 88%, black);
-  transform: translateY(-1px);
 }
 .ctm-csv-import-btn:disabled {
   opacity: .45;
@@ -1281,7 +1278,6 @@ function submitAndSend() {
 }
 .ctm-btn-primary:hover:not(:disabled) {
   background: var(--cta-hover);
-  transform: translateY(-1px);
 }
 .ctm-btn-primary:disabled {
   opacity: .45;

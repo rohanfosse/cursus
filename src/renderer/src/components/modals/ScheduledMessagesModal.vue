@@ -142,7 +142,7 @@ function cancelEdit() {
 .smm-badge {
   margin-left: auto;
   display: inline-flex; align-items: center; gap: 3px;
-  padding: 2px 7px; border-radius: var(--radius); font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 2px 7px; border-radius: var(--radius); font-size: 11px; font-weight: 700;
 }
 .smm-badge-pending { background: rgba(46, 204, 113, .15); color: var(--color-success); }
 .smm-badge-failed  { background: rgba(231, 76, 60, .15); color: var(--color-danger); }

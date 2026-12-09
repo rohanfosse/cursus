@@ -225,7 +225,7 @@ const emit = defineEmits<{
 .tp-card-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
 .tp-card-name { font-size: 15px; font-weight: 700; color: var(--text-primary); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tp-badge-active {
-  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  font-size: 11px; font-weight: 700;
   padding: 2px 8px; border-radius: var(--radius);
   background: rgba(var(--accent-rgb),.15); color: var(--accent);
 }
