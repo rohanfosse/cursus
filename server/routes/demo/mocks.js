@@ -471,6 +471,20 @@ router.get('/typerace/me', (_req, res) => res.json({
   },
 }))
 
+// ── Jeux arcade (snake, space_invaders, tetris...) ───────────────────
+// Meme forme que getGameUserStats : le wildcard `[]` faisait lever
+// `stats.week.bestScore` dans chaque carte du hub /jeux (un toast par jeu).
+// Le classement reste vide (wildcard) : aucune partie jouee en demo.
+router.get('/games/:gameId/me', (_req, res) => res.json({
+  ok: true,
+  data: {
+    allTime: { plays: 0, bestScore: 0, avgScore: 0 },
+    today:   { bestScore: 0, plays: 0 },
+    week:    { bestScore: 0 },
+    history: [],
+  },
+}))
+
 // ── Modules (admin opt-in/out) ───────────────────────────────────────
 // Retourne tous les modules actives par defaut pour que le visiteur voie
 // toute l'app (Games...). C'est un Record<string, boolean>,

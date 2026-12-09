@@ -42,12 +42,25 @@ let _idCounter = 0
 
 export function useToast() {
   function showToast(msg: string, type: Exclude<ToastType, 'undo'> = 'error', detail?: string) {
-    // Add to queue
-    const id = `toast_${++_idCounter}_${Date.now()}`
     const duration = type === 'error' ? 8000 : 4000
-    const entry: ToastEntry = { id, message: msg, type, detail, _startedAt: Date.now() }
-    entry.timer = setTimeout(() => removeToast(id), duration)
-    toastQueue.value = [entry, ...toastQueue.value].slice(0, MAX_VISIBLE)
+    // Toast identique déjà affiché (ex. plusieurs appels qui échouent en même
+    // temps) : on relance son minuteur au lieu d'empiler un doublon.
+    const existing = toastQueue.value.find(
+      (t) => t.message === msg && t.type === type && t.detail === detail,
+    )
+    if (existing) {
+      existing._startedAt = Date.now()
+      // Minuteur absent = toast survolé (Toast.vue le réarme à la sortie).
+      if (existing.timer) {
+        clearTimeout(existing.timer)
+        existing.timer = setTimeout(() => removeToast(existing.id), duration)
+      }
+    } else {
+      const id = `toast_${++_idCounter}_${Date.now()}`
+      const entry: ToastEntry = { id, message: msg, type, detail, _startedAt: Date.now() }
+      entry.timer = setTimeout(() => removeToast(id), duration)
+      toastQueue.value = [entry, ...toastQueue.value].slice(0, MAX_VISIBLE)
+    }
 
     // Legacy single-toast (for backward compat)
     if (_legacyTimer) clearTimeout(_legacyTimer)

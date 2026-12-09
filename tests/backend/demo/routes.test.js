@@ -306,6 +306,15 @@ describe('Wildcard fallback (mocks.js)', () => {
     expect(scores).toEqual([...scores].sort((a, b) => b - a))
   })
 
+  it('GET /games/:gameId/me renvoie des stats structurees (cartes du hub /jeux)', async () => {
+    const res = await request(app)
+      .get('/api/demo/games/snake/me')
+      .set('Authorization', `Bearer ${token}`)
+    expect(res.status).toBe(200)
+    expect(res.body.data.week.bestScore).toBe(0)
+    expect(res.body.data.allTime.plays).toBe(0)
+  })
+
   it('DEMO_STRICT=1 fait que le wildcard renvoie 501', async () => {
     process.env.DEMO_STRICT = '1'
     try {
