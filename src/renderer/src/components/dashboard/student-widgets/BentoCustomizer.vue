@@ -22,10 +22,10 @@ const emit = defineEmits<{
 
 // Widgets actifs (pour le drag-and-drop)
 const activeWidgets = computed(() =>
-  props.allWidgets.filter(w => props.isVisible(w.id) && w.id !== 'live' && w.id !== 'promoActivity'),
+  props.allWidgets.filter(w => props.isVisible(w.id) && w.id !== 'promoActivity'),
 )
 const inactiveWidgets = computed(() =>
-  props.allWidgets.filter(w => !props.isVisible(w.id) && w.id !== 'live' && w.id !== 'promoActivity'),
+  props.allWidgets.filter(w => !props.isVisible(w.id) && w.id !== 'promoActivity'),
 )
 
 const localActive = ref([...activeWidgets.value])

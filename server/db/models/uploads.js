@@ -12,6 +12,7 @@
 // `canAccessUpload` decide en fonction.
 
 const { getDb } = require('../connection')
+const { getChannel, canAccessChannel } = require('../../utils/access')
 
 const VALID_KINDS = new Set([
   'message-attachment', // pj dans un message canal
@@ -20,7 +21,6 @@ const VALID_KINDS = new Set([
   'document',           // doc dans Documents
   'photo-profile',      // photo de profil
   'signature',          // signature scannee
-  'cahier',             // cahier collaboratif
   'image-paste',        // collage d'image dans un message
   'audio',              // memo vocal
   'attachment',         // generique fallback
@@ -37,15 +37,16 @@ const VALID_KINDS = new Set([
  * @param {number} [opts.channelId]
  * @param {number} [opts.dmPeerId]
  * @param {number} [opts.travailId]
+ * @param {number} [opts.promoId]
  * @param {number} [opts.fileSize]
  * @param {string} [opts.originalName]
  */
-function recordUpload({ filename, ownerId, ownerType, kind, channelId, dmPeerId, travailId, fileSize, originalName }) {
+function recordUpload({ filename, ownerId, ownerType, kind, channelId, dmPeerId, travailId, promoId, fileSize, originalName }) {
   const k = VALID_KINDS.has(kind) ? kind : 'attachment'
   return getDb().prepare(`
     INSERT OR REPLACE INTO uploads
-      (filename, owner_id, owner_type, kind, channel_id, dm_peer_id, travail_id, file_size, original_name)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (filename, owner_id, owner_type, kind, channel_id, dm_peer_id, travail_id, promo_id, file_size, original_name)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     filename,
     Math.abs(Number(ownerId)),
@@ -54,9 +55,19 @@ function recordUpload({ filename, ownerId, ownerType, kind, channelId, dmPeerId,
     channelId ?? null,
     dmPeerId ?? null,
     travailId ?? null,
+    promoId ?? null,
     fileSize ?? null,
     originalName ?? null,
   )
+}
+
+/** Fixe la portee d'un fichier deja enregistre (POST /api/files/scope). */
+function setUploadScope(filename, { kind, channelId, dmPeerId, travailId, promoId }) {
+  const k = VALID_KINDS.has(kind) ? kind : 'attachment'
+  return getDb().prepare(`
+    UPDATE uploads SET kind = ?, channel_id = ?, dm_peer_id = ?, travail_id = ?, promo_id = ?
+     WHERE filename = ?
+  `).run(k, channelId ?? null, dmPeerId ?? null, travailId ?? null, promoId ?? null, filename)
 }
 
 /** Lookup d'une entree par filename. Retourne null si absente (legacy file). */
@@ -71,10 +82,12 @@ function getUpload(filename) {
  *  - admin : toujours OK
  *  - photo-profile : OK pour tout user authentifie (publique au sein de l'app)
  *  - owner du fichier : OK
- *  - teacher / ta : OK si la promo associee (channel/travail/dmPeer) est dans
- *    ses promos. Pour les DMs, OK si l'un des peers est l'utilisateur courant.
- *  - student : OK si membre du canal / participant au DM / etudiant cible du
- *    travail.
+ *  - teacher / ta : OK s'il fait partie de l'equipe de la promo associee
+ *    (canal, devoir, document, etudiant du DM), ou s'il est l'interlocuteur.
+ *  - student : canal qu'il peut lire, document ou ressource de sa promo,
+ *    DM dont il est l'interlocuteur ; un rendu reste a son auteur et, sur un
+ *    travail de groupe, aux membres du groupe.
+ *  - Pas de portee : l'auteur seul (voir _canAccessByScope).
  *  - Pas d'entree dans `uploads` (legacy) : OK pour tout user authentifie
  *    (compatibilite ascendante — les anciens fichiers n'avaient pas de row).
  *
@@ -106,55 +119,73 @@ function canAccessUpload(user, filename) {
   return _canAccessByScope(user, row)
 }
 
+/**
+ * Equipe de la promo, avec les memes liens que requirePromoMember : un
+ * enseignant par teacher_promos, un intervenant par un projet de la promo
+ * (teacher_projects).
+ */
+function staffManagesPromo(user, promoId) {
+  const staffId = Math.abs(Number(user.id))
+  if (user.type === 'teacher') {
+    return !!getDb().prepare(
+      'SELECT 1 FROM teacher_promos WHERE teacher_id = ? AND promo_id = ? LIMIT 1'
+    ).get(staffId, promoId)
+  }
+  if (user.type === 'ta') {
+    return !!getDb().prepare(`
+      SELECT 1 FROM teacher_projects tp
+      JOIN projects p ON p.id = tp.project_id
+      WHERE tp.teacher_id = ? AND p.promo_id = ?
+      LIMIT 1
+    `).get(staffId, promoId)
+  }
+  return false
+}
+
 function _canAccessByScope(user, row) {
   const db = getDb()
   const meId = Math.abs(Number(user.id))
+  const student = user.type === 'student'
 
-  // Travail (depot) : owner = etudiant proprio, ou teacher gerant la promo.
+  // Devoir. Un rendu (kind 'depot') : son auteur (owner, deja passe), les
+  // membres du groupe pour un travail de groupe, l'equipe de la promo. Une
+  // ressource ou un document du devoir : toute la promo.
   if (row.travail_id) {
-    const travail = db.prepare('SELECT promo_id FROM travaux WHERE id = ?').get(row.travail_id)
-    if (!travail) return false
-    if (user.type === 'student') {
-      return user.promo_id === travail.promo_id
-    }
-    if (user.type === 'teacher' || user.type === 'ta') {
-      const owns = db.prepare(
-        'SELECT 1 FROM teacher_promos WHERE teacher_id = ? AND promo_id = ? LIMIT 1'
-      ).get(meId, travail.promo_id)
-      return !!owns
-    }
-    return false
+    const t = db.prepare('SELECT promo_id, group_id FROM travaux WHERE id = ?').get(row.travail_id)
+    if (!t) return false
+    if (!student) return staffManagesPromo(user, t.promo_id)
+    if (user.promo_id !== t.promo_id) return false
+    if (row.kind !== 'depot') return true
+    if (!t.group_id) return false
+    return !!db.prepare(
+      'SELECT 1 FROM group_members WHERE group_id = ? AND student_id = ? LIMIT 1'
+    ).get(t.group_id, meId)
   }
 
-  // Canal : tout le monde de la promo (public) ou membres (prive).
+  // Canal : la regle de lecture du canal (promo, membres d'un canal prive).
   if (row.channel_id) {
-    const ch = db.prepare('SELECT promo_id, is_private, members FROM channels WHERE id = ?').get(row.channel_id)
+    const ch = getChannel(row.channel_id)
     if (!ch) return false
-    if (user.type === 'teacher' || user.type === 'ta') {
-      const owns = db.prepare(
-        'SELECT 1 FROM teacher_promos WHERE teacher_id = ? AND promo_id = ? LIMIT 1'
-      ).get(meId, ch.promo_id)
-      return !!owns
-    }
-    if (user.type === 'student') {
-      if (user.promo_id !== ch.promo_id) return false
-      if (!ch.is_private) return true
-      try {
-        const members = Array.isArray(ch.members) ? ch.members : JSON.parse(ch.members ?? '[]')
-        return members.includes(meId)
-      } catch { return false }
-    }
-    return false
+    return student ? canAccessChannel(user, ch) : staffManagesPromo(user, ch.promo_id)
   }
 
-  // DM : peer1/peer2 = owner_id et dm_peer_id.
+  // Document de promo.
+  if (row.promo_id) {
+    return student ? user.promo_id === row.promo_id : staffManagesPromo(user, row.promo_id)
+  }
+
+  // DM : l'interlocuteur, compare en id signe (l'etudiant 3 n'est pas
+  // l'enseignant -3) ; et l'equipe de la promo de l'etudiant concerne, qui
+  // lit deja ces conversations (demandes de signature comprises).
   if (row.dm_peer_id) {
-    const peerA = row.owner_id
-    const peerB = row.dm_peer_id
-    return meId === Math.abs(peerA) || meId === Math.abs(peerB)
+    if (Number(user.id) === Number(row.dm_peer_id)) return true
+    if (student) return false
+    const studentId = row.owner_type === 'student' ? row.owner_id : (row.dm_peer_id > 0 ? row.dm_peer_id : null)
+    const s = studentId ? db.prepare('SELECT promo_id FROM students WHERE id = ?').get(studentId) : null
+    return !!s && staffManagesPromo(user, s.promo_id)
   }
 
-  // Pas de scope -> seul l'owner peut acceder.
+  // Pas de portee : seul l'auteur (et l'admin).
   return false
 }
 
@@ -166,6 +197,7 @@ function deleteUpload(filename) {
 module.exports = {
   recordUpload,
   getUpload,
+  setUploadScope,
   canAccessUpload,
   deleteUpload,
   VALID_KINDS,

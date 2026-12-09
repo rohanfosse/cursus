@@ -44,8 +44,9 @@ export default defineConfig({
   server: {
     port: 5174,
     proxy: {
-      // En dev, proxyfier les appels API vers le serveur local
-      '/api': { target: 'http://localhost:3001', changeOrigin: true },
+      // En dev, proxyfier les appels API vers le serveur local. Motif ancre sur
+      // /api/ : un simple '/api' attrapait aussi /api-shim.ts (page blanche).
+      '^/api/': { target: 'http://localhost:3001', changeOrigin: true },
       '/socket.io': { target: 'http://localhost:3001', ws: true, changeOrigin: true },
     },
   },

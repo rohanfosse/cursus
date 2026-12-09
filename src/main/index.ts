@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell, Tray,
 import { join } from 'path'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { initUpdater, stopUpdater, getPendingUpdate, quitAndInstall } from './updater'
+import { originesPagevive, estSurPagevive, estLienWeb, estLienExterne, PAGEVIVE_PARTITION } from './pagevive'
 
 // ── Pref theme persistee pour configurer la BrowserWindow au boot ───────────
 // Le renderer stocke aussi cette pref dans localStorage (cf. usePrefs.ts), mais
@@ -158,6 +159,9 @@ function createWindow(splash: BrowserWindow | null): void {
       // timers (setInterval, refresh JWT 6h) et throttle les sockets quand
       // la fenetre est cachee/minimisee → session qui expire la nuit.
       backgroundThrottling: false,
+      // Panneau Page vive (views/PageviveView.vue). Garde-fous dans
+      // 'web-contents-created', plus bas.
+      webviewTag: true,
     },
     autoHideMenuBar: true,
   })
@@ -296,6 +300,53 @@ function createWindow(splash: BrowserWindow | null): void {
 
   mainWin = win
 }
+
+// ── Page vive dans un <webview> ─────────────────────────────────────────────
+// La page invitee reste sur Page vive : un lien qui en sort (nouvel onglet ou
+// navigation) s'ouvre dans le navigateur du systeme. Les cours se suivent sur
+// pagevive.fr, pas dans le panneau.
+const ORIGINES_PAGEVIVE = originesPagevive(process.env.PAGEVIVE_URL, app.isPackaged)
+
+app.on('web-contents-created', (_event, contents) => {
+  // Pour tout contenu, pas seulement la fenetre principale : webviewTag fait
+  // partie des reglages qu'une fenetre ouverte par window.open herite.
+  // Seul le panneau Page vive s'attache, sans preload ni Node, dans sa session.
+  contents.on('will-attach-webview', (event, webPreferences, params) => {
+    if (!estSurPagevive(params.src, ORIGINES_PAGEVIVE)) {
+      log.warn(`[Main] webview refuse : ${params.src}`)
+      event.preventDefault()
+      return
+    }
+    delete webPreferences.preload
+    webPreferences.nodeIntegration = false
+    webPreferences.contextIsolation = true
+    webPreferences.sandbox = true
+    webPreferences.webSecurity = true
+    params.partition = PAGEVIVE_PARTITION
+  })
+
+  if (contents.getType() !== 'webview') {
+    // Les window.open de l'interface (liens, RDV, courriel) visent le
+    // navigateur ou le client de courriel : aucune fenetre Electron ne s'ouvre.
+    contents.setWindowOpenHandler(({ url }) => {
+      if (estLienExterne(url)) void shell.openExternal(url)
+      return { action: 'deny' }
+    })
+    return
+  }
+
+  contents.setWindowOpenHandler(({ url }) => {
+    if (estLienWeb(url)) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
+  const garder = (event: Electron.Event, url: string) => {
+    if (estSurPagevive(url, ORIGINES_PAGEVIVE)) return
+    event.preventDefault()
+    if (estLienWeb(url)) void shell.openExternal(url)
+  }
+  contents.on('will-navigate', garder)
+  contents.on('will-redirect', garder)
+})
 
 app.whenReady().then(() => {
   // Dictionnaire de correction orthographique FR (+fallback en-US pour les

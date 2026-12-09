@@ -197,8 +197,42 @@ router.delete('/account', auth, validate(deleteAccountSchema), wrap(async (req) 
   return { ok: true }
 }))
 
+// ── Politique d'inscription libre ────────────────────────────────────────────
+// REGISTER_ALLOWED_DOMAINS :
+//   - "cesi.fr,viacesi.fr" : seuls ces domaines email peuvent s'inscrire
+//   - "*"                  : inscription ouverte a tous
+//   - absent               : ouverte en dev/test, FERMEE en production
+// Sans cette barriere, n'importe qui pouvait creer un compte etudiant dans
+// n'importe quelle promo et lire ses canaux.
+function registrationPolicy() {
+  const raw = (process.env.REGISTER_ALLOWED_DOMAINS ?? '').trim()
+  if (raw === '*') return { open: true, domains: null }
+  if (raw) {
+    const domains = raw.split(',').map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter(Boolean)
+    return { open: domains.length > 0, domains }
+  }
+  const isProd = !!process.env.NODE_ENV && !['development', 'test'].includes(process.env.NODE_ENV)
+  return { open: !isProd, domains: null }
+}
+
+function assertRegistrationAllowed(email) {
+  const { open, domains } = registrationPolicy()
+  if (!open) {
+    throw new ForbiddenError('Les inscriptions sont fermées. Demandez un compte à votre responsable pédagogique.')
+  }
+  if (domains) {
+    const domain = String(email).trim().toLowerCase().split('@').pop()
+    if (!domains.includes(domain)) {
+      throw new ForbiddenError('Utilisez votre adresse email d\'établissement pour vous inscrire.')
+    }
+  }
+}
+
 // POST /api/auth/register
-router.post('/register', registerLimiter, validate(registerSchema), wrap((req) => queries.registerStudent(req.body)))
+router.post('/register', registerLimiter, validate(registerSchema), wrap((req) => {
+  assertRegistrationAllowed(req.body.email)
+  return queries.registerStudent(req.body)
+}))
 
 // POST /api/auth/change-password  (requiert JWT)
 router.post('/change-password', auth, changePasswordLimiter, validate(changePasswordSchema), wrap((req) => {

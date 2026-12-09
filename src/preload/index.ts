@@ -6,18 +6,29 @@ import {
 } from './httpClient'
 import type {
   MsgNewPayload, PresenceEntry, TypingPayload, PollUpdatePayload, StatusChangePayload,
-  LiveActivityPushedPayload, LiveActivityClosedPayload, LiveResultsUpdatePayload,
-  LiveSessionStartedPayload, LiveSessionEndedPayload, LiveInvitePayload, LiveScoresUpdatePayload,
-  LiveCodeUpdatePayload, LiveBoardUpdatePayload, LiveConfusionUpdatePayload, LiveSelfPacedPayload,
   BookingNewPayload, BookingCancelledPayload,
   GradeNewPayload, SignatureUpdatePayload, DocumentNewPayload, AssignmentNewPayload,
+  PagevivePartiePayload,
 } from './socketTypes'
 import * as sockEv from './socketEvents'
+import { createFileTokenCache, makeIsServerUpload, appendUploadScope, type UploadScope } from './fileToken'
 
 let socket: Socket | null = null
 
 // Nettoyer le socket sur 401 (session expiree)
 setUnauthorizedHandler(() => { socket?.disconnect() })
+
+// Jeton de fichier : ajoute aux adresses /uploads ouvertes hors de l'app.
+const isServerUpload = makeIsServerUpload([SERVER_URL])
+const fileTokens = createFileTokenCache(() => get('/api/files/token'), isServerUpload)
+
+/** Adresse /uploads ouvrable dans le navigateur : absolue, avec ?ft=. */
+async function signedUploadUrl(url: string): Promise<string> {
+  const absolute = url.startsWith('/uploads/') ? `${SERVER_URL}${url}` : url
+  if (!isServerUpload(absolute)) return absolute
+  await fileTokens.get()
+  return fileTokens.sign(absolute)
+}
 
 function connectSocket(token: string): void {
   if (socket) {
@@ -81,6 +92,7 @@ contextBridge.exposeInMainWorld('api', {
   // ── Auth / session ──────────────────────────────────────────────────────────
   setToken: (token: string) => {
     setJwtToken(token)
+    fileTokens.clear()
     connectSocket(token)
     try {
       const payload = JSON.parse(atob(token.split('.')[1]))
@@ -93,6 +105,7 @@ contextBridge.exposeInMainWorld('api', {
    *  sur la meme machine heritage temps-reel de la session precedente. */
   clearAuth: () => {
     setJwtToken(null)
+    fileTokens.clear()
     if (socket) {
       socket.removeAllListeners()
       socket.disconnect()
@@ -133,6 +146,7 @@ contextBridge.exposeInMainWorld('api', {
     if (res?.ok && res.data?.token) {
       const token = res.data.token as string
       setJwtToken(token)
+      fileTokens.clear()
       connectSocket(token)
       const { token: _t, ...user } = res.data
       return { ok: true, data: { ...user, token } }
@@ -182,6 +196,21 @@ contextBridge.exposeInMainWorld('api', {
   createPromotion:(payload: unknown) => post('/api/promotions', payload),
   deletePromotion:(promoId: number)  => del(`/api/promotions/${promoId}`),
   renamePromotion:(promoId: number, name: string, color?: string) => patch(`/api/promotions/${promoId}`, { name, color }),
+
+  // ── Page vive : cle de liaison et promos reliees (enseignants) ──────────────
+  getPageviveCle:        ()                => get('/api/pagevive/cle'),
+  setPageviveCle:        (cle: string)     => put('/api/pagevive/cle', { cle }),
+  deletePageviveCle:     ()                => del('/api/pagevive/cle'),
+  getPagevivePromos:     ()                => get('/api/pagevive/promos'),
+  getPageviveLiaison:    (promoId: number) => get(`/api/pagevive/liaisons/${promoId}`),
+  setPageviveLiaison:    (promoId: number, pagevivePromoId: string, espace: string) =>
+    put(`/api/pagevive/liaisons/${promoId}`, { pagevivePromoId, espace }),
+  deletePageviveLiaison: (promoId: number) => del(`/api/pagevive/liaisons/${promoId}`),
+  openPageviveEspace:    (promoId?: number | null) => post('/api/pagevive/laissez-passer', { promoId: promoId ?? null }),
+  getPagevivePartie:     (promoId?: number | null) => get(promoId ? `/api/pagevive/partie?promoId=${promoId}` : '/api/pagevive/partie'),
+  getPageviveSuivi:      (promoId: number) => get(`/api/pagevive/suivi/${promoId}`),
+  searchPagevive:        (q: string)       => get(`/api/pagevive/recherche?q=${encodeURIComponent(q)}`),
+  onPagevivePartie:      (cb: (data: PagevivePartiePayload) => void) => sockEv.pagevivePartie.add(cb),
 
   getChannels:    (promoId: number) => get(`/api/promotions/${promoId}/channels`),
   createChannel:  (payload: unknown) => post('/api/promotions/channels', payload),
@@ -247,7 +276,8 @@ contextBridge.exposeInMainWorld('api', {
 
   // ── Link preview (unfurl) ──────────────────────────────────────────────────
   resolveLinkPreviews: (urls: string[]) => post('/api/link-preview/resolve', { urls }),
-  linkPreviewImageUrl: (url: string) => `${SERVER_URL}/api/link-preview/image?url=${encodeURIComponent(url)}`,
+  // <img src> sans en-tete : le proxy accepte le jeton de fichier (?ft=).
+  linkPreviewImageUrl: (url: string) => fileTokens.signOwn(`${SERVER_URL}/api/link-preview/image?url=${encodeURIComponent(url)}`),
 
   // ── Statuts personnalises ───────────────────────────────────────────────────
   getMyStatus:       () => get('/api/me/status'),
@@ -344,17 +374,6 @@ contextBridge.exposeInMainWorld('api', {
   searchDocuments:              (promoId: number, q: string) => get(`/api/documents/search?promoId=${promoId}&q=${encodeURIComponent(q)}`),
   linkDocumentToTravail:        (docId: number, travailId: number | null) => patch(`/api/documents/link/${docId}`, { travailId }),
 
-  // ── Cahiers (notebooks collaboratifs) ────────────────────────────────────
-  getCahiers:          (promoId: number, project?: string | null) => {
-    const qs = project ? `&project=${encodeURIComponent(project)}` : ''
-    return get(`/api/cahiers?promoId=${promoId}${qs}`)
-  },
-  getCahierById:       (id: number) => get(`/api/cahiers/${id}`),
-  getCahierYjsState:   (id: number) => get(`/api/cahiers/${id}/state`),
-  saveCahierYjsState:  (id: number, base64State: string) => patch(`/api/cahiers/${id}/state`, { state: base64State }),
-  createCahier:        (payload: unknown) => post('/api/cahiers', payload),
-  renameCahier:        (id: number, title: string) => patch(`/api/cahiers/${id}`, { title }),
-  deleteCahier:        (id: number) => del(`/api/cahiers/${id}`),
 
   // ── Intervenants ────────────────────────────────────────────────────────────
   getIntervenants:    ()                 => get('/api/teachers'),
@@ -384,90 +403,6 @@ contextBridge.exposeInMainWorld('api', {
   deleteRubric:   (travailId: number) => del(`/api/rubrics/${travailId}`),
   getDepotScores: (depotId: number)   => get(`/api/rubrics/scores/${depotId}`),
   setDepotScores: (payload: unknown)  => post('/api/rubrics/scores', payload),
-
-  // ── Live Quiz ──────────────────────────────────────────────────────────────
-  createLiveSession:       (payload: unknown)  => post('/api/live/sessions', payload),
-  getLiveSession:          (id: number)         => get(`/api/live/sessions/${id}`),
-  getLiveSessionByCode:    (code: string)       => get(`/api/live/sessions/code/${code}`),
-  getActiveLiveSession:    (promoId: number)    => get(`/api/live/sessions/promo/${promoId}/active`),
-  getLiveSessionsForPromo: (promoId: number)    => get(`/api/live/sessions/promo/${promoId}`),
-  cloneLiveSession:        (id: number, payload: unknown) => post(`/api/live/sessions/${id}/clone`, payload),
-  reorderLiveActivities:   (sessionId: number, order: number[]) => patch(`/api/live/sessions/${sessionId}/activities/reorder`, { order }),
-  updateLiveSessionStatus: (id: number, status: string) => patch(`/api/live/sessions/${id}/status`, { status }),
-  deleteLiveSession:       (id: number)         => del(`/api/live/sessions/${id}`),
-  addLiveActivity:         (sessionId: number, payload: unknown) => post(`/api/live/sessions/${sessionId}/activities`, payload),
-  updateLiveActivity:      (id: number, payload: unknown) => patch(`/api/live/activities/${id}`, payload),
-  deleteLiveActivity:      (id: number)         => del(`/api/live/activities/${id}`),
-  setLiveActivityStatus:   (id: number, status: string) => patch(`/api/live/activities/${id}/status`, { status }),
-  submitLiveResponse:      (activityId: number, payload: unknown) => post(`/api/live/activities/${activityId}/respond`, payload),
-  getLiveActivityResults:   (activityId: number) => get(`/api/live/activities/${activityId}/results`),
-  getLiveLeaderboard:       (sessionId: number)  => get(`/api/live/sessions/${sessionId}/leaderboard`),
-  exportLiveSessionCsv:     (sessionId: number)  => get(`/api/live/sessions/${sessionId}/export-csv`),
-  getLiveHistoryForPromo:   (promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }) => {
-    const qs = new URLSearchParams()
-    if (params?.search)   qs.set('search', params.search)
-    if (params?.dateFrom) qs.set('dateFrom', params.dateFrom)
-    if (params?.dateTo)   qs.set('dateTo', params.dateTo)
-    const q = qs.toString()
-    return get(`/api/live/sessions/promo/${promoId}/history${q ? '?' + q : ''}`)
-  },
-  getLiveStatsForPromo:     (promoId: number) => get(`/api/live/sessions/promo/${promoId}/stats`),
-
-  emitLiveJoin:  (promoId: number) => { socket?.emit('live:join', { promoId }) },
-  emitLiveLeave: (promoId: number) => { socket?.emit('live:leave', { promoId }) },
-
-  onLiveActivityPushed: (cb: (data: LiveActivityPushedPayload) => void) => sockEv.liveActivityPushed.add(cb),
-  onLiveActivityClosed: (cb: (data: LiveActivityClosedPayload) => void) => sockEv.liveActivityClosed.add(cb),
-  onLiveResultsUpdate:  (cb: (data: LiveResultsUpdatePayload) => void) => sockEv.liveResultsUpdate.add(cb),
-  onLiveSessionStarted: (cb: (data: LiveSessionStartedPayload) => void) => sockEv.liveSessionStarted.add(cb),
-  onLiveSessionEnded:   (cb: (data: LiveSessionEndedPayload) => void) => sockEv.liveSessionEnded.add(cb),
-  onLiveInvite:         (cb: (data: LiveInvitePayload) => void) => sockEv.liveInvite.add(cb),
-  onLiveScoresUpdate:   (cb: (data: LiveScoresUpdatePayload) => void) => sockEv.liveScoresUpdate.add(cb),
-
-  // ── Live v2 unifie (Spark + Pulse + Code + Board) ─────────────────────────
-  createLiveV2Session:       (payload: unknown) => post('/api/live-v2/sessions', payload),
-  getLiveV2Session:          (id: number) => get(`/api/live-v2/sessions/${id}`),
-  getLiveV2SessionByCode:    (code: string) => get(`/api/live-v2/sessions/code/${code}`),
-  getActiveLiveV2Session:    (promoId: number) => get(`/api/live-v2/sessions/promo/${promoId}/active`),
-  getLiveV2SessionsForPromo: (promoId: number) => get(`/api/live-v2/sessions/promo/${promoId}`),
-  cloneLiveV2Session:        (id: number, payload: unknown) => post(`/api/live-v2/sessions/${id}/clone`, payload),
-  reorderLiveV2Activities:   (sessionId: number, order: number[]) => patch(`/api/live-v2/sessions/${sessionId}/activities/reorder`, { order }),
-  updateLiveV2SessionStatus: (id: number, status: string) => patch(`/api/live-v2/sessions/${id}/status`, { status }),
-  deleteLiveV2Session:       (id: number) => del(`/api/live-v2/sessions/${id}`),
-  addLiveV2Activity:         (sessionId: number, payload: unknown) => post(`/api/live-v2/sessions/${sessionId}/activities`, payload),
-  updateLiveV2Activity:      (id: number, payload: unknown) => patch(`/api/live-v2/activities/${id}`, payload),
-  deleteLiveV2Activity:      (id: number) => del(`/api/live-v2/activities/${id}`),
-  setLiveV2ActivityStatus:   (id: number, status: string, extra?: unknown) => patch(`/api/live-v2/activities/${id}/status`, { status, ...(extra as object || {}) }),
-  submitLiveV2Response:      (activityId: number, payload: unknown) => post(`/api/live-v2/activities/${activityId}/respond`, payload),
-  getLiveV2ActivityResults:  (activityId: number) => get(`/api/live-v2/activities/${activityId}/results`),
-  getLiveV2Leaderboard:      (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/leaderboard`),
-  toggleLiveV2Pin:           (responseId: number, pinned: boolean) => post(`/api/live-v2/responses/${responseId}/pin`, { pinned }),
-  saveLiveV2CodeSnapshot:    (activityId: number, content: string) => patch(`/api/live-v2/activities/${activityId}/code-snapshot`, { content }),
-  exportLiveV2SessionCsv:    (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/export-csv`),
-  getLiveV2HistoryForPromo:  (promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }) => {
-    const qs = new URLSearchParams()
-    if (params?.search)   qs.set('search', params.search)
-    if (params?.dateFrom) qs.set('dateFrom', params.dateFrom)
-    if (params?.dateTo)   qs.set('dateTo', params.dateTo)
-    const q = qs.toString()
-    return get(`/api/live-v2/sessions/promo/${promoId}/history${q ? '?' + q : ''}`)
-  },
-  getLiveV2StatsForPromo:    (promoId: number) => get(`/api/live-v2/sessions/promo/${promoId}/stats`),
-  // Board
-  getLiveV2BoardCards:  (activityId: number) => get(`/api/live-v2/activities/${activityId}/cards`),
-  addLiveV2BoardCard:   (activityId: number, payload: unknown) => post(`/api/live-v2/activities/${activityId}/cards`, payload),
-  updateLiveV2BoardCard: (cardId: number, payload: unknown) => patch(`/api/live-v2/cards/${cardId}`, payload),
-  deleteLiveV2BoardCard:(cardId: number) => del(`/api/live-v2/cards/${cardId}`),
-  voteLiveV2BoardCard:  (cardId: number, vote: boolean) => post(`/api/live-v2/cards/${cardId}/vote`, { vote }),
-  hideLiveV2BoardCard:  (cardId: number, hidden: boolean) => patch(`/api/live-v2/cards/${cardId}/hide`, { hidden }),
-  // Self-paced
-  toggleLiveV2SelfPaced: (sessionId: number, selfPaced: boolean) => patch(`/api/live-v2/sessions/${sessionId}/self-paced`, { selfPaced }),
-  launchAllLiveV2:       (sessionId: number) => post(`/api/live-v2/sessions/${sessionId}/launch-all`, {}),
-  getLiveV2Progress:     (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/progress`),
-  getLiveV2MyResponses:  (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/my-responses`),
-  // Confusion signal
-  sendConfusionSignal:   (sessionId: number, active: boolean) => post(`/api/live-v2/sessions/${sessionId}/confused`, { active }),
-  getConfusionCount:     (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/confused`),
 
   // ── Booking (mini-Calendly) ─────────────────────────────────────────────
   getBookingEventTypes:      ()                          => get('/api/bookings/event-types'),
@@ -554,121 +489,9 @@ contextBridge.exposeInMainWorld('api', {
   },
   gameMyStats:     (gameId: string)                      => get(`/api/games/${gameId}/me`),
 
-  emitLiveCodeUpdate: (activityId: number, promoId: number, content: string, language: string | null) => {
-    socket?.emit('live:code-update', { activityId, promoId, content, language })
-  },
-  onLiveCodeUpdate:      (cb: (data: LiveCodeUpdatePayload) => void) => sockEv.liveCodeUpdate.add(cb),
-  onLiveBoardUpdate:     (cb: (data: LiveBoardUpdatePayload) => void) => sockEv.liveBoardUpdate.add(cb),
-  onLiveConfusionUpdate: (cb: (data: LiveConfusionUpdatePayload) => void) => sockEv.liveConfusion.add(cb),
-  onLiveSelfPacedUpdate: (cb: (data: LiveSelfPacedPayload) => void) => sockEv.liveSelfPaced.add(cb),
-
   // ── Booking real-time ────────────────────────────────────────────────────────
   onBookingNew:       (cb: (data: BookingNewPayload) => void) => sockEv.bookingNew.add(cb),
   onBookingCancelled: (cb: (data: BookingCancelledPayload) => void) => sockEv.bookingCancelled.add(cb),
-
-  // ── Lumen (liseuse cours GitHub) ───────────────────────────────────────────
-  // GitHub auth
-  getLumenGithubStatus:     ()                      => get('/api/lumen/github/me'),
-  connectLumenGithub:       (token: string)         => post('/api/lumen/github/connect', { token }),
-  disconnectLumenGithub:    ()                      => del('/api/lumen/github/disconnect'),
-
-  // Promo <-> org mapping
-  getLumenPromoOrg:         (promoId: number)       => get(`/api/lumen/promos/${promoId}/github-org`),
-  setLumenPromoOrg:         (promoId: number, org: string | null) =>
-    put(`/api/lumen/promos/${promoId}/github-org`, { org }),
-
-  // Repos
-  getLumenReposForPromo:    (promoId: number)       => get(`/api/lumen/repos/promo/${promoId}`),
-  syncLumenReposForPromo:   (promoId: number)       => post(`/api/lumen/repos/sync/promo/${promoId}`, {}),
-  getLumenRepo:             (id: number)            => get(`/api/lumen/repos/${id}`),
-  createLumenRepoFromScaffold: (promoId: number, slug: string, blocTitle: string) =>
-    post(`/api/lumen/promos/${promoId}/repos`, { slug, blocTitle }),
-  searchLumenChapters: (promoId: number, q: string, limit?: number) => {
-    const params = new URLSearchParams({ q })
-    if (limit) params.set('limit', String(limit))
-    return get(`/api/lumen/promos/${promoId}/search?${params.toString()}`)
-  },
-
-  // Integration projets Cursus
-  getLumenReposByProjectName: (promoId: number, name: string) =>
-    get(`/api/lumen/repos/by-project-name?promoId=${promoId}&name=${encodeURIComponent(name)}`),
-  getLumenUnlinkedReposForPromo: (promoId: number) =>
-    get(`/api/lumen/repos/promo/${promoId}/unlinked`),
-  setLumenRepoProject:      (repoId: number, projectId: number | null) =>
-    put(`/api/lumen/repos/${repoId}/project`, { projectId }),
-  setLumenRepoVisibility:   (repoId: number, visible: boolean) =>
-    put(`/api/lumen/repos/${repoId}/visibility`, { visible }),
-
-  // Integration devoirs <-> chapitres
-  getLumenTravauxForChapter: (repoId: number, path: string) =>
-    get(`/api/lumen/repos/${repoId}/chapters/travaux?path=${encodeURIComponent(path)}`),
-  getLumenChaptersForTravail: (travailId: number) =>
-    get(`/api/lumen/travaux/${travailId}/chapters`),
-  linkLumenChapterToTravail: (travailId: number, repoId: number, chapterPath: string) =>
-    post('/api/lumen/chapters/travaux', { travailId, repoId, chapterPath }),
-  unlinkLumenChapterFromTravail: (travailId: number, repoId: number, chapterPath: string) =>
-    del('/api/lumen/chapters/travaux', { travailId, repoId, chapterPath }),
-
-  // Chapitres
-  getLumenChapterContent:   (repoId: number, path: string) =>
-    get(`/api/lumen/repos/${repoId}/content?path=${encodeURIComponent(path)}`),
-
-  // Edition de chapitre (v2.67) — teacher / admin only.
-  // updateLumenChapterFile : modifie un fichier existant. SHA requis.
-  // createLumenChapterFile : cree un nouveau fichier. Pas de SHA.
-  updateLumenChapterFile: (
-    repoId: number,
-    body: { path: string; content: string; sha: string; message?: string },
-  ) => put(`/api/lumen/repos/${repoId}/file`, body),
-  createLumenChapterFile: (
-    repoId: number,
-    body: { path: string; content: string; message?: string },
-  ) => post(`/api/lumen/repos/${repoId}/file`, body),
-
-  // Tracking lecture
-  markLumenChapterRead:     (repoId: number, path: string) =>
-    post(`/api/lumen/repos/${repoId}/read`, { path }),
-  getLumenMyReads:          ()                      => get('/api/lumen/my-reads'),
-  getLumenReadCountsForRepo:(repoId: number)        => get(`/api/lumen/repos/${repoId}/read-counts`),
-  getLumenReadCountsForPromo:(promoId: number)      => get(`/api/lumen/read-counts/promo/${promoId}`),
-
-  // Notes privees etudiant
-  getLumenChapterNote:      (repoId: number, path: string) =>
-    get(`/api/lumen/repos/${repoId}/note?path=${encodeURIComponent(path)}`),
-  saveLumenChapterNote:     (repoId: number, path: string, content: string) =>
-    put(`/api/lumen/repos/${repoId}/note`, { path, content }),
-  deleteLumenChapterNote:   (repoId: number, path: string) =>
-    del(`/api/lumen/repos/${repoId}/note`, { path }),
-  getLumenMyNotes:          ()                      => get('/api/lumen/my-notes'),
-  getLumenMyNotedChapters:  ()                      => get('/api/lumen/my-noted-chapters'),
-
-  // Stats (prof)
-  getLumenStatsForPromo:    (promoId: number)       => get(`/api/lumen/stats/promo/${promoId}`),
-
-  // Export notes en markdown local via save dialog Electron
-  downloadLumenNotesExport: async () => {
-    try {
-      const resp = await get('/api/lumen/my-notes') as { ok: boolean; data?: { notes: Array<{ owner: string; repo: string; path: string; content: string; manifest_json: string | null }> } }
-      if (!resp?.ok) return { ok: false, error: 'Impossible de recuperer les notes' }
-      const notes = resp.data?.notes ?? []
-      if (!notes.length) return { ok: false, error: 'Aucune note a exporter' }
-      const md = notes.map((n) => {
-        let title = n.path
-        try {
-          const m = JSON.parse(n.manifest_json ?? 'null')
-          const ch = m?.chapters?.find((c: { path: string; title: string }) => c.path === n.path)
-          if (ch?.title) title = ch.title
-        } catch { /* fallback sur path */ }
-        return `## ${n.owner}/${n.repo} — ${title}\n\n${n.content}\n`
-      }).join('\n---\n\n')
-      return await ipcRenderer.invoke('lumen:saveNotesMarkdown', {
-        content: `# Mes notes Lumen\n\n${md}`,
-        suggestedName: 'mes-notes-lumen.md',
-      }) as { ok: boolean; data?: { filename: string; path: string } | null; error?: string }
-    } catch (e) {
-      return { ok: false, error: e instanceof Error ? e.message : 'Erreur export notes' }
-    }
-  },
 
   // ── Kanban ─────────────────────────────────────────────────────────────────
   getKanbanCards:   (travailId: number, groupId: number)                       => get(`/api/kanban/travaux/${travailId}/groups/${groupId}`),
@@ -773,11 +596,19 @@ contextBridge.exposeInMainWorld('api', {
 
   // ── Shell ───────────────────────────────────────────────────────────────────
   openPath: async (filePath: string) => {
-    if (filePath.startsWith('http://') || filePath.startsWith('https://'))
-      return invoke('shell:openExternal', filePath)
+    if (filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.startsWith('/uploads/'))
+      return invoke('shell:openExternal', await signedUploadUrl(filePath))
     return invoke('shell:openPath', filePath)
   },
-  openExternal: (url: string) => invoke('shell:openExternal', url),
+  openExternal: async (url: string) => invoke('shell:openExternal', await signedUploadUrl(url)),
+
+  // ── Fichiers servis par le serveur : jeton de lecture, portee ──────────────
+  getFileToken: async () => {
+    const t = await fileTokens.get()
+    return t ? { ok: true, data: t } : { ok: false, error: 'Jeton de fichier indisponible.' }
+  },
+  signFileUrl: (url: string) => fileTokens.sign(url),
+  setFileScope: (url: string, scope: UploadScope) => post('/api/files/scope', { url, ...scope }),
 
   // ── Fichiers & export (dialogue OS) ──────────────────────────────────────────
   openImageDialog: () => invoke('dialog:openImage'),
@@ -786,7 +617,7 @@ contextBridge.exposeInMainWorld('api', {
 
   // Upload d'un fichier local vers le serveur → retourne l'URL publique + taille
   // Progress optionnel via XHR onProgress (fetch ne l'expose pas).
-  uploadFile: async (localPath: string, onProgress?: (percent: number) => void) => {
+  uploadFile: async (localPath: string, onProgress?: (percent: number) => void, scope?: UploadScope) => {
     const b64Res = await invoke('fs:readFileBase64', localPath) as { ok: boolean; data?: { b64: string; mime: string; ext: string } }
     if (!b64Res?.ok || !b64Res.data) return b64Res
     const { b64, mime, ext } = b64Res.data
@@ -798,6 +629,7 @@ contextBridge.exposeInMainWorld('api', {
     const blob = new Blob([bytes], { type: mime })
     const formData = new FormData()
     formData.append('file', blob, fileName)
+    appendUploadScope(formData, scope)
     const token = getJwtToken()
     return new Promise<{ ok: boolean; data?: { url: string; file_size?: number }; error?: string }>((resolve) => {
       try {
@@ -834,7 +666,8 @@ contextBridge.exposeInMainWorld('api', {
   readFileBase64: async (filePath: string) => {
     if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
       try {
-        const token = getJwtToken()
+        // Jeton de session seulement vers ce serveur, jamais vers un site tiers.
+        const token = isServerUpload(filePath) ? getJwtToken() : null
         const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
         const res  = await fetch(filePath, { headers })
         if (!res.ok) {
@@ -875,8 +708,8 @@ contextBridge.exposeInMainWorld('api', {
 
   // Téléchargement : ouvre l'URL dans le navigateur si c'est une URL serveur
   downloadFile: async (filePath: string) => {
-    if (filePath.startsWith('http://') || filePath.startsWith('https://'))
-      return invoke('shell:openExternal', filePath)
+    if (filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.startsWith('/uploads/'))
+      return invoke('shell:openExternal', await signedUploadUrl(filePath))
     return invoke('fs:downloadFile', filePath)
   },
 

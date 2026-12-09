@@ -314,10 +314,6 @@ const dbRowsList = computed(() => {
         <header class="card-head"><Users :size="16" /> Connexions</header>
         <dl class="kv">
           <div><dt>Socket.io clients</dt><dd>{{ snapshot.sockets.socketIo?.clients ?? '?' }}</dd></div>
-          <div v-if="snapshot.sockets.hocuspocus">
-            <dt>Cahiers Yjs ouverts</dt>
-            <dd>{{ snapshot.sockets.hocuspocus.openDocs }}</dd>
-          </div>
           <div v-if="snapshot.activity">
             <dt>Users actifs (5min)</dt>
             <dd>{{ snapshot.activity.activeUsers5min }}</dd>

@@ -44,35 +44,43 @@ describe('getAuthToken', () => {
 })
 
 describe('authUrl', () => {
+  // Le pont (preload ou shim) signe les adresses : authUrl ne fabrique rien
+  // lui-meme et ne met jamais le jeton de session dans une adresse.
+  const signFileUrl = vi.fn((url: string) => `${url}?ft=signed`)
+  const getFileToken = vi.fn().mockResolvedValue({ ok: true, data: { token: 't', expiresAt: Date.now() + 3600_000 } })
+
+  beforeEach(() => {
+    signFileUrl.mockClear()
+    getFileToken.mockClear()
+    ;(window as unknown as { api: unknown }).api = { signFileUrl, getFileToken }
+  })
+
   it('returns empty string for null/undefined input', () => {
     expect(authUrl(null)).toBe('')
     expect(authUrl(undefined)).toBe('')
   })
 
-  it('returns the URL as-is when it does not contain /uploads/', () => {
-    expect(authUrl('https://example.com/images/cat.png')).toBe('https://example.com/images/cat.png')
+  it('returns the address signed by the bridge', () => {
+    expect(authUrl('http://localhost:3000/uploads/file.pdf')).toBe('http://localhost:3000/uploads/file.pdf?ft=signed')
+    expect(signFileUrl).toHaveBeenCalledWith('http://localhost:3000/uploads/file.pdf')
   })
 
-  it('appends token param to /uploads/ URLs', () => {
-    store['cc_session'] = JSON.stringify({ token: 'abc' })
+  it('never puts the session token in the address', () => {
+    store['cc_session'] = JSON.stringify({ token: 'session-jwt' })
+    signFileUrl.mockImplementationOnce((url: string) => url)
     const result = authUrl('http://localhost:3000/uploads/file.pdf')
-    expect(result).toBe('http://localhost:3000/uploads/file.pdf?token=abc')
+    expect(result).toBe('http://localhost:3000/uploads/file.pdf')
+    expect(result).not.toContain('session-jwt')
   })
 
-  it('uses & separator when URL already has query params', () => {
-    store['cc_session'] = JSON.stringify({ token: 'abc' })
-    const result = authUrl('http://localhost:3000/uploads/file.pdf?v=1')
-    expect(result).toBe('http://localhost:3000/uploads/file.pdf?v=1&token=abc')
+  it('asks for a file token when an upload address comes back unsigned', () => {
+    signFileUrl.mockImplementationOnce((url: string) => url)
+    authUrl('http://localhost:3000/uploads/file.pdf')
+    expect(getFileToken).toHaveBeenCalledTimes(1)
   })
 
-  it('preserves hash fragment after token', () => {
-    store['cc_session'] = JSON.stringify({ token: 'xyz' })
-    const result = authUrl('http://localhost:3000/uploads/img.png#size=200')
-    expect(result).toBe('http://localhost:3000/uploads/img.png?token=xyz#size=200')
-  })
-
-  it('returns URL without token when no session exists', () => {
-    const url = 'http://localhost:3000/uploads/file.pdf'
-    expect(authUrl(url)).toBe(url)
+  it('leaves the address untouched without a bridge', () => {
+    ;(window as unknown as { api: unknown }).api = undefined
+    expect(authUrl('http://localhost:3000/uploads/file.pdf')).toBe('http://localhost:3000/uploads/file.pdf')
   })
 })

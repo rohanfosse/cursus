@@ -42,9 +42,8 @@ const router = createRouter({
     { path: '/exam/:travailId(\\d+)',        component: () => import('@/views/ExamSessionView.vue'), name: 'exam-session' },
     { path: '/exam-review/:travailId(\\d+)', component: () => import('@/views/ExamReviewView.vue'),  name: 'exam-review', meta: { requiredRole: 'teacher' } },
     { path: '/documents',  component: DocumentsView,  name: 'documents'  },
-    { path: '/live',       component: () => import('@/views/LiveView.vue'),   name: 'live',   meta: { requiredModule: 'live' }  },
-    { path: '/lumen',      component: () => import('@/views/LumenView.vue'), name: 'lumen',  meta: { requiredModule: 'lumen' } },
     { path: '/agenda',     component: () => import('@/views/AgendaView.vue'), name: 'agenda' },
+    { path: '/pagevive',   component: () => import('@/views/PageviveView.vue'), name: 'pagevive' },
     { path: '/booking',    component: () => import('@/views/BookingView.vue'), name: 'booking', meta: { requiredRole: 'teacher' } },
     { path: '/jeux',           component: () => import('@/views/GamesView.vue'),          name: 'jeux',           meta: { requiredModule: 'games' } },
     { path: '/typerace',       component: () => import('@/views/TypeRaceView.vue'),       name: 'typerace',       meta: { requiredModule: 'games' } },
@@ -74,7 +73,7 @@ const { isEnabled, loadModules } = useModules()
 /**
  * Modules opt-in : le prof peut toujours y acceder (preview / admin)
  * meme quand le module est desactive pour les etudiants. Les autres
- * modules (lumen, live, kanban...) gardent la regle stricte : si l'admin
+ * modules (kanban, frise...) gardent la regle stricte : si l'admin
  * coupe, plus personne n'y accede.
  */
 const TEACHER_BYPASS_MODULES = new Set<string>(['games'])

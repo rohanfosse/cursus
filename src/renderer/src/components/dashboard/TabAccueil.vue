@@ -18,9 +18,6 @@ import WidgetDmFiles from './teacher-widgets/WidgetDmFiles.vue'
 import WidgetWeekCal from './teacher-widgets/WidgetWeekCal.vue'
 import WidgetSignatures from './teacher-widgets/WidgetSignatures.vue'
 import WidgetAtRisk from './teacher-widgets/WidgetAtRisk.vue'
-import WidgetLumenEngagement from './teacher-widgets/WidgetLumenEngagement.vue'
-import WidgetLumenMyCourses from './teacher-widgets/WidgetLumenMyCourses.vue'
-import WidgetLumenTopRead from './teacher-widgets/WidgetLumenTopRead.vue'
 import WidgetQuickCreate from './teacher-widgets/WidgetQuickCreate.vue'
 import WidgetNotationPending from './teacher-widgets/WidgetNotationPending.vue'
 import WidgetStickyNote from './teacher-widgets/WidgetStickyNote.vue'
@@ -127,9 +124,6 @@ const optWidgetComponents: Record<string, Component> = {
   clock: WidgetClock, quote: WidgetQuote, pomodoro: WidgetPomodoro,
   quicklinks: WidgetQuickLinks, 'dm-files': WidgetDmFiles, 'week-cal': WidgetWeekCal,
   signatures: WidgetSignatures,
-  'lumen-engagement': WidgetLumenEngagement,
-  'lumen-my-courses': WidgetLumenMyCourses,
-  'lumen-top-read': WidgetLumenTopRead,
   'quick-create': WidgetQuickCreate,
   'notation-pending': WidgetNotationPending,
   'sticky-note': WidgetStickyNote,

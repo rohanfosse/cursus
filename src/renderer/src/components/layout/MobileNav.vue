@@ -3,11 +3,7 @@
  *
  * 5 emplacements fixes : 4 destinations principales + 1 bouton "Plus" qui
  * ouvre une bottom sheet (MobileAppsSheet) avec les apps secondaires
- * (Documents, Calendrier, RDV, Fichiers, Signets, Jeux, Admin, Live).
- *
- * Live : reste accessible via la sheet avec badge "En cours" pulsant quand
- * une session est active. Les invites Live arrivent deja en pop-up plein
- * ecran (cf. App.vue / live-invite-popup), donc pas de regression urgence.
+ * (Documents, Calendrier, RDV, Fichiers, Signets, Jeux, Admin).
  */
 <script setup lang="ts">
 import { computed, ref } from 'vue'
@@ -15,15 +11,11 @@ import { useRouter, useRoute } from 'vue-router'
 import { LayoutDashboard, MessageSquare, BookOpen, Calendar, Grid3x3 } from 'lucide-vue-next'
 import { useAppStore }    from '@/stores/app'
 import { useTravauxStore } from '@/stores/travaux'
-import { useLiveStore }   from '@/stores/live'
-import { useModules }     from '@/composables/useModules'
 import { useUnreadCounts } from '@/composables/useUnreadCounts'
 import MobileAppsSheet from './MobileAppsSheet.vue'
 
 const appStore     = useAppStore()
 const travauxStore = useTravauxStore()
-const liveStore    = useLiveStore()
-const { isEnabled } = useModules()
 const router       = useRouter()
 const route        = useRoute()
 const counts       = useUnreadCounts()
@@ -31,13 +23,6 @@ const counts       = useUnreadCounts()
 const pendingCount     = computed(() => travauxStore.urgentPendingCount)
 const totalMsgUnread   = computed(() => counts.dmUnread.value + counts.channelUnread.value)
 const unreadNotifsCount = counts.notificationsUnread
-
-// Pastille rouge pulsante sur "Plus" si une session Live est en cours
-// pour l'etudiant. Sans cet indicateur, l'etudiant raterait la session
-// puisque Live est dans la sheet et plus dans la barre principale.
-const hasActiveLive = computed(() =>
-  isEnabled('live') && !appStore.isStaff && !!liveStore.currentSession && liveStore.currentSession.status !== 'ended',
-)
 
 const showAppsSheet = ref(false)
 function openAppsSheet(): void  { showAppsSheet.value = true }
@@ -99,14 +84,7 @@ function closeAppsSheet(): void { showAppsSheet.value = false }
       <Grid3x3 :size="20" />
       <span>Plus</span>
       <span
-        v-if="hasActiveLive"
-        class="mobile-nav-live-dot"
-        role="status"
-        aria-live="polite"
-        aria-label="Session Live en cours"
-      />
-      <span
-        v-else-if="unreadNotifsCount > 0"
+        v-if="unreadNotifsCount > 0"
         class="mobile-nav-badge"
         role="status"
         aria-live="polite"
@@ -195,17 +173,6 @@ function closeAppsSheet(): void { showAppsSheet.value = false }
   line-height: 1.2;
 }
 
-.mobile-nav-live-dot {
-  position: absolute;
-  top: 4px;
-  right: 10px;
-  width: 7px;
-  height: 7px;
-  background: #e74c3c;
-  border-radius: 50%;
-  animation: live-pulse 1.5s infinite;
-}
-
 .mobile-nav-btn-more :deep(svg) {
   color: var(--text-muted);
   transition: color var(--t-fast);
@@ -215,14 +182,4 @@ function closeAppsSheet(): void { showAppsSheet.value = false }
   color: var(--accent);
 }
 
-@keyframes live-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mobile-nav-live-dot {
-    animation: none !important;
-  }
-}
 </style>

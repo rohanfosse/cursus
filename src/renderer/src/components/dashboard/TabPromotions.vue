@@ -15,6 +15,7 @@ import type { GanttRow } from '@/composables/useDashboardTeacher'
 
 import { computed, ref } from 'vue'
 import PromoColorPicker from '@/components/ui/PromoColorPicker.vue'
+import PromoPageviveLink from '@/components/dashboard/PromoPageviveLink.vue'
 
 const props = defineProps<{
   promos: Promotion[]
@@ -152,6 +153,9 @@ const emit = defineEmits<{
           <span class="tp-pill"><FileText :size="11" /> {{ promoStats.get(p.id)?.drafts ?? 0 }} Brouillons</span>
           <span class="tp-pill tp-pill--accent"><TrendingUp :size="11" /> {{ promoStats.get(p.id)?.avgSubmission ?? 0 }}%</span>
         </div>
+
+        <!-- Liaison Page vive (cle de l'enseignant, voir Reglages > Integrations) -->
+        <PromoPageviveLink :promo-id="p.id" />
 
         <!-- Actions row -->
         <div class="tp-actions">

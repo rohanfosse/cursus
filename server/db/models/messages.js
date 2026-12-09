@@ -60,13 +60,29 @@ function getChannelMessagesPage(channelId, beforeId) {
   ).all(channelId, PAGE_SIZE);
 }
 
-function getDmMessages(studentId) {
+/**
+ * Filtre d'interlocuteur dans une boite DM. strict : seul dm_peer_id compte
+ * (lecteur qui n'est pas le proprietaire de la boite). Sinon les messages
+ * sans interlocuteur connu (avant v98) du proprietaire ou de l'interlocuteur
+ * restent visibles.
+ */
+function peerFilter(boxId, peerId, strict) {
+  if (peerId == null) return { sql: '', params: [] };
+  if (strict) return { sql: ' AND m.dm_peer_id = ?', params: [peerId] };
+  return {
+    sql: ' AND (m.dm_peer_id = ? OR (m.dm_peer_id IS NULL AND m.author_id IN (?, ?)))',
+    params: [peerId, boxId, peerId],
+  };
+}
+
+function getDmMessages(studentId, peerId = null, strict = false) {
+  const peer = peerFilter(studentId, peerId, strict);
   const rows = getDb().prepare(
     `${MESSAGE_SELECT}
-     AND m.dm_student_id = ?
+     AND m.dm_student_id = ?${peer.sql}
      ORDER BY m.id DESC
      LIMIT ?`
-  ).all(studentId, FULL_HISTORY_LIMIT);
+  ).all(studentId, ...peer.params, FULL_HISTORY_LIMIT);
   return decryptRows(rows.reverse());
 }
 
@@ -84,49 +100,20 @@ function resolveUserName(userId) {
 }
 
 /**
- * Pagination DM - supporte les conversations bidirectionnelles.
- * Si `peerStudentId` est fourni, retourne les messages entre ces deux personnes
- * en cherchant dans la boîte de l'étudiant (dm_student_id positif).
+ * Pagination DM. Avec `peerId`, seuls les messages echanges avec cet
+ * interlocuteur (voir peerFilter). La boite est toujours celle d'un
+ * etudiant (id positif).
  */
-function getDmMessagesPage(studentId, beforeId, peerStudentId) {
-  if (peerStudentId) {
-    // La boîte DM est toujours celle de l'étudiant (id positif)
-    const boxId = studentId > 0 ? studentId : (peerStudentId > 0 ? peerStudentId : studentId)
-
-    if (beforeId) {
-      return decryptRows(getDb().prepare(
-        `${MESSAGE_SELECT}
-         AND m.dm_student_id = ?
-           AND m.author_id IN (?, ?)
-           AND m.id < ?
-         ORDER BY m.id DESC
-         LIMIT ?`
-      ).all(boxId, studentId, peerStudentId, beforeId, PAGE_SIZE))
-    }
-    return decryptRows(getDb().prepare(
-      `${MESSAGE_SELECT}
-       AND m.dm_student_id = ?
-         AND m.author_id IN (?, ?)
-       ORDER BY m.id DESC
-       LIMIT ?`
-    ).all(boxId, studentId, peerStudentId, PAGE_SIZE))
-  }
-
-  // Fallback : boîte unique (comportement existant)
-  if (beforeId) {
-    return decryptRows(getDb().prepare(
-      `${MESSAGE_SELECT}
-       AND m.dm_student_id = ? AND m.id < ?
-       ORDER BY m.id DESC
-       LIMIT ?`
-    ).all(studentId, beforeId, PAGE_SIZE))
-  }
+function getDmMessagesPage(studentId, beforeId, peerId, strict = false) {
+  const boxId = studentId > 0 ? studentId : (peerId > 0 ? peerId : studentId)
+  const peer = peerFilter(boxId, peerId || null, strict)
+  const before = beforeId ? ' AND m.id < ?' : ''
   return decryptRows(getDb().prepare(
     `${MESSAGE_SELECT}
-     AND m.dm_student_id = ?
+     AND m.dm_student_id = ?${peer.sql}${before}
      ORDER BY m.id DESC
      LIMIT ?`
-  ).all(studentId, PAGE_SIZE));
+  ).all(boxId, ...peer.params, ...(beforeId ? [beforeId] : []), PAGE_SIZE))
 }
 
 /**
@@ -161,7 +148,11 @@ function buildFtsQuery(rawQuery) {
  * @returns {Array} messages tries par pertinence (BM25), max 200
  */
 function searchMessages(channelId, query) {
-  const q = (query ?? '').slice(0, 200)
+  // req.query.q arrive en tableau (?q=a&q=b) ou en objet (?q[x]=1) si on le
+  // force : seule une chaine se cherche. Sinon slice coupait le nombre
+  // d'elements et non la longueur (limite des 200 caracteres contournee),
+  // ou levait une exception (500).
+  const q = typeof query === 'string' ? query.slice(0, 200) : ''
   if (!q) return []
   const fts = buildFtsQuery(q)
   if (!fts) {
@@ -203,17 +194,10 @@ const SEARCH_DM_LIMIT = 200;
  * Recherche DM — déchiffrement en mémoire puis filtrage (le contenu est chiffré en DB).
  * Retourne { results: Message[], truncated: boolean }.
  */
-function searchDmMessages(studentId, query, peerId) {
-  let sql = `${MESSAGE_SELECT} AND m.dm_student_id = ?`
-  const params = [studentId]
-
-  if (peerId) {
-    sql += ` AND m.author_id IN (?, ?)`
-    params.push(studentId, peerId)
-  }
-
-  sql += ` ORDER BY m.created_at DESC LIMIT 5000`
-  const rows = decryptRows(getDb().prepare(sql).all(...params))
+function searchDmMessages(studentId, query, peerId, strict = false) {
+  const peer = peerFilter(studentId, peerId || null, strict)
+  const sql = `${MESSAGE_SELECT} AND m.dm_student_id = ?${peer.sql} ORDER BY m.created_at DESC LIMIT 5000`
+  const rows = decryptRows(getDb().prepare(sql).all(studentId, ...peer.params))
 
   // Filtrage en mémoire après déchiffrement
   const q = query.toLowerCase()
@@ -223,18 +207,19 @@ function searchDmMessages(studentId, query, peerId) {
   return { results: allMatches.slice(0, SEARCH_DM_LIMIT), truncated }
 }
 
-function sendMessage({ channelId, dmStudentId, authorName, authorId, authorType, content, replyToId, replyToAuthor, replyToPreview }) {
+function sendMessage({ channelId, dmStudentId, dmPeerId, authorName, authorId, authorType, content, replyToId, replyToAuthor, replyToPreview }) {
   const safeType = safeAuthorType(authorType);
   // Chiffrer le contenu des DMs
   const storedContent = dmStudentId ? encrypt(content) : content;
   return getDb().prepare(`
     INSERT INTO messages
-      (channel_id, dm_student_id, author_name, author_id, author_type, content,
+      (channel_id, dm_student_id, dm_peer_id, author_name, author_id, author_type, content,
        reply_to_id, reply_to_author, reply_to_preview)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     channelId ?? null,
     dmStudentId ?? null,
+    dmStudentId ? (dmPeerId ?? null) : null,
     authorName,
     authorId ?? null,
     safeType,
@@ -245,9 +230,55 @@ function sendMessage({ channelId, dmStudentId, authorName, authorId, authorType,
   );
 }
 
-function updateReactions(msgId, reactionsJson) {
-  return getDb().prepare('UPDATE messages SET reactions = ? WHERE id = ? AND deleted_at IS NULL')
-    .run(reactionsJson, msgId).changes;
+const MAX_REACTION_TYPES = 32;
+const REACTION_TYPE_RE = /^[a-z0-9_-]{1,32}$/i;
+
+/** Reactions stockees -> { type: { count, users[] } } (accepte l'ancien format { type: count }). */
+function parseReactions(raw) {
+  const out = {};
+  let parsed = null;
+  try { parsed = raw ? JSON.parse(raw) : null } catch { parsed = null }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return out;
+  for (const [type, v] of Object.entries(parsed)) {
+    if (v && typeof v === 'object') {
+      const users = Array.isArray(v.users) ? v.users.filter((u) => typeof u === 'string') : [];
+      out[type] = { count: Math.max(Number(v.count) || 0, users.length), users };
+    } else {
+      out[type] = { count: Math.max(0, Number(v) || 0), users: [] };
+    }
+  }
+  return out;
+}
+
+/**
+ * Applique la reaction d'un utilisateur. Le client envoie l'etat complet
+ * qu'il affiche ; on n'en retient que la presence de `userName` dans chaque
+ * type, et les reactions des autres restent celles de la base. Retourne
+ * l'etat enregistre, ou null si le message n'existe pas.
+ */
+function updateReactions(msgId, reactionsJson, userName) {
+  const db = getDb();
+  return db.transaction(() => {
+    const row = db.prepare('SELECT reactions FROM messages WHERE id = ? AND deleted_at IS NULL').get(msgId);
+    if (!row) return null;
+    const stored = parseReactions(row.reactions);
+    const wanted = parseReactions(reactionsJson);
+    const types = new Set([...Object.keys(stored), ...Object.keys(wanted)]);
+    const next = {};
+    for (const type of types) {
+      if (!REACTION_TYPE_RE.test(type)) continue;
+      const cur = stored[type] ?? { count: 0, users: [] };
+      // Reactions sans nom (ancien format) : conservees telles quelles.
+      const anonymous = Math.max(0, cur.count - cur.users.length);
+      const users = cur.users.filter((u) => u !== userName);
+      if (wanted[type]?.users.includes(userName)) users.push(userName);
+      const count = anonymous + users.length;
+      if (count > 0) next[type] = { count, users };
+    }
+    const kept = Object.fromEntries(Object.entries(next).slice(0, MAX_REACTION_TYPES));
+    db.prepare('UPDATE messages SET reactions = ? WHERE id = ?').run(JSON.stringify(kept), msgId);
+    return kept;
+  })();
 }
 
 // ── Sondages ─────────────────────────────────────────────────────────────────
@@ -372,8 +403,13 @@ function togglePinMessage(messageId, pinned) {
 }
 
 /** Recherche cross-canal dans une promo (ou toutes promos si promoId = null). */
-function searchAllMessages(promoId, query, limit = 8, userId = null) {
+function searchAllMessages(promoId, query, limit = 8, userId = null, privateViewerId = null) {
   const db = getDb();
+  // Etudiant : les canaux prives dont il n'est pas membre sont exclus.
+  const priv = privateViewerId == null ? '' : `
+           AND (c.is_private = 0 OR CASE WHEN json_valid(c.members)
+             THEN EXISTS (SELECT 1 FROM json_each(c.members) WHERE CAST(value AS INTEGER) = ${Number(privateViewerId)})
+             ELSE 0 END)`
 
   // Channel messages : FTS5 + BM25 ranking (v2.265). Fallback LIKE si la
   // query est trop courte (< 2 chars) pour eviter l'exception FTS.
@@ -397,6 +433,7 @@ function searchAllMessages(promoId, query, limit = 8, userId = null) {
          LEFT JOIN teachers t ON t.id = -m.author_id AND m.author_type = 'teacher'
          WHERE messages_fts MATCH ? AND c.promo_id = ?
            AND m.dm_student_id IS NULL AND m.deleted_at IS NULL
+           ${priv}
          ORDER BY bm25(messages_fts) ASC
          LIMIT ?`
       : `SELECT m.id, m.content, m.author_name, m.author_id, m.created_at,
@@ -411,6 +448,7 @@ function searchAllMessages(promoId, query, limit = 8, userId = null) {
          LEFT JOIN teachers t ON t.id = -m.author_id AND m.author_type = 'teacher'
          WHERE messages_fts MATCH ?
            AND m.dm_student_id IS NULL AND m.deleted_at IS NULL
+           ${priv}
          ORDER BY bm25(messages_fts) ASC
          LIMIT ?`
     try {
@@ -436,6 +474,7 @@ function searchAllMessages(promoId, query, limit = 8, userId = null) {
          LEFT JOIN teachers t ON t.id = -m.author_id AND m.author_type = 'teacher'
          WHERE c.promo_id = ? AND m.dm_student_id IS NULL AND m.deleted_at IS NULL
            AND m.content LIKE '%' || ? || '%'
+           ${priv}
          ORDER BY m.created_at DESC LIMIT ?`
       : `SELECT m.id, m.content, m.author_name, m.author_id, m.created_at,
                c.id AS channel_id, c.name AS channel_name, c.promo_id,
@@ -447,6 +486,7 @@ function searchAllMessages(promoId, query, limit = 8, userId = null) {
          LEFT JOIN students s ON s.id = m.author_id AND m.author_type = 'student'
          LEFT JOIN teachers t ON t.id = -m.author_id AND m.author_type = 'teacher'
          WHERE m.dm_student_id IS NULL AND m.deleted_at IS NULL AND m.content LIKE '%' || ? || '%'
+           ${priv}
          ORDER BY m.created_at DESC LIMIT ?`;
     channelResults = promoId
       ? db.prepare(channelSql).all(promoId, query, limit)
@@ -483,72 +523,76 @@ function searchAllMessages(promoId, query, limit = 8, userId = null) {
 }
 
 /**
- * Contacts DM récents pour un étudiant donné.
- * dm_student_id = studentId signifie "messages dans la boîte de cet étudiant".
- * On extrait les auteurs distincts (hors l'étudiant lui-même) pour lister les contacts.
+ * Contacts DM récents d'un utilisateur, d'après l'interlocuteur des messages
+ * (dm_peer_id) :
+ *  - enseignant (id négatif) : les étudiants avec qui il échange ;
+ *  - étudiant : ses interlocuteurs dans sa propre boîte (enseignants,
+ *    camarades d'id plus grand) et les camarades d'id plus petit dont il est
+ *    l'interlocuteur dans leur boîte.
  */
 function getRecentDmContacts(studentId, limit = 15) {
-  // Pour les enseignants (id négatif) : chercher les étudiants à qui ils ont envoyé des DMs
   if (studentId < 0) {
     const rows = getDb().prepare(`
       SELECT
         s.id, s.name, s.avatar_initials, s.photo_data, s.promo_id,
         MAX(m.created_at) AS last_message_at,
         (SELECT content FROM messages m2
-         WHERE m2.dm_student_id = s.id AND m2.author_id IN (?, s.id) AND m2.deleted_at IS NULL
+         WHERE m2.dm_student_id = s.id AND m2.deleted_at IS NULL
+           AND (m2.dm_peer_id = ? OR (m2.dm_peer_id IS NULL AND m2.author_id IN (?, s.id)))
          ORDER BY m2.created_at DESC LIMIT 1
         ) AS last_message_preview
       FROM messages m
       JOIN students s ON m.dm_student_id = s.id
-      WHERE m.author_id = ? AND m.deleted_at IS NULL
+      WHERE m.dm_peer_id = ? AND m.deleted_at IS NULL
       GROUP BY s.id
       ORDER BY last_message_at DESC
       LIMIT ?
-    `).all(studentId, studentId, limit);
+    `).all(studentId, studentId, studentId, limit);
     return rows.map(r => ({
       ...r,
       last_message_preview: r.last_message_preview ? decrypt(r.last_message_preview) : null,
     }))
   }
 
-  // Pour les étudiants : contacts profs (boîte propre) + contacts étudiants (boîtes partagées)
-  // 1) Contacts dans la boîte propre (profs et étudiants pairs)
+  // 1) Boîte propre : un contact par interlocuteur.
   const ownBoxRows = getDb().prepare(`
     SELECT
-      m.author_id,
-      m.author_name AS name,
+      m.dm_peer_id AS author_id,
+      COALESCE(
+        (SELECT name FROM students WHERE id = m.dm_peer_id AND m.dm_peer_id > 0),
+        (SELECT name FROM teachers WHERE id = -m.dm_peer_id AND m.dm_peer_id < 0),
+        'Inconnu'
+      ) AS name,
       MAX(m.created_at) AS last_message_at,
       (SELECT content FROM messages m2
-       WHERE m2.dm_student_id = ? AND m2.author_id IN (m.author_id, ?) AND m2.deleted_at IS NULL
+       WHERE m2.dm_student_id = ? AND m2.deleted_at IS NULL
+         AND (m2.dm_peer_id = m.dm_peer_id OR (m2.dm_peer_id IS NULL AND m2.author_id = ?))
        ORDER BY m2.created_at DESC LIMIT 1
       ) AS last_message_preview
     FROM messages m
-    WHERE m.dm_student_id = ? AND m.author_id != ? AND m.deleted_at IS NULL
-    GROUP BY m.author_id
+    WHERE m.dm_student_id = ? AND m.dm_peer_id IS NOT NULL AND m.dm_peer_id != ?
+      AND m.deleted_at IS NULL
+    GROUP BY m.dm_peer_id
     ORDER BY last_message_at DESC
     LIMIT ?
   `).all(studentId, studentId, studentId, studentId, limit);
 
-  // 2) Contacts dans les boîtes partagées où l'étudiant est le peer (boxId < studentId)
+  // 2) Boîtes de camarades où l'étudiant est l'interlocuteur : seuls les
+  //    messages de cette conversation comptent, aperçu compris.
   const peerBoxRows = getDb().prepare(`
     SELECT
       m.dm_student_id AS box_id,
       MAX(m.created_at) AS last_message_at,
       (SELECT content FROM messages m2
-       WHERE m2.dm_student_id = m.dm_student_id AND m2.deleted_at IS NULL
+       WHERE m2.dm_student_id = m.dm_student_id AND m2.dm_peer_id = ? AND m2.deleted_at IS NULL
        ORDER BY m2.created_at DESC LIMIT 1
       ) AS last_message_preview
     FROM messages m
-    WHERE m.dm_student_id < ?
-      AND m.dm_student_id IN (SELECT id FROM students WHERE promo_id = (SELECT promo_id FROM students WHERE id = ?))
-      AND (m.author_id = ? OR m.author_id = m.dm_student_id)
-      AND m.deleted_at IS NULL
+    WHERE m.dm_peer_id = ? AND m.dm_student_id != ? AND m.deleted_at IS NULL
     GROUP BY m.dm_student_id
-    HAVING MAX(CASE WHEN m.author_id = ? THEN 1 ELSE 0 END) = 1
-       OR MAX(CASE WHEN m.author_id = m.dm_student_id THEN 1 ELSE 0 END) = 1
     ORDER BY last_message_at DESC
     LIMIT ?
-  `).all(studentId, studentId, studentId, studentId, limit);
+  `).all(studentId, studentId, studentId, limit);
 
   // Resolution des owners des boxes partagees : batch IN () plutot que
   // N+1 SELECT. A 60 contacts, l ancien pattern declenchait 60 roundtrips

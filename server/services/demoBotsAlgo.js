@@ -245,110 +245,7 @@ function pickByTopic(templates, channelTopics) {
 }
 
 // ────────────────────────────────────────────────────────────────────
-//  4. Live activity simulator (cote prof)
-// ────────────────────────────────────────────────────────────────────
-//
-//  Quand un prof projette une activite Spark/Pulse en cours de demo,
-//  on veut que le compteur de reponses tourne en temps reel et que la
-//  distribution se forme. Sans ca, l'endpoint /live/activities/:id/results
-//  renvoie 7 reponses figees et l'effet "live" s'evapore.
-//
-//  Modele : courbe logistique pour le total cumule (la majorite repond
-//  vite, la queue traine), tirage multinomial sur la distribution cible
-//  pour repartir chaque reponse arrivee. Resultat visible : 7 -> 12 -> 16
-//  reponses sur 60s, distribution qui tend vers la verite-terrain.
-//
-//  Etat en memoire keyed par `${tenantId}|${activityId}`. Lazy : la sim
-//  ne demarre qu'au 1er query, donc l'activite "bouge" des que le prof
-//  ouvre le panneau Resultats.
-const _liveSim = new Map()
-
-function _logistic(t, half = 25, k = 8) {
-  // Sigmoid centre sur `half` secondes, pente `k`. A t=0 -> ~0.05,
-  // t=half -> 0.5, t=2*half -> ~0.95. Adapte a une session de demo
-  // ou le prof regarde l'activite ~1 min.
-  return 1 / (1 + Math.exp(-(t - half) / k))
-}
-
-function _sampleMultinomial(weights) {
-  const total = weights.reduce((s, w) => s + w, 0)
-  if (total <= 0) return 0
-  let r = Math.random() * total
-  for (let i = 0; i < weights.length; i++) {
-    r -= weights[i]
-    if (r <= 0) return i
-  }
-  return weights.length - 1
-}
-
-/**
- * Avance la simulation d'une activite Spark/Pulse et renvoie l'etat
- * courant. `target` est la verite-terrain (distribution finale + total).
- *
- * @param {string} key       `${tenantId}|${activityId}`
- * @param {object} target    { distribution: number[], total: number, type: string, correct?: number }
- * @returns {object}         { type, total_responses, distribution, correct, last_response_at }
- */
-function simulateLiveResults(key, target) {
-  const now = Date.now()
-  let state = _liveSim.get(key)
-  if (!state) {
-    state = {
-      startedAt: now,
-      lastUpdate: now,
-      currentTotal: 0,
-      currentDist: target.distribution.map(() => 0),
-      lastResponseAt: null,
-    }
-    _liveSim.set(key, state)
-  }
-
-  // Combien on devrait avoir maintenant ?
-  const elapsedSec = (now - state.startedAt) / 1000
-  const targetNow = Math.round(target.total * _logistic(elapsedSec))
-  const toAdd = Math.max(0, Math.min(target.total - state.currentTotal, targetNow - state.currentTotal))
-
-  // Repartit chaque reponse selon la distribution cible (vue comme un
-  // multinomial — on echantillonne avec remise, ce qui converge vers la
-  // distribution cible quand le total grandit).
-  for (let i = 0; i < toAdd; i++) {
-    const idx = _sampleMultinomial(target.distribution)
-    state.currentDist[idx] = (state.currentDist[idx] || 0) + 1
-    state.currentTotal++
-    state.lastResponseAt = new Date(now - i * 200).toISOString()
-  }
-  state.lastUpdate = now
-
-  return {
-    type: target.type,
-    total_responses: state.currentTotal,
-    distribution: state.currentDist.slice(),
-    correct: target.correct ?? null,
-    last_response_at: state.lastResponseAt,
-  }
-}
-
-/**
- * Reset. 3 modes :
- *  - resetLiveSim()                 : purge globale (tests)
- *  - resetLiveSim('a|b')            : purge la cle exacte
- *  - resetLiveSim({ tenantId })     : purge toutes les sims du tenant
- *    (appele depuis /demo/end pour eviter les fuites en memoire entre
- *    sessions sequentielles).
- */
-function resetLiveSim(key) {
-  if (!key) return _liveSim.clear()
-  if (typeof key === 'string') return _liveSim.delete(key)
-  if (typeof key === 'object' && key.tenantId) {
-    const prefix = `${key.tenantId}|`
-    for (const k of _liveSim.keys()) {
-      if (k.startsWith(prefix)) _liveSim.delete(k)
-    }
-  }
-}
-
-// ────────────────────────────────────────────────────────────────────
-//  5. Assignment submission simulator
+//  4. Assignment submission simulator
 // ────────────────────────────────────────────────────────────────────
 //
 //  Le widget "Rendus recents" du dashboard prof doit ressembler a un
@@ -476,8 +373,7 @@ module.exports = {
   LAMBDA_BASE, LAMBDA_ALPHA, LAMBDA_BETA,
   // Topic
   TOPIC_KEYWORDS, tokenize, tagsForText, topicVector, scoreTemplate, pickByTopic,
-  // Live + assignments simulators (cote prof)
-  simulateLiveResults, resetLiveSim,
+  // Simulateur de rendus (cote prof)
   getSimulatedSubmissions, resetSubmissionSim,
   DILIGENCE,
 }

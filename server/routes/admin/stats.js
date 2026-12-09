@@ -135,13 +135,7 @@ router.get('/boot-errors', (req, res) => {
 router.get('/health', (req, res) => {
   try {
     const { buildHealthSnapshot } = require('../../services/healthCheck')
-    // hocuspocus est stocke par server/index.js dans app.set('hocuspocus') pour
-    // permettre au service de compter les docs Yjs ouverts. Si pas dispo
-    // (boot order), le service skip proprement la section.
-    const snapshot = buildHealthSnapshot({
-      io: req.app.get('io'),
-      hocuspocus: req.app.get('hocuspocus'),
-    })
+    const snapshot = buildHealthSnapshot({ io: req.app.get('io') })
     res.json({ ok: true, data: snapshot })
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message })

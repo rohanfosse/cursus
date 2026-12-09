@@ -287,17 +287,6 @@ describe('Wildcard fallback (mocks.js)', () => {
     expect(res.body.data[0]).toHaveProperty('type')
   })
 
-  it('GET /live/sessions/promo/:id/active retourne une session "Quiz Algo"', async () => {
-    const res = await request(app)
-      .get('/api/demo/live/sessions/promo/1/active')
-      .set('Authorization', `Bearer ${token}`)
-    expect(res.status).toBe(200)
-    expect(res.body.data).toMatchObject({
-      title: 'Live Algo · Arbres AVL & soutenance',
-      status: 'active',
-    })
-  })
-
   it('DEMO_STRICT=1 fait que le wildcard renvoie 501', async () => {
     process.env.DEMO_STRICT = '1'
     try {

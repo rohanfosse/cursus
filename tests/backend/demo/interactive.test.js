@@ -1,6 +1,6 @@
 /**
  * Tests des routes interactives etudiantes : bookmarks, message edit/
- * pin/react/delete, lumen reads/notes (cf. server/routes/demo/interactive.js).
+ * pin/react/delete (cf. server/routes/demo/interactive.js).
  *
  * Verifient que :
  *  - Les writes persistent (re-read renvoie la modif)
@@ -317,116 +317,5 @@ describe('Welcome DM + recent-dm-contacts', () => {
     const incoming = dmRes.body.data.filter(m => !m.is_self)
     const welcome = incoming.find(m => m.content === result.content)
     expect(welcome).toBeTruthy()
-  })
-})
-
-// ────────────────────────────────────────────────────────────────────
-//  Lumen : reads + notes
-// ────────────────────────────────────────────────────────────────────
-describe('Lumen interactive (reads + notes)', () => {
-  const app = buildApp()
-
-  it('POST /lumen/repos/:id/read accepte un path et renvoie 200', async () => {
-    const { token } = await startSession(app)
-    const res = await request(app).post('/api/demo/lumen/repos/9001/read')
-      .set(auth(token)).send({ path: 'ch01-tri-rapide.md' })
-    expect(res.status).toBe(200)
-  })
-
-  it('POST /lumen/repos/:id/read rejette un path manquant avec 400', async () => {
-    const { token } = await startSession(app)
-    const res = await request(app).post('/api/demo/lumen/repos/9001/read').set(auth(token)).send({})
-    expect(res.status).toBe(400)
-  })
-
-  it('PUT puis GET /lumen/repos/:id/note round-trip une note', async () => {
-    const { token } = await startSession(app)
-    const path = 'ch02-arbres-avl.md'
-    const put = await request(app).put('/api/demo/lumen/repos/9001/note')
-      .set(auth(token)).send({ path, content: 'invariant : |bf| <= 1' })
-    expect(put.status).toBe(200)
-
-    const get = await request(app).get(`/api/demo/lumen/repos/9001/note?path=${encodeURIComponent(path)}`)
-      .set(auth(token))
-    expect(get.status).toBe(200)
-    expect(get.body.data.note).toBe('invariant : |bf| <= 1')
-  })
-
-  it('PUT avec content vide supprime la note (DELETE-like)', async () => {
-    const { token } = await startSession(app)
-    const path = 'ch03-prog-dyn.md'
-    await request(app).put('/api/demo/lumen/repos/9001/note')
-      .set(auth(token)).send({ path, content: 'note temp' })
-    await request(app).put('/api/demo/lumen/repos/9001/note')
-      .set(auth(token)).send({ path, content: '' })
-    const get = await request(app).get(`/api/demo/lumen/repos/9001/note?path=${encodeURIComponent(path)}`)
-      .set(auth(token))
-    expect(get.body.data.note).toBeNull()
-  })
-
-  it('GET /lumen/repos/:id/note inconnu renvoie note: null (pas 404)', async () => {
-    const { token } = await startSession(app)
-    const res = await request(app).get('/api/demo/lumen/repos/9001/note?path=jamais-vu.md')
-      .set(auth(token))
-    expect(res.status).toBe(200)
-    expect(res.body.data.note).toBeNull()
-  })
-
-  it('GET /lumen/my-notes fusionne la baseline + les notes du visiteur', async () => {
-    const { token } = await startSession(app)
-    // Ecrit une note visiteur sur un chapitre existant en baseline
-    await request(app).put('/api/demo/lumen/repos/9001/note').set(auth(token))
-      .send({ path: 'ch02-arbres-avl.md', content: 'mes notes perso AVL' })
-    // Ecrit une autre note sur un chapitre pas en baseline
-    await request(app).put('/api/demo/lumen/repos/9001/note').set(auth(token))
-      .send({ path: 'ch03-prog-dyn.md', content: 'note prog dyn' })
-    const res = await request(app).get('/api/demo/lumen/my-notes').set(auth(token))
-    expect(res.status).toBe(200)
-    const notes = res.body.data.notes
-    expect(Array.isArray(notes)).toBe(true)
-    // La note visiteur sur ch02-arbres-avl ecrase la baseline
-    const avl = notes.find(n => n.repo_id === 9001 && n.chapter_path === 'ch02-arbres-avl.md')
-    expect(avl?.note).toBe('mes notes perso AVL')
-    expect(avl?.chapter_title).toBe('Arbres AVL')
-    // La note ch03-prog-dyn (pas en baseline) apparait
-    const dyn = notes.find(n => n.repo_id === 9001 && n.chapter_path === 'ch03-prog-dyn.md')
-    expect(dyn?.note).toBe('note prog dyn')
-  })
-
-  it('GET /lumen/my-reads renvoie le shape { reads: LumenRead[] } (path, pas chapter_path)', async () => {
-    const { token } = await startSession(app)
-    const res = await request(app).get('/api/demo/lumen/my-reads').set(auth(token))
-    expect(res.status).toBe(200)
-    expect(res.body.data).toHaveProperty('reads')
-    expect(Array.isArray(res.body.data.reads)).toBe(true)
-    expect(res.body.data.reads.length).toBeGreaterThanOrEqual(3)
-    // LumenRead = { repo_id, path, read_at } — pas chapter_path
-    expect(res.body.data.reads[0]).toHaveProperty('repo_id')
-    expect(res.body.data.reads[0]).toHaveProperty('path')
-    expect(res.body.data.reads[0]).toHaveProperty('read_at')
-  })
-
-  it('POST /lumen/repos/:id/read fait apparaitre le chapitre dans /lumen/my-reads', async () => {
-    const { token } = await startSession(app)
-    await request(app).post('/api/demo/lumen/repos/9002/read').set(auth(token))
-      .send({ path: 'ch03-projet-e4.md' })
-    const res = await request(app).get('/api/demo/lumen/my-reads').set(auth(token))
-    const found = res.body.data.reads.find(
-      r => r.repo_id === 9002 && r.path === 'ch03-projet-e4.md',
-    )
-    expect(found).toBeTruthy()
-    expect(found.read_at).toMatch(/^\d{4}-\d{2}-\d{2}T/)
-  })
-
-  it('GET /lumen/my-noted-chapters retourne au moins la baseline + les notes du visiteur', async () => {
-    const { token } = await startSession(app)
-    await request(app).put('/api/demo/lumen/repos/9001/note').set(auth(token))
-      .send({ path: 'ch01-tri-rapide.md', content: 'tri rapide perso' })
-    const res = await request(app).get('/api/demo/lumen/my-noted-chapters').set(auth(token))
-    expect(res.status).toBe(200)
-    expect(Array.isArray(res.body.data)).toBe(true)
-    expect(res.body.data.length).toBeGreaterThanOrEqual(1)
-    expect(res.body.data[0]).toHaveProperty('chapter_title')
-    expect(res.body.data[0]).toHaveProperty('notes_count')
   })
 })

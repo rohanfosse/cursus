@@ -39,7 +39,7 @@ function sumValues(record: Record<string | number, number> | undefined): number 
   return total
 }
 
-const TASKBAR_NOTIF_CATEGORIES = new Set(['grade', 'deadline', 'assignment', 'spark', 'pulse', 'live'])
+const TASKBAR_NOTIF_CATEGORIES = new Set(['grade', 'deadline', 'assignment', 'spark', 'pulse'])
 
 export function useUnreadCounts(): UnreadCounts {
   const appStore = useAppStore()

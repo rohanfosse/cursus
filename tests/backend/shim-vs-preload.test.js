@@ -35,17 +35,11 @@ const SHIM_PATH    = path.join(__dirname, '../../src/web/api-shim.ts')
  * Cette liste DOIT rester courte et justifiee — l'ajout d'une entree
  * documente que la feature ne peut pas marcher en mode web.
  *
- * Live realtime (onLiveXxx, emitLiveCodeUpdate, onPollUpdate, onStatusChange) :
- * dans une release dediee on cablera ces events sur socket.io cote shim. Pour
- * le pilote CESI les sessions Live se font en presentiel desktop.
+ * Realtime (onPollUpdate, onStatusChange) : dans une release dediee on cablera
+ * ces events sur socket.io cote shim.
  */
 const ALLOWED_MISSING_IN_SHIM = new Set([
-  // Realtime live/status : a cabler dans une release dediee
-  'emitLiveCodeUpdate',
-  'onLiveBoardUpdate',
-  'onLiveCodeUpdate',
-  'onLiveConfusionUpdate',
-  'onLiveSelfPacedUpdate',
+  // Realtime status : a cabler dans une release dediee
   'onPollUpdate',
   'onStatusChange',
   // Electron-only : pas d'equivalent web pertinent

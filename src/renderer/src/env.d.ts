@@ -3,7 +3,8 @@
 import type {
   User, Promotion, Channel, Message, Devoir, Depot,
   AppDocument, Ressource, Group, Student, SendMessagePayload,
-  Rubric, RubricScore, LiveSession, LiveActivity, LiveResults,
+  Rubric, RubricScore, UploadScope,
+  PageviveCleInfo, PagevivePromo, PageviveLiaison, PageviveEspace, PagevivePartie, PageviveSuivi, PageviveContenu,
 } from './types'
 
 // ─── Typage du pont IPC (window.api exposé par preload.ts) ──────────────────
@@ -125,6 +126,24 @@ declare global {
       createPromotion(payload: Record<string, unknown> & { name: string }): Promise<IpcResponse<{ id: number }>>
       deletePromotion(promoId: number): Promise<IpcResponse<null>>
       renamePromotion(promoId: number, name: string, color?: string): Promise<IpcResponse<null>>
+
+      // Page vive : cle de liaison de l'enseignant, promos reliees
+      getPageviveCle(): Promise<IpcResponse<{ cle: PageviveCleInfo | null }>>
+      setPageviveCle(cle: string): Promise<IpcResponse<{ cle: PageviveCleInfo; liaisonsRetirees: number }>>
+      deletePageviveCle(): Promise<IpcResponse<{ liaisonsRetirees: number }>>
+      getPagevivePromos(): Promise<IpcResponse<{ promos: PagevivePromo[] }>>
+      getPageviveLiaison(promoId: number): Promise<IpcResponse<{ liaison: PageviveLiaison | null }>>
+      setPageviveLiaison(promoId: number, pagevivePromoId: string, espace: string): Promise<IpcResponse<{ liaison: PageviveLiaison }>>
+      deletePageviveLiaison(promoId: number): Promise<IpcResponse<{ liaison: null }>>
+      /** Laissez-passer vers l'espace de la promo (la sienne pour un etudiant). */
+      openPageviveEspace(promoId?: number | null): Promise<IpcResponse<PageviveEspace>>
+      /** Quiz en cours dans la promo (la sienne pour un etudiant). */
+      getPagevivePartie(promoId?: number | null): Promise<IpcResponse<{ partie: PagevivePartie | null; site: string }>>
+      onPagevivePartie(cb: (data: { promoId: number; partie: PagevivePartie | null }) => void): () => void
+      /** Seances et point de la semaine de la promo (equipe). */
+      getPageviveSuivi(promoId: number): Promise<IpcResponse<PageviveSuivi>>
+      /** Chapitres et exercices de Page vive a rattacher a un devoir (enseignant). */
+      searchPagevive(q: string): Promise<IpcResponse<{ resultats: PageviveContenu[] }>>
       createChannel(payload: Record<string, unknown> & { name: string }): Promise<IpcResponse<{ id: number }>>
       renameChannel(id: number, name: string): Promise<IpcResponse<null>>
       deleteChannel(id: number): Promise<IpcResponse<null>>
@@ -152,7 +171,12 @@ declare global {
 
       // Upload fichier vers le serveur → URL publique + taille
       // onProgress optionnel : callback appele avec pourcentage 0-100 pendant l'upload
-      uploadFile(localPath: string, onProgress?: (percent: number) => void): Promise<IpcResponse<{ url: string; file_size?: number }>>
+      uploadFile(localPath: string, onProgress?: (percent: number) => void, scope?: UploadScope): Promise<IpcResponse<{ url: string; file_size?: number }>>
+      /** Jeton de lecture des fichiers /uploads (?ft=), mis en cache par le pont. */
+      getFileToken(): Promise<IpcResponse<{ token: string; expiresAt: number }>>
+      /** Ajoute ?ft= a une adresse /uploads du serveur ; les autres passent telles quelles. */
+      signFileUrl(url: string): string
+      setFileScope(url: string, scope: UploadScope): Promise<IpcResponse<null>>
 
       // Shell
       openPath(filePath: string): Promise<IpcResponse<null>>
@@ -181,14 +205,6 @@ declare global {
       searchDocuments(promoId: number, q: string): Promise<IpcResponse<AppDocument[]>>
       linkDocumentToTravail(docId: number, travailId: number | null): Promise<IpcResponse<unknown>>
 
-      // Cahiers (notebooks collaboratifs)
-      getCahiers(promoId: number, project?: string | null): Promise<IpcResponse<import('./stores/cahier').Cahier[]>>
-      getCahierById(id: number): Promise<IpcResponse<import('./stores/cahier').Cahier>>
-      getCahierYjsState(id: number): Promise<IpcResponse<string | null>>
-      saveCahierYjsState(id: number, base64State: string): Promise<IpcResponse<unknown>>
-      createCahier(payload: Record<string, unknown> & { promoId: number; title: string }): Promise<IpcResponse<{ id: number }>>
-      renameCahier(id: number, title: string): Promise<IpcResponse<unknown>>
-      deleteCahier(id: number): Promise<IpcResponse<unknown>>
 
       // Messages épinglés
       getPinnedMessages(channelId: number): Promise<IpcResponse<Message[]>>
@@ -365,7 +381,7 @@ declare global {
         disk: { rootDisk: { totalGB: number; usedGB: number; availGB: number; usedPct: number } | null; dbBytes: number | null; uploads: { bytes: number | null; count: number | null }; backups: { bytes: number | null; count: number | null } }
         db: { ok: boolean; migrationVersion?: number; tables?: number; rowsByTable?: Record<string, number>; error?: string }
         backup: { configured: boolean; total?: number; lastBackup: { name: string; mtime: string; bytes: number } | null; lastBackupAgeHours: number | null; stale?: boolean; error?: string }
-        sockets: { socketIo: { clients: number } | null; hocuspocus: { openDocs: number } | null }
+        sockets: { socketIo: { clients: number } | null }
         scheduler: { pendingMessages: number | null; nextScheduledAt?: string | null }
         modules: Record<string, boolean>
         smtp: { configured: boolean; host: string | null; port: number; fromConfigured: boolean; adminNotifyEmail: boolean }
@@ -449,68 +465,6 @@ declare global {
       updateStudentPhoto(payload: { studentId: number; photoData: string | null }): Promise<IpcResponse<number>>
       updateTeacherPhoto(payload: { teacherId: number; photoData: string | null }): Promise<IpcResponse<number>>
 
-      // Live Quiz
-      createLiveSession(payload: unknown): Promise<IpcResponse<LiveSession>>
-      getLiveSession(id: number): Promise<IpcResponse<LiveSession>>
-      getLiveSessionByCode(code: string): Promise<IpcResponse<LiveSession>>
-      getActiveLiveSession(promoId: number): Promise<IpcResponse<LiveSession>>
-      updateLiveSessionStatus(id: number, status: string): Promise<IpcResponse<LiveSession>>
-      addLiveActivity(sessionId: number, payload: unknown): Promise<IpcResponse<LiveActivity>>
-      deleteLiveActivity(id: number): Promise<IpcResponse<null>>
-      setLiveActivityStatus(id: number, status: string): Promise<IpcResponse<LiveActivity>>
-      submitLiveResponse(activityId: number, payload: unknown): Promise<IpcResponse<unknown>>
-      getLiveActivityResults(activityId: number): Promise<IpcResponse<LiveResults>>
-      getLiveLeaderboard(sessionId: number): Promise<IpcResponse<unknown>>
-      exportLiveSessionCsv(sessionId: number): Promise<IpcResponse<string>>
-      getLiveHistoryForPromo(promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }): Promise<IpcResponse<import('./types').LiveSessionWithStats[]>>
-      getLiveStatsForPromo(promoId: number): Promise<IpcResponse<import('./types').LiveStats>>
-      emitLiveJoin(promoId: number): void
-      emitLiveLeave(promoId: number): void
-      onLiveActivityPushed(cb: (data: { activity: unknown }) => void): () => void
-      onLiveActivityClosed(cb: (data: { activityId: number; leaderboard?: unknown[] }) => void): () => void
-      onLiveResultsUpdate(cb: (data: { activityId: number; data: unknown }) => void): () => void
-      onLiveSessionStarted(cb: (data: { sessionId: number }) => void): () => void
-      onLiveSessionEnded(cb: (data: { sessionId: number }) => void): () => void
-      onLiveInvite(cb: (data: { sessionId: number; title: string; joinCode: string; teacherName: string }) => void): () => void
-      onLiveScoresUpdate(cb: (data: { sessionId: number; activityId: number; leaderboard: unknown[] }) => void): () => void
-      // Live v2 (Spark + Pulse + Code + Board unifie)
-      createLiveV2Session(payload: unknown): Promise<IpcResponse<import('./types').LiveV2Session>>
-      getLiveV2Session(id: number): Promise<IpcResponse<import('./types').LiveV2Session>>
-      getLiveV2SessionByCode(code: string): Promise<IpcResponse<import('./types').LiveV2Session>>
-      getActiveLiveV2Session(promoId: number): Promise<IpcResponse<import('./types').LiveV2Session | null>>
-      getLiveV2SessionsForPromo(promoId: number): Promise<IpcResponse<import('./types').LiveV2Session[]>>
-      cloneLiveV2Session(id: number, payload: unknown): Promise<IpcResponse<import('./types').LiveV2Session>>
-      reorderLiveV2Activities(sessionId: number, order: number[]): Promise<IpcResponse<import('./types').LiveV2Session>>
-      updateLiveV2SessionStatus(id: number, status: string): Promise<IpcResponse<import('./types').LiveV2Session>>
-      deleteLiveV2Session(id: number): Promise<IpcResponse<null>>
-      addLiveV2Activity(sessionId: number, payload: unknown): Promise<IpcResponse<import('./types').LiveV2Activity>>
-      updateLiveV2Activity(id: number, payload: unknown): Promise<IpcResponse<import('./types').LiveV2Activity>>
-      deleteLiveV2Activity(id: number): Promise<IpcResponse<null>>
-      setLiveV2ActivityStatus(id: number, status: string, extra?: unknown): Promise<IpcResponse<import('./types').LiveV2Activity>>
-      submitLiveV2Response(activityId: number, payload: unknown): Promise<IpcResponse<{ id: number; answer: string; isCorrect?: boolean | null; points?: number; rank?: number | null; streak?: number }>>
-      getLiveV2ActivityResults(activityId: number): Promise<IpcResponse<unknown>>
-      getLiveV2Leaderboard(sessionId: number): Promise<IpcResponse<unknown[]>>
-      toggleLiveV2Pin(responseId: number, pinned: boolean): Promise<IpcResponse<unknown>>
-      saveLiveV2CodeSnapshot(activityId: number, content: string): Promise<IpcResponse<unknown>>
-      exportLiveV2SessionCsv(sessionId: number): Promise<IpcResponse<string>>
-      getLiveV2HistoryForPromo(promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }): Promise<IpcResponse<LiveSessionWithStats[]>>
-      getLiveV2StatsForPromo(promoId: number): Promise<IpcResponse<LiveStats>>
-      getLiveV2BoardCards(activityId: number): Promise<IpcResponse<import('./types').BoardCard[]>>
-      addLiveV2BoardCard(activityId: number, payload: unknown): Promise<IpcResponse<import('./types').BoardCard>>
-      updateLiveV2BoardCard(cardId: number, payload: { content?: string; columnName?: string }): Promise<IpcResponse<import('./types').BoardCard>>
-      deleteLiveV2BoardCard(cardId: number): Promise<IpcResponse<null>>
-      voteLiveV2BoardCard(cardId: number, vote: boolean): Promise<IpcResponse<{ voted: boolean }>>
-      hideLiveV2BoardCard(cardId: number, hidden: boolean): Promise<IpcResponse<unknown>>
-      // Self-paced
-      toggleLiveV2SelfPaced(sessionId: number, selfPaced: boolean): Promise<IpcResponse<{ selfPaced: boolean }>>
-      launchAllLiveV2(sessionId: number): Promise<IpcResponse<{ launched: number }>>
-      getLiveV2Progress(sessionId: number): Promise<IpcResponse<{ id: number; title: string; type: string; category: string; responseCount: number }[]>>
-      getLiveV2MyResponses(sessionId: number): Promise<IpcResponse<number[]>>
-      // Confusion signal
-      sendConfusionSignal(sessionId: number, active: boolean): Promise<IpcResponse<{ active: boolean; count: number }>>
-      getConfusionCount(sessionId: number): Promise<IpcResponse<{ count: number }>>
-      onLiveConfusionUpdate(cb: (data: { sessionId: number; count: number }) => void): () => void
-      onLiveSelfPacedUpdate(cb: (data: { sessionId: number; selfPaced: boolean }) => void): () => void
       // Booking (mini-Calendly)
       getBookingEventTypes(): Promise<IpcResponse<{ id: number; title: string; slug: string; description?: string; duration_minutes: number; buffer_minutes: number; timezone: string; color: string; fallback_visio_url?: string; is_active: number; is_public: number; use_jitsi: number; created_at: string }[]>>
       createBookingEventType(payload: unknown): Promise<IpcResponse<unknown>>
@@ -590,15 +544,6 @@ declare global {
       onBookingNew(cb: (data: { bookingId: number; tutorName: string; studentName: string; eventTitle: string; startDatetime: string }) => void): () => void
       onBookingCancelled(cb: (data: { bookingId: number; tutorName: string; eventTitle: string }) => void): () => void
 
-      emitLiveCodeUpdate(activityId: number, promoId: number, content: string, language: string | null): void
-      onLiveCodeUpdate(cb: (data: { activityId: number; content: string; language: string | null }) => void): () => void
-      onLiveBoardUpdate(cb: (data: { activityId: number; action: 'add' | 'delete' | 'vote' | 'update' | 'hide'; card?: unknown; cardId?: number; votes?: number; hidden?: boolean }) => void): () => void
-      getLiveSessionsForPromo(promoId: number): Promise<IpcResponse<LiveSession[]>>
-      cloneLiveSession(id: number, payload: unknown): Promise<IpcResponse<LiveSession>>
-      reorderLiveActivities(sessionId: number, order: number[]): Promise<IpcResponse<LiveSession>>
-      deleteLiveSession(id: number): Promise<IpcResponse<null>>
-      updateLiveActivity(id: number, payload: unknown): Promise<IpcResponse<LiveActivity>>
-
       // Fichiers partagés en DM (prof uniquement)
       getDmFiles(): Promise<IpcResponse<{ message_id: number; student_id: number; student_name: string; file_name: string; file_url: string; is_image: boolean; file_size: number | null; sent_at: string; created_at: string }[]>>
 
@@ -627,63 +572,6 @@ declare global {
 
       // Grade notifications
       onGradeNew(cb: (data: { devoirTitle: string; note: string | null; feedback: string | null; devoirId: number; category: string | null }) => void): () => void
-
-      // Lumen (liseuse de cours adossee a GitHub)
-      // GitHub auth
-      getLumenGithubStatus(): Promise<IpcResponse<import('./types').LumenGithubStatus>>
-      connectLumenGithub(token: string): Promise<IpcResponse<{ login: string; name: string; avatarUrl: string }>>
-      disconnectLumenGithub(): Promise<IpcResponse<{ disconnected: boolean }>>
-
-      // Promo <-> org
-      getLumenPromoOrg(promoId: number): Promise<IpcResponse<{ org: string | null }>>
-      setLumenPromoOrg(promoId: number, org: string | null): Promise<IpcResponse<{ org: string | null }>>
-
-      // Repos
-      getLumenReposForPromo(promoId: number): Promise<IpcResponse<{ repos: import('./types').LumenRepo[]; org: string | null }>>
-      syncLumenReposForPromo(promoId: number): Promise<IpcResponse<{ synced: number; errors: Array<{ repo: string; error: string }>; repos: import('./types').LumenRepo[] }>>
-      getLumenRepo(id: number): Promise<IpcResponse<import('./types').LumenRepo>>
-      createLumenRepoFromScaffold(promoId: number, slug: string, blocTitle: string): Promise<IpcResponse<{ created: { owner: string; repo: string; defaultBranch: string }; repos: import('./types').LumenRepo[] }>>
-      searchLumenChapters(promoId: number, q: string, limit?: number): Promise<IpcResponse<{ results: Array<{ repoId: number; repoName: string; chapterPath: string; chapterTitle: string; snippet: string; rank: number }> }>>
-
-      // Integration projets Cursus
-      getLumenReposByProjectName(promoId: number, name: string): Promise<IpcResponse<{ repos: import('./types').LumenRepo[] }>>
-      getLumenUnlinkedReposForPromo(promoId: number): Promise<IpcResponse<{ repos: import('./types').LumenRepo[] }>>
-      setLumenRepoProject(repoId: number, projectId: number | null): Promise<IpcResponse<import('./types').LumenRepo>>
-      setLumenRepoVisibility(repoId: number, visible: boolean): Promise<IpcResponse<import('./types').LumenRepo>>
-
-      // Integration devoirs <-> chapitres
-      getLumenTravauxForChapter(repoId: number, path: string): Promise<IpcResponse<{ travaux: import('./types').LumenLinkedTravail[] }>>
-      getLumenChaptersForTravail(travailId: number): Promise<IpcResponse<{ chapters: import('./types').LumenLinkedChapter[] }>>
-      linkLumenChapterToTravail(travailId: number, repoId: number, chapterPath: string): Promise<IpcResponse<{ ok: true }>>
-      unlinkLumenChapterFromTravail(travailId: number, repoId: number, chapterPath: string): Promise<IpcResponse<{ ok: true }>>
-
-      // Chapitres
-      getLumenChapterContent(repoId: number, path: string): Promise<IpcResponse<import('./types').LumenChapterContent>>
-
-      // Edition de chapitre (v2.67) — teacher / admin only
-      updateLumenChapterFile(
-        repoId: number,
-        body: { path: string; content: string; sha: string; message?: string },
-      ): Promise<IpcResponse<{ ok: true; content: string; sha: string; commitSha: string }>>
-      createLumenChapterFile(
-        repoId: number,
-        body: { path: string; content: string; message?: string },
-      ): Promise<IpcResponse<{ ok: true; content: string; sha: string; commitSha: string }>>
-
-      // Tracking lecture
-      markLumenChapterRead(repoId: number, path: string): Promise<IpcResponse<{ ok: true }>>
-      getLumenMyReads(): Promise<IpcResponse<{ reads: import('./types').LumenRead[] }>>
-      getLumenReadCountsForRepo(repoId: number): Promise<IpcResponse<{ counts: Array<{ path: string; readers: number }> }>>
-      getLumenReadCountsForPromo(promoId: number): Promise<IpcResponse<{ counts: Array<{ repo_id: number; path: string; readers: number }> }>>
-
-      // Notes privees etudiant
-      getLumenChapterNote(repoId: number, path: string): Promise<IpcResponse<{ note: import('./types').LumenChapterNote | null }>>
-      saveLumenChapterNote(repoId: number, path: string, content: string): Promise<IpcResponse<{ note: import('./types').LumenChapterNote }>>
-      deleteLumenChapterNote(repoId: number, path: string): Promise<IpcResponse<{ ok: true }>>
-      getLumenMyNotes(): Promise<IpcResponse<{ notes: Array<import('./types').LumenChapterNote & { owner: string; repo: string; manifest_json: string | null }> }>>
-      getLumenMyNotedChapters(): Promise<IpcResponse<{ items: Array<{ repo_id: number; path: string }> }>>
-      getLumenStatsForPromo(promoId: number): Promise<IpcResponse<{ repos: number; reads: number }>>
-      downloadLumenNotesExport(): Promise<{ ok: boolean; data?: { filename: string; path: string } | null; error?: string }>
 
       // Kanban
       getKanbanCards(travailId: number, groupId: number): Promise<IpcResponse<import('./types').KanbanCard[]>>

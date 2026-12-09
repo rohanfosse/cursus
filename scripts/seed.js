@@ -15,7 +15,6 @@
  *   - 1 etudiant : etudiant@cursus.dev / Etudiant1234!
  *   - 3 canaux : general / developpement-web / projets
  *   - ~6 messages (annonces + thread d'exemple)
- *   - 1 cours Lumen factice avec 1 chapitre
  *
  * Variables d'env optionnelles :
  *   DB_PATH=/tmp/test.db npm run seed   -> override le path de la DB
@@ -196,49 +195,6 @@ function seedMessages(db, channelIds, teacherId, studentId) {
   log('6 messages seedes')
 }
 
-function seedLumenRepo(db, promoId, teacherId) {
-  // Verifie si la table lumen_repos existe (peut etre absente sur un schema
-  // ancien — on skip silencieusement)
-  const hasTable = db.prepare(
-    `SELECT name FROM sqlite_master WHERE type='table' AND name='lumen_repos'`
-  ).get()
-  if (!hasTable) {
-    log('Table lumen_repos absente, skip')
-    return null
-  }
-
-  const fullName = 'cesi-dev/algo-l3-demo'
-  const existing = db.prepare(`SELECT id FROM lumen_repos WHERE full_name = ?`).get(fullName)
-  if (existing) {
-    log('Lumen repo deja present, id =', existing.id)
-    return existing.id
-  }
-
-  // Manifest minimal avec 1 chapitre
-  const manifest = JSON.stringify({
-    project: 'Algorithmique L3',
-    description: 'Cours d\'introduction aux algorithmes',
-    chapters: [
-      { path: 'tri-rapide.md', title: 'Tri rapide' },
-    ],
-  })
-
-  // Schema lumen_repos peut differer selon les migrations — on cible les
-  // colonnes communes. Si une colonne manque, le INSERT echoue et on log.
-  try {
-    const result = db.prepare(
-      `INSERT INTO lumen_repos
-         (promo_id, teacher_id, full_name, manifest_json, default_branch, last_synced_at)
-       VALUES (?, ?, ?, ?, 'main', datetime('now'))`
-    ).run(promoId, teacherId, fullName, manifest)
-    log('Lumen repo cree :', fullName)
-    return Number(result.lastInsertRowid)
-  } catch (err) {
-    log('Skip lumen repo (schema incompatible) :', err.message)
-    return null
-  }
-}
-
 // ─── Main ─────────────────────────────────────────────────────────────
 function main() {
   log(`Demarrage seed ${SEED_RESET ? '(MODE RESET)' : ''}`)
@@ -265,7 +221,6 @@ function main() {
     const studentId = seedStudent(db, promoId)
     const channelIds = seedChannels(db, promoId)
     seedMessages(db, channelIds, teacherId, studentId)
-    seedLumenRepo(db, promoId, teacherId)
   })()
 
   log('━'.repeat(60))

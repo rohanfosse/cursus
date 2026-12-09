@@ -1,5 +1,14 @@
 // ─── Domaine métier ─────────────────────────────────────────────────────────
 
+/** Portee d'un fichier envoye : dit au serveur qui peut le lire. */
+export interface UploadScope {
+  kind?: 'message-attachment' | 'dm-attachment' | 'depot' | 'document' | 'signature'
+  channelId?: number | null
+  dmPeerId?: number | null
+  travailId?: number | null
+  promoId?: number | null
+}
+
 export interface User {
   id: number
   name: string
@@ -52,6 +61,79 @@ export interface Promotion {
   id: number
   name: string
   color: string
+}
+
+// ─── Page vive (voir server/routes/pagevive.js) ─────────────────────────────
+/** Cle de liaison d'un enseignant : son debut et sa date, jamais la cle. */
+export interface PageviveCleInfo { debut: string; creeeLe: string }
+
+export interface PagevivePromo {
+  id: string
+  nom: string
+  archivee: boolean
+  espaces: { nom: string; titre: string }[]
+}
+
+export interface PageviveLiaison {
+  promoId: number
+  pagevivePromoId: string
+  pagevivePromoNom: string
+  espace: string
+  espaceTitre: string
+  enseignantId: number
+  enseignantNom: string | null
+  creeeLe: string
+}
+
+/** Reponse du laissez-passer : adresse a usage unique (2 min) de l'espace. */
+export type PageviveEspace =
+  | { reliee: false; site: string }
+  | { reliee: true; site: string; url: string; expireLe: string | null; espaceTitre: string }
+
+/** Quiz lance dans Page vive pour la promo (banniere « Quiz en cours »). */
+export interface PagevivePartie { code: string; titre: string; depuis: string | null }
+
+/** Une seance de quiz de la promo, agregee par Page vive (aucun pseudo). */
+export interface PageviveSeance {
+  date: string
+  titre: string
+  quizId: string | null
+  participants: number
+  /** Part de bonnes reponses, entre 0 et 1 ; null si Page vive ne l'a pas. */
+  taux: number | null
+  xp: number | null
+  aRevoir: { enonce: string; taux: number | null; fausseFrequente: string | null }[]
+}
+
+/** Dernier point de la semaine de l'espace : totaux et nuages seulement. */
+export interface PagevivePoint {
+  titre: string
+  closLe: string | null
+  telephones: number | null
+  meteo: { crans: string[]; totaux: number[] } | null
+  nuage: { mot: string; nombre: number }[]
+  duJour: { question: string; nuage: { mot: string; nombre: number }[]; options?: string[]; totaux?: number[] }[]
+}
+
+/** Onglet Page vive du tableau de bord (C6). */
+export type PageviveSuivi =
+  | { reliee: false; site: string }
+  | {
+      reliee: true
+      site: string
+      espace: string
+      espaceTitre: string
+      pagevivePromoNom: string
+      seances: PageviveSeance[]
+      point: PagevivePoint | null
+    }
+
+/** Chapitre, exercice ou parcours de Page vive a rattacher a un devoir (C7). */
+export interface PageviveContenu {
+  type: 'chapitre' | 'exercice' | 'parcours'
+  titre: string
+  sousTitre: string | null
+  url: string
 }
 
 export interface Channel {
@@ -121,6 +203,8 @@ export interface Devoir {
   link_url?: string | null
   deploy_url?: string | null
   submitted_at?: string | null
+  // Chapitres et exercices Page vive rattaches au devoir (C7), dans l'ordre.
+  pagevive_liens?: { nom: string; url: string }[]
 }
 
 // backward compat alias - le backend renvoie toujours Travail, on l'aliase ici
@@ -235,258 +319,8 @@ export interface LoginResponse {
 
 // ─── Payloads IPC ────────────────────────────────────────────────────────────
 
-// ─── Live Quiz ──────────────────────────────────────────────────────────────
-
-export interface LiveSession {
-  id: number; teacher_id: number; promo_id: number; title: string
-  join_code: string; status: 'waiting' | 'active' | 'ended'
-  created_at: string; ended_at: string | null; activities?: LiveActivity[]
-  // V2 fields (Live unifie)
-  is_async?: number
-  open_until?: string | null
-  self_paced?: number
-}
-export interface LiveActivity {
-  id: number; session_id: number
-  type:
-    | 'qcm' | 'vrai_faux' | 'reponse_courte' | 'association' | 'estimation' | 'texte_a_trous' | 'tri'
-    | 'sondage_libre' | 'nuage' | 'echelle' | 'question_ouverte' | 'sondage' | 'humeur' | 'priorite' | 'matrice'
-    | 'live_code' | 'board' | 'message_wall'
-  title: string; options: string[] | string | null; multi: number
-  max_words: number; position: number; status: 'pending' | 'live' | 'closed'
-  started_at: string | null; closed_at: string | null
-  timer_seconds: number; correct_answers: string | null
-  // V2 fields
-  category?: 'spark' | 'pulse' | 'code' | 'board'
-  max_rating?: number
-  content?: string | null
-  language?: string | null
-}
-export interface LiveResults {
-  activityId?: number; type: string; totalResponses?: number; total?: number
-  data?: { option?: string; text?: string; word?: string; index?: number; count: number; percent?: number; size?: number }[]
-  // Spark
-  correctCount?: number
-  average?: number
-  values?: number[]
-  target?: number
-  margin?: number
-  // Pulse
-  counts?: { text: string; count: number }[] | Record<string, number>
-  freq?: { word: string; count: number }[]
-  distribution?: { rating: number; count: number }[]
-  answers?: { id: number; answer: string; pinned: boolean; created_at: string }[]
-  emojis?: { emoji: string; count: number }[]
-  rankings?: { item: string; avgRank: number }[]
-  criteria?: { name: string; average: number }[]
-  // Code
-  content?: string
-  language?: string
-  // Board
-  cards?: unknown[]
-}
-export interface LeaderboardEntry {
-  rank: number; studentId: number; name: string; points: number; pointsThisRound?: number
-}
-export interface LiveScoreResult {
-  isCorrect: boolean | null; points: number; rank: number | null; streak?: number
-}
-
-export interface LiveSessionWithStats extends LiveSession {
-  activity_count: number; participant_count: number
-}
-
 // ─── Widget Sizing System ────────────────────────────────────────────────────
 export { type WidgetSize, type WidgetCategory, type WidgetDef, sizeToGridSpan, SIZE_LABELS } from './widgets'
-
-export interface LiveStats {
-  totalSessions: number
-  avgParticipationRate: number
-  enrolledStudents: number
-  avgResponseTimeMs?: number
-  avgCorrectnessRate?: number
-  activityTypeDistribution: { type: string; count: number }[]
-  participationTrend: { sessionId: number; title: string; endedAt: string; participants: number; enrolled: number }[]
-}
-
-// ─── Live unifie v2 (Spark + Pulse + Code + Board) ─────────────────────────
-
-export type LiveV2Category = 'spark' | 'pulse' | 'code' | 'board'
-
-export type LiveV2ActivityType =
-  // Spark (quiz)
-  | 'qcm' | 'vrai_faux' | 'reponse_courte' | 'association' | 'estimation' | 'texte_a_trous' | 'tri'
-  // Pulse (feedback)
-  | 'sondage_libre' | 'nuage' | 'echelle' | 'question_ouverte' | 'sondage' | 'humeur' | 'priorite' | 'matrice'
-  // Code
-  | 'live_code'
-  // Board
-  | 'board'
-  | 'message_wall'
-
-/** Alias : LiveV2Session est compatible avec LiveSession (les champs V2 sont optionnels) */
-export type LiveV2Session = LiveSession
-
-/** Alias : LiveV2Activity est compatible avec LiveActivity */
-export type LiveV2Activity = LiveActivity
-
-export interface BoardCard {
-  id: number
-  activity_id: number
-  column_name: string
-  content: string
-  author_id: number
-  author_name: string
-  color: string
-  votes: number
-  created_at: string
-  voted_by_me?: boolean
-}
-
-// ─── Lumen (liseuse de cours adossee a GitHub) ──────────────────────────────
-
-/**
- * Format d'un chapitre Lumen (v2.64). Determine le rendu cote viewer :
- *  - markdown : rendu via marked + hljs + KaTeX (cas standard)
- *  - pdf      : iframe data: URL (PDF natif Electron)
- *  - tex      : source LaTeX colorisee via highlight.js
- */
-export type LumenChapterKind = 'markdown' | 'pdf' | 'tex'
-
-export interface LumenChapter {
-  title: string
-  path: string
-  duration?: number
-  summary?: string
-  prerequis?: string[]
-  /** Section/groupe d'affichage dans la sidebar (optionnel). */
-  section?: string
-  /** Format du chapitre (v2.64). Si absent, infere depuis l'extension. */
-  kind?: LumenChapterKind
-  /** Compagnon PDF (v2.64) : path d'un .pdf jumeau a un .md ou .tex. */
-  companionPdf?: string
-  /** Compagnon TeX (v2.64) : path d'une source .tex jumelle a un .pdf. */
-  companionTex?: string
-}
-
-export interface LumenResource {
-  path: string
-  kind?: string
-  title?: string
-}
-
-/**
- * Categorie d'un repo Lumen (v2.63). Determine le bucket dans la sidebar
- * et l'icone affichee. Inferable cote serveur depuis le nom du repo si
- * non explicite dans le manifest.
- */
-export type LumenRepoKind =
-  | 'course'      // cours magistral
-  | 'prosit'      // prosit / etude de cas
-  | 'workshop'    // atelier / TP encadre
-  | 'miniproject' // mini-projet realisation court
-  | 'project'     // projet long
-  | 'readme'      // repo README de la promo (epingle en haut)
-  | 'group'       // dossier d'un groupe d'etudiants
-  | 'student'     // dossier d'un etudiant individuel (Nom-Prenom)
-
-export interface LumenManifest {
-  project: string
-  module?: string
-  author?: string
-  summary?: string
-  /** Nom du projet Cursus auquel ce cours est rattache (optionnel). */
-  cursusProject?: string
-  chapters: LumenChapter[]
-  resources?: LumenResource[]
-  /** Toujours true — le manifest est genere automatiquement depuis l'arbre du repo. */
-  autoGenerated?: boolean
-  /** Categorie de repo, pour le groupement dans la sidebar (v2.63). */
-  kind?: LumenRepoKind
-  /** Audience cible : promo entiere ou groupe specifique (v2.63). */
-  audience?: 'promo' | 'group'
-  /** Nom du groupe si audience='group' (v2.63). */
-  groupName?: string
-}
-
-export interface LumenRepo {
-  id: number
-  promoId: number
-  owner: string
-  repo: string
-  fullName: string
-  defaultBranch: string
-  manifest: LumenManifest | null
-  manifestError: string | null
-  lastCommitSha: string | null
-  lastSyncedAt: string | null
-  projectId: number | null
-  projectName: string | null
-  /** true quand le prof a publie ce repo pour les etudiants. */
-  isVisible: boolean
-}
-
-export interface LumenGithubStatus {
-  connected: boolean
-  login?: string
-  scopes?: string
-}
-
-export interface LumenChapterContent {
-  content: string
-  sha: string
-  cached?: boolean
-  fetchedAt?: string
-  /** Format du contenu (v2.64). Le viewer branche dessus pour le rendu. */
-  kind?: LumenChapterKind
-}
-
-export interface LumenSearchResult {
-  repoId: number
-  repoName: string
-  chapterPath: string
-  chapterTitle: string
-  /** Snippet HTML contextualise avec `<mark>` autour des termes matchants. */
-  snippet: string
-  rank: number
-}
-
-export interface LumenChapterNote {
-  student_id: number
-  repo_id: number
-  path: string
-  content: string
-  created_at: string
-  updated_at: string
-}
-
-export interface LumenRead {
-  repo_id: number
-  path: string
-  read_at: string
-}
-
-/** Devoir lie a un chapitre Lumen (shape retourne par la route). */
-export interface LumenLinkedTravail {
-  id: number
-  title: string
-  deadline: string | null
-  type: string
-  category: string | null
-  promo_id: number
-  published: number
-}
-
-/** Chapitre lie a un devoir (shape retourne par la route, avec repo meta). */
-export interface LumenLinkedChapter {
-  travail_id: number
-  repo_id: number
-  chapter_path: string
-  created_at: string
-  owner: string
-  repo: string
-  manifest_json: string | null
-}
 
 // ─── Kanban ──────────────────────────────────────────────────────────────────
 

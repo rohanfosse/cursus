@@ -106,3 +106,52 @@ describe('POST /api/auth/register', () => {
     expect(res.body.data.name).toBe('Claire Durand')
   })
 })
+
+// ── Regression : inscription libre non bornee (n'importe qui, n'importe quelle promo)
+describe('POST /api/auth/register — politique REGISTER_ALLOWED_DOMAINS', () => {
+  const ORIGINAL_ENV = process.env.NODE_ENV
+  const ORIGINAL_DOMAINS = process.env.REGISTER_ALLOWED_DOMAINS
+  afterEach(() => {
+    process.env.NODE_ENV = ORIGINAL_ENV
+    if (ORIGINAL_DOMAINS === undefined) delete process.env.REGISTER_ALLOWED_DOMAINS
+    else process.env.REGISTER_ALLOWED_DOMAINS = ORIGINAL_DOMAINS
+  })
+
+  const payload = (email) => ({ name: 'Test Policy', email, password: TEST_PASSWORD, promoId: 1 })
+
+  it('fermee par defaut en production', async () => {
+    process.env.NODE_ENV = 'production'
+    delete process.env.REGISTER_ALLOWED_DOMAINS
+    const res = await request(app).post('/api/auth/register').send(payload('closed@viacesi.fr'))
+    expect(res.status).toBe(403)
+    expect(res.body.error).toMatch(/fermées/)
+  })
+
+  it('refuse un domaine hors liste', async () => {
+    process.env.NODE_ENV = 'production'
+    process.env.REGISTER_ALLOWED_DOMAINS = 'viacesi.fr, @cesi.fr'
+    const res = await request(app).post('/api/auth/register').send(payload('intrus@gmail.com'))
+    expect(res.status).toBe(403)
+  })
+
+  it('refuse un sous-domaine piege (viacesi.fr.evil.com)', async () => {
+    process.env.NODE_ENV = 'production'
+    process.env.REGISTER_ALLOWED_DOMAINS = 'viacesi.fr'
+    const res = await request(app).post('/api/auth/register').send(payload('x@viacesi.fr.evil.com'))
+    expect(res.status).toBe(403)
+  })
+
+  it('accepte un domaine de la liste (casse ignoree)', async () => {
+    process.env.NODE_ENV = 'production'
+    process.env.REGISTER_ALLOWED_DOMAINS = 'viacesi.fr,@cesi.fr'
+    const res = await request(app).post('/api/auth/register').send(payload('Policy.OK@CESI.fr'))
+    expect(res.status).toBe(200)
+  })
+
+  it('"*" ouvre explicitement les inscriptions', async () => {
+    process.env.NODE_ENV = 'production'
+    process.env.REGISTER_ALLOWED_DOMAINS = '*'
+    const res = await request(app).post('/api/auth/register').send(payload('ouvert@ecole-externe.fr'))
+    expect(res.status).toBe(200)
+  })
+})

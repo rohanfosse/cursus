@@ -8,6 +8,13 @@ const {
   requireRole, requirePromo, requirePromoAdmin,
   promoFromParam, promoFromIdParam, promoFromChannelIdParam, promoFromBody,
 } = require('../middleware/authorize')
+const { canAccessChannel } = require('../utils/access')
+
+/** Un etudiant ne voit pas les canaux prives dont il n'est pas membre. */
+function visibleChannels(user, channels) {
+  if (user?.type !== 'student') return channels
+  return channels.filter((ch) => canAccessChannel(user, ch))
+}
 
 // ── Schémas ─────────────────────────────────────────────────────────────────
 const patchPromoSchema = z.object({
@@ -67,7 +74,8 @@ router.patch('/:id',
 router.get('/:promoId/students', requirePromo(promoFromParam), wrap((req) => queries.getStudents(Number(req.params.promoId))))
 
 // ── Canaux d'une promo ────────────────────────────────────────────────────────
-router.get('/:promoId/channels', requirePromo(promoFromParam), wrap((req) => queries.getChannels(Number(req.params.promoId))))
+router.get('/:promoId/channels', requirePromo(promoFromParam), wrap((req) =>
+  visibleChannels(req.user, queries.getChannels(Number(req.params.promoId)))))
 
 // Categories : ownership check sur la promo ciblee. Avant : tout teacher
 // pouvait renommer/supprimer une categorie sur une promo arbitraire.
@@ -92,7 +100,7 @@ router.post('/channels/:id/restore',  requireRole('teacher'),
   wrap((req) => queries.restoreChannel(Number(req.params.id))),
 )
 router.get('/:promoId/channels/archived', requirePromo(promoFromParam),
-  wrap((req) => queries.getArchivedChannels(Number(req.params.promoId))),
+  wrap((req) => visibleChannels(req.user, queries.getArchivedChannels(Number(req.params.promoId)))),
 )
 
 // ── Canaux (CRUD) ─────────────────────────────────────────────────────────────

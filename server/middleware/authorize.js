@@ -1,6 +1,7 @@
 // ─── Middlewares d'autorisation (hierarchie + isolation promo + projets) ──────
 const { getDb } = require('../db/connection')
 const { hasRole } = require('../permissions')
+const { getChannel, canAccessChannel, taCoversStudent } = require('../utils/access')
 
 // ─── Helpers prives ──────────────────────────────────────────────────────────
 
@@ -55,6 +56,20 @@ function promoFromChannel(req) {
   if (!channelId) return null
   const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(channelId)
   return ch?.promo_id ?? null
+}
+
+/**
+ * Verifie qu'un etudiant peut lire le canal vise (params.channelId |
+ * query.channelId) : canal de sa promo et, s'il est prive, dont il est
+ * membre. Canal introuvable : la route repond elle-meme (liste vide).
+ */
+function requireChannelAccess(req, res, next) {
+  if (req.user?.type !== 'student') return next()
+  const ch = getChannel(Number(req.params.channelId ?? req.query.channelId))
+  if (ch && !canAccessChannel(req.user, ch)) {
+    return res.status(403).json({ ok: false, error: 'Accès non autorisé à ce canal.' })
+  }
+  next()
 }
 
 /** Lookup : params.id treated as channel id → promo_id.
@@ -119,11 +134,16 @@ function requireMessageOwner(req, res, next) {
 /**
  * Vérifie que l'utilisateur est l'un des deux participants du DM.
  * Le paramètre :studentId identifie la "boîte" DM (toujours l'ID étudiant positif).
- * - Un étudiant ne peut accéder qu'à sa propre boîte (studentId === req.user.id)
+ * - Un étudiant accède à sa propre boîte, ou à celle d'un camarade de sa promo
+ *   d'id plus petit (DM entre étudiants). Dans ce second cas la route ne lui
+ *   rend que les messages dont il est l'interlocuteur (dm_peer_id).
  * - Un teacher/admin passe toujours
  * - Un TA doit être assigné à un projet de la promo de l'étudiant
  */
 function requireDmParticipant(req, res, next) {
+  // Son propre identifiant (contacts d'un enseignant ou d'un intervenant)
+  if (Number(req.params.studentId) === Number(req.user?.id)) return next()
+
   // Étudiants : propre boîte OU boîte partagée (DM étudiant-étudiant, même promo)
   if (req.user?.type === 'student') {
     const boxId = Number(req.params.studentId)
@@ -145,15 +165,7 @@ function requireDmParticipant(req, res, next) {
   if (!studentId) {
     return res.status(400).json({ ok: false, error: 'Identifiant étudiant manquant.' })
   }
-  const teacherId = Math.abs(req.user.id)
-  const hasAccess = getDb().prepare(`
-    SELECT 1 FROM students s
-    JOIN projects p ON p.promo_id = s.promo_id
-    JOIN teacher_projects tp ON tp.project_id = p.id
-    WHERE s.id = ? AND tp.teacher_id = ?
-    LIMIT 1
-  `).get(studentId, teacherId)
-  if (!hasAccess) {
+  if (!taCoversStudent(req.user, studentId)) {
     return res.status(403).json({ ok: false, error: 'Vous n\'êtes pas affecté à la promotion de cet étudiant.' })
   }
   next()
@@ -162,7 +174,7 @@ function requireDmParticipant(req, res, next) {
 /**
  * Comme requirePromo mais verifie AUSSI l appartenance a la promo pour les
  * teachers non-admin et les TAs. Utile pour les routes de LECTURE sensibles
- * (Lumen repos privatifs, notes, etc.) ou un teacher externe ne doit pas
+ * (notes, suivi, etc.) ou un teacher externe ne doit pas
  * pouvoir lire les donnees d une autre promo.
  *
  * - admin          : pass
@@ -251,25 +263,6 @@ function requireProject(getProjectId) {
 }
 
 /**
- * Vérifie que l'enseignant est le créateur de la session.
- * Les admins passent toujours.
- * @param {string} table — ex. 'live_sessions' ou 'live_sessions_v2'
- */
-function requireSessionOwner(table) {
-  return (req, res, next) => {
-    if (isAdmin(req)) return next()
-    const sessionId = Number(req.params.id)
-    if (!sessionId) return res.status(400).json({ ok: false, error: 'ID session manquant.' })
-    const session = getDb().prepare(`SELECT teacher_id FROM ${table} WHERE id = ?`).get(sessionId)
-    if (!session) return res.status(404).json({ ok: false, error: 'Session introuvable.' })
-    if (Math.abs(session.teacher_id) !== getTeacherId(req)) {
-      return res.status(403).json({ ok: false, error: 'Vous ne pouvez modifier que vos propres sessions.' })
-    }
-    next()
-  }
-}
-
-/**
  * Vérifie que le devoir appartient à une promo gérée par l'enseignant.
  * Les admins passent toujours.
  * Supporte :id et :travailId comme paramètre.
@@ -312,28 +305,6 @@ function requireDepotOwner(req, res, next) {
     return res.status(403).json({ ok: false, error: 'Ce dépôt n\'appartient pas à vos promotions.' })
   }
   next()
-}
-
-/**
- * Vérifie que l'activité appartient à une session créée par l'enseignant.
- * Les admins passent toujours.
- * @param {string} activityTable — ex. 'live_activities'
- * @param {string} sessionTable — ex. 'live_sessions'
- */
-function requireActivityOwner(activityTable, sessionTable) {
-  return (req, res, next) => {
-    if (isAdmin(req)) return next()
-    const activityId = Number(req.params.id)
-    if (!activityId) return res.status(400).json({ ok: false, error: 'ID activité manquant.' })
-    const row = getDb().prepare(
-      `SELECT s.teacher_id FROM ${activityTable} a JOIN ${sessionTable} s ON s.id = a.session_id WHERE a.id = ?`
-    ).get(activityId)
-    if (!row) return res.status(404).json({ ok: false, error: 'Activité introuvable.' })
-    if (Math.abs(row.teacher_id) !== getTeacherId(req)) {
-      return res.status(403).json({ ok: false, error: 'Vous ne pouvez modifier que vos propres activités.' })
-    }
-    next()
-  }
 }
 
 /**
@@ -389,30 +360,6 @@ function requireResourceOwner(req, res, next) {
   next()
 }
 
-const { canAccessCahier } = require('../services/cahierAccess')
-const CAHIER_ERROR_MESSAGES = {
-  no_user:             'Non authentifie.',
-  bad_cahier_id:       'ID cahier manquant.',
-  cahier_not_found:    'Cahier introuvable.',
-  wrong_promo:         'Ce cahier n\'appartient pas a votre promotion.',
-  not_in_group:        'Ce cahier est reserve aux membres du groupe.',
-  not_teacher_of_promo:'Ce cahier n\'appartient pas a vos promotions.',
-}
-
-/**
- * Verifie l'acces au cahier (promo + groupe).
- * Delegue a services/cahierAccess.js pour partager la logique avec le serveur Yjs.
- */
-function requireCahierAccess(req, res, next) {
-  const cahierId = Number(req.params.id)
-  const result = canAccessCahier(req.user, cahierId)
-  if (result.ok) return next()
-  return res.status(result.status || 403).json({
-    ok: false,
-    error: CAHIER_ERROR_MESSAGES[result.reason] || 'Acces refuse.',
-  })
-}
-
 /**
  * Vérifie que le rappel appartient à une promo gérée par l'enseignant (via promo_tag).
  * Les admins passent toujours.
@@ -447,14 +394,12 @@ module.exports = {
   promoFromTravail,
   requireMessageOwner,
   requireDmParticipant,
+  requireChannelAccess,
   requireProject,
-  requireSessionOwner,
   requireTravailOwner,
   requireDepotOwner,
-  requireActivityOwner,
   requireProjectOwner,
   requireGroupOwner,
   requireResourceOwner,
   requireReminderOwner,
-  requireCahierAccess,
 }

@@ -12,14 +12,10 @@ const documents   = require('./models/documents');
 const rubrics     = require('./models/rubrics');
 const teachers    = require('./models/teachers');
 const admin       = require('./models/admin');
-const live        = require('./models/live');
 const kanban         = require('./models/kanban');
 const teacherNotes   = require('./models/teacherNotes');
 const engagement     = require('./models/engagement')
 const projects       = require('./models/projects');
-const lumen          = require('./models/lumen');
-const cahiers        = require('./models/cahiers');
-const liveUnified    = require('./models/live-unified');
 const bookings       = require('./models/bookings');
 const campaigns      = require('./models/campaigns');
 const calendar       = require('./models/calendar');
@@ -52,14 +48,10 @@ module.exports = {
   ...rubrics,
   ...teachers,
   ...admin,
-  ...live,
   ...kanban,
   ...teacherNotes,
   ...engagement,
   ...projects,
-  ...lumen,
-  ...cahiers,
-  ...liveUnified,
   ...bookings,
   ...campaigns,
   ...calendar,

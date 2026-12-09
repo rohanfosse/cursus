@@ -1,6 +1,6 @@
 const { getDb } = require('./connection');
 
-const CURRENT_VERSION = 95;
+const CURRENT_VERSION = 101;
 
 // ─── Schema initial ───────────────────────────────────────────────────────────
 // Crée toutes les tables avec leur schéma complet (colonnes UTC, toutes colonnes incluses).
@@ -2197,14 +2197,142 @@ function runMigrations(db) {
       db.exec('CREATE INDEX IF NOT EXISTS idx_error_reports_level ON error_reports(level, created_at DESC)');
     },
 
-    // v95 : Mode examen surveille — un `travail` peut etre marque comme
-    // examen (exam_mode=1) avec un code de depart optionnel (starter_code).
-    // Le rendu (depots) stocke alors le code soumis directement en BD
-    // via `code_content` plutot qu'un fichier upload. La table exam_events
-    // trace les comportements suspects (focus loss, paste bloque, heartbeat,
-    // crash recovered) pour permettre au prof un debrief post-mortem.
-    // Pas de proctoring lourd : aucune image / aucun audio enregistre.
+    // v95 : retrait des cahiers collaboratifs (Yjs/Hocuspocus), invisibles
+    // depuis le pilote CESI 2026. Le contenu pedagogique vit dans Page vive.
     (db) => {
+      db.exec('DROP TABLE IF EXISTS cahiers');
+    },
+
+    // v96 : retrait de Lumen (liseuse de cours adossee a GitHub). Les cours
+    // vivent dans Page vive ; Cursus n'y fait plus que des liens.
+    (db) => {
+      db.exec(`
+        DROP TABLE IF EXISTS lumen_chapter_fts;
+        DROP TABLE IF EXISTS lumen_chapter_travaux;
+        DROP TABLE IF EXISTS lumen_chapter_reads;
+        DROP TABLE IF EXISTS lumen_chapter_notes;
+        DROP TABLE IF EXISTS lumen_file_cache;
+        DROP TABLE IF EXISTS lumen_repos;
+        DROP TABLE IF EXISTS lumen_github_auth;
+      `);
+      tryAlter(db, 'ALTER TABLE promotions DROP COLUMN github_org');
+    },
+
+    // v97 : retrait de Live (v1 et v2) et des tables REX mortes. Les quiz en
+    // classe vivent dans Page vive. Enfants avant parents (cles etrangeres).
+    (db) => {
+      db.exec(`
+        DROP TABLE IF EXISTS live_board_votes;
+        DROP TABLE IF EXISTS live_board_cards;
+        DROP TABLE IF EXISTS live_responses_v2_new;
+        DROP TABLE IF EXISTS live_responses_v2;
+        DROP TABLE IF EXISTS live_confusion_signals;
+        DROP TABLE IF EXISTS live_scores_new;
+        DROP TABLE IF EXISTS live_scores;
+        DROP TABLE IF EXISTS live_activities_v2;
+        DROP TABLE IF EXISTS live_sessions_v2;
+        DROP TABLE IF EXISTS live_responses;
+        DROP TABLE IF EXISTS live_activities;
+        DROP TABLE IF EXISTS live_sessions;
+        DROP TABLE IF EXISTS rex_responses;
+        DROP TABLE IF EXISTS rex_activities_new;
+        DROP TABLE IF EXISTS rex_activities;
+        DROP TABLE IF EXISTS rex_sessions;
+      `);
+    },
+
+    // v98 : messages.dm_peer_id, l'autre participant d'un message direct.
+    // Sans lui une boite DM melangeait toutes les conversations de son
+    // proprietaire, et un camarade y lisait celles qui ne le concernaient pas.
+    // Reprise : un message ecrit par quelqu'un d'autre que le proprietaire a
+    // cet auteur pour interlocuteur. Ceux du proprietaire restent sans
+    // interlocuteur connu (NULL) : lui et l'equipe pedagogique seuls les voient.
+    (db) => {
+      tryAlter(db, 'ALTER TABLE messages ADD COLUMN dm_peer_id INTEGER');
+      db.exec(`
+        UPDATE messages SET dm_peer_id = author_id
+         WHERE dm_student_id IS NOT NULL AND dm_peer_id IS NULL
+           AND author_id IS NOT NULL AND author_id != dm_student_id;
+        CREATE INDEX IF NOT EXISTS idx_messages_dm_peer ON messages(dm_student_id, dm_peer_id, id);
+      `);
+    },
+
+    // v99 : portee des fichiers deja envoyes. L'application n'envoyait aucune
+    // portee : chaque fichier n'etait lisible que par son auteur. On la deduit
+    // de ce qui le reference : rendu, ressource d'un devoir, document,
+    // demande de signature, message de canal. Les pieces jointes de DM
+    // (contenu chiffre) restent a leur auteur. Les PDF signes, ecrits par le
+    // serveur sans ligne dans `uploads`, etaient lisibles par tout connecte :
+    // ils prennent la portee du DM de l'etudiant.
+    (db) => {
+      tryAlter(db, 'ALTER TABLE uploads ADD COLUMN promo_id INTEGER');
+      const unscoped = `kind = 'attachment' AND channel_id IS NULL AND dm_peer_id IS NULL
+        AND travail_id IS NULL AND promo_id IS NULL`;
+      const ref = (col) => `instr(${col}, '/uploads/' || uploads.filename) > 0`;
+      db.exec(`
+        UPDATE uploads SET kind = 'depot',
+          travail_id = (SELECT d.travail_id FROM depots d WHERE ${ref('d.file_path')} LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM depots d WHERE ${ref('d.file_path')});
+        UPDATE uploads SET kind = 'document',
+          travail_id = (SELECT r.travail_id FROM ressources r WHERE ${ref('r.path_or_url')} LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM ressources r WHERE ${ref('r.path_or_url')});
+        UPDATE uploads SET kind = 'document',
+          channel_id = (SELECT cd.channel_id FROM channel_documents cd WHERE ${ref('cd.path_or_url')} LIMIT 1),
+          promo_id   = (SELECT cd.promo_id   FROM channel_documents cd WHERE ${ref('cd.path_or_url')} LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM channel_documents cd WHERE ${ref('cd.path_or_url')});
+        UPDATE uploads SET kind = 'signature',
+          dm_peer_id = (SELECT sr.dm_student_id FROM signature_requests sr WHERE ${ref('sr.file_url')} LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM signature_requests sr WHERE ${ref('sr.file_url')});
+        UPDATE uploads SET kind = 'message-attachment',
+          channel_id = (SELECT m.channel_id FROM messages m
+                         WHERE m.channel_id IS NOT NULL AND ${ref('m.content')} ORDER BY m.id LIMIT 1)
+         WHERE ${unscoped} AND EXISTS (SELECT 1 FROM messages m
+                         WHERE m.channel_id IS NOT NULL AND ${ref('m.content')});
+        INSERT OR IGNORE INTO uploads (filename, owner_id, owner_type, kind, dm_peer_id)
+          SELECT substr(sr.signed_file_url, 10), abs(COALESCE(sr.signer_id, 0)), 'teacher', 'signature', sr.dm_student_id
+            FROM signature_requests sr
+           WHERE sr.signed_file_url LIKE '/uploads/signed^_%' ESCAPE '^';
+      `);
+    },
+
+    // v100 : liaison avec Page vive. Chaque enseignant colle sa cle de liaison
+    // (creee dans Page vive, gardee chiffree) ; une promo Cursus se relie a une
+    // promo et un espace Page vive par la cle d'un de ses enseignants. Retirer
+    // la cle retire les liaisons qu'elle portait (cascade).
+    (db) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS pagevive_cles (
+          teacher_id   INTEGER PRIMARY KEY REFERENCES teachers(id) ON DELETE CASCADE,
+          cle_chiffree TEXT NOT NULL,
+          debut        TEXT NOT NULL,
+          created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE TABLE IF NOT EXISTS pagevive_liaisons (
+          promo_id           INTEGER PRIMARY KEY REFERENCES promotions(id) ON DELETE CASCADE,
+          teacher_id         INTEGER NOT NULL REFERENCES pagevive_cles(teacher_id) ON DELETE CASCADE,
+          pagevive_promo_id  TEXT NOT NULL,
+          pagevive_promo_nom TEXT NOT NULL,
+          espace             TEXT NOT NULL,
+          espace_titre       TEXT NOT NULL,
+          created_at         TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_pagevive_liaisons_teacher ON pagevive_liaisons(teacher_id);
+      `);
+    },
+
+    // v101 : Mode examen surveille (release v2.341.0 de mai, migration v95 sur
+    // main). Renumerotee a la fusion de decembre : la v95 de la refonte retire
+    // les cahiers. Un `travail` peut etre marque comme examen (exam_mode=1)
+    // avec un code de depart optionnel (starter_code). Le rendu (depots)
+    // stocke alors le code soumis en BD via `code_content` plutot qu'un
+    // fichier upload. La table exam_events trace les comportements suspects
+    // (focus loss, paste bloque, heartbeat, crash recovered) pour un debrief
+    // post-mortem. Pas de proctoring lourd : aucune image / aucun audio.
+    // Tout est idempotent : une base venue de main a deja ces colonnes et
+    // cette table en v95, mais n'a jamais execute le retrait des cahiers
+    // (sa v95 etait l'examen), d'ou le DROP repete ici.
+    (db) => {
+      db.exec('DROP TABLE IF EXISTS cahiers');
       tryAlter(db, 'ALTER TABLE travaux ADD COLUMN exam_mode INTEGER NOT NULL DEFAULT 0');
       tryAlter(db, 'ALTER TABLE travaux ADD COLUMN starter_code TEXT');
       tryAlter(db, 'ALTER TABLE depots  ADD COLUMN code_content TEXT');

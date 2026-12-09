@@ -6,7 +6,7 @@ const { validate } = require('../middleware/validate')
 const wrap    = require('../utils/wrap')
 const log     = require('../utils/logger')
 const { AppError } = require('../utils/errors')
-const { requireRole, requirePromo, promoFromChannel, promoFromParam } = require('../middleware/authorize')
+const { requireRole, requirePromo, requireChannelAccess, promoFromParam } = require('../middleware/authorize')
 
 // ── Constantes de sécurité ────────────────────────────────────────────────────
 const path = require('path')
@@ -102,8 +102,8 @@ function requireDocOwnership(req, res, next) {
 }
 
 // ── Documents de canal ────────────────────────────────────────────────────────
-router.get('/channel/:channelId',             requirePromo(promoFromChannel), wrap((req) => queries.getChannelDocuments(Number(req.params.channelId))))
-router.get('/channel/:channelId/categories',  requirePromo(promoFromChannel), wrap((req) => queries.getChannelDocumentCategories(Number(req.params.channelId))))
+router.get('/channel/:channelId',             requireChannelAccess, wrap((req) => queries.getChannelDocuments(Number(req.params.channelId))))
+router.get('/channel/:channelId/categories',  requireChannelAccess, wrap((req) => queries.getChannelDocumentCategories(Number(req.params.channelId))))
 router.get('/promo/:promoId',                 requirePromo(promoFromParam), wrap((req) => queries.getPromoDocuments(Number(req.params.promoId))))
 
 router.post('/channel', requireRole('teacher'), validate(addChannelDocSchema), wrap((req) => {

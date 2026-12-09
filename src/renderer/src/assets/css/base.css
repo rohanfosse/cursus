@@ -553,8 +553,7 @@ body.night {
    au premier coup d'oeil mais cree de la profondeur quand on compare.
    Le main content reste neutre pour rester reposant en lecture longue. */
 body.night .nav-rail,
-body.night .sidebar-wrapper,
-body.night .lumen-sidebar {
+body.night .sidebar-wrapper {
   background-image: linear-gradient(
     180deg,
     rgba(var(--accent-rgb), 0.07) 0%,

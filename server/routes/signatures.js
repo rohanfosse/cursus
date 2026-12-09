@@ -11,6 +11,7 @@ const { validate }       = require('../middleware/validate')
 const { getDb }          = require('../db/connection')
 const wrap    = require('../utils/wrap')
 const queries = require('../db/models/signatures')
+const { recordUpload } = require('../db/models/uploads')
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR
   ? path.join(process.env.UPLOAD_DIR, 'uploads')
@@ -240,6 +241,13 @@ router.post('/:id/sign', requireRole('teacher'), signLimiter, validate(signSchem
     const signedFileName = `signed_${crypto.randomBytes(16).toString('hex')}.pdf`
     const signedFilePath = path.join(UPLOAD_DIR, signedFileName)
     fs.writeFileSync(signedFilePath, signedPdfBytes)
+    // Portee du DM : le signataire, l'etudiant, l'equipe de sa promo. Sans
+    // ligne dans `uploads`, le fichier serait lisible par tout connecte.
+    recordUpload({
+      filename: signedFileName, ownerId: req.user.id, ownerType: req.user.type,
+      kind: 'signature', dmPeerId: sigReq.dm_student_id,
+      fileSize: signedPdfBytes.length, originalName: sigReq.file_name ?? null,
+    })
 
     const signedFileUrl = `/uploads/${signedFileName}`
 

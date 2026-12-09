@@ -2,7 +2,7 @@
  * MobileAppsSheet - bottom sheet plein largeur des apps secondaires (mobile).
  *
  * Affiche en grille 3 colonnes les apps qui ne tiennent pas dans la barre du
- * bas (Documents, Calendrier, RDV, Fichiers, Signets, Jeux, Admin, Live...).
+ * bas (Documents, Calendrier, RDV, Fichiers, Signets, Jeux, Admin...).
  * Visibilite filtree par role / module via `useNavItems` (meme source que
  * NavRail).
  *
@@ -14,8 +14,6 @@
 import { computed, ref, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import { Bell, Settings } from 'lucide-vue-next'
-import { useAppStore }    from '@/stores/app'
-import { useLiveStore }   from '@/stores/live'
 import { useModalsStore } from '@/stores/modals'
 import { useUnreadCounts } from '@/composables/useUnreadCounts'
 import { useNavItems, MOBILE_BAR_IDS, type NavItemId } from '@/composables/useNavItems'
@@ -29,15 +27,13 @@ interface SheetItem {
   readonly routeName?: string
   readonly action?: () => void
   readonly badge?: () => string | null
-  readonly variant?: 'live' | 'unread'
+  readonly variant?: 'unread'
 }
 
 defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const router    = useRouter()
-const appStore  = useAppStore()
-const liveStore = useLiveStore()
 const modals    = useModalsStore()
 
 const showNotifs = ref(false)
@@ -45,17 +41,11 @@ const showNotifs = ref(false)
 const { notificationsUnread: unreadNotifsCount } = useUnreadCounts()
 const { items: navItems } = useNavItems()
 
-// Live et Cours en tete (urgence/frequence d'usage en mobilite). On exclut
-// MOBILE_BAR_IDS pour eviter les doublons avec MobileNav.
+// Ordre d'affichage. On exclut MOBILE_BAR_IDS pour eviter les doublons avec
+// MobileNav.
 const SHEET_ORDER: readonly NavItemId[] = [
-  'live', 'lumen', 'booking', 'documents', 'fichiers', 'signets', 'jeux', 'admin',
+  'pagevive', 'booking', 'documents', 'fichiers', 'signets', 'jeux', 'admin',
 ]
-
-function liveBadge(): string | null {
-  return (!appStore.isStaff && liveStore.currentSession && liveStore.currentSession.status !== 'ended')
-    ? 'En cours'
-    : null
-}
 
 const visibleItems = computed<SheetItem[]>(() => {
   const map = new Map(navItems.value.map(i => [i.id, i]))
@@ -78,7 +68,6 @@ const visibleItems = computed<SheetItem[]>(() => {
       label: id === 'booking' ? 'Rendez-vous' : item.label,
       icon: item.icon,
       routeName: item.routeName ?? item.id,
-      ...(id === 'live' ? { badge: liveBadge, variant: 'live' as const } : {}),
     })
   }
   // Parametres en bas de la sheet (action, pas route). Equivalent du bouton
@@ -120,7 +109,6 @@ function closeNotifs(): void {
         type="button"
         class="apps-sheet-tile"
         :class="{
-          'apps-sheet-tile--live':   item.variant === 'live'   && item.badge?.(),
           'apps-sheet-tile--unread': item.variant === 'unread' && item.badge?.(),
         }"
         :aria-label="`Ouvrir ${item.label}`"
@@ -132,8 +120,6 @@ function closeNotifs(): void {
             v-if="item.badge?.()"
             class="apps-sheet-tile-badge"
             :class="{ 'apps-sheet-tile-badge--count': item.variant === 'unread' }"
-            :role="item.variant === 'live' ? 'status' : undefined"
-            :aria-live="item.variant === 'live' ? 'polite' : undefined"
           >
             {{ item.badge?.() }}
           </span>
@@ -196,14 +182,6 @@ function closeNotifs(): void {
 }
 .apps-sheet-tile :deep(svg) {
   color: var(--accent);
-}
-
-.apps-sheet-tile--live :deep(svg) {
-  color: var(--color-danger);
-}
-.apps-sheet-tile--live {
-  border-color: color-mix(in srgb, var(--color-danger) 40%, var(--border));
-  background: color-mix(in srgb, var(--color-danger) 8%, var(--bg-modal, var(--bg-primary)));
 }
 
 .apps-sheet-tile--unread :deep(svg) {

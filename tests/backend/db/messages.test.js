@@ -158,25 +158,51 @@ describe('messages model', () => {
 })
 
 describe('updateReactions', () => {
-  it('sets reactions JSON on a message', () => {
-    const result = queries.sendMessage({
-      channelId: 1, authorName: 'Test', authorType: 'student', content: 'React me',
-    })
-    const id = Number(result.lastInsertRowid)
-    const reactionsJson = JSON.stringify({ thumbsup: [1] })
-    const changes = queries.updateReactions(id, reactionsJson)
-    expect(changes).toBe(1)
-    const msg = queries.getMessageById(id)
-    expect(msg.reactions).toBe(reactionsJson)
+  function channelMessage(content) {
+    const result = queries.sendMessage({ channelId: 1, authorName: 'Test', authorType: 'student', content })
+    return Number(result.lastInsertRowid)
+  }
+
+  it('enregistre la reaction de l utilisateur', () => {
+    const id = channelMessage('React me')
+    const saved = queries.updateReactions(id, JSON.stringify({ thumb: { count: 1, users: ['Jean'] } }), 'Jean')
+    expect(saved).toEqual({ thumb: { count: 1, users: ['Jean'] } })
+    expect(JSON.parse(queries.getMessageById(id).reactions)).toEqual(saved)
   })
 
-  it('returns 0 for deleted message', () => {
-    const result = queries.sendMessage({
-      channelId: 1, authorName: 'Test', authorType: 'student', content: 'React del',
+  it('ne touche pas aux reactions des autres, quel que soit le JSON envoye', () => {
+    const id = channelMessage('Shared')
+    queries.updateReactions(id, JSON.stringify({ heart: { count: 1, users: ['Alice'] } }), 'Alice')
+    // Jean envoie un etat ou Alice a disparu et ou il gonfle les compteurs.
+    const saved = queries.updateReactions(id, JSON.stringify({
+      heart: { count: 99, users: ['Jean'] },
+      fire: { count: 50, users: ['Alice', 'Jean'] },
+    }), 'Jean')
+    expect(saved).toEqual({
+      heart: { count: 2, users: ['Alice', 'Jean'] },
+      fire: { count: 1, users: ['Jean'] },
     })
-    const id = Number(result.lastInsertRowid)
+    // Jean retire tout : seules ses entrees partent.
+    expect(queries.updateReactions(id, '{}', 'Jean')).toEqual({ heart: { count: 1, users: ['Alice'] } })
+  })
+
+  it('conserve les compteurs anonymes de l ancien format', () => {
+    const id = channelMessage('Legacy')
+    getTestDb().prepare('UPDATE messages SET reactions = ? WHERE id = ?').run(JSON.stringify({ check: 3 }), id)
+    const saved = queries.updateReactions(id, JSON.stringify({ check: { count: 4, users: ['Jean'] } }), 'Jean')
+    expect(saved).toEqual({ check: { count: 4, users: ['Jean'] } })
+  })
+
+  it('ignore les types de reaction invalides', () => {
+    const id = channelMessage('Types')
+    const saved = queries.updateReactions(id, JSON.stringify({ '<img>': { count: 1, users: ['Jean'] } }), 'Jean')
+    expect(saved).toEqual({})
+  })
+
+  it('retourne null pour un message supprime', () => {
+    const id = channelMessage('React del')
     queries.deleteMessage(id)
-    expect(queries.updateReactions(id, '{}')).toBe(0)
+    expect(queries.updateReactions(id, '{}', 'Jean')).toBeNull()
   })
 })
 
@@ -243,10 +269,10 @@ describe('DM messages', () => {
   beforeAll(() => {
     // Send some DM messages
     queries.sendMessage({
-      dmStudentId: 1, authorName: 'Jean Dupont', authorId: 1, authorType: 'student', content: 'DM Hello',
+      dmStudentId: 1, dmPeerId: -1, authorName: 'Jean Dupont', authorId: 1, authorType: 'student', content: 'DM Hello',
     })
     queries.sendMessage({
-      dmStudentId: 1, authorName: 'Prof Test', authorId: -1, authorType: 'teacher', content: 'DM Reply',
+      dmStudentId: 1, dmPeerId: -1, authorName: 'Prof Test', authorId: -1, authorType: 'teacher', content: 'DM Reply',
     })
   })
 
@@ -477,6 +503,7 @@ describe('DM etudiant-etudiant', () => {
     // Send a DM from student 5 to student 1 — box = min(5,1) = 1
     const result = queries.sendMessage({
       dmStudentId: 1,
+      dmPeerId: 5,
       authorName: 'Paul Dupuis',
       authorId: 5,
       authorType: 'student',
@@ -514,5 +541,77 @@ describe('DM etudiant-etudiant', () => {
     const studentMsg = page.find(m => m.author_id === 5)
     expect(studentMsg).toBeDefined()
     expect(studentMsg.content).toBe('Salut etudiant !')
+  })
+})
+
+// Une boite DM contient plusieurs conversations de son proprietaire : chacune
+// doit rester invisible pour les autres interlocuteurs (v98, dm_peer_id).
+describe('DM : isolement des conversations d une meme boite', () => {
+  beforeAll(() => {
+    const db = getTestDb()
+    db.prepare(
+      `INSERT OR IGNORE INTO students (id, promo_id, name, email, avatar_initials, password, must_change_password)
+       VALUES (20, 1, 'Lea Box', 'lea@test.fr', 'LB', 'hash', 0),
+              (21, 1, 'Max Pair', 'max@test.fr', 'MP', 'hash', 0),
+              (22, 1, 'Zoe Autre', 'zoe@test.fr', 'ZA', 'hash', 0)`
+    ).run()
+    const send = (authorId, peer, content) => queries.sendMessage({
+      dmStudentId: 20, dmPeerId: peer, authorId, authorName: 'x',
+      authorType: authorId < 0 ? 'teacher' : 'student', content,
+    })
+    send(20, -1, 'Lea au prof : secret')
+    send(-1, -1, 'Prof a Lea')
+    send(20, 21, 'Lea a Max')
+    send(21, 21, 'Max a Lea')
+    send(20, 22, 'Lea a Zoe')
+  })
+
+  it('le lecteur non proprietaire (strict) ne voit que sa conversation', () => {
+    const page = queries.getDmMessagesPage(20, null, 21, true).map(m => m.content).sort()
+    expect(page).toEqual(['Lea a Max', 'Max a Lea'])
+    const full = queries.getDmMessages(20, 21, true).map(m => m.content).sort()
+    expect(full).toEqual(['Lea a Max', 'Max a Lea'])
+    const { results } = queries.searchDmMessages(20, 'Lea', 21, true)
+    expect(results.map(m => m.content).sort()).toEqual(['Lea a Max', 'Max a Lea'])
+  })
+
+  it('le proprietaire filtre par interlocuteur sans melanger ses conversations', () => {
+    const withProf = queries.getDmMessagesPage(20, null, -1).map(m => m.content).sort()
+    expect(withProf).toEqual(['Lea au prof : secret', 'Prof a Lea'])
+  })
+
+  it('un ancien message du proprietaire (sans interlocuteur) reste visible de lui seul', () => {
+    getTestDb().prepare(
+      `INSERT INTO messages (dm_student_id, author_id, author_name, author_type, content)
+       VALUES (20, 20, 'Lea Box', 'student', 'ancien')`
+    ).run()
+    expect(queries.getDmMessagesPage(20, null, 21, true).map(m => m.content)).not.toContain('ancien')
+    expect(queries.getDmMessagesPage(20, null, 21).map(m => m.content)).toContain('ancien')
+  })
+
+  it('contacts : chacun ne voit que ses interlocuteurs et l apercu de sa conversation', () => {
+    const lea = queries.getRecentDmContacts(20)
+    expect(lea.map(c => c.author_id).sort((a, b) => a - b)).toEqual([-1, 21, 22])
+    expect(lea.find(c => c.author_id === 21).name).toBe('Max Pair')
+    expect(lea.find(c => c.author_id === -1).name).toBe('Prof Test')
+
+    const max = queries.getRecentDmContacts(21)
+    const box = max.find(c => c.author_id === 20)
+    expect(box.name).toBe('Lea Box')
+    expect(['Lea a Max', 'Max a Lea']).toContain(box.last_message_preview)
+
+    // Zoe ne voit pas la conversation Lea-Max, seulement la sienne.
+    const zoe = queries.getRecentDmContacts(22)
+    expect(zoe).toHaveLength(1)
+    expect(zoe[0].last_message_preview).toBe('Lea a Zoe')
+  })
+
+  it('contacts enseignant : les eleves avec qui il echange, meme sans y avoir repondu', () => {
+    queries.sendMessage({
+      dmStudentId: 22, dmPeerId: -1, authorId: 22, authorName: 'Zoe Autre', authorType: 'student', content: 'Question',
+    })
+    const ids = queries.getRecentDmContacts(-1).map(c => c.id)
+    expect(ids).toContain(20)
+    expect(ids).toContain(22)
   })
 })

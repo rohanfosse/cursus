@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { ExternalLink } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { ExternalLink, Library } from 'lucide-vue-next'
 import { useLinkPreviews, type LinkPreview } from '@/composables/useLinkPreviews'
+import { estSurPagevive } from '@/utils/pagevive'
 
 const props = defineProps<{ preview: LinkPreview }>()
 const { imageUrl } = useLinkPreviews()
+
+// Lien vers Page vive (C8) : reconnaissable, et son image (1200 x 630) gardee
+// dans ses proportions plutot que rognee en carre.
+const pagevive = computed(() => estSurPagevive(props.preview.url))
 
 function openExternal() {
   try { window.api.openExternal(props.preview.url) } catch { window.open(props.preview.url, '_blank') }
@@ -15,14 +21,15 @@ function shortHost(url: string): string {
 </script>
 
 <template>
-  <div class="link-preview" role="link" tabindex="0" @click="openExternal" @keydown.enter="openExternal">
+  <div class="link-preview" :class="{ 'link-preview--pagevive': pagevive }" role="link" tabindex="0" @click="openExternal" @keydown.enter="openExternal">
     <div v-if="preview.image" class="link-preview-image">
       <img :src="imageUrl(preview.image)" :alt="preview.title ?? ''" loading="lazy" @error="($event.target as HTMLImageElement).style.display = 'none'" />
     </div>
     <div class="link-preview-body">
       <span class="link-preview-site">
-        <ExternalLink :size="10" />
-        {{ preview.site_name || shortHost(preview.url) }}
+        <Library v-if="pagevive" :size="11" aria-hidden="true" />
+        <ExternalLink v-else :size="10" />
+        {{ pagevive ? 'Page vive' : (preview.site_name || shortHost(preview.url)) }}
       </span>
       <span v-if="preview.title" class="link-preview-title">{{ preview.title }}</span>
       <span v-if="preview.description" class="link-preview-desc">{{ preview.description }}</span>
@@ -57,6 +64,9 @@ function shortHost(url: string): string {
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--bg-surface);
+}
+.link-preview--pagevive .link-preview-image {
+  width: 168px;
 }
 .link-preview-image img {
   width: 100%;

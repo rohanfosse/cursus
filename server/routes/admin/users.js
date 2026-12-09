@@ -3,6 +3,51 @@
  */
 const router  = require('express').Router()
 const queries = require('../../db/index')
+const { ROLE_LEVELS, isSystemAdmin } = require('../../permissions')
+
+// ── Garde : l'acteur peut-il modifier / reinitialiser / supprimer ce compte ? ─
+// - Admin systeme : tous les comptes.
+// - Soi-meme : autorise.
+// - Compte enseignant (id < 0) : seulement si l'acteur a un role strictement
+//   superieur (un teacher gere un TA, jamais un autre teacher ni un admin).
+// - Compte etudiant : le teacher doit etre responsable de sa promo (et de la
+//   promo cible en cas de changement de promo).
+// Avant, tout teacher pouvait reinitialiser le mot de passe de l'admin
+// (POST /users/-1/reset-password renvoie le mot de passe temporaire).
+function teacherOwnsPromo(teacherId, promoId) {
+  const { getDb } = require('../../db/connection')
+  return !!getDb().prepare(
+    'SELECT 1 FROM teacher_promos WHERE teacher_id = ? AND promo_id = ? LIMIT 1'
+  ).get(teacherId, promoId)
+}
+
+function checkCanManage(actor, userId, { newPromoId = null } = {}) {
+  const { getDb } = require('../../db/connection')
+  const db = getDb()
+  if (!Number.isInteger(userId) || userId === 0) return { status: 400, error: 'Identifiant invalide.' }
+
+  if (userId < 0) {
+    const target = db.prepare('SELECT role FROM teachers WHERE id = ?').get(-userId)
+    if (!target) return { status: 404, error: 'Utilisateur introuvable.' }
+    if (isSystemAdmin(actor?.type) || actor?.id === userId) return null
+    const actorLevel  = ROLE_LEVELS[actor?.type] ?? -1
+    const targetLevel = ROLE_LEVELS[target.role] ?? Infinity
+    if (actorLevel <= targetLevel) {
+      return { status: 403, error: 'Vous ne pouvez pas gérer un compte de niveau égal ou supérieur au vôtre.' }
+    }
+    return null
+  }
+
+  const student = db.prepare('SELECT promo_id FROM students WHERE id = ?').get(userId)
+  if (!student) return { status: 404, error: 'Utilisateur introuvable.' }
+  if (isSystemAdmin(actor?.type)) return null
+  const teacherId = Math.abs(actor?.id ?? 0)
+  const promos = [student.promo_id, newPromoId].filter((p) => p != null)
+  if (!promos.every((p) => teacherOwnsPromo(teacherId, p))) {
+    return { status: 403, error: 'Vous n\'êtes pas responsable de la promotion de cet étudiant.' }
+  }
+  return null
+}
 
 router.get('/users', (req, res) => {
   try {
@@ -34,7 +79,9 @@ router.patch('/users/:id', (req, res) => {
     const userId = Number(req.params.id)
     const isTeacher = userId < 0
     const realId = Math.abs(userId)
-    const { name, email, promo_id } = req.body
+    const { name, email, promo_id } = req.body ?? {}
+    const denied = checkCanManage(req.user, userId, { newPromoId: !isTeacher && promo_id ? Number(promo_id) : null })
+    if (denied) return res.status(denied.status).json({ ok: false, error: denied.error })
 
     if (isTeacher) {
       const updates = []
@@ -75,6 +122,8 @@ router.post('/users/:id/reset-password', (req, res) => {
     const userId = Number(req.params.id)
     const isTeacher = userId < 0
     const realId = Math.abs(userId)
+    const denied = checkCanManage(req.user, userId)
+    if (denied) return res.status(denied.status).json({ ok: false, error: denied.error })
 
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%'
     const tempPwd = Array.from(crypto.randomBytes(12), b => chars[b % chars.length]).join('')
@@ -187,6 +236,8 @@ router.delete('/users/:id', (req, res) => {
     const userId = Number(req.params.id)
     const isTeacher = userId < 0
     const realId = Math.abs(userId)
+    const denied = checkCanManage(req.user, userId)
+    if (denied) return res.status(denied.status).json({ ok: false, error: denied.error })
 
     if (isTeacher) {
       const t = db.prepare('SELECT role FROM teachers WHERE id = ?').get(realId)

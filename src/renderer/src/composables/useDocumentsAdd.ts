@@ -137,7 +137,12 @@ export function useDocumentsAdd() {
         uploadCurrentIndex.value = i + 1
         uploadProgress.value = Math.round((i / addFiles.value.length) * 100)
         const file = addFiles.value[i]
-        const uploadRes = await api.uploadFile(file.path)
+        // Document de promo (et du devoir s'il y est lie) : lisible par la promo.
+        const uploadRes = await api.uploadFile(file.path, undefined, {
+          kind: 'document',
+          promoId: appStore.activePromoId ?? appStore.currentUser?.promo_id ?? null,
+          travailId: addTravailId.value ?? null,
+        })
         if (!uploadRes?.ok || !uploadRes.data) {
           showToast(`Erreur upload : ${file.name}`, 'error')
           continue

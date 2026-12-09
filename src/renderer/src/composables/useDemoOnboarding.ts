@@ -29,21 +29,9 @@ const TOUR_STEPS: TourStep[] = [
     body: 'Une promo simulee et 30s de tour pour decouvrir l\'essentiel. Tu peux passer a tout moment.',
   },
   {
-    target: 'live',
-    title: 'Live en cours',
-    body: 'Un quiz sur les arbres AVL est en cours. Rejoins-le pour repondre en temps reel.',
-    placement: 'right',
-  },
-  {
     target: 'messages',
     title: 'Messagerie de promo',
     body: 'Canaux thematiques + DMs. Les autres etudiants reagissent a tes messages dans la seconde.',
-    placement: 'right',
-  },
-  {
-    target: 'lumen',
-    title: 'Cours interactifs',
-    body: 'Tes cours sont ici, lus depuis github. Marque les chapitres lus, prends des notes.',
     placement: 'right',
   },
   {

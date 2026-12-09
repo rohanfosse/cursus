@@ -19,7 +19,6 @@ import type { StudentProjectCard } from '@/composables/useDashboardStudent'
 import WidgetShell from './WidgetShell.vue'
 import WidgetPicker from './WidgetPicker.vue'
 
-import WidgetLive from './student-widgets/WidgetLive.vue'
 import WidgetProject from './student-widgets/WidgetProject.vue'
 import WidgetExams from './student-widgets/WidgetExams.vue'
 import WidgetLivrables from './student-widgets/WidgetLivrables.vue'
@@ -27,9 +26,6 @@ import WidgetSoutenances from './student-widgets/WidgetSoutenances.vue'
 import WidgetEcheances from './student-widgets/WidgetEcheances.vue'
 import WidgetLastFeedback from './student-widgets/WidgetLastFeedback.vue'
 import WidgetRecentDoc from './student-widgets/WidgetRecentDoc.vue'
-import WidgetLumenCourses from './student-widgets/WidgetLumenCourses.vue'
-import WidgetLumenProgress from './student-widgets/WidgetLumenProgress.vue'
-import WidgetLumenNotes from './student-widgets/WidgetLumenNotes.vue'
 import WidgetDailyGoal from './student-widgets/WidgetDailyGoal.vue'
 import WidgetPromoActivity from './student-widgets/WidgetPromoActivity.vue'
 import WidgetClock from './student-widgets/WidgetClock.vue'
@@ -48,6 +44,7 @@ import WidgetWeekPlanner from './student-widgets/WidgetWeekPlanner.vue'
 import WidgetMessages from './student-widgets/WidgetMessages.vue'
 import WidgetRendus from './student-widgets/WidgetRendus.vue'
 import WidgetActuCursus from './student-widgets/WidgetActuCursus.vue'
+import { openPagevive } from '@/utils/pagevive'
 
 const props = defineProps<{
   studentStats: { pending: number; submitted: number; graded: number; modeGrade: string | null }
@@ -107,10 +104,10 @@ const nextLivrables = computed(() => nextUpcoming(props.urgentActions, ['livrabl
 const nextSoutenances = computed(() => nextUpcoming(props.urgentActions, ['soutenance'], Date.now(), 2))
 
 const widgetComponents: Record<string, Component> = {
-  live: WidgetLive, project: WidgetProject, echeances: WidgetEcheances, exams: WidgetExams,
+  project: WidgetProject, echeances: WidgetEcheances, exams: WidgetExams,
   livrables: WidgetLivrables, soutenances: WidgetSoutenances,
-  feedback: WidgetLastFeedback, recentDoc: WidgetRecentDoc, lumenCourses: WidgetLumenCourses,
-  lumenProgress: WidgetLumenProgress, lumenNotes: WidgetLumenNotes, dailyGoal: WidgetDailyGoal, promoActivity: WidgetPromoActivity,
+  feedback: WidgetLastFeedback, recentDoc: WidgetRecentDoc,
+  dailyGoal: WidgetDailyGoal, promoActivity: WidgetPromoActivity,
   clock: WidgetClock, quote: WidgetQuote, calendar: WidgetCalendar,
   progress: WidgetProgress, quicklinks: WidgetQuickLinks, pomodoro: WidgetPomodoro,
   grades: WidgetGrades, bookmarks: WidgetBookmarks, countdown: WidgetCountdown, group: WidgetGroupMembers,
@@ -126,12 +123,12 @@ const calendarDeadlines = computed(() =>
 )
 
 const widgetProps = computed<Record<string, Record<string, unknown>>>(() => ({
-  live: {}, project: { project: activeProject.value },
+  project: { project: activeProject.value },
   echeances: { exams: nextExams.value, livrables: nextLivrables.value, soutenances: nextSoutenances.value },
   exams: { exams: nextExams.value }, livrables: { livrables: nextLivrables.value },
   soutenances: { soutenances: nextSoutenances.value },
   feedback: { feedback: latestFeedback.value }, recentDoc: {},
-  lumenCourses: {}, lumenProgress: {}, lumenNotes: {}, dailyGoal: {}, promoActivity: {},
+  dailyGoal: {}, promoActivity: {},
   clock: {}, quote: {},
   calendar: { deadlines: calendarDeadlines.value },
   progress: { submitted: props.studentStats.submitted, total: totalDevoirs.value, graded: props.studentStats.graded },
@@ -160,9 +157,9 @@ const overdueCount = computed(() => props.urgentActions.filter(a => a.isOverdue)
 // Focus : only show if overdue (critical)
 const showFocusAlert = computed(() => overdueCount.value > 0)
 
-// Drag-and-drop : liste reordonnee des widgets visibles (hors live/promoActivity)
-const draggableWidgets = ref(visibleWidgets.value.filter(w => w.id !== 'live' && w.id !== 'promoActivity'))
-watch(visibleWidgets, (v) => { draggableWidgets.value = v.filter(w => w.id !== 'live' && w.id !== 'promoActivity') })
+// Drag-and-drop : liste reordonnee des widgets visibles (hors promoActivity)
+const draggableWidgets = ref(visibleWidgets.value.filter(w => w.id !== 'promoActivity'))
+watch(visibleWidgets, (v) => { draggableWidgets.value = v.filter(w => w.id !== 'promoActivity') })
 function onDragEnd() { reorderWidgets(draggableWidgets.value) }
 
 function onToggle(id: string) {
@@ -186,10 +183,10 @@ function onReset() {
           <span class="sb-onboarding-card-label">Complete ton profil</span>
           <span class="sb-onboarding-card-desc">Photo, preferences et notifications</span>
         </button>
-        <button type="button" class="sb-onboarding-card" @click="router.push('/lumen'); dismissOnboarding()">
+        <button type="button" class="sb-onboarding-card" @click="openPagevive('/'); dismissOnboarding()">
           <Lightbulb :size="24" />
           <span class="sb-onboarding-card-label">Explore tes cours</span>
-          <span class="sb-onboarding-card-desc">Parcours les chapitres publies par ton enseignant</span>
+          <span class="sb-onboarding-card-desc">Chapitres et exercices sur Page vive</span>
         </button>
         <button type="button" class="sb-onboarding-card" @click="router.push('/devoirs'); dismissOnboarding()">
           <BookOpen :size="24" />

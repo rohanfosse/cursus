@@ -20,7 +20,6 @@ import { useToast } from '@/composables/useToast'
 import StudentProjetHeader      from './StudentProjetHeader.vue'
 import StudentProjetStats       from './StudentProjetStats.vue'
 import StudentProjetDevoirsList from './StudentProjetDevoirsList.vue'
-import LumenProjectSection      from '@/components/lumen/LumenProjectSection.vue'
 import type { AppDocument, Channel, Devoir } from '@/types'
 import type { ProjectMeta } from '@/components/modals/NewProjectModal.vue'
 
@@ -157,13 +156,6 @@ function gradeColor(note: string | null | undefined): string {
         :next-deadline-soon="nextDeadlineSoon"
       />
     </header>
-
-    <!-- Pill compact "Cours Lumen" (cache si aucun repo lie) -->
-    <LumenProjectSection
-      :promo-id="promoId"
-      :project-name="projectKey"
-      :is-teacher="false"
-    />
 
     <!-- ── Corps ────────────────────────────────────────────────────────── -->
     <div class="spf-body">

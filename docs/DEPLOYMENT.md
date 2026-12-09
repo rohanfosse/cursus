@@ -18,6 +18,8 @@ VITE_SERVER_URL=https://app.cursus.school
 CORS_ORIGIN=https://app.cursus.school
 DEPLOY_SECRET=<secret pour le webhook CI/CD>
 BACKUP_DIR=/data/backups
+# Inscription libre : domaines autorises (absent = fermee en prod, "*" = ouverte)
+REGISTER_ALLOWED_DOMAINS=viacesi.fr
 ```
 
 > Ne jamais committer `.env`. Generer le JWT_SECRET avec `openssl rand -base64 48`.
@@ -154,6 +156,7 @@ cat logs/cursus.log | jq .
 ## Checklist pre-pilote
 
 - [ ] `.env` configure avec JWT_SECRET fort
+- [ ] `REGISTER_ALLOWED_DOMAINS` defini (sinon l'inscription libre est fermee)
 - [ ] Reverse proxy HTTPS (nginx/Caddy) devant le port 3001
 - [ ] DNS A record pointe vers le serveur
 - [ ] Backup dir monte et accessible

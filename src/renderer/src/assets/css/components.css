@@ -517,23 +517,6 @@ body.sepia .msg-text .code-block pre.hljs {
   font-weight: 600;
 }
 
-/* Référence cours Lumen (posée par le bot Cursus à la première publication) */
-.lumen-ref {
-  background: var(--accent-subtle);
-  color: var(--accent-light);
-  border-radius: var(--radius-xs);
-  padding: 1px 5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--t-base), opacity var(--t-base);
-}
-.lumen-ref:hover {
-  background: var(--bg-active);
-}
-.lumen-ref:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
 
 /* Mention de l'utilisateur courant ou @everyone */
 .mention-me {
@@ -1885,20 +1868,8 @@ body.sepia .msg-text .code-block pre.hljs {
     height: 20px;
   }
 
-  /* Tabs and segmented controls - scroll horizontal */
-  .quiz-tabs, .rex-tabs {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .quiz-tabs::-webkit-scrollbar,
-  .rex-tabs::-webkit-scrollbar { display: none; }
-
-  /* Activity type cards wrap better on mobile */
-  .type-cards, .rex-form-types {
-    gap: 6px !important;
-  }
-  .type-card, .rex-type-btn {
+  /* Type cards wrap better on mobile */
+  .type-card {
     min-width: 0 !important;
     padding: 10px 8px !important;
     font-size: 12px !important;
@@ -1915,11 +1886,6 @@ body.sepia .msg-text .code-block pre.hljs {
     max-height: 70vh !important;
     border-radius: 16px 16px 0 0 !important;
   }
-
-  /* Leaderboard / Podium - compact */
-  .leaderboard { max-width: 100% !important; }
-  .podium-col { min-width: 80px !important; }
-  .podium-block { width: 80px !important; }
 
   /* Scrollable message format toolbar */
   .format-toolbar {
@@ -1972,45 +1938,4 @@ body.sepia .msg-text .code-block pre.hljs {
     border-radius: 0 !important;
     margin: 0 !important;
   }
-}
-
-/* ════════════════════════════════════════════
-   RESPONSIVE - Spark/Pulse mobile (≤ 768px)
-════════════════════════════════════════════ */
-@media (max-width: 768px) {
-  /* Spark: larger Kahoot buttons on mobile */
-  .kahoot-grid {
-    grid-template-columns: 1fr !important;
-    gap: 8px !important;
-  }
-  .kahoot-btn {
-    min-height: 60px !important;
-    padding: 16px 14px !important;
-    font-size: 15px !important;
-  }
-
-  /* Spark: join input fullwidth */
-  .live-join, .rex-join { max-width: 100% !important; padding: 20px 16px !important; }
-  .join-input, .rex-join-input { width: 100% !important; }
-
-  /* Spark/Pulse: teacher view compact */
-  .teacher-live, .rex-teacher {
-    padding: 16px !important;
-  }
-  .live-session, .rex-session {
-    max-width: 100% !important;
-  }
-
-  /* Pulse: student forms compact */
-  .rex-respond { padding: 16px !important; }
-  .rex-star-row { gap: 4px !important; }
-
-  /* Vrai/Faux buttons fullwidth */
-  .vf-grid { grid-template-columns: 1fr !important; }
-  .vf-btn { padding: 20px 16px !important; }
-
-  /* Association select full width */
-  .assoc-row { flex-wrap: wrap; gap: 6px !important; }
-  .assoc-left, .assoc-select { flex: 1 1 100% !important; }
-  .assoc-arrow { display: none; }
 }

@@ -56,12 +56,6 @@ beforeAll(() => {
     `INSERT OR IGNORE INTO rubrics (id, travail_id, title) VALUES (1, 1, 'Grille TP1')`
   ).run()
 
-  // ── Seed live session in promo 1 ───────────────────────────────────────────
-  db.prepare(
-    `INSERT OR IGNORE INTO live_sessions (id, teacher_id, promo_id, title, status, join_code)
-     VALUES (1, 1, 1, 'Live Promo1', 'active', 'LIVE01')`
-  ).run()
-
   // ── Seed message in student 1 DM (for signatures test) ─────────────────────
   db.prepare(
     `INSERT OR IGNORE INTO messages (id, dm_student_id, author_name, author_type, content)
@@ -108,7 +102,6 @@ beforeAll(() => {
   // Mount routes
   app.use('/api/kanban',      require('../../../server/routes/kanban'))
   app.use('/api/assignments',  require('../../../server/routes/assignments'))
-  app.use('/api/live',         require('../../../server/routes/live'))
   app.use('/api/projects',     require('../../../server/routes/projects'))
   app.use('/api/rubrics',      require('../../../server/routes/rubrics'))
   app.use('/api/signatures',   require('../../../server/routes/signatures'))
@@ -191,25 +184,6 @@ describe('H1 — Teacher schedule restricted to teachers', () => {
     const res = await request(app)
       .get('/api/assignments/teacher-schedule')
       .set('Authorization', `Bearer ${teacherToken}`)
-    expect(res.status).toBe(200)
-  })
-})
-
-// ═══════════════════════════════════════════════════════════════════════════════
-//  H3 — Live leaderboard: student from promo 2 CANNOT access promo 1
-// ═══════════════════════════════════════════════════════════════════════════════
-describe('H3 — Live leaderboard promo isolation', () => {
-  it('student from promo 2 CANNOT access promo 1 leaderboard', async () => {
-    const res = await request(app)
-      .get('/api/live/sessions/1/leaderboard')
-      .set('Authorization', `Bearer ${student2Token}`)
-    expect(res.status).toBe(403)
-  })
-
-  it('student from promo 1 CAN access promo 1 leaderboard', async () => {
-    const res = await request(app)
-      .get('/api/live/sessions/1/leaderboard')
-      .set('Authorization', `Bearer ${studentToken}`)
     expect(res.status).toBe(200)
   })
 })

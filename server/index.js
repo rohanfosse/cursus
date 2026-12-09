@@ -5,7 +5,6 @@ const express    = require('express')
 const http       = require('http')
 const { Server } = require('socket.io')
 const cors       = require('cors')
-const jwt        = require('jsonwebtoken')
 const queries    = require('./db/index')
 const log        = require('./utils/logger')
 
@@ -105,6 +104,9 @@ app.use(cors({ origin: ORIGIN }))
 app.use(express.json({ limit: '20mb' }))
 
 // ── Headers de sécurité ─────────────────────────────────────────────────────
+// frame-src : le panneau Page vive de la version web est une iframe vers
+// Page vive (voir views/PageviveView.vue).
+const PAGEVIVE_ORIGIN = require('./services/pagevive').origine()
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'SAMEORIGIN')
@@ -112,7 +114,7 @@ app.use((_req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
   // 'wasm-unsafe-eval' + jsdelivr + blob: ajoutes pour Pyodide (runner .ipynb
   // Lumen). Le runner est opt-in (bouton Executer sur un chapitre .ipynb).
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss: ws: https://cdn.jsdelivr.net blob: data:; frame-ancestors 'self'")
+  res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss: ws: https://cdn.jsdelivr.net blob: data:; frame-src 'self' ${PAGEVIVE_ORIGIN}; frame-ancestors 'self'`)
   if (process.env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
   }
@@ -173,6 +175,11 @@ app.use('/ical', require('./routes/public-ical'))
 // sous-route valide son propre token opaque (booking_token, cancel_token,
 // invite_token) et a son rate limiter — pas de fuite.
 app.use('/api/bookings', require('./routes/bookings-public'))
+
+// ── Images des apercus de liens : chargees par <img src>, sans en-tete
+// Authorization ; le jeton de fichier (?ft=) y suffit, comme pour /uploads.
+const linkPreview = require('./routes/linkPreview')
+app.get('/api/link-preview/image', require('./middleware/uploadsAuth').jetonDeFichierOuSession(SECRET), ...linkPreview.proxyImage)
 
 // ── Middleware JWT pour toutes les routes /api/* suivantes ─────────────────────
 const authMiddleware = require('./middleware/auth')
@@ -251,66 +258,32 @@ app.use('/api/documents',   require('./routes/documents'))
 app.use('/api/teachers',    require('./routes/teachers'))
 app.use('/api/rubrics',     require('./routes/rubrics'))
 app.use('/api/admin',       require('./routes/admin/index'))
-app.use('/api/live',        require('./routes/live'))
 app.use('/api/kanban',          require('./routes/kanban'))
 app.use('/api/teacher-notes',   require('./routes/teacher-notes'))
 app.use('/api/engagement',      require('./routes/engagement'))
 app.use('/api/signatures',      require('./routes/signatures'))
 app.use('/api/projects',        require('./routes/projects'))
-app.use('/api/lumen',           require('./routes/lumen'))
-app.use('/api/cahiers',         require('./routes/cahiers'))
-app.use('/api/live-v2',         require('./routes/live-unified'))
 app.use('/api/bookings',        require('./routes/bookings'))
 app.use('/api/calendar',        require('./routes/calendar'))
 app.use('/api/calendar-subscriptions', require('./routes/calendarSubscriptions'))
 app.use('/api/typerace',        require('./routes/typerace'))
 app.use('/api/games',           require('./routes/games'))
 app.use('/api/bookmarks',       require('./routes/bookmarks'))
+app.use('/api/pagevive',        require('./routes/pagevive'))
 app.use('/api',                 require('./routes/statuses'))
-app.use('/api/link-preview',    require('./routes/linkPreview'))
+app.use('/api/link-preview',    linkPreview)
 
 // ── Fichiers statiques & SPA ──────────────────────────────────────────────────
 const path = require('path')
 const fs   = require('fs')
 
-// Fichiers uploadés - auth JWT requise (header Authorization uniquement)
+// Fichiers uploadés : jeton de session en en-tete, ou jeton de fichier ?ft=
+// (voir middleware/uploadsAuth), puis portee du fichier.
 const UPLOAD_DIR = process.env.UPLOAD_DIR
   ? path.join(process.env.UPLOAD_DIR, 'uploads')
   : path.join(__dirname, '../uploads')
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true })
-app.use('/uploads', (req, res, next) => {
-  const token = req.headers.authorization?.replace('Bearer ', '')
-  if (!token) return res.status(401).json({ ok: false, error: 'Non authentifié' })
-  let user
-  try {
-    user = jwt.verify(token, SECRET, { algorithms: ['HS256'] })
-  } catch {
-    return res.status(401).json({ ok: false, error: 'Token invalide' })
-  }
-
-  // Scope check : avant de servir le fichier, on verifie via la table
-  // `uploads` que l'utilisateur peut y acceder. Pour les fichiers legacy
-  // (avant la migration v92, donc pas de row), fallback "tout JWT valide
-  // passe" pour ne pas casser les URLs deja stockees dans messages/depots.
-  // Apres deployment + transition, on pourra durcir.
-  try {
-    const filename = decodeURIComponent(req.path.replace(/^\/+/, '').split('/')[0] || '')
-    if (filename) {
-      const { canAccessUpload } = require('./db/models/uploads')
-      if (!canAccessUpload(user, filename)) {
-        return res.status(403).json({ ok: false, error: 'Accès refusé.' })
-      }
-    }
-  } catch (err) {
-    log.warn('uploads_scope_check_failed', { error: err.message, path: req.path })
-    // En cas d'erreur de check : fail closed sauf en dev pour eviter les
-    // surprises au pilote.
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(500).json({ ok: false, error: 'Erreur lors de la verification.' })
-    }
-  }
-  next()
-}, express.static(UPLOAD_DIR, {
+app.use('/uploads', require('./middleware/uploadsAuth')(SECRET), express.static(UPLOAD_DIR, {
   setHeaders: (res, filePath) => {
     // Forcer le téléchargement sauf pour les images (affichage inline autorisé)
     const ext = path.extname(filePath).toLowerCase()
@@ -428,18 +401,11 @@ log.info('db_initialized')
 // no-op tant que enableDbCapture() n'a pas ete appele).
 log.enableDbCapture()
 
-// Migration tokens GitHub legacy : chiffre au boot tous les tokens stockes
-// en clair (vestige v2.32.x avant le chiffrement AES-GCM). Idempotent.
-try {
-  const { migrateLumenTokensAtBoot } = require('./db/models/lumen')
-  const migrated = migrateLumenTokensAtBoot()
-  if (migrated > 0) log.info('lumen_tokens_migrated', { count: migrated })
-} catch (err) {
-  log.error('lumen_token_migration_failed', { error: err.message })
-}
-
 // ── Timer : envoi des annonces planifiees (toutes les 30s) ─────────────────
 const _scheduledTimer = require('./services/scheduler')(io, queries)
+
+// ── Quiz en cours dans Page vive (toutes les 15s, promos reliees) ──────────
+const _pagevivePartieTimer = require('./services/pagevivePartie').demarrer(io)
 
 // ── Backup quotidien SQLite ──────────────────────────────────────────────────
 const { startDailyBackup } = require('./services/backup')
@@ -455,12 +421,6 @@ app.use((err, _req, res, _next) => {
     : err.message
   res.status(err.status || 500).json({ ok: false, error: message })
 })
-
-// ── Hocuspocus (Yjs) pour cahiers collaboratifs temps reel ──────────────────
-const { attachHocuspocus } = require('./yjs/hocuspocus')
-const hocuspocus = attachHocuspocus(server, { jwtSecret: SECRET })
-// Expose pour /api/admin/health qui veut le nb de docs Yjs ouverts.
-app.set('hocuspocus', hocuspocus)
 
 // ── Démarrage ─────────────────────────────────────────────────────────────────
 // Skip le listen() quand le module est require() (ex. tests Vitest qui ont
@@ -483,19 +443,10 @@ module.exports = { app, server, io }
 async function shutdown() {
   log.info('shutdown_initiated')
   clearInterval(_scheduledTimer)
+  if (_pagevivePartieTimer) clearInterval(_pagevivePartieTimer)
   _backup.stop()
   // Notifier les clients WebSocket avant l'arret
   io.emit('server:maintenance', { message: 'Le serveur redémarre, reconnexion automatique dans quelques secondes.' })
-
-  // Flush Hocuspocus (force onStoreDocument pour tous les docs ouverts)
-  try {
-    await Promise.race([
-      hocuspocus.destroy(),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('hocuspocus_destroy_timeout')), 5_000)),
-    ])
-  } catch (err) {
-    log.warn('hocuspocus_destroy_failed', { error: err.message })
-  }
 
   // Drain period : laisser les requetes en cours se terminer (max 10s)
   server.close(() => {

@@ -51,8 +51,6 @@ vi.mock('@/stores/travaux', () => ({
   useTravauxStore: () => mockTravauxStore,
 }))
 
-// Lumen store n'est plus utilise par useBubbleActions apres le pivot GitHub.
-
 const mockShowToast = vi.fn()
 vi.mock('@/composables/useToast', () => ({
   useToast: () => ({ showToast: mockShowToast }),

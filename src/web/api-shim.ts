@@ -3,6 +3,7 @@
 // en remplaçant les appels IPC par fetch + socket.io + APIs browser natives.
 
 import { io, Socket } from 'socket.io-client'
+import { createFileTokenCache, makeIsServerUpload, appendUploadScope, type UploadScope } from '../preload/fileToken'
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 const SERVER_URL: string = import.meta.env.VITE_SERVER_URL
@@ -23,22 +24,6 @@ const typingCallbacks: Array<(data: { channelId: number; userName: string }) => 
 type PresenceEntry = { id: number; name: string; role: string }
 const presenceCallbacks: Array<(data: PresenceEntry[]) => void> = []
 
-// Live quiz callbacks
-type LiveActivityPushedPayload = { activity: unknown }
-type LiveActivityClosedPayload = { activityId: number }
-type LiveResultsUpdatePayload  = { activityId: number; data: unknown }
-type LiveSessionStartedPayload = { sessionId: number }
-type LiveSessionEndedPayload   = { sessionId: number }
-type LiveInvitePayload         = { sessionId: number; title: string; joinCode: string; teacherName: string }
-type LiveScoresUpdatePayload   = { sessionId: number; activityId: number; leaderboard: unknown[] }
-const liveActivityPushedCallbacks: Array<(data: LiveActivityPushedPayload) => void> = []
-const liveActivityClosedCallbacks: Array<(data: LiveActivityClosedPayload) => void> = []
-const liveResultsUpdateCallbacks:  Array<(data: LiveResultsUpdatePayload) => void> = []
-const liveSessionStartedCallbacks: Array<(data: LiveSessionStartedPayload) => void> = []
-const liveSessionEndedCallbacks:   Array<(data: LiveSessionEndedPayload) => void> = []
-const liveInviteCallbacks:         Array<(data: LiveInvitePayload) => void> = []
-const liveScoresUpdateCallbacks:   Array<(data: LiveScoresUpdatePayload) => void> = []
-
 // Grade notification callbacks
 type GradeNewPayload = { devoirTitle: string; note: string | null; feedback: string | null; devoirId: number; category: string | null }
 const gradeNewCallbacks: Array<(data: GradeNewPayload) => void> = []
@@ -48,6 +33,10 @@ type BookingNewPayload = { bookingId: number; tutorName: string; studentName: st
 type BookingCancelledPayload = { bookingId: number; tutorName: string; eventTitle: string }
 const bookingNewCallbacks: Array<(data: BookingNewPayload) => void> = []
 const bookingCancelledCallbacks: Array<(data: BookingCancelledPayload) => void> = []
+
+// Page vive : quiz en cours dans la promo (server/services/pagevivePartie.js)
+type PagevivePartiePayload = { promoId: number; partie: { code: string; titre: string; depuis: string | null } | null }
+const pagevivePartieCallbacks: Array<(data: PagevivePartiePayload) => void> = []
 
 // Cache pour les fichiers ouverts via <input type="file">
 // Clé : pseudo-path "__web__<timestamp>", valeur : données du fichier
@@ -66,16 +55,10 @@ function connectSocket(token: string): void {
   socket.on('msg:new', (data: MsgNewPayload) => msgCallbacks.forEach(cb => cb(data)))
   socket.on('typing', (data: { channelId: number; userName: string }) => typingCallbacks.forEach(cb => cb(data)))
   socket.on('presence:update', (data: PresenceEntry[]) => presenceCallbacks.forEach(cb => cb(data)))
-  socket.on('live:activity-pushed', (data: LiveActivityPushedPayload) => liveActivityPushedCallbacks.forEach(cb => cb(data)))
-  socket.on('live:activity-closed', (data: LiveActivityClosedPayload) => liveActivityClosedCallbacks.forEach(cb => cb(data)))
-  socket.on('live:results-update',  (data: LiveResultsUpdatePayload) => liveResultsUpdateCallbacks.forEach(cb => cb(data)))
-  socket.on('live:session-started', (data: LiveSessionStartedPayload) => liveSessionStartedCallbacks.forEach(cb => cb(data)))
-  socket.on('live:session-ended',   (data: LiveSessionEndedPayload) => liveSessionEndedCallbacks.forEach(cb => cb(data)))
-  socket.on('live:invite',          (data: LiveInvitePayload) => liveInviteCallbacks.forEach(cb => cb(data)))
-  socket.on('live:scores-update',  (data: LiveScoresUpdatePayload) => liveScoresUpdateCallbacks.forEach(cb => cb(data)))
   socket.on('grade:new',           (data: GradeNewPayload) => gradeNewCallbacks.forEach(cb => cb(data)))
   socket.on('booking:new',         (data: BookingNewPayload) => bookingNewCallbacks.forEach(cb => cb(data)))
   socket.on('booking:cancelled',   (data: BookingCancelledPayload) => bookingCancelledCallbacks.forEach(cb => cb(data)))
+  socket.on('pagevive:partie',     (data: PagevivePartiePayload) => pagevivePartieCallbacks.forEach(cb => cb(data)))
   socket.on('connect', () => socketStateCallbacks.forEach(cb => cb(true)))
   socket.on('disconnect', () => socketStateCallbacks.forEach(cb => cb(false)))
   socket.on('connect_error', (err) => {
@@ -121,7 +104,7 @@ function rewriteDemoPath(path: string): string {
  * mais on garde le guard par precaution) et pour /demo/start/end ou
  * la rapidite est preferable.
  */
-const LATENCY_PATHS = /\/api\/(demo\/)?(messages|bookmarks|live\/activities\/[^/]+\/respond|lumen\/repos\/[^/]+\/(read|note)|depots)/
+const LATENCY_PATHS = /\/api\/(demo\/)?(messages|bookmarks|depots)/
 const LATENCY_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 async function maybeSimulateLatency(path: string, method: string | undefined): Promise<void> {
   if (!jwtToken?.startsWith('demo-')) return
@@ -161,6 +144,7 @@ async function apiFetch(path: string, options: RequestInit = {}, retries = MAX_R
           return { ok: false, error: 'Action non disponible en mode demo.' }
         }
         jwtToken = null
+        fileTokens.clear()
         socket?.disconnect()
         window.dispatchEvent(new CustomEvent('cursus:auth-expired'))
         return { ok: false, error: 'Session expirée. Veuillez vous reconnecter.' }
@@ -183,6 +167,10 @@ async function apiFetch(path: string, options: RequestInit = {}, retries = MAX_R
 }
 
 const get  = (p: string)              => apiFetch(p)
+// Jeton de fichier : ajoute aux adresses /uploads (img, liens, nouvel onglet).
+const isServerUpload = makeIsServerUpload([SERVER_URL, window.location.origin])
+const fileTokens = createFileTokenCache(() => get('/api/files/token'), isServerUpload)
+const absoluteUpload = (url: string) => url.startsWith('/uploads/') ? `${SERVER_URL}${url}` : url
 const post = (p: string, b: unknown)  => apiFetch(p, { method: 'POST',   body: JSON.stringify(b) })
 const put  = (p: string, b: unknown)  => apiFetch(p, { method: 'PUT',    body: JSON.stringify(b) })
 const patch = (p: string, b: unknown) => apiFetch(p, { method: 'PATCH',  body: JSON.stringify(b) })
@@ -382,6 +370,7 @@ const apiImpl = {
   // ── Auth / session ──────────────────────────────────────────────────────────
   setToken(token: string) {
     jwtToken = token
+    fileTokens.clear()
     // Skip socket.io en mode demo : pas de presence/typing temps reel en
     // MVP (cf. V3 du brief), le middleware socket.io rejetterait de toute
     // facon le JWT demo car son auth attend req.user.id reel.
@@ -416,6 +405,7 @@ const apiImpl = {
     const res = await post('/api/auth/login', { email, password: pwd }) as { ok: boolean; data?: { token?: string; [k: string]: unknown }; error?: string }
     if (res?.ok && res.data?.token) {
       jwtToken = res.data.token as string
+      fileTokens.clear()
       connectSocket(jwtToken)
     }
     return res
@@ -433,6 +423,24 @@ const apiImpl = {
   createPromotion:(payload: unknown) => post('/api/promotions', payload),
   deletePromotion:(promoId: number)  => del(`/api/promotions/${promoId}`),
   renamePromotion:(promoId: number, name: string, color?: string) => patch(`/api/promotions/${promoId}`, { name, color }),
+
+  // ── Page vive : cle de liaison et promos reliees (enseignants) ──────────────
+  getPageviveCle:        ()                => get('/api/pagevive/cle'),
+  setPageviveCle:        (cle: string)     => put('/api/pagevive/cle', { cle }),
+  deletePageviveCle:     ()                => del('/api/pagevive/cle'),
+  getPagevivePromos:     ()                => get('/api/pagevive/promos'),
+  getPageviveLiaison:    (promoId: number) => get(`/api/pagevive/liaisons/${promoId}`),
+  setPageviveLiaison:    (promoId: number, pagevivePromoId: string, espace: string) =>
+    put(`/api/pagevive/liaisons/${promoId}`, { pagevivePromoId, espace }),
+  deletePageviveLiaison: (promoId: number) => del(`/api/pagevive/liaisons/${promoId}`),
+  openPageviveEspace:    (promoId?: number | null) => post('/api/pagevive/laissez-passer', { promoId: promoId ?? null }),
+  getPagevivePartie:     (promoId?: number | null) => get(promoId ? `/api/pagevive/partie?promoId=${promoId}` : '/api/pagevive/partie'),
+  getPageviveSuivi:      (promoId: number) => get(`/api/pagevive/suivi/${promoId}`),
+  searchPagevive:        (q: string)       => get(`/api/pagevive/recherche?q=${encodeURIComponent(q)}`),
+  onPagevivePartie(cb: (data: PagevivePartiePayload) => void) {
+    pagevivePartieCallbacks.push(cb)
+    return () => { const i = pagevivePartieCallbacks.indexOf(cb); if (i !== -1) pagevivePartieCallbacks.splice(i, 1) }
+  },
   getChannels:    (promoId: number)  => get(`/api/promotions/${promoId}/channels`),
   createChannel:  (payload: unknown) => post('/api/promotions/channels', payload),
   renameChannel:  (id: number, name: string) => patch(`/api/promotions/channels/${id}/name`, { name }),
@@ -583,88 +591,6 @@ const apiImpl = {
   getDepotScores: (depotId: number)   => get(`/api/rubrics/scores/${depotId}`),
   setDepotScores: (payload: unknown)  => post('/api/rubrics/scores', payload),
 
-  // ── Live Quiz ──────────────────────────────────────────────────────────────
-  createLiveSession:       (payload: unknown)  => post('/api/live/sessions', payload),
-  getLiveSession:          (id: number)         => get(`/api/live/sessions/${id}`),
-  getLiveSessionByCode:    (code: string)       => get(`/api/live/sessions/code/${code}`),
-  getActiveLiveSession:    (promoId: number)    => get(`/api/live/sessions/promo/${promoId}/active`),
-  updateLiveSessionStatus: (id: number, status: string) => patch(`/api/live/sessions/${id}/status`, { status }),
-  addLiveActivity:         (sessionId: number, payload: unknown) => post(`/api/live/sessions/${sessionId}/activities`, payload),
-  deleteLiveActivity:      (id: number)         => del(`/api/live/activities/${id}`),
-  setLiveActivityStatus:   (id: number, status: string) => patch(`/api/live/activities/${id}/status`, { status }),
-  submitLiveResponse:      (activityId: number, payload: unknown) => post(`/api/live/activities/${activityId}/respond`, payload),
-  getLiveActivityResults:   (activityId: number) => get(`/api/live/activities/${activityId}/results`),
-  getLiveLeaderboard:       (sessionId: number)  => get(`/api/live/sessions/${sessionId}/leaderboard`),
-  exportLiveSessionCsv:     (sessionId: number)  => get(`/api/live/sessions/${sessionId}/export-csv`),
-  getLiveHistoryForPromo:   (promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }) => {
-    const qs = new URLSearchParams()
-    if (params?.search)   qs.set('search', params.search)
-    if (params?.dateFrom) qs.set('dateFrom', params.dateFrom)
-    if (params?.dateTo)   qs.set('dateTo', params.dateTo)
-    const q = qs.toString()
-    return get(`/api/live/sessions/promo/${promoId}/history${q ? '?' + q : ''}`)
-  },
-  getLiveStatsForPromo:     (promoId: number) => get(`/api/live/sessions/promo/${promoId}/stats`),
-
-  // V2 alias : le live store (cf. stores/live.ts) utilise systematiquement
-  // les variantes /api/live-v2/ qui n'existent pas en demo. On les redirige
-  // sur les routes /api/live/ (V1) que les mocks implementent. Sans ca,
-  // chaque appel V2 tombe dans makeWebFallback qui retourne [], donc
-  // currentSession reste null et l'onglet Live reste figé sur l'ecran
-  // "Rejoindre une session".
-  // Lecture
-  getLiveV2Session:           (id: number)             => get(`/api/live/sessions/${id}`),
-  getActiveLiveV2Session:     (promoId: number)        => get(`/api/live/sessions/promo/${promoId}/active`),
-  getLiveV2SessionByCode:     (code: string)           => get(`/api/live/sessions/code/${code}`),
-  getLiveV2SessionsForPromo:  (promoId: number)        => get(`/api/live/sessions/promo/${promoId}`),
-  getLiveV2ActivityResults:   (activityId: number)     => get(`/api/live/activities/${activityId}/results`),
-  getLiveV2Leaderboard:       (sessionId: number)      => get(`/api/live/sessions/${sessionId}/leaderboard`),
-  getLiveV2StatsForPromo:     (promoId: number)        => get(`/api/live/sessions/promo/${promoId}/stats`),
-  getLiveV2HistoryForPromo:   (promoId: number, params?: { search?: string; dateFrom?: string; dateTo?: string }) => {
-    const qs = new URLSearchParams()
-    if (params?.search)   qs.set('search', params.search)
-    if (params?.dateFrom) qs.set('dateFrom', params.dateFrom)
-    if (params?.dateTo)   qs.set('dateTo', params.dateTo)
-    const q = qs.toString()
-    return get(`/api/live/sessions/promo/${promoId}/history${q ? '?' + q : ''}`)
-  },
-  // Ecriture (utilisees principalement par le prof — en demo on accepte
-  // mais les routes mockees peuvent ne pas exister, makeWebFallback
-  // catchera silencieusement)
-  submitLiveV2Response:       (activityId: number, payload: unknown) => post(`/api/live/activities/${activityId}/respond`, payload),
-
-  emitLiveJoin(promoId: number)  { socket?.emit('live:join', { promoId }) },
-  emitLiveLeave(promoId: number) { socket?.emit('live:leave', { promoId }) },
-
-  onLiveActivityPushed(cb: (data: LiveActivityPushedPayload) => void) {
-    liveActivityPushedCallbacks.push(cb)
-    return () => { const i = liveActivityPushedCallbacks.indexOf(cb); if (i !== -1) liveActivityPushedCallbacks.splice(i, 1) }
-  },
-  onLiveActivityClosed(cb: (data: LiveActivityClosedPayload) => void) {
-    liveActivityClosedCallbacks.push(cb)
-    return () => { const i = liveActivityClosedCallbacks.indexOf(cb); if (i !== -1) liveActivityClosedCallbacks.splice(i, 1) }
-  },
-  onLiveResultsUpdate(cb: (data: LiveResultsUpdatePayload) => void) {
-    liveResultsUpdateCallbacks.push(cb)
-    return () => { const i = liveResultsUpdateCallbacks.indexOf(cb); if (i !== -1) liveResultsUpdateCallbacks.splice(i, 1) }
-  },
-  onLiveSessionStarted(cb: (data: LiveSessionStartedPayload) => void) {
-    liveSessionStartedCallbacks.push(cb)
-    return () => { const i = liveSessionStartedCallbacks.indexOf(cb); if (i !== -1) liveSessionStartedCallbacks.splice(i, 1) }
-  },
-  onLiveSessionEnded(cb: (data: LiveSessionEndedPayload) => void) {
-    liveSessionEndedCallbacks.push(cb)
-    return () => { const i = liveSessionEndedCallbacks.indexOf(cb); if (i !== -1) liveSessionEndedCallbacks.splice(i, 1) }
-  },
-  onLiveInvite(cb: (data: LiveInvitePayload) => void) {
-    liveInviteCallbacks.push(cb)
-    return () => { const i = liveInviteCallbacks.indexOf(cb); if (i !== -1) liveInviteCallbacks.splice(i, 1) }
-  },
-  onLiveScoresUpdate(cb: (data: LiveScoresUpdatePayload) => void) {
-    liveScoresUpdateCallbacks.push(cb)
-    return () => { const i = liveScoresUpdateCallbacks.indexOf(cb); if (i !== -1) liveScoresUpdateCallbacks.splice(i, 1) }
-  },
-
   // ── Booking (mini-Calendly) ─────────────────────────────────────────────
   // Toutes les routes booking : sans elles, page Rendez-vous + agenda
   // "Mes RDV" cassees en mode web/PWA.
@@ -763,50 +689,6 @@ const apiImpl = {
   },
   gameMyStats:     (gameId: string)                   => get(`/api/games/${gameId}/me`),
 
-  // Lumen (liseuse GitHub)
-  getLumenGithubStatus:       ()                      => get('/api/lumen/github/me'),
-  connectLumenGithub:         (token: string)         => post('/api/lumen/github/connect', { token }),
-  disconnectLumenGithub:      ()                      => del('/api/lumen/github/disconnect'),
-  getLumenPromoOrg:           (promoId: number)       => get(`/api/lumen/promos/${promoId}/github-org`),
-  setLumenPromoOrg:           (promoId: number, org: string | null) => put(`/api/lumen/promos/${promoId}/github-org`, { org }),
-  getLumenReposForPromo:      (promoId: number)       => get(`/api/lumen/repos/promo/${promoId}`),
-  syncLumenReposForPromo:     (promoId: number)       => post(`/api/lumen/repos/sync/promo/${promoId}`, {}),
-  getLumenRepo:               (id: number)            => get(`/api/lumen/repos/${id}`),
-  createLumenRepoFromScaffold: (promoId: number, slug: string, blocTitle: string) =>
-    post(`/api/lumen/promos/${promoId}/repos`, { slug, blocTitle }),
-  searchLumenChapters: (promoId: number, q: string, limit?: number) => {
-    const params = new URLSearchParams({ q })
-    if (limit) params.set('limit', String(limit))
-    return get(`/api/lumen/promos/${promoId}/search?${params.toString()}`)
-  },
-  getLumenReposByProjectName: (promoId: number, name: string) =>
-    get(`/api/lumen/repos/by-project-name?promoId=${promoId}&name=${encodeURIComponent(name)}`),
-  getLumenUnlinkedReposForPromo: (promoId: number) =>
-    get(`/api/lumen/repos/promo/${promoId}/unlinked`),
-  setLumenRepoProject:        (repoId: number, projectId: number | null) =>
-    put(`/api/lumen/repos/${repoId}/project`, { projectId }),
-  setLumenRepoVisibility:     (repoId: number, visible: boolean) =>
-    put(`/api/lumen/repos/${repoId}/visibility`, { visible }),
-  getLumenTravauxForChapter:  (repoId: number, path: string) =>
-    get(`/api/lumen/repos/${repoId}/chapters/travaux?path=${encodeURIComponent(path)}`),
-  getLumenChaptersForTravail: (travailId: number) =>
-    get(`/api/lumen/travaux/${travailId}/chapters`),
-  linkLumenChapterToTravail:  (travailId: number, repoId: number, chapterPath: string) =>
-    post('/api/lumen/chapters/travaux', { travailId, repoId, chapterPath }),
-  unlinkLumenChapterFromTravail: (travailId: number, repoId: number, chapterPath: string) =>
-    del('/api/lumen/chapters/travaux', { travailId, repoId, chapterPath }),
-  getLumenChapterContent:     (repoId: number, p: string) => get(`/api/lumen/repos/${repoId}/content?path=${encodeURIComponent(p)}`),
-  markLumenChapterRead:       (repoId: number, p: string) => post(`/api/lumen/repos/${repoId}/read`, { path: p }),
-  getLumenMyReads:            ()                      => get('/api/lumen/my-reads'),
-  getLumenReadCountsForRepo:  (repoId: number)        => get(`/api/lumen/repos/${repoId}/read-counts`),
-  getLumenReadCountsForPromo: (promoId: number)       => get(`/api/lumen/read-counts/promo/${promoId}`),
-  getLumenChapterNote:        (repoId: number, p: string) => get(`/api/lumen/repos/${repoId}/note?path=${encodeURIComponent(p)}`),
-  saveLumenChapterNote:       (repoId: number, p: string, content: string) => put(`/api/lumen/repos/${repoId}/note`, { path: p, content }),
-  deleteLumenChapterNote:     (repoId: number, p: string) => del(`/api/lumen/repos/${repoId}/note`, { path: p }),
-  getLumenMyNotes:            ()                      => get('/api/lumen/my-notes'),
-  getLumenMyNotedChapters:    ()                      => get('/api/lumen/my-noted-chapters'),
-  getLumenStatsForPromo:      (promoId: number)       => get(`/api/lumen/stats/promo/${promoId}`),
-
   // Kanban
   getKanbanCards:   (travailId: number, groupId: number)                   => get(`/api/kanban/travaux/${travailId}/groups/${groupId}`),
   createKanbanCard: (travailId: number, groupId: number, payload: unknown) => post(`/api/kanban/travaux/${travailId}/groups/${groupId}`, payload),
@@ -868,10 +750,19 @@ const apiImpl = {
   // ── Admin ────────────────────────────────────────────────────────────────────
   resetAndSeed: () => post('/api/admin/reset-seed', {}),
 
+  // ── Fichiers servis par le serveur : jeton de lecture, portee ──────────────
+  async getFileToken() {
+    const t = await fileTokens.get()
+    return t ? { ok: true, data: t } : { ok: false, error: 'Jeton de fichier indisponible.' }
+  },
+  signFileUrl: (url: string) => fileTokens.sign(url),
+  setFileScope: (url: string, scope: UploadScope) => post('/api/files/scope', { url, ...scope }),
+
   // ── Upload fichier vers le serveur ────────────────────────────────────────────
-  async uploadFile(filePath: string) {
-    // Si c'est déjà une URL serveur (uploadé via openFileDialog), retourner directement
+  async uploadFile(filePath: string, _onProgress?: (percent: number) => void, scope?: UploadScope) {
+    // Deja envoye (fenetre de choix web) : on fixe seulement sa portee.
     if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+      if (scope) await post('/api/files/scope', { url: filePath, ...scope })
       return { ok: true, data: { url: filePath } }
     }
     // Legacy : pseudo-path __web__ (ancien format, garde la compat)
@@ -881,6 +772,7 @@ const apiImpl = {
     const blob  = new Blob([bytes], { type: cached.mime })
     const formData = new FormData()
     formData.append('file', blob, cached.name)
+    appendUploadScope(formData, scope)
     try {
       const res  = await fetch(`${SERVER_URL}/api/files/upload`, {
         method: 'POST',
@@ -946,7 +838,8 @@ const apiImpl = {
     }
     if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
       try {
-        const headers: Record<string, string> = jwtToken ? { Authorization: `Bearer ${jwtToken}` } : {}
+        // Jeton de session seulement vers ce serveur, jamais vers un site tiers.
+        const headers: Record<string, string> = jwtToken && isServerUpload(filePath) ? { Authorization: `Bearer ${jwtToken}` } : {}
         const res  = await fetch(filePath, { headers })
         const blob = await res.blob()
         const ext  = filePath.split('/').pop()?.split('.').pop()?.toLowerCase() ?? 'bin'
@@ -998,7 +891,8 @@ const apiImpl = {
     }
     if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
       try {
-        const res  = await fetch(filePath)
+        const headers: Record<string, string> = jwtToken && isServerUpload(filePath) ? { Authorization: `Bearer ${jwtToken}` } : {}
+        const res  = await fetch(filePath, { headers })
         const blob = await res.blob()
         const name = filePath.split('/').pop()?.replace(/^\d+_[a-f0-9]+_/, '') ?? 'fichier'
         triggerDownload(blob, name)
@@ -1020,12 +914,12 @@ const apiImpl = {
   // ── Shell → browser ──────────────────────────────────────────────────────────
   // Open synchronously to avoid popup blocker (must be in user gesture call stack)
   openPath(url: string) {
-    const w = window.open(url, '_blank', 'noopener,noreferrer')
+    const w = window.open(fileTokens.sign(absoluteUpload(url)), '_blank', 'noopener,noreferrer')
     if (!w) return Promise.resolve({ ok: false, error: 'Popup bloqué par le navigateur. Autorisez les popups pour ce site.' })
     return Promise.resolve({ ok: true, data: null })
   },
   openExternal(url: string) {
-    const w = window.open(url, '_blank', 'noopener,noreferrer')
+    const w = window.open(fileTokens.sign(absoluteUpload(url)), '_blank', 'noopener,noreferrer')
     if (!w) return Promise.resolve({ ok: false, error: 'Popup bloqué par le navigateur. Autorisez les popups pour ce site.' })
     return Promise.resolve({ ok: true, data: null })
   },
@@ -1116,7 +1010,8 @@ const apiImpl = {
 
   // ── Link preview ───────────────────────────────────────────────────────
   resolveLinkPreviews: (urls: string[]) => post('/api/link-preview/resolve', { urls }),
-  linkPreviewImageUrl: (url: string) => `${SERVER_URL}/api/link-preview/image?url=${encodeURIComponent(url)}`,
+  // <img src> sans en-tete : le proxy accepte le jeton de fichier (?ft=).
+  linkPreviewImageUrl: (url: string) => fileTokens.signOwn(`${SERVER_URL}/api/link-preview/image?url=${encodeURIComponent(url)}`),
 
   // ── Modules admin (activation features) ────────────────────────────────
   getModules:        () => get('/api/admin/modules'),
@@ -1190,64 +1085,7 @@ const apiImpl = {
     del(`/api/projects/${projectId}/tas/${teacherId}`),
   getTaProjects:           (teacherId: number) => get(`/api/projects/ta/${teacherId}`),
 
-  // ── Cahiers collaboratifs (Yjs) ────────────────────────────────────────
-  getCahiers: (promoId: number, project?: string | null) => {
-    const qs = new URLSearchParams()
-    qs.set('promoId', String(promoId))
-    if (project) qs.set('project', project)
-    return get(`/api/cahiers?${qs.toString()}`)
-  },
-  getCahierById:      (id: number) => get(`/api/cahiers/${id}`),
-  createCahier:       (payload: unknown) => post('/api/cahiers', payload),
-  renameCahier:       (id: number, title: string) => patch(`/api/cahiers/${id}`, { title }),
-  deleteCahier:       (id: number) => del(`/api/cahiers/${id}`),
-  getCahierYjsState:  (id: number) => get(`/api/cahiers/${id}/state`),
-  saveCahierYjsState: (id: number, base64State: string) => patch(`/api/cahiers/${id}/state`, { state: base64State }),
 
-  // ── Live V2 (sessions unified) — toute l'API CRUD ──────────────────────
-  createLiveV2Session:       (payload: unknown) => post('/api/live-v2/sessions', payload),
-  cloneLiveV2Session:        (id: number, payload: unknown) => post(`/api/live-v2/sessions/${id}/clone`, payload),
-  reorderLiveV2Activities:   (sessionId: number, order: number[]) =>
-    patch(`/api/live-v2/sessions/${sessionId}/activities/reorder`, { order }),
-  updateLiveV2SessionStatus: (id: number, status: string) => patch(`/api/live-v2/sessions/${id}/status`, { status }),
-  deleteLiveV2Session:       (id: number) => del(`/api/live-v2/sessions/${id}`),
-  addLiveV2Activity:         (sessionId: number, payload: unknown) =>
-    post(`/api/live-v2/sessions/${sessionId}/activities`, payload),
-  updateLiveV2Activity:      (id: number, payload: unknown) => patch(`/api/live-v2/activities/${id}`, payload),
-  deleteLiveV2Activity:      (id: number) => del(`/api/live-v2/activities/${id}`),
-  setLiveV2ActivityStatus:   (id: number, status: string, extra?: unknown) =>
-    patch(`/api/live-v2/activities/${id}/status`, { status, ...(extra as object || {}) }),
-  toggleLiveV2Pin:           (responseId: number, pinned: boolean) =>
-    post(`/api/live-v2/responses/${responseId}/pin`, { pinned }),
-  saveLiveV2CodeSnapshot:    (activityId: number, content: string) =>
-    patch(`/api/live-v2/activities/${activityId}/code-snapshot`, { content }),
-  exportLiveV2SessionCsv:    (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/export-csv`),
-  // Board (cartes interactives — pour le mode collab live)
-  getLiveV2BoardCards:   (activityId: number) => get(`/api/live-v2/activities/${activityId}/cards`),
-  addLiveV2BoardCard:    (activityId: number, payload: unknown) => post(`/api/live-v2/activities/${activityId}/cards`, payload),
-  updateLiveV2BoardCard: (cardId: number, payload: unknown) => patch(`/api/live-v2/cards/${cardId}`, payload),
-  deleteLiveV2BoardCard: (cardId: number) => del(`/api/live-v2/cards/${cardId}`),
-  voteLiveV2BoardCard:   (cardId: number, vote: boolean) => post(`/api/live-v2/cards/${cardId}/vote`, { vote }),
-  hideLiveV2BoardCard:   (cardId: number, hidden: boolean) => patch(`/api/live-v2/cards/${cardId}/hide`, { hidden }),
-  // Self-paced + launch + progress
-  toggleLiveV2SelfPaced: (sessionId: number, selfPaced: boolean) =>
-    patch(`/api/live-v2/sessions/${sessionId}/self-paced`, { selfPaced }),
-  launchAllLiveV2:       (sessionId: number) => post(`/api/live-v2/sessions/${sessionId}/launch-all`, {}),
-  getLiveV2Progress:     (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/progress`),
-  getLiveV2MyResponses:  (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/my-responses`),
-
-  // ── Live sessions (CRUD prof) ──────────────────────────────────────────
-  getLiveSessionsForPromo: (promoId: number) => get(`/api/live/sessions/promo/${promoId}`),
-  cloneLiveSession:        (id: number, payload: unknown) => post(`/api/live/sessions/${id}/clone`, payload),
-  deleteLiveSession:       (id: number) => del(`/api/live/sessions/${id}`),
-  updateLiveActivity:      (id: number, payload: unknown) => patch(`/api/live/activities/${id}`, payload),
-  reorderLiveActivities:   (sessionId: number, order: number[]) =>
-    patch(`/api/live/sessions/${sessionId}/activities/reorder`, { order }),
-
-  // Confusion + poll (signaux live)
-  getConfusionCount:   (sessionId: number) => get(`/api/live-v2/sessions/${sessionId}/confused`),
-  sendConfusionSignal: (sessionId: number, active: boolean) =>
-    post(`/api/live-v2/sessions/${sessionId}/confused`, { active }),
   voteOnPoll: (messageId: number, options: number[]) =>
     post(`/api/messages/${messageId}/vote`, { options }),
 
@@ -1257,28 +1095,6 @@ const apiImpl = {
   deleteOutlookEvent: (id: string) =>
     del(`/api/calendar/outlook/events/${encodeURIComponent(id)}`),
 
-  // ── Lumen (fichiers chapitre via GitHub PUT/POST) ──────────────────────
-  createLumenChapterFile: (repoId: number, body: { path: string; content: string; message?: string }) =>
-    post(`/api/lumen/repos/${repoId}/file`, body),
-  updateLumenChapterFile: (repoId: number, body: { path: string; content: string; sha: string; message?: string }) =>
-    put(`/api/lumen/repos/${repoId}/file`, body),
-
-  // Export notes : recupere via /my-notes puis serialise en JSON. Sans Electron
-  // pas de save dialog natif — on telecharge un .json (le format ZIP local
-  // necessitait jszip cote main, surdimensionne pour le web).
-  downloadLumenNotesExport: async () => {
-    const resp = await get('/api/lumen/my-notes') as { ok: boolean; data?: { notes: unknown[] }; error?: string }
-    if (!resp?.ok) return { ok: false, error: resp?.error ?? 'Impossible de recuperer les notes' }
-    const blob = new Blob([JSON.stringify(resp.data?.notes ?? [], null, 2)], { type: 'application/json' })
-    const dlUrl = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = dlUrl
-    a.download = `lumen-notes-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(dlUrl)
-    return { ok: true, data: { count: (resp.data?.notes ?? []).length } }
-  },
-
   // ════════════════════════════════════════════════════════════════════════
   // APIs Electron-only — no-op explicit en mode web (au lieu du Proxy
   // fallback). Avantage : pas de "console.debug" repete + signature
@@ -1286,7 +1102,13 @@ const apiImpl = {
   // ════════════════════════════════════════════════════════════════════════
 
   setTheme:               (_theme: string) => Promise.resolve({ ok: true, data: null }),
-  clearAuth:              () => { setJwtToken(null) },
+  clearAuth:              () => {
+    jwtToken = null
+    fileTokens.clear()
+    socket?.removeAllListeners()
+    socket?.disconnect()
+    socket = null
+  },
   openLogsFolder:         () => Promise.resolve({ ok: false, error: 'Logs accessibles via la console du navigateur (DevTools).' }),
   offlineRead:            (_key: string) => Promise.resolve({ ok: false, error: 'Cache offline indisponible en web.' }),
   offlineClear:           () => Promise.resolve({ ok: true, data: null }),

@@ -8,10 +8,9 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import {
   PlusCircle, Settings,
-  LayoutDashboard, Users, BarChart2, TrendingUp, Zap,
-  Notebook, Activity, Pencil,
+  LayoutDashboard, Users, BarChart2, TrendingUp,
+  Notebook, Activity, Pencil, Library,
 } from 'lucide-vue-next'
-import { useLiveStore } from '@/stores/live'
 import { useTeacherBento } from '@/composables/useTeacherBento'
 import { useModules }      from '@/composables/useModules'
 import { useToast }        from '@/composables/useToast'
@@ -20,11 +19,10 @@ import { isEditableTarget } from '@/composables/useSlashFocusSearch'
 const bento = useTeacherBento()
 const tabAccueilRef = ref<InstanceType<typeof TabAccueil> | null>(null)
 const isEditingBento = computed(() => tabAccueilRef.value?.editMode ?? false)
-import TeacherLiveView    from '@/components/live/TeacherLiveView.vue'
 import TabSuiviEtudiants  from './TabSuiviEtudiants.vue'
 import TabEngagement      from './TabEngagement.vue'
+import TabPagevive        from './TabPagevive.vue'
 
-const liveStore = useLiveStore()
 const { isEnabled } = useModules()
 const { showToast } = useToast()
 import type { Promotion, Depot } from '@/types'
@@ -102,7 +100,7 @@ const props = defineProps<{
   totalThisWeek: number
 
   // Tabs
-  dashTab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'live' | 'suivi' | 'engagement'
+  dashTab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive'
 
   // Analytics
   analyticsStats: { total: number; graded: number; notGraded: number }
@@ -131,7 +129,7 @@ const props = defineProps<{
 // ── Emits ────────────────────────────────────────────────────────────────────
 const emit = defineEmits<{
   'update:activePromoId': [id: number]
-  'update:dashTab': [tab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'live' | 'suivi' | 'engagement']
+  'update:dashTab': [tab: 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive']
   'update:renamingPromoId': [id: number | null]
   'update:renamingPromoValue': [val: string]
   'update:friseOffset': [val: number]
@@ -166,7 +164,7 @@ const emit = defineEmits<{
   openDevoirCrossPromo: [travailId: number, promoId: number, channelId: number, channelName: string]
 }>()
 
-type DashTabType = 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'live' | 'suivi' | 'engagement'
+type DashTabType = 'accueil' | 'promotions' | 'frise' | 'analytique' | 'reglages' | 'suivi' | 'engagement' | 'pagevive'
 
 function setTab(tab: DashTabType) {
   emit('update:dashTab', tab)
@@ -238,12 +236,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       <button class="db-tab" :class="{ active: dashTab === 'engagement' }" @click="setTab('engagement')">
         <Activity :size="13" /> Engagement
       </button>
-      <button v-if="isEnabled('live')" class="db-tab db-tab-live" :class="{ active: dashTab === 'live' }" @click="setTab('live')">
-        <Zap :size="13" /> Live
-        <span
-          v-if="liveStore.currentSession && liveStore.currentSession.status !== 'ended'"
-          class="db-tab-live-dot"
-        />
+      <button class="db-tab" :class="{ active: dashTab === 'pagevive' }" @click="setTab('pagevive')">
+        <Library :size="13" /> Page vive
       </button>
       <button class="db-tab" :class="{ active: dashTab === 'reglages' }" @click="setTab('reglages')">
         <Settings :size="13" /> Admin
@@ -330,16 +324,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       @open-settings="emit('openSettings')"
     />
 
-    <TeacherLiveView
-      v-else-if="dashTab === 'live'"
-    />
-
     <TabSuiviEtudiants
       v-else-if="dashTab === 'suivi'"
     />
 
     <TabEngagement
       v-else-if="dashTab === 'engagement'"
+    />
+
+    <TabPagevive
+      v-else-if="dashTab === 'pagevive'"
     />
 
     <TabFrise
@@ -425,22 +419,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
   box-shadow: 0 2px 6px rgba(0,0,0,.2);
 }
 .db-fab-ghost:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-/* ── Live tab indicator ── */
-.db-tab-live { position: relative; }
-.db-tab-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ef4444;
-  display: inline-block;
-  margin-left: 4px;
-  animation: pulse-live-dot 2s infinite;
-}
-@keyframes pulse-live-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .4; }
-}
 
 /* ── Bouton édition bento ── */
 .db-tab-edit-btn {

@@ -64,7 +64,11 @@ export function useLinkPreviews() {
       await fetchPromise
     }
 
-    return urls.map(u => clientCache.get(u)).filter((p): p is LinkPreview => !!p)
+    const previews = urls.map(u => clientCache.get(u)).filter((p): p is LinkPreview => !!p)
+    // Les images passent par le proxy du serveur, signe du jeton de fichier
+    // (imageUrl est synchrone) : le tenir pret avant d'afficher la carte.
+    if (previews.some(p => p.image)) await window.api.getFileToken?.().catch(() => null)
+    return previews
   }
 
   function imageUrl(url: string): string {

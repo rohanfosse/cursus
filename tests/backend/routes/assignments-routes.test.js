@@ -80,12 +80,19 @@ describe('GET /api/assignments/rendus', () => {
     expect(Array.isArray(res.body.data)).toBe(true)
   })
 
-  it('student can get rendus for own promo', async () => {
+  // Notes et feedbacks de toute la promo : equipe pedagogique seulement.
+  it('student cannot list rendus, even for own promo (403)', async () => {
     const res = await request(app)
       .get('/api/assignments/rendus?promoId=1')
       .set('Authorization', `Bearer ${studentToken}`)
-    expect(res.status).toBe(200)
-    expect(res.body.ok).toBe(true)
+    expect(res.status).toBe(403)
+  })
+
+  it('student cannot list every promo rendus without promoId (403)', async () => {
+    const res = await request(app)
+      .get('/api/assignments/rendus')
+      .set('Authorization', `Bearer ${studentToken}`)
+    expect(res.status).toBe(403)
   })
 
   it('student cross-promo blocked (403)', async () => {

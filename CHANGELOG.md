@@ -1,5 +1,453 @@
 # Changelog
 
+## v2.353.3 (2026-12-09)
+
+### Correctif : nom des pieces jointes dans les messages
+
+- Le nom d'une piece jointe (lien `📎`) est lu comme du texte par
+  `DOMParser` (`htmlToText`, `utils/html.ts`) au lieu d'etre nettoye par
+  regex. Le texte d'un lien rendu par marked est deja echappe : il l'etait
+  une seconde fois, et `Q&A.pdf` s'affichait `Q&amp;A.pdf`.
+- Remplace la passe sur les chevrons de v2.353.2, que CodeQL ne reconnaissait
+  pas : l'alerte « incomplete multi-character sanitization » visait la regex
+  elle-meme, qui n'existe plus.
+
+Tests dans `tests/frontend/utils/html.test.ts` (le double echappement echoue
+sans le correctif).
+
+## v2.353.2 (2026-12-09)
+
+### Securite : deux alertes CodeQL dans le code touche par la refonte
+
+Toutes deux existaient deja sur main ; CodeQL les rattache a la PR parce que
+la refonte a modifie ces fichiers.
+
+- **Recherche dans un canal** (`searchMessages`) : `req.query.q` pouvait
+  arriver en tableau (`?q=a&q=b`) ou en objet (`?q[x]=1`). `slice(0, 200)`
+  coupait alors le nombre d'elements et non la longueur, ce qui contournait
+  la limite de 200 caracteres, ou levait une exception (500). Seule une
+  chaine se cherche maintenant. Test dans `messages-fts.test.js` (il echoue
+  sans le correctif).
+- **Nom d'une piece jointe dans un message** (`utils/html.ts`) : apres le
+  retrait des balises, les chevrons restants sont retires aussi. Pas de faille
+  constatee (le nom est echappe a l'affichage, puis DOMPurify passe) : la
+  passe en plus leve l'alerte « incomplete multi-character sanitization ».
+
+## v2.353.1 (2026-12-09)
+
+### Securite : evenements du mode examen surveille
+
+Les routes `/api/exam-events` venues de main n'avaient pas les gardes de
+l'audit du 04/12.
+
+- **Lecture entre enseignants** : `GET /api/exam-events` et `/summary`
+  passaient par `requirePromo`, qui laisse passer tout compte non etudiant.
+  N'importe quel enseignant lisait les evenements d'examen (sorties de focus,
+  collages bloques, eleves concernes) de n'importe quelle promo. Garde
+  `requirePromoAdmin` : seuls l'enseignant responsable de la promo du travail
+  et l'admin y accedent.
+- **Ecriture reservee aux eleves** : un enseignant qui appelait
+  `POST /api/exam-events` obtenait une erreur 500 (son id negatif cassait la
+  cle etrangere `student_id`). Il recoit maintenant un 403.
+- **Codes d'erreur** : la route posait `err.status`, que `wrap` ne lit pas.
+  Un devoir qui n'est pas un examen renvoyait 500 (et une erreur au journal)
+  au lieu de 400, un devoir inexistant 400 au lieu de 404. Elle utilise
+  maintenant `AppError` et `NotFoundError`.
+
+Tests de non-regression dans `tests/backend/routes/exam-events-routes.test.js`
+(12 tests, 5 echouent sans le correctif).
+
+## v2.353.0 (2026-12-09)
+
+### Fusion de main : le mode examen surveille rejoint la refonte
+
+La branche `refonte/pagevive` partait de v2.340.0 et n'avait pas le mode
+examen surveille (v2.341.0, publie le 14/05/2026). Il la rejoint, sans
+changement de comportement.
+
+- **Migration renumerotee** : sur main, le mode examen etait la v95, numero
+  que la refonte donne au retrait des cahiers. Il devient la v101,
+  idempotente. Une base deja passee par la v95 de main garde ses colonnes et
+  sa table `exam_events`, et rattrape ici le `DROP TABLE cahiers` qu'elle
+  n'avait jamais execute.
+- **Numeros de version** : `v2.341.0` reste la release du mode examen.
+  L'entree securite du 04/12, numerotee v2.341.0 dans son commit, devient
+  v2.341.1 dans ce journal.
+- **CodeMirror remis** : le retrait de Live (v2.344.0) l'avait enleve, or
+  `ExamSessionView` et `ExamReviewView` l'importent. Aucun conflit git ne le
+  signalait, mais le typecheck et le build echouaient. Seuls les quatre
+  paquets que ces vues utilisent reviennent : `@codemirror/view`, `state`,
+  `commands` et `lang-python`.
+- IPC Electron : `exam` est enregistre a cote des modules restants
+  (`lumen` et `cahiers` restent retires).
+- `vue-eslint-parser` (ajoute sur main) passe en dependance directe.
+
+## v2.352.0 (2026-12-07)
+
+### Page vive : apercus des liens dans les messages (etape C8 du pont)
+
+- **Lien vers Page vive dans un message** : la carte d'apercu porte la marque
+  Page vive, et l'image du chapitre (1200 x 630) garde ses proportions au
+  lieu d'etre rognee en carre. Verifie sur pagevive.fr : titre, description,
+  image et nom du site sont servis par chaque page.
+
+### Correctifs
+
+- **Images des apercus de liens** : elles ne s'affichaient jamais (le proxy
+  `/api/link-preview/image` exigeait l'en-tete Authorization, qu'une
+  `<img src>` ne porte pas). Le proxy accepte le jeton de fichier (`?ft=`),
+  comme `/uploads`, jamais le jeton de session dans l'adresse ; le client
+  signe l'adresse et attend le jeton avant d'afficher la carte.
+
+## v2.351.0 (2026-12-07)
+
+### Page vive : chapitres et exercices dans les devoirs (etape C7 du pont)
+
+- **Fenetre des ressources d'un devoir** : bouton « Chercher dans Page vive ».
+  La recherche (chapitres, exercices, parcours) passe par le serveur Cursus,
+  qui appelle la recherche publique de Page vive sans cle ni rien sur
+  l'enseignant ; resultats gardes une minute. « Rattacher » ajoute le lien au
+  devoir, en categorie « Page vive ».
+- **Categorie « Page vive »** : un lien vers Page vive, rien d'autre (le
+  serveur refuse un autre lien ou un fichier). Le meme chapitre ne se
+  rattache qu'une fois a un devoir. Dans le formulaire, la pastille n'est
+  proposee que pour un lien vers Page vive, et choisie d'office.
+- **Carte de devoir de l'etudiant** (et liste des devoirs d'un projet) : les
+  chapitres et exercices rattaches s'affichent en liens « Sur Page vive »,
+  ouverts dans le navigateur ; les adresses http(s) de la description sont
+  cliquables (texte toujours echappe).
+- **`GET /api/pagevive/recherche?q=`** (enseignants) et champ
+  `pagevive_liens` sur les devoirs de l'etudiant.
+
+## v2.350.0 (2026-12-07)
+
+### Page vive : onglet de suivi de la promo (etape C6 du pont)
+
+Code contre le contrat du brief (`GET /promos/:id/seances`,
+`GET /espaces/:nom/point`), comme C3 a C5.
+
+- **Onglet « Page vive » du tableau de bord enseignant**, a la place de
+  l'ancien onglet Live : chiffres cles (reussite a la derniere seance,
+  reussite moyenne, participants par seance), courbe de reussite par seance
+  (reticule et infobulle au survol et au clavier, courbe interrompue sur une
+  seance sans taux), tableau des 20 dernieres seances avec leurs questions a
+  revoir, et dernier point de la semaine (meteo, mots les plus cites,
+  questions du jour). Dessine par Cursus ; le tableau sert de vue en table
+  de la courbe.
+- **`GET /api/pagevive/suivi/:promoId`** (equipe de la promo) : lit les deux
+  routes de Page vive avec la cle de la liaison. Les reponses sont recopiees
+  champ par champ : un pseudo, une phrase d'eleve ou un champ inconnu ne
+  passeraient pas, meme envoyes par erreur ; taux hors de [0, 1], nombres
+  negatifs et listes trop longues sont ecartes. Une question du jour a
+  phrases libres n'est pas reprise.
+
+### Developpement
+
+- **Version web en dev** (`npm run dev:web`) : le proxy `/api` attrapait aussi
+  `/api-shim.ts`, d'ou une page blanche. Il est ancre sur `/api/`.
+
+## v2.349.0 (2026-12-07)
+
+### Page vive : quiz en direct dans Cursus (etape C5 du pont)
+
+Codee contre le contrat du brief (`GET /parties`), comme C3 et C4 ; la
+banniere apparaitra pour de vrai quand Page vive aura son API de lecture
+(lot 2 du brief) et son mode integre pour `/jouer` (lots 3 et 5).
+
+- **Interrogation de Page vive** toutes les 15 secondes, une requete par cle
+  d'enseignant qui relie au moins une promo (`services/pagevivePartie.js`).
+  Une partie lancee pour une promo Page vive vaut pour chaque promo Cursus
+  reliee a celle-ci. Quand la partie d'une promo commence, change ou finit,
+  `pagevive:partie` part dans la salle socket de la promo. Une panne passagere
+  de Page vive garde la banniere ; une cle refusee ou une promo deliee la
+  retire. Un code de partie mal forme est ecarte (il entre dans le chemin).
+- **`GET /api/pagevive/partie`** : la partie en cours de sa promo (la sienne en
+  base pour un etudiant, la promo demandee dont il est membre pour l'equipe),
+  relue au demarrage et a chaque reconnexion du socket.
+- **Banniere « Quiz en cours »** (etudiants) : Jouer ouvre la partie dans le
+  panneau Page vive, Plus tard la ferme pour cette partie. Dans le panneau,
+  une barre propose la partie en haut de l'espace.
+- **Partie dans le panneau** (`/pagevive?partie=<code>`) :
+  `/jouer/<code>?integre=1#pseudo=<prenom>`, le prenom (premier mot du nom,
+  20 caracteres au plus) dans l'ancre : il n'atteint ni le serveur de Page vive
+  ni ses journaux. Aucun laissez-passer n'est consomme ; Revenir a l'espace en
+  redemande un.
+
+## v2.348.1 (2026-12-04)
+
+### Securite : fenetres ouvertes par l'interface
+
+Correctif de la v2.348.0. Activer `<webview>` pour le panneau Page vive
+l'activait aussi dans toute fenetre qu'une page de l'application ouvre avec
+`window.open` (Electron y reporte ce reglage), or la garde des `<webview>` ne
+surveillait que la fenetre principale.
+
+- **Garde des `<webview>` sur tous les contenus** : origine Page vive seule,
+  sans preload ni Node, session a part, quelle que soit la fenetre.
+- **Plus aucune fenetre Electron ouverte par l'interface** : les liens
+  `target="_blank"` et les `window.open` (visio, lien public de RDV, fichiers,
+  courriel) partent vers le navigateur ou le client de courriel du systeme ;
+  toute autre adresse (`file:`, `javascript:`, `blob:`...) est refusee.
+
+## v2.348.0 (2026-12-04)
+
+### Page vive : l'espace de la promo dans Cursus (etape C4 du pont)
+
+Codee contre le contrat du brief, comme C3 ; elle s'ouvrira pour de vrai quand
+Page vive aura ses laissez-passer et son mode integre (lots 3 et 4 du brief).
+
+- **Entree « Page vive »** dans le menu (et la feuille mobile), a la place de
+  Cours et Live : l'espace Page vive de la promo, affiche dans Cursus, et un
+  bouton « Parcours sur pagevive.fr » qui ouvre le site dans le navigateur.
+  Etats dedies : promo non reliee (avec la marche a suivre selon le role),
+  pas de promo active, Page vive injoignable (reessayer).
+- **Laissez-passer** (`POST /api/pagevive/laissez-passer`) : le serveur
+  verifie l'appartenance a la promo (pour un etudiant, sa promo en base, pas
+  celle de son jeton ; pour l'equipe, la promo demandee dont il est membre),
+  puis demande a Page vive une adresse a usage unique avec la cle de la
+  liaison. Rien sur l'utilisateur ne part vers Page vive. Une adresse rendue
+  hors de l'origine de Page vive est refusee.
+- **Application** : un `<webview>` (une page `file://` ne peut pas etre
+  declaree dans le `frame-ancestors` de Page vive). Le processus principal
+  refuse tout `<webview>` vers une autre origine, retire preload et Node, impose
+  une session a part (`persist:pagevive`) et envoie au navigateur les liens qui
+  sortent de Page vive (`src/main/pagevive.ts`).
+- **Version web** : une iframe isolee (`sandbox` sans navigation de la page
+  parente) ; `frame-src` ouvert a l'origine de Page vive dans l'en-tete CSP du
+  serveur et dans les CSP des deux `index.html`.
+
+## v2.347.0 (2026-12-04)
+
+### Page vive : liaison des promos (etape C3 du pont)
+
+Premiere brique du pont Cursus <-> Page vive. Codee contre le contrat d'API du
+brief (`.claude/specs/brief-pagevive-p1-p7.md`) ; elle servira quand Page vive
+aura ses cles et son API (lots 1 et 2 du brief).
+
+- **Cle de liaison** : l'enseignant cree sa cle dans Page vive et la colle dans
+  Reglages, Integrations. Le serveur la verifie aupres de Page vive avant de
+  l'enregistrer, la garde chiffree (`utils/crypto`) et n'en renvoie que le
+  debut. Remplacer la cle par celle d'un autre compte Page vive delie les
+  promos dont l'espace n'y est plus ; retirer la cle delie les siennes.
+- **Liaison d'une promo** : sur la carte de promo du tableau de bord, un
+  enseignant responsable de la promo choisit l'espace Page vive (une promo
+  et un espace) parmi ceux de sa cle, le change ou le delie.
+- **Serveur** : routes `/api/pagevive` (enseignants ; liaisons reservees aux
+  responsables de la promo), client `services/pagevive.js` (seul endroit qui
+  connait l'adresse et les formats de Page vive), variable `PAGEVIVE_URL`
+  (defaut `https://pagevive.fr`). Une panne de Page vive rend un 502 lisible.
+- **Migration v100** : tables `pagevive_cles` et `pagevive_liaisons` (une
+  liaison depend de la cle qui l'a faite et disparait avec elle).
+
+## v2.346.0 (2026-12-04)
+
+### Securite : acces aux fichiers envoyes
+
+Suite de l'audit du 04/12/2026, prealable a l'etape C4 du pont Page vive.
+
+- **Fichiers illisibles** : les images, apercus et liens vers `/uploads`
+  portaient `?token=<jeton de session>`, que le serveur refusait (401, meme
+  pour l'auteur). Ils portent maintenant `?ft=<jeton de fichier>` : jeton
+  d'une heure (`GET /api/files/token`), signe avec un secret derive, limite
+  a la lecture des fichiers et refuse par l'API. Le jeton de session ne va
+  plus jamais dans une adresse, et le jeton de fichier n'est ajoute qu'aux
+  adresses du serveur Cursus (`src/preload/fileToken.ts`, partage par le
+  preload et le shim web). Le cache de rendu des messages se refait a chaque
+  nouveau jeton. Le lien copie depuis Fichiers est l'adresse nue.
+- **Portee des fichiers** : l'application ne disait jamais a quoi servait un
+  fichier, donc qui pouvait le lire ; chaque envoi n'etait lisible que par
+  son auteur. Chaque envoi la declare : canal ou interlocuteur du DM pour
+  une piece jointe, devoir pour un rendu ou une ressource, promo pour un
+  document. Dans la version web, ou le fichier part avant que l'on sache a
+  quoi il sert, `POST /api/files/scope` la fixe apres coup (auteur seul).
+- **Regles de lecture** (`canAccessUpload`) : un rendu reste a son auteur,
+  aux membres du groupe et a l'equipe ; une ressource de devoir ou un
+  document, a la promo ; une piece jointe de canal suit la lecture du canal
+  (membres d'un canal prive) ; une piece jointe de DM, a l'interlocuteur et
+  a l'equipe de la promo de l'etudiant. Un intervenant est rattache a une
+  promo par ses projets, comme pour le reste de l'API.
+- **Migration v99** : `uploads.promo_id`, et portee deduite pour les fichiers
+  deja envoyes d'apres ce qui les reference (rendus, ressources, documents,
+  demandes de signature, messages de canal). Les PDF signes, ecrits par le
+  serveur sans ligne dans `uploads` et donc lisibles par tout connecte,
+  prennent la portee du DM de l'etudiant ; les nouveaux sont enregistres a
+  la signature.
+- **Web** : la deconnexion levait une erreur (`setJwtToken` inexistant).
+
+Limites : les pieces jointes de DM envoyees avant la v99 restent lisibles
+par leur seul auteur (contenu chiffre, pas de reprise) ; une piece jointe
+transferee garde la portee de son message d'origine ; un fichier envoye
+avant la v92 (sans ligne dans `uploads`) reste lisible par tout connecte.
+
+## v2.345.0 (2026-12-04)
+
+### Securite : fuites de donnees entre utilisateurs
+
+Audit du 04/12/2026 (severite haute), prealable a l'etape C4 du pont Page vive.
+Les regles d'acces aux canaux et aux messages directs sont reunies dans
+`server/utils/access.js`, utilise par les routes, l'envoi, les signets et le
+socket.
+
+- **Messages directs** : un etudiant lisait la boite DM d'un camarade d'id
+  plus petit de sa promo (historique, pages, recherche, contacts), donc ses
+  echanges avec les enseignants et les autres eleves. La table `messages`
+  ne savait pas a qui un message etait adresse. Migration v98 :
+  `messages.dm_peer_id` (l'autre participant), repris de l'auteur pour les
+  messages existants. Un etudiant qui lit la boite d'un autre n'y voit que
+  sa conversation, quel que soit le `peer` demande ; il ne liste que ses
+  propres contacts. Pour le proprietaire, les conversations d'une meme boite
+  ne se melangent plus. L'interlocuteur est fixe par le serveur (un
+  enseignant ne peut plus en designer un autre ; un DM vers un enseignant
+  inexistant est refuse). Limite : un message ecrit avant la v98 par le
+  proprietaire de la boite n'a pas d'interlocuteur connu ; seuls lui et
+  l'equipe pedagogique le voient.
+- **Notes** : `GET /api/assignments/rendus` (sans `promoId` : tous les
+  rendus de toutes les promos) et `GET /api/assignments/:id/suivi` sont
+  reserves a l'equipe pedagogique. Le profil d'un camarade
+  (`/api/students/:id/profile`) ne contient plus ses devoirs, notes et
+  feedbacks. Le Gantt etudiant se limite aux devoirs publies de sa promo.
+  Un fichier de depot n'est plus lisible par toute la promo : son auteur, les
+  membres du groupe pour un travail de groupe, l'equipe pedagogique.
+- **Canaux** : l'envoi (direct et programme) verifiait seulement le type du
+  canal ; un etudiant postait dans le canal d'une autre promo ou dans un
+  canal prive dont il n'etait pas membre. Les canaux prives etaient aussi
+  lisibles par toute la promo (messages, pages, epingles, recherche,
+  documents, liste des canaux, recherche globale). Les nouveaux messages et
+  l'indicateur de frappe d'un canal prive ne sont diffuses qu'a ses membres
+  et a l'equipe (salle socket `staff`) ; la salle cible ne vient plus du
+  `promoId` envoye par le client.
+- **Reactions** : le client renvoie tout le JSON des reactions et le serveur
+  l'ecrivait tel quel ; n'importe qui effacait ou gonflait celles des
+  autres. Le serveur ne retient plus que la reaction de l'utilisateur
+  courant. Cote client, les reactions deja posees sont reconnues au
+  chargement (recliquer les retire au lieu d'en ajouter une).
+- **Votes, signalements, signets** : meme regle que la lecture (un camarade
+  ne signale ni ne met en signet un message qu'il ne peut pas lire ;
+  l'interlocuteur d'un DM entre etudiants peut reagir et voter).
+- **Kanban** : un etudiant de la promo hors du groupe lisait, creait,
+  modifiait ou supprimait les cartes du groupe. Reserve aux membres.
+- Pieces jointes DM : l'etudiant 3 passait pour l'enseignant -3 (ids
+  compares en valeur absolue).
+
+Tests : `security-leaks.test.js` (27 des 29 echouent sans le correctif, les 2
+autres sont des controles positifs), `kanban.test.js`,
+`assignments-routes.test.js`, `messages.test.js` (isolement des
+conversations, fusion des reactions), `dm-peer-migration.test.js` (montee
+depuis une base v97 peuplee).
+
+## v2.344.0 (2026-12-04)
+
+### Retrait de Live
+
+Les quiz en classe vivent dans Page vive (`/animer`, `/jouer/<code>`). Live
+(v1 et v2 : quiz, sondages, code partage, tableau, signal de confusion) est
+retire de Cursus ; la banniere "Quiz en cours" de Page vive le remplacera
+(etape C5 du pont).
+
+- Supprimes : vue `/live`, composants `live/*` et `rex/*`, store `live`,
+  composables `useLive*`, utilitaires `liveActivity*`, onglet Live des
+  tableaux de bord etudiant et enseignant, widget Live, barre laterale Live,
+  invitation Live, pastilles "Live en cours" (barre de navigation, mobile),
+  routes `/api/live` et `/api/live-v2`, modeles, methodes preload et shim web,
+  evenements socket `live:*`.
+- Securite : la salle socket `live:<promo>` acceptait n'importe quel
+  utilisateur connecte, sans verifier son appartenance a la promo (faille 8
+  de l'audit du 04/12/2026) ; elle disparait avec le module. Les points v2
+  qui pointaient vers les tables v1 (cle etrangere cassee) aussi.
+- Module `live` retire des modules activables et du menu. Mission de la demo
+  "Live ou RDV" devenue "Prendre un rendez-vous".
+- Export RGPD : la rubrique `quiz_responses` (reponses Live v1) est retiree
+  avec ses tables.
+- Migration v97 : `DROP TABLE` des tables `live_*` (v1, v2) et `rex_*`
+  (mortes depuis la fusion dans Live v2). Test de montee depuis une base v96
+  peuplee, et montee verifiee sur une vraie base v96 au demarrage du serveur.
+- Mode demo : endpoints Live, simulateur de resultats et alias V2 retires ;
+  les tests du fil de notifications sont gardes (`tests/backend/demo/feeds.test.js`).
+- Dependances retirees : `codemirror` et les 13 paquets `@codemirror/*`.
+
+## v2.343.0 (2026-12-04)
+
+### Retrait de Lumen
+
+Les cours, exercices et supports vivent dans Page vive (pagevive.fr) ;
+Cursus n'y fait plus que des liens. Lumen, la liseuse de cours adossee a
+GitHub, est retiree.
+
+- Supprimes : vue `/lumen`, composants `lumen/*`, store et composables
+  (`useChapter*`, `useLumen*`, `usePyodide`, `useGithubConnection`),
+  utilitaires de rendu de chapitres (markdown, ipynb, TeX, Marp), widgets
+  Lumen des tableaux de bord, section "Chapitres lies" des devoirs et des
+  projets, panneau GitHub des reglages, route `/api/lumen`, services de
+  synchronisation GitHub, IPC Electron, methodes preload et shim web.
+- Le lecteur PDF est garde pour l'apercu des Documents :
+  `components/ui/PdfViewer.vue`.
+- Module `lumen` retire des modules activables et de l'entree "Cours" du
+  menu. Le bouton "Cours Lumen" de creation rapide ouvre Page vive, la
+  carte d'accueil etudiante "Explore tes cours" aussi (`utils/pagevive.ts`,
+  surcharge par `VITE_PAGEVIVE_URL`).
+- Les anciennes references `\[titre](lumen:ID)` des messages archives
+  s'affichent en texte simple.
+- Migration v96 : `DROP TABLE` des 7 tables `lumen_*`, colonne
+  `promotions.github_org` retiree. Test de montee depuis une base v95
+  peuplee (`tests/backend/db/retired-modules.test.js`).
+- Mode demo et seed de dev : endpoints, etat et donnees Lumen retires.
+- Dependances retirees : `@marp-team/marp-core`, `mermaid`, `js-yaml`,
+  `@types/js-yaml`, `@octokit/rest`, `pyodide`, `archiver` (inutilise).
+- Restent pour le nettoyage final : CSP de Pyodide, docs et page d'accueil.
+
+## v2.342.0 (2026-12-04)
+
+### Retrait des cahiers collaboratifs
+
+Invisibles depuis le pilote CESI 2026 mais toujours branches : le serveur
+Hocuspocus (WebSocket `/collaboration`) demarrait avec l'API, la route
+`/api/cahiers` restait montee. Le contenu pedagogique vit desormais dans
+Page vive ; Cursus n'en heberge plus.
+
+- Supprimes : composants, store et composables `cahier`, `WidgetCahier`,
+  route et modele `cahiers`, `server/yjs/hocuspocus.js`,
+  `services/cahierAccess.js`, IPC Electron, methodes preload et shim web.
+- Detaches : sante admin (plus de compteur de documents Yjs), middleware
+  `requireCahierAccess`, type d'upload `cahier`.
+- Migration v95 : `DROP TABLE cahiers`.
+- Dependances retirees : `@hocuspocus/*`, `@tiptap/*` (5), `yjs`,
+  `y-prosemirror`, `y-protocols`.
+- Le test de la vue SQL `users` (v70, utilisee aussi par les rendez-vous)
+  est garde sous `tests/backend/db/users-view.test.js`.
+
+## v2.341.1 (2026-12-04)
+
+Numerotee v2.341.0 dans son commit : ce numero est celui de la release du
+mode examen surveille (14/05/2026), voir v2.353.0.
+
+### Securite : 4 failles critiques de controle d'acces
+
+Audit du 04/12/2026, avant la mise en production.
+
+- **Jetons demo** : `/api/demo/start` (public) rendait un JWT signe avec le
+  secret de prod ; sans le prefixe `demo-`, il passait le middleware d'auth
+  avec `type` indefini, traite comme un enseignant. Nouveau module
+  `server/utils/authToken.js` : `verifyUserToken` exige `id` entier, `type`
+  connu, pas de `scope`, HS256 ; utilise par le middleware HTTP, `/uploads`,
+  Socket.io et Hocuspocus. Les jetons demo sont signes avec un secret derive
+  (`demoSecret`). Les sessions demo en cours sont invalidees.
+- **Signets** : `POST /api/bookmarks/import` n'appliquait pas le controle
+  d'acces ; importer un id puis lister ses signets lisait n'importe quel
+  message (autres promos, DM). Filtre par `assertMessageAccess`.
+- **Inscription** : `POST /api/auth/register` creait un etudiant dans
+  n'importe quelle promo. Nouvelle variable `REGISTER_ALLOWED_DOMAINS`
+  (liste de domaines, ou `*`) ; absente, l'inscription est fermee en
+  production.
+- **Admin utilisateurs** : un enseignant pouvait reinitialiser le mot de
+  passe de l'admin (et le recevoir en clair), modifier ou supprimer tout
+  compte. Garde `checkCanManage` : un compte enseignant n'est gere que par un
+  role strictement superieur (ou l'admin), un etudiant par un enseignant
+  responsable de sa promo (ancienne et nouvelle en cas de changement).
+
+Tests de non-regression dans `auth.test.js`, `bookmarks-routes.test.js`,
+`auth-register.test.js`, `admin-users.test.js` (18 echouent sans le
+correctif).
+
 ## v2.341.0 (2026-05-14)
 
 ### Mode examen surveille (partiel de code en classe)
@@ -54,7 +502,7 @@ zero capture image / audio.
   `visibilitychange` + `blur` cote renderer et on log les events
   focus_loss.
 
-**Schema DB (migration v95)** :
+**Schema DB (migration v95 sur main, v101 depuis v2.353.0)** :
 
 - `travaux.exam_mode` (INTEGER 0/1) + `travaux.starter_code` (TEXT).
 - `depots.code_content` (TEXT) pour le code soumis.

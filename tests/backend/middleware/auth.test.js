@@ -53,4 +53,38 @@ describe('auth middleware', () => {
       .set('Authorization', `Bearer ${token}`)
     expect(res.status).toBe(401)
   })
+
+  // ── Regression : jetons signes mais sans identite utilisateur ──────────────
+  // Les autorisations traitent "pas etudiant" comme "enseignant" : un jeton
+  // sans `type` valide ne doit jamais passer.
+  it.each([
+    ['sans type',           { id: 1, name: 'X' }],
+    ['type inconnu',        { id: 1, name: 'X', type: 'pilote' }],
+    ['sans id',             { name: 'X', type: 'teacher' }],
+    ['scope demo',          { id: -1, name: 'X', type: 'teacher', scope: 'demo' }],
+    ['payload demo brut',   { scope: 'demo', sessionId: 's', tenantId: 't', role: 'teacher' }],
+  ])('rejects tokens %s', async (_label, payload) => {
+    const token = jwt.sign(payload, JWT_SECRET)
+    const res = await request(buildApp())
+      .get('/protected')
+      .set('Authorization', `Bearer ${token}`)
+    expect(res.status).toBe(401)
+  })
+
+  it('rejects a demo token stripped of its prefix', async () => {
+    const { demoSecret } = require('../../../server/utils/authToken')
+    const demo = jwt.sign({ scope: 'demo', sessionId: 's', tenantId: 't', role: 'teacher' }, demoSecret(JWT_SECRET))
+    const res = await request(buildApp())
+      .get('/protected')
+      .set('Authorization', `Bearer ${demo}`)
+    expect(res.status).toBe(401)
+  })
+
+  it('rejects tokens signed with alg none', async () => {
+    const token = jwt.sign({ id: 1, name: 'X', type: 'student' }, null, { algorithm: 'none' })
+    const res = await request(buildApp())
+      .get('/protected')
+      .set('Authorization', `Bearer ${token}`)
+    expect(res.status).toBe(401)
+  })
 })

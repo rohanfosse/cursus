@@ -5,7 +5,7 @@ const jwt     = require('jsonwebtoken')
 const { setupTestDb, teardownTestDb, getTestDb } = require('../helpers/setup')
 const { JWT_SECRET } = require('../helpers/fixtures')
 
-let app, teacherToken, studentToken, student2Token
+let app, teacherToken, studentToken, student2Token, outsiderToken
 
 beforeAll(() => {
   setupTestDb()
@@ -25,6 +25,14 @@ beforeAll(() => {
   db.prepare(
     `INSERT OR IGNORE INTO groups (id, promo_id, name) VALUES (1, 1, 'Groupe Test')`
   ).run()
+  // Travail 1 = travail du groupe 1 ; Jean (1) en est membre, Marie (3),
+  // meme promo, ne l'est pas.
+  db.prepare('UPDATE travaux SET group_id = 1 WHERE id = 1').run()
+  db.prepare('INSERT OR IGNORE INTO group_members (group_id, student_id) VALUES (1, 1)').run()
+  db.prepare(
+    `INSERT OR IGNORE INTO students (id, promo_id, name, email, avatar_initials, password, must_change_password)
+     VALUES (3, 1, 'Marie Curie', 'marie@test.fr', 'MC', 'hash', 0)`
+  ).run()
 
   // Travail in promo 2
   db.prepare(
@@ -34,6 +42,7 @@ beforeAll(() => {
   teacherToken  = jwt.sign({ id: -1, name: 'Prof Test', type: 'teacher', promo_id: null }, JWT_SECRET)
   studentToken  = jwt.sign({ id: 1, name: 'Jean Dupont', type: 'student', promo_id: 1 }, JWT_SECRET)
   student2Token = jwt.sign({ id: 2, name: 'Alice Martin', type: 'student', promo_id: 2 }, JWT_SECRET)
+  outsiderToken = jwt.sign({ id: 3, name: 'Marie Curie', type: 'student', promo_id: 1 }, JWT_SECRET)
 
   app = express()
   app.use(express.json())
@@ -164,5 +173,66 @@ describe('Kanban validation', () => {
       .send({ status: 'invalid_status' })
     // Zod validation rejects invalid enum value
     expect(res.status).toBeGreaterThanOrEqual(400)
+  })
+})
+
+// ═══════════════════════════════════════════
+//  Appartenance au groupe
+// ═══════════════════════════════════════════
+describe('Kanban — un camarade hors du groupe', () => {
+  let memberCardId
+
+  beforeAll(async () => {
+    const res = await request(app)
+      .post('/api/kanban/travaux/1/groups/1')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ title: 'Carte du groupe' })
+    memberCardId = res.body.data.id
+  })
+
+  it('ne lit pas le tableau du groupe (403)', async () => {
+    const res = await request(app)
+      .get('/api/kanban/travaux/1/groups/1')
+      .set('Authorization', `Bearer ${outsiderToken}`)
+    expect(res.status).toBe(403)
+  })
+
+  it('n y cree pas de carte (403)', async () => {
+    const res = await request(app)
+      .post('/api/kanban/travaux/1/groups/1')
+      .set('Authorization', `Bearer ${outsiderToken}`)
+      .send({ title: 'Intrusion' })
+    expect(res.status).toBe(403)
+  })
+
+  it('ne modifie ni ne supprime une carte du groupe (403), la carte reste intacte', async () => {
+    const patch = await request(app)
+      .patch(`/api/kanban/cards/${memberCardId}`)
+      .set('Authorization', `Bearer ${outsiderToken}`)
+      .send({ title: 'Ecrasee' })
+    expect(patch.status).toBe(403)
+    const del = await request(app)
+      .delete(`/api/kanban/cards/${memberCardId}`)
+      .set('Authorization', `Bearer ${outsiderToken}`)
+    expect(del.status).toBe(403)
+    const card = getTestDb().prepare('SELECT title FROM kanban_cards WHERE id = ?').get(memberCardId)
+    expect(card.title).toBe('Carte du groupe')
+  })
+
+  it('ne passe pas en visant un autre groupe du meme travail (403)', async () => {
+    getTestDb().prepare(`INSERT OR IGNORE INTO groups (id, promo_id, name) VALUES (7, 1, 'Groupe Marie')`).run()
+    getTestDb().prepare('INSERT OR IGNORE INTO group_members (group_id, student_id) VALUES (7, 3)').run()
+    // Marie est bien membre du groupe 7, mais le travail 1 n'est pas le sien.
+    const res = await request(app)
+      .get('/api/kanban/travaux/1/groups/7')
+      .set('Authorization', `Bearer ${outsiderToken}`)
+    expect(res.status).toBe(403)
+  })
+
+  it('l enseignant lit le tableau', async () => {
+    const res = await request(app)
+      .get('/api/kanban/travaux/1/groups/1')
+      .set('Authorization', `Bearer ${teacherToken}`)
+    expect(res.status).toBe(200)
   })
 })

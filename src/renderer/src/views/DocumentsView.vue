@@ -19,10 +19,6 @@
   import { useDocumentsBatchSelection } from '@/composables/useDocumentsBatchSelection'
   import { useDocumentsViewMode } from '@/composables/useDocumentsViewMode'
   import { useSlashFocusSearch } from '@/composables/useSlashFocusSearch'
-  // Cahiers collaboratifs (TipTap + Yjs + Hocuspocus) : desactives pour le
-  // pilote CESI 2026 — feature non utilisee, economise ~800 Ko + dependances
-  // hocuspocus cote serveur. Les composants Vue et la table DB restent pour
-  // pouvoir reactiver sans migration.
   import DocumentAddModal from '@/components/documents/DocumentAddModal.vue'
   import DocumentEditModal from '@/components/documents/DocumentEditModal.vue'
   import DocumentCard from '@/components/documents/DocumentCard.vue'

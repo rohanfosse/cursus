@@ -8,7 +8,7 @@
  *    demo_* (promotions, channels, messages, students, presence, status)
  *  - mocks.js  : endpoints fictifs (lecture vide ou hardcoded) pour les
  *    features prod non couvertes par le seed (booking, documents avances,
- *    live history, lumen, kanban, etc.). Le wildcard 404-fallback est ici.
+ *    kanban, etc.). Le wildcard 404-fallback est ici.
  *
  * Tout passe derriere `demoMode` middleware sauf POST /start (la session
  * n'existe pas encore au moment du start).
@@ -23,6 +23,7 @@ const rateLimit = require('express-rate-limit')
 const { getDemoDb, purgeExpiredSessions } = require('../../db/demo-connection')
 const { seedTenant } = require('../../db/demo-seed')
 const { demoMode } = require('../../middleware/demoMode')
+const { demoSecret, ALGORITHMS } = require('../../utils/authToken')
 
 const SESSION_TTL_HOURS = 24
 
@@ -72,11 +73,12 @@ router.post('/start', startLimiter, (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?)`
   ).run(sessionId, tenantId, role, currentUser.id, currentUser.name, expiresAt)
 
-  const secret = req.app.get('jwtSecret')
+  // Secret derive : un jeton demo ne doit jamais valider sur l'API de prod.
+  const secret = demoSecret(req.app.get('jwtSecret'))
   const token  = 'demo-' + jwt.sign(
     { scope: 'demo', sessionId, tenantId, role },
     secret,
-    { expiresIn: SESSION_TTL_HOURS + 'h' },
+    { expiresIn: SESSION_TTL_HOURS + 'h', algorithm: ALGORITHMS[0] },
   )
 
   // Warm-up bots : declenche un tick ~8s apres l'arrivee du visiteur pour
@@ -140,7 +142,6 @@ router.post('/end', (req, res) => {
   try { require('./interactive')._clearState?.(tenantId) } catch { /* */ }
   try {
     const algo = require('../../services/demoBotsAlgo')
-    algo.resetLiveSim({ tenantId })
     algo.resetSubmissionSim(tenantId)
     algo.resetHawkes(tenantId)
   } catch { /* */ }
@@ -156,7 +157,7 @@ router.post('/end', (req, res) => {
 // Mount des sous-routers dans cet ordre :
 //   1. real        : lit demo_* (presence, messages, students)
 //   2. interactive : ecrit demo_* + state en memoire (bookmarks, pin,
-//                    reactions, lumen notes/reads)
+//                    reactions)
 //   3. mocks       : fallbacks statiques + wildcard 200 [] / 403
 // Un endpoint defini en amont prevaut sur un mock du meme path.
 router.use(require('./real'))

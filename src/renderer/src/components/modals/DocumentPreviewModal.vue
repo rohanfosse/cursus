@@ -7,7 +7,7 @@ import Modal from '@/components/ui/Modal.vue'
 // Lazy : pdfjs (~3 MB), mammoth (~1.5 MB), exceljs (~2 MB) et DOMPurify ne
 // se chargent qu a l ouverture de la preview. Le modal reste leger tant que
 // le user ne clique pas sur un fichier Word/Excel/PDF.
-const LumenPdfViewer = defineAsyncComponent(() => import('@/components/lumen/LumenPdfViewer.vue'))
+const PdfViewer = defineAsyncComponent(() => import('@/components/ui/PdfViewer.vue'))
 async function loadMammoth() { return (await import('mammoth')) }
 async function loadExcelJS() { return (await import('exceljs')).default }
 async function loadDOMPurify() { return (await import('dompurify')).default }
@@ -110,7 +110,7 @@ watch(() => props.modelValue, async (open) => {
       blobUrl.value = base64ToBlobUrl(b64, mime.value)
 
     } else if (isPdf(mime.value)) {
-      // pdf.js via LumenPdfViewer : bytes bruts (evite 3x pic RAM vs data URL)
+      // pdf.js via PdfViewer : bytes bruts (evite 3x pic RAM vs data URL)
       pdfBytes.value = base64ToUint8Array(b64)
 
     } else if (isText(mime.value)) {
@@ -217,13 +217,13 @@ function openWith() {
         </div>
       </div>
 
-      <!-- PDF → pdf.js via LumenPdfViewer (fix Electron 35+ sandbox)
-           Wrapper pour fournir un contexte flex que LumenPdfViewer peut remplir
+      <!-- PDF → pdf.js via PdfViewer (fix Electron 35+ sandbox)
+           Wrapper pour fournir un contexte flex que PdfViewer peut remplir
            (la visionneuse interne utilise height:0; flex-grow:1 pour grandir dans
            son parent; sans ce wrapper, la zone pages n'a pas de hauteur et le
            scroll interne ne fonctionne plus). -->
       <div v-else-if="previewType === 'pdf'" class="preview-pdf-wrap">
-        <LumenPdfViewer :content="pdfBytes" :title="doc?.name" />
+        <PdfViewer :content="pdfBytes" :title="doc?.name" />
       </div>
 
       <!-- Vidéo -->
@@ -410,8 +410,8 @@ function openWith() {
 
 /* ── PDF ──
  * Wrapper fournit un contexte flex column stretchable. La visionneuse interne
- * (LumenPdfViewer) utilise height:0 + flex-grow:1 -> remplit ce wrapper, et
- * sa propre zone ".lumen-pdf-pages" devient scrollable. */
+ * (PdfViewer) utilise height:0 + flex-grow:1 -> remplit ce wrapper, et
+ * sa propre zone ".pdf-viewer-pages" devient scrollable. */
 .preview-pdf-wrap {
   width: 100%;
   height: 68vh;

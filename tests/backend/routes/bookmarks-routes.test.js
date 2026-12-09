@@ -201,6 +201,29 @@ describe('POST /api/bookmarks/import', () => {
     expect(res.body.data.inserted).toBeGreaterThanOrEqual(1)
   })
 
+  test('ignore les messages inaccessibles (autre promo, DM d\'un autre) — regression fuite', async () => {
+    // Student2 (promo 2) tente d'importer un message de promo 1 et un DM de student1,
+    // puis de les lire via GET /api/bookmarks.
+    const imp = await request(app)
+      .post('/api/bookmarks/import')
+      .set('Authorization', `Bearer ${otherStudentToken}`)
+      .send({ messageIds: [msgPromo1, dmMsg, msgPromo2] })
+    expect(imp.status).toBe(200)
+
+    const list = await request(app)
+      .get('/api/bookmarks')
+      .set('Authorization', `Bearer ${otherStudentToken}`)
+    expect(list.status).toBe(200)
+    const contents = JSON.stringify(list.body.data)
+    expect(contents).not.toContain('Message promo 1')
+    expect(contents).not.toContain('DM prof a student1')
+    const ids = await request(app)
+      .get('/api/bookmarks/ids')
+      .set('Authorization', `Bearer ${otherStudentToken}`)
+    expect(ids.body.data.ids).not.toContain(msgPromo1)
+    expect(ids.body.data.ids).not.toContain(dmMsg)
+  })
+
   test('rejette un tableau trop grand', async () => {
     const big = Array.from({ length: 501 }, (_, i) => i + 1)
     const res = await request(app)

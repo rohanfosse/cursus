@@ -20,6 +20,7 @@
  */
 const jwt = require('jsonwebtoken')
 const { getDemoDb } = require('../db/demo-connection')
+const { demoSecret, ALGORITHMS } = require('../utils/authToken')
 
 const TOKEN_PREFIX = 'demo-'
 
@@ -39,7 +40,7 @@ function demoMode(req, res, next) {
 
   let decoded
   try {
-    decoded = jwt.verify(token, req.app.get('jwtSecret'))
+    decoded = jwt.verify(token, demoSecret(req.app.get('jwtSecret')), { algorithms: ALGORITHMS })
   } catch {
     return res.status(401).json({ ok: false, error: 'Token demo expire ou corrompu.' })
   }

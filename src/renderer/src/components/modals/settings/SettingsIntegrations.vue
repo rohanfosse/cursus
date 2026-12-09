@@ -1,14 +1,15 @@
-/** SettingsIntegrations — services externes connectables (Microsoft 365, GitHub, iCal). */
+/** SettingsIntegrations — services externes connectables (Page vive, Microsoft 365, iCal). */
 <script setup lang="ts">
 import { onMounted, computed, ref } from 'vue'
 import {
-  Plug, Check, X, Globe, ExternalLink, Info, Github, KeyRound,
-  Calendar, Copy, RotateCw, Download, AlertCircle,
+  Plug, Check, X, Globe, ExternalLink, Info,
+  Calendar, Copy, RotateCw, Download, AlertCircle, BookOpen,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useMicrosoftConnection } from '@/composables/useMicrosoftConnection'
-import { useGithubConnection }    from '@/composables/useGithubConnection'
 import { useCalendarFeed }        from '@/composables/useCalendarFeed'
+import { usePageviveCle }         from '@/composables/usePageviveCle'
+import { useConfirm }             from '@/composables/useConfirm'
 
 const appStore = useAppStore()
 
@@ -21,43 +22,6 @@ const expiresText = computed(() => {
   return d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
 })
 
-// ── GitHub ───────────────────────────────────────────────────────────────────
-const gh = useGithubConnection()
-const ghTokenInput = ref('')
-const ghSubmitting = ref(false)
-const ghError = ref<string | null>(null)
-
-const ghUserFriendlyError = computed(() => {
-  if (!ghError.value) return null
-  const e = ghError.value.toLowerCase()
-  if (e.includes('401') || e.includes('invalid') || e.includes('bad credentials'))
-    return 'Token invalide. Verifie que tu l\'as colle en entier.'
-  if (e.includes('rate limit'))
-    return 'GitHub est temporairement indisponible. Reessaie dans quelques minutes.'
-  if (e.includes('network') || e.includes('fetch'))
-    return 'Impossible de joindre GitHub. Verifie ta connexion.'
-  return ghError.value
-})
-
-async function handleGhConnect() {
-  ghError.value = null
-  ghSubmitting.value = true
-  try {
-    const res = await gh.connect(ghTokenInput.value)
-    if (res.ok) {
-      ghTokenInput.value = ''
-    } else {
-      ghError.value = res.error ?? 'Echec de la connexion'
-    }
-  } finally {
-    ghSubmitting.value = false
-  }
-}
-
-function openGhTokenPage() {
-  window.api.openExternal?.('https://github.com/settings/tokens/new?scopes=repo,read:org&description=Cursus')
-}
-
 // ── iCal feed ────────────────────────────────────────────────────────────────
 const feed = useCalendarFeed()
 const feedCreatedText = computed(() => {
@@ -67,10 +31,39 @@ const feedCreatedText = computed(() => {
   return d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
 })
 
+// ── Page vive ────────────────────────────────────────────────────────────────
+// Cle de liaison creee dans Page vive ; verifiee par le serveur, gardee chiffree.
+const pv = usePageviveCle()
+const { confirm } = useConfirm()
+const saisieCle = ref('')
+const remplacement = ref(false)
+const cleDateText = computed(() => {
+  const s = pv.cle.value?.creeeLe
+  if (!s) return null
+  // datetime('now') de SQLite : UTC sans fuseau.
+  const d = new Date(s.includes('T') ? s : `${s.replace(' ', 'T')}Z`)
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+})
+
+async function enregistrerCle() {
+  if (await pv.enregistrer(saisieCle.value)) {
+    saisieCle.value = ''
+    remplacement.value = false
+  }
+}
+
+async function retirerCle() {
+  const ok = await confirm({
+    message: 'Retirer la clé Page vive ? Les promos reliées avec elle seront déliées.',
+    confirmLabel: 'Retirer',
+  })
+  if (ok) await pv.retirer()
+}
+
 onMounted(() => {
   const tasks: Promise<void>[] = [feed.refresh()]
   if (appStore.isTeacher) {
-    tasks.push(ms.refresh(), gh.refresh())
+    tasks.push(ms.refresh(), pv.refresh())
   }
   Promise.all(tasks).catch(() => { /* toasts handled in composables */ })
 })
@@ -198,102 +191,80 @@ onMounted(() => {
       </details>
     </div>
 
-    <!-- ══════════════ GitHub — teachers only ══════════════ -->
+    <!-- ══════════════ Microsoft 365 — teachers only ══════════════ -->
     <template v-if="appStore.isTeacher">
+      <!-- ══════════════ Page vive ══════════════ -->
       <div class="stg-integration-card">
         <div class="stg-integration-head">
-          <div class="stg-integration-logo gh-logo">
-            <Github :size="20" />
+          <div class="stg-integration-logo ical-logo">
+            <BookOpen :size="18" />
           </div>
           <div class="stg-integration-meta">
-            <h4 class="stg-integration-title">GitHub</h4>
+            <h4 class="stg-integration-title">Page vive</h4>
             <p class="stg-integration-desc">
-              Necessaire pour Lumen (liseuse de cours). Le token te permet
-              d'acceder aux repos de cours, de creer des scaffolds, et de
-              beneficier de 5000 requetes/heure au lieu de 60 en anonyme.
+              Relie tes promos à leur espace Page vive : tes élèves l'ouvriront
+              depuis Cursus. Crée la clé dans Page vive (Réglages, Enseignement,
+              Cursus), puis colle-la ici.
             </p>
           </div>
-          <span
-            class="stg-integration-status"
-            :class="gh.connected.value ? 'ok' : 'ko'"
-          >
-            <Check v-if="gh.connected.value" :size="12" />
+          <span class="stg-integration-status" :class="pv.cle.value ? 'ok' : 'ko'">
+            <Check v-if="pv.cle.value" :size="12" />
             <X v-else :size="12" />
-            {{ gh.connected.value ? 'Connecte' : 'Non connecte' }}
+            {{ pv.cle.value ? 'Clé enregistrée' : 'Pas de clé' }}
           </span>
         </div>
 
-        <!-- Connecte -->
-        <template v-if="gh.connected.value">
+        <template v-if="pv.cle.value && !remplacement">
           <div class="stg-integration-info">
             <Info :size="12" />
             <span>
-              Connecte en tant que <strong>@{{ gh.login.value }}</strong>
-              <template v-if="gh.scopes.value">
-                — scopes : <code>{{ gh.scopes.value }}</code>
-              </template>
+              Clé <code>{{ pv.cle.value.debut }}…</code>
+              <template v-if="cleDateText"> enregistrée le {{ cleDateText }}</template>
             </span>
           </div>
           <div class="stg-integration-actions">
-            <button class="btn-danger" @click="gh.disconnect()">
+            <button class="stg-btn stg-btn-ghost" :disabled="pv.enCours.value" @click="remplacement = true">
+              <RotateCw :size="14" />
+              Remplacer
+            </button>
+            <button class="stg-btn stg-btn-danger" :disabled="pv.enCours.value" @click="retirerCle">
               <X :size="14" />
-              Deconnecter
+              Retirer
             </button>
           </div>
         </template>
 
-        <!-- Non connecte : instructions + input -->
         <template v-else>
-          <ol class="stg-gh-steps">
-            <li>
-              Cree un Personal Access Token GitHub (tous les defauts conviennent) :
-              <button class="stg-btn stg-btn-ghost stg-gh-link" @click="openGhTokenPage">
-                <ExternalLink :size="12" />
-                Ouvrir la page GitHub
-              </button>
-            </li>
-            <li>Clique sur <strong>Generate token</strong> tout en bas de la page.</li>
-            <li>Copie le token (commence par <code>ghp_</code>) et colle-le ici :</li>
-          </ol>
-
-          <div class="stg-gh-input-row">
-            <KeyRound :size="16" class="stg-gh-input-icon" />
+          <form class="stg-feed-url" @submit.prevent="enregistrerCle">
             <input
-              v-model="ghTokenInput"
+              v-model="saisieCle"
               type="password"
-              class="stg-gh-input"
-              placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-              :disabled="ghSubmitting"
-              @keydown.enter="handleGhConnect"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="pv_…"
+              class="stg-feed-url-input"
+              aria-label="Clé de liaison Page vive"
             />
-          </div>
-
-          <div v-if="ghUserFriendlyError" class="stg-gh-error">
-            <AlertCircle :size="12" />
-            {{ ghUserFriendlyError }}
-          </div>
-
-          <div class="stg-integration-actions">
-            <button
-              class="btn-cta"
-              :disabled="ghSubmitting || !ghTokenInput.trim()"
-              @click="handleGhConnect"
-            >
-              <Github :size="14" />
-              {{ ghSubmitting ? 'Verification...' : 'Connecter' }}
+            <button type="submit" class="btn-cta" :disabled="!saisieCle.trim() || pv.enCours.value">
+              {{ pv.enCours.value ? 'Vérification…' : 'Enregistrer' }}
+            </button>
+          </form>
+          <div v-if="pv.cle.value" class="stg-integration-actions">
+            <button class="stg-btn stg-btn-ghost" :disabled="pv.enCours.value" @click="remplacement = false; saisieCle = ''">
+              Annuler
             </button>
           </div>
-
-          <p class="stg-integration-note">
-            Le token est chiffre localement (AES-GCM) avant stockage en base.
-            Tu peux le revoquer a tout moment dans tes parametres GitHub.
-          </p>
         </template>
-      </div>
-    </template>
 
-    <!-- ══════════════ Microsoft 365 — teachers only ══════════════ -->
-    <template v-if="appStore.isTeacher">
+        <div class="stg-feed-warning">
+          <AlertCircle :size="12" />
+          <span>
+            Cette clé ouvre tes promos Page vive : ne la partage pas. Si elle a
+            fuité, révoque-la dans Page vive puis retire-la ici.
+          </span>
+        </div>
+      </div>
+
       <div class="stg-integration-card">
         <div class="stg-integration-head">
           <div class="stg-integration-logo ms-logo">
@@ -556,65 +527,6 @@ onMounted(() => {
   font-size: 11.5px;
   color: var(--text-secondary);
   line-height: 1.45;
-}
-
-/* ── GitHub ──────────────────────────────────────────────────────────────── */
-.stg-gh-steps {
-  margin: 12px 0 0;
-  padding-left: 22px;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  font-size: 12px;
-}
-.stg-gh-steps code {
-  font-size: 11px;
-  padding: 1px 5px;
-  background: var(--bg-elevated);
-  border-radius: 3px;
-}
-
-.stg-gh-link {
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
-.stg-gh-input-row {
-  position: relative;
-  margin-top: 10px;
-}
-.stg-gh-input-icon {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-muted);
-}
-.stg-gh-input {
-  width: 100%;
-  padding: 9px 10px 9px 34px;
-  font-family: ui-monospace, 'Consolas', monospace;
-  font-size: 12px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-}
-.stg-gh-input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-subtle);
-}
-
-.stg-gh-error {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 6px 10px;
-  font-size: 11.5px;
-  color: var(--color-danger);
-  background: rgba(var(--color-danger-rgb), .08);
-  border-radius: var(--radius-sm);
 }
 
 /* ── Boutons partages ────────────────────────────────────────────────────── */

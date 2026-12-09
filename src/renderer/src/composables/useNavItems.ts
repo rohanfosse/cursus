@@ -15,15 +15,15 @@
  */
 import { computed, type Component, type ComputedRef } from 'vue'
 import {
-  LayoutDashboard, MessageSquare, Bookmark, BookOpen, Lightbulb,
-  FileText, Paperclip, Calendar, CalendarCheck, Zap, Gamepad2, Shield,
+  LayoutDashboard, MessageSquare, Bookmark, BookOpen,
+  FileText, Paperclip, Calendar, CalendarCheck, Gamepad2, Shield, Library,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useModules } from '@/composables/useModules'
 
 export type NavItemId =
-  | 'dashboard' | 'messages' | 'signets' | 'devoirs' | 'lumen'
-  | 'documents' | 'fichiers' | 'agenda'  | 'booking' | 'live' | 'jeux'
+  | 'dashboard' | 'messages' | 'signets' | 'devoirs' | 'pagevive'
+  | 'documents' | 'fichiers' | 'agenda'  | 'booking' | 'jeux'
   | 'admin'
 
 export interface NavItemSpec {
@@ -65,12 +65,12 @@ export function useNavItems(): {
     { id: 'messages',  label: 'Messages',      title: 'Messages',                                         icon: MessageSquare,   visible: true },
     { id: 'signets',   label: 'Signets',       title: 'Signets (messages sauvegardes)',                   icon: Bookmark,        visible: !isDemo() },
     { id: 'devoirs',   label: 'Devoirs',       title: 'Devoirs',                                          icon: BookOpen,        visible: true },
-    { id: 'lumen',     label: 'Cours',         title: 'Cours',                                            icon: Lightbulb,       visible: isEnabled('lumen') },
+    // Remplace Cours (Lumen) et Live : le contenu pedagogique vit dans Page vive.
+    { id: 'pagevive',  label: 'Page vive',     title: 'Page vive : espace de la promo',                   icon: Library,         visible: !isDemo() },
     { id: 'documents', label: 'Documents',     title: 'Documents',                                        icon: FileText,        visible: appStore.isStaff },
     { id: 'fichiers',  label: 'Fichiers',      title: 'Fichiers partages par les etudiants',             icon: Paperclip,       visible: appStore.isTeacher && !isDemoTeacher() },
     { id: 'agenda',    label: 'Calendrier',    title: 'Calendrier',                                       icon: Calendar,        visible: !isDemo() },
     { id: 'booking',   label: 'RDV',           title: 'Rendez-vous (mini-Calendly + campagnes)',          icon: CalendarCheck,   visible: appStore.isTeacher },
-    { id: 'live',      label: 'Live',          title: 'Live (quiz, feedback, code, tableau)',             icon: Zap,             visible: isEnabled('live') },
     { id: 'jeux',      label: 'Jeux',          title: 'Jeux (TypeRace, Snake, Space Invaders, ...)',      icon: Gamepad2,        visible: (appStore.isTeacher || isEnabled('games')) && !isDemoTeacher(), activeRoutes: ['jeux', 'typerace', 'snake', 'space-invaders'] },
     { id: 'admin',     label: 'Administration', title: 'Administration',                                  icon: Shield,          visible: appStore.isAdmin },
   ])

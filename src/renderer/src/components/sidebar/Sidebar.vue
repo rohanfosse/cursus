@@ -15,15 +15,11 @@
   import SidebarDocProjects from './SidebarDocProjects.vue'
   import SidebarAgenda      from './SidebarAgenda.vue'
   import SidebarFichiers    from './SidebarFichiers.vue'
-  import SidebarLive        from './SidebarLive.vue'
   import SidebarBooking     from './SidebarBooking.vue'
   import SidebarDmList      from './SidebarDmList.vue'
   import SidebarArchivedChannels from './SidebarArchivedChannels.vue'
   import SidebarGames       from './SidebarGames.vue'
-  import LumenRepoSidebar   from '@/components/lumen/LumenRepoSidebar.vue'
   import SkeletonLoader     from '@/components/ui/SkeletonLoader.vue'
-  import { useLumenStore }  from '@/stores/lumen'
-  import { useLiveStore }   from '@/stores/live'
   import { useFichiersStore } from '@/stores/fichiers'
 
   import { useSidebarData }     from '@/composables/useSidebarData'
@@ -44,16 +40,9 @@
 
   const appStore   = useAppStore()
   const modals     = useModalsStore()
-  const lumenStore    = useLumenStore()
-  const liveStore     = useLiveStore()
   const fichiersStore = useFichiersStore()
   const route      = useRoute()
   const router     = useRouter()
-
-  function onSelectLiveSession(s: { id: number; promo_id: number }) {
-    liveStore.fetchSession(s.id)
-    window.api.emitLiveJoin(s.promo_id)
-  }
 
   // ── Composables ───────────────────────────────────────────────────────────
   const {
@@ -104,23 +93,6 @@
     editingProject, getProjectMeta, saveProjectMeta, deleteProject, getProjectColor,
     projectTimePct, isProjectDone,
   } = useSidebarProjects(visibleChannels)
-
-  // ── Lumen sidebar (v2.101) ─────────────────────────────────────────────────
-  const lumenNotedChapters = computed<Set<string>>(() => {
-    const set = new Set<string>()
-    for (const [key, note] of lumenStore.chapterNotes.entries()) {
-      if (note && note.content?.trim()) set.add(key)
-    }
-    return set
-  })
-
-  function handleLumenSelect(payload: { repoId: number; path: string }) {
-    router.push({ name: 'lumen', query: { repo: String(payload.repoId), chapter: payload.path } })
-  }
-
-  async function handleLumenVisibility(payload: { repoId: number; visible: boolean }) {
-    await lumenStore.setRepoVisibility(payload.repoId, payload.visible)
-  }
 
   // ── Canaux archives (staff only) ──────────────────────────────────────────
   const {
@@ -268,14 +240,6 @@
         />
       </template>
 
-      <!-- Live (sidebar brouillons + navigation) -->
-      <template v-else-if="route.name === 'live' && appStore.isStaff">
-        <SidebarLive
-          @select-session="onSelectLiveSession"
-          @tab="(t) => router.push({ name: 'live', query: { tab: t } })"
-        />
-      </template>
-
       <!-- Agenda (sidebar mini-cal + events, v2.108) -->
       <template v-else-if="route.name === 'agenda'">
         <SidebarAgenda
@@ -292,20 +256,6 @@
       <!-- Jeux (hub + vues des jeux) : sidebar dediee, pas de canaux. -->
       <template v-else-if="['jeux', 'typerace', 'snake', 'space-invaders'].includes(route.name as string)">
         <SidebarGames />
-      </template>
-
-      <!-- Cours Lumen (sidebar unifiee v2.101) -->
-      <template v-else-if="route.name === 'lumen'">
-        <LumenRepoSidebar
-          :repos="lumenStore.repos"
-          :current-repo-id="lumenStore.currentRepo?.id ?? null"
-          :current-chapter-path="lumenStore.currentChapterPath"
-          :noted-chapters="lumenNotedChapters"
-          :can-toggle-visibility="appStore.isTeacher"
-          :promo-id="appStore.activePromoId"
-          @select="handleLumenSelect"
-          @toggle-visibility="handleLumenVisibility"
-        />
       </template>
 
       <!-- Salons groupes par categorie (autres sections) -->

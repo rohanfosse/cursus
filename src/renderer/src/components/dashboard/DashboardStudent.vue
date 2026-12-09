@@ -5,7 +5,7 @@
  */
 <script setup lang="ts">
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
-import { FolderOpen, Award, CalendarDays, Home, Zap, Settings } from 'lucide-vue-next'
+import { FolderOpen, Award, CalendarDays, Home, Settings } from 'lucide-vue-next'
 import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
 import type { StudentProjectCard } from '@/composables/useDashboardStudent'
 import type { FriseMilestone, FrisePromo } from '@/composables/useFrise'
@@ -14,7 +14,6 @@ import type { GradedDevoir } from './StudentGradesTab.vue'
 import StudentBento from './StudentBento.vue'
 import StudentProjectsTab from './StudentProjectsTab.vue'
 import StudentGradesTab from './StudentGradesTab.vue'
-import StudentLiveTab from './StudentLiveTab.vue'
 import TabFrise from './TabFrise.vue'
 import { useModules } from '@/composables/useModules'
 import { useToast } from '@/composables/useToast'
@@ -69,7 +68,7 @@ const bentoRef = ref<InstanceType<typeof StudentBento> | null>(null)
 
 // ── Emits ────────────────────────────────────────────────────────────────────
 const emit = defineEmits<{
-  'update:dashTab': [tab: 'accueil' | 'projets' | 'notes' | 'planning' | 'quiz']
+  'update:dashTab': [tab: 'accueil' | 'projets' | 'notes' | 'planning']
   'update:friseOffset': [val: number]
   dismissOnboarding: []
   goToProject: [key: string]
@@ -84,8 +83,8 @@ const emit = defineEmits<{
 }>()
 
 // ── Raccourcis clavier dashboard etudiant ──────────────────────────────────
-// 1: accueil | 2: projets | 3: notes | 4: planning (si frise) | 5: live (si live) | ?: aide
-type StudentDashTab = 'accueil' | 'projets' | 'notes' | 'planning' | 'quiz'
+// 1: accueil | 2: projets | 3: notes | 4: planning (si frise) | ?: aide
+type StudentDashTab = 'accueil' | 'projets' | 'notes' | 'planning'
 function onDashKeydown(e: KeyboardEvent) {
   if (e.isComposing || e.keyCode === 229) return
   if (isEditableTarget(e.target)) return
@@ -95,17 +94,15 @@ function onDashKeydown(e: KeyboardEvent) {
     '2': 'projets',
     '3': 'notes',
     '4': 'planning',
-    '5': 'quiz',
     '?': 'help',
   }
   const next = map[e.key]
   if (!next) return
   if (next === 'help') {
-    showToast('Raccourcis : 1 Accueil, 2 Projets, 3 Notes, 4 Planning, 5 Live', 'info')
+    showToast('Raccourcis : 1 Accueil, 2 Projets, 3 Notes, 4 Planning', 'info')
     return
   }
   if (next === 'planning' && !isEnabled('frise')) return
-  if (next === 'quiz' && !isEnabled('live')) return
   e.preventDefault()
   emit('update:dashTab', next)
 }
@@ -152,9 +149,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       </button>
       <button v-if="isEnabled('frise')" class="db-tab" role="tab" :aria-selected="dashTab === 'planning'" :class="{ active: dashTab === 'planning' }" @click="emit('update:dashTab', 'planning')">
         <CalendarDays :size="13" /> Planning
-      </button>
-      <button v-if="isEnabled('live')" class="db-tab" role="tab" :aria-selected="dashTab === 'quiz'" :class="{ active: dashTab === 'quiz' }" @click="emit('update:dashTab', 'quiz')">
-        <Zap :size="13" /> Live
       </button>
       <button
         v-if="dashTab === 'accueil'"
@@ -215,8 +209,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
       @update:frise-offset="(val) => emit('update:friseOffset', val)"
     />
 
-    <!-- Tab: Live -->
-    <StudentLiveTab v-else-if="dashTab === 'quiz'" />
   </template>
 </template>
 

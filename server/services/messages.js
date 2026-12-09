@@ -5,9 +5,12 @@
 const queries = require('../db/index')
 const { ForbiddenError, NotFoundError, AppError } = require('../utils/errors')
 const { safeAuthorType } = require('../utils/roles')
+const { getChannel, canAccessChannel } = require('../utils/access')
 
 /**
- * Valide les permissions DM et l'existence du destinataire.
+ * Valide les permissions DM et l'existence du destinataire, et fixe
+ * l'interlocuteur stocke (dm_peer_id) : l'autre participant que le
+ * proprietaire de la boite.
  */
 function validateDm(payload, user) {
   if (!payload.dmStudentId) return
@@ -27,11 +30,21 @@ function validateDm(payload, user) {
       payload.dmStudentId = Math.min(user.id, peerId)
       payload.dmPeerId = Math.max(user.id, peerId)
     } else {
-      // DM etudiant-prof : logique existante
+      // DM etudiant-prof : dans sa propre boite, vers un enseignant existant
       if (payload.dmStudentId !== user.id) {
         throw new ForbiddenError('Vous ne pouvez envoyer des messages que dans vos propres conversations.')
       }
+      if (peerId != null && peerId < 0) {
+        const teacher = getDb().prepare('SELECT id FROM teachers WHERE id = ?').get(-peerId)
+        if (!teacher) throw new NotFoundError('Destinataire introuvable.')
+      } else {
+        payload.dmPeerId = null
+      }
     }
+  } else {
+    // Enseignant, intervenant, admin : l'interlocuteur est l'expediteur
+    // lui-meme, quoi que le client envoie.
+    payload.dmPeerId = user.id
   }
 
   // Verifier que le destinataire (boite) existe
@@ -42,19 +55,24 @@ function validateDm(payload, user) {
 }
 
 /**
- * Verifie qu'un etudiant n'ecrit pas dans un canal d'annonce.
+ * Verifie que l'auteur peut ecrire dans le canal : canal existant, de sa
+ * promo et, s'il est prive, dont il est membre ; non archive ; pas un canal
+ * d'annonce pour un etudiant.
  */
 function validateChannel(payload, user) {
   if (!payload.channelId) return
 
-  const { getDb } = require('../db/connection')
-  const ch = getDb().prepare('SELECT type, archived FROM channels WHERE id = ?').get(payload.channelId)
+  const ch = getChannel(payload.channelId)
+  if (!ch) throw new NotFoundError('Canal introuvable.')
+  if (!canAccessChannel(user, ch)) {
+    throw new ForbiddenError('Accès non autorisé à ce canal.')
+  }
 
-  if (ch?.archived) {
+  if (ch.archived) {
     throw new ForbiddenError('Ce canal est archive. Vous ne pouvez plus y poster.')
   }
 
-  if (user.type === 'student' && ch?.type === 'annonce') {
+  if (user.type === 'student' && ch.type === 'annonce') {
     throw new ForbiddenError('Les etudiants ne peuvent pas poster dans les canaux d\'annonce.')
   }
 }

@@ -2,7 +2,7 @@
 const router    = require('express').Router()
 const { z }     = require('zod')
 const queries   = require('../db/index')
-const { getDb } = require('../db/connection')
+const { getMessageForAccess, canAccessMessage } = require('../utils/access')
 const { validate } = require('../middleware/validate')
 const wrap      = require('../utils/wrap')
 const { ForbiddenError, NotFoundError } = require('../utils/errors')
@@ -19,32 +19,14 @@ const importSchema = z.object({
 
 // ── Access control ──────────────────────────────────────────────────────────
 /**
- * Verifie que le user peut bookmarker ce message (ie. il y a acces).
- * Teachers et admins : toujours autorises. Students : promo check pour canal,
- * participant check pour DM.
+ * Verifie que le user peut bookmarker ce message, c'est-a-dire le lire :
+ * meme regle que la lecture (utils/access) — canal de sa promo, canal prive
+ * dont il est membre, DM dont il est participant.
  */
 function assertMessageAccess(user, messageId) {
-  const msg = getDb().prepare(`
-    SELECT m.id, m.channel_id, m.dm_student_id, m.author_id,
-           c.promo_id AS channel_promo
-    FROM messages m
-    LEFT JOIN channels c ON c.id = m.channel_id
-    WHERE m.id = ? AND m.deleted_at IS NULL
-  `).get(messageId)
+  const msg = getMessageForAccess(messageId)
   if (!msg) throw new NotFoundError('Message introuvable.')
-  if (user?.type !== 'student') return msg
-  if (msg.channel_id) {
-    if (msg.channel_promo !== user.promo_id) {
-      throw new ForbiddenError('Accès non autorisé à ce message.')
-    }
-    return msg
-  }
-  // DM : participant direct OU boite partagee (meme promo que le proprietaire)
-  if (msg.dm_student_id === user.id || msg.author_id === user.id) return msg
-  const box = getDb().prepare('SELECT promo_id FROM students WHERE id = ?').get(msg.dm_student_id)
-  if (!box || box.promo_id !== user.promo_id) {
-    throw new ForbiddenError('Accès non autorisé à ce message.')
-  }
+  if (!canAccessMessage(user, msg)) throw new ForbiddenError('Accès non autorisé à ce message.')
   return msg
 }
 
@@ -86,10 +68,21 @@ router.delete('/:messageId', wrap((req) => {
 // Migration one-shot du localStorage vers le serveur. Les IDs inaccessibles
 // ou deja bookmarkes sont silencieusement ignores (INSERT OR IGNORE).
 router.post('/import', validate(importSchema), wrap((req) => {
+  // Meme controle d'acces que POST /api/bookmarks, message par message :
+  // sans ce filtre, importer un id puis lister ses signets permettait de
+  // lire n'importe quel message (autres promos, DM).
+  const accessible = req.body.messageIds.filter((messageId) => {
+    try {
+      assertMessageAccess(req.user, messageId)
+      return true
+    } catch {
+      return false
+    }
+  })
   return queries.importBookmarks({
     userId:     req.user.id,
     userType:   req.user.type,
-    messageIds: req.body.messageIds,
+    messageIds: accessible,
   })
 }))
 

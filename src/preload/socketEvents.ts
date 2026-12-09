@@ -11,11 +11,9 @@
 import type { Socket } from 'socket.io-client'
 import type {
   MsgNewPayload, PresenceEntry, TypingPayload, PollUpdatePayload, StatusChangePayload,
-  LiveActivityPushedPayload, LiveActivityClosedPayload, LiveResultsUpdatePayload,
-  LiveSessionStartedPayload, LiveSessionEndedPayload, LiveInvitePayload, LiveScoresUpdatePayload,
-  LiveCodeUpdatePayload, LiveBoardUpdatePayload, LiveConfusionUpdatePayload, LiveSelfPacedPayload,
   BookingNewPayload, BookingCancelledPayload,
   GradeNewPayload, SignatureUpdatePayload, DocumentNewPayload, AssignmentNewPayload,
+  PagevivePartiePayload,
 } from './socketTypes'
 
 function createChannel<T>() {
@@ -48,19 +46,6 @@ export const socketState = createChannel<boolean>()
 // ── Auth expired (401 HTTP ou socket `auth:expired`) ───────────────────────
 export const authExpired = createChannel<void>()
 
-// ── Live ───────────────────────────────────────────────────────────────────
-export const liveActivityPushed = createChannel<LiveActivityPushedPayload>()
-export const liveActivityClosed = createChannel<LiveActivityClosedPayload>()
-export const liveResultsUpdate  = createChannel<LiveResultsUpdatePayload>()
-export const liveSessionStarted = createChannel<LiveSessionStartedPayload>()
-export const liveSessionEnded   = createChannel<LiveSessionEndedPayload>()
-export const liveInvite         = createChannel<LiveInvitePayload>()
-export const liveScoresUpdate   = createChannel<LiveScoresUpdatePayload>()
-export const liveCodeUpdate     = createChannel<LiveCodeUpdatePayload>()
-export const liveBoardUpdate    = createChannel<LiveBoardUpdatePayload>()
-export const liveConfusion      = createChannel<LiveConfusionUpdatePayload>()
-export const liveSelfPaced      = createChannel<LiveSelfPacedPayload>()
-
 // ── Booking ────────────────────────────────────────────────────────────────
 export const bookingNew       = createChannel<BookingNewPayload>()
 export const bookingCancelled = createChannel<BookingCancelledPayload>()
@@ -70,6 +55,9 @@ export const gradeNew        = createChannel<GradeNewPayload>()
 export const signatureUpdate = createChannel<SignatureUpdatePayload>()
 export const documentNew     = createChannel<DocumentNewPayload>()
 export const assignmentNew   = createChannel<AssignmentNewPayload>()
+
+// ── Page vive ──────────────────────────────────────────────────────────────
+export const pagevivePartie  = createChannel<PagevivePartiePayload>()
 
 /**
  * Attache tous les listeners au socket. A rappeler a chaque reconnexion /
@@ -82,18 +70,6 @@ export function bindSocketEvents(socket: Socket): void {
   socket.on('status:change',         (data: StatusChangePayload) => statusChange.emit(data))
   socket.on('typing',                (data: TypingPayload) => typing.emit(data))
 
-  socket.on('live:activity-pushed',  (data: LiveActivityPushedPayload) => liveActivityPushed.emit(data))
-  socket.on('live:activity-closed',  (data: LiveActivityClosedPayload) => liveActivityClosed.emit(data))
-  socket.on('live:results-update',   (data: LiveResultsUpdatePayload) => liveResultsUpdate.emit(data))
-  socket.on('live:session-started',  (data: LiveSessionStartedPayload) => liveSessionStarted.emit(data))
-  socket.on('live:session-ended',    (data: LiveSessionEndedPayload) => liveSessionEnded.emit(data))
-  socket.on('live:invite',           (data: LiveInvitePayload) => liveInvite.emit(data))
-  socket.on('live:scores-update',    (data: LiveScoresUpdatePayload) => liveScoresUpdate.emit(data))
-  socket.on('live:code-update',      (data: LiveCodeUpdatePayload) => liveCodeUpdate.emit(data))
-  socket.on('live:board-update',     (data: LiveBoardUpdatePayload) => liveBoardUpdate.emit(data))
-  socket.on('live:confusion-update', (data: LiveConfusionUpdatePayload) => liveConfusion.emit(data))
-  socket.on('live:self-paced-update', (data: LiveSelfPacedPayload) => liveSelfPaced.emit(data))
-
   socket.on('booking:new',           (data: BookingNewPayload) => bookingNew.emit(data))
   socket.on('booking:cancelled',     (data: BookingCancelledPayload) => bookingCancelled.emit(data))
 
@@ -101,6 +77,8 @@ export function bindSocketEvents(socket: Socket): void {
   socket.on('signature:update',      (data: SignatureUpdatePayload) => signatureUpdate.emit(data))
   socket.on('document:new',          (data: DocumentNewPayload) => documentNew.emit(data))
   socket.on('assignment:new',        (data: AssignmentNewPayload) => assignmentNew.emit(data))
+
+  socket.on('pagevive:partie',       (data: PagevivePartiePayload) => pagevivePartie.emit(data))
 
   socket.on('connect', () => {
     if (process.env.NODE_ENV === 'development') console.log('[Socket.io] Connecte')

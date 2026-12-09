@@ -8,6 +8,8 @@ import {
 import { formatDate, deadlineClass, deadlineLabel } from '@/utils/date'
 import { numericGradeClass } from '@/utils/grade'
 import { isEventType } from '@/utils/devoir'
+import { formaterDescription as formatDesc } from '@/utils/descriptionDevoir'
+import DevoirLiensPagevive from '@/components/devoirs/DevoirLiensPagevive.vue'
 import type { Devoir } from '@/types'
 
 /** Formate une taille de fichier en unites lisibles (1.3 MB, 42 KB, ...). */
@@ -23,13 +25,6 @@ const TYPE_LABELS: Record<string, string> = {
   etude_de_cas: 'Étude de cas', memoire: 'Mémoire', autre: 'Autre',
 }
 
-/** Minimal markdown : **bold** + newlines */
-function formatDesc(text: string): string {
-  return text
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\n/g, '<br>')
-}
 
 const props = defineProps<{
   devoirsPending: Devoir[]
@@ -141,6 +136,7 @@ function onFormKeydown(e: KeyboardEvent, t: Devoir): void {
           <span v-if="t.group_name" class="spf-card-group"><Users :size="10" /> {{ t.group_name }}</span>
         </div>
         <p v-if="t.description" class="spf-card-desc" v-html="formatDesc(t.description)" />
+        <DevoirLiensPagevive v-if="t.pagevive_liens?.length" :liens="t.pagevive_liens" />
 
         <!-- Formulaire de depot -->
         <template v-if="depositingDevoirId === t.id">
@@ -430,6 +426,7 @@ function onFormKeydown(e: KeyboardEvent, t: Devoir): void {
 .spf-card-date  { font-size: 11px; color: var(--text-muted); }
 .spf-card-group { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--color-cctl); }
 .spf-card-desc  { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.4; }
+.spf-card-desc :deep(a) { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 
 /* ── Done ── */
 .spf-done-check { color: var(--color-success); margin-left: auto; flex-shrink: 0; }

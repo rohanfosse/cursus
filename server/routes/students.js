@@ -10,7 +10,8 @@ router.get('/', wrap((req) => {
   return queries.getAllStudents()
 }))
 router.get('/stats',               requireRole('teacher'), wrap((req) => queries.getClasseStats(Number(req.query.promoId))))
-// Profil : un étudiant ne peut voir que les profils de sa promo
+// Profil : un étudiant ne peut voir que les profils de sa promo, et ses
+// propres devoirs seulement (notes, feedbacks et rendus d'un camarade restent privés).
 router.get('/:id/profile', (req, res, next) => {
   if (req.user?.type === 'student') {
     const { getDb } = require('../db/connection')
@@ -20,7 +21,13 @@ router.get('/:id/profile', (req, res, next) => {
     }
   }
   next()
-}, wrap((req) => queries.getStudentProfile(Number(req.params.id))))
+}, wrap((req) => {
+  const profile = queries.getStudentProfile(Number(req.params.id))
+  if (req.user?.type === 'student' && req.user.id !== Number(req.params.id)) {
+    return { ...profile, travaux: [] }
+  }
+  return profile
+}))
 // Devoirs d'un étudiant : seul l'étudiant lui-même ou un prof
 router.get('/:id/assignments', (req, res, next) => {
   if (req.user?.type === 'student' && req.user.id !== Number(req.params.id)) {
@@ -99,12 +106,6 @@ router.get('/:id/export', (req, res, next) => {
       JOIN groups g ON gm.group_id = g.id WHERE gm.student_id = ?
     `).all(studentId)
 
-    const liveResponses = db.prepare(`
-      SELECT lr.activity_id, la.title, lr.answer, lr.created_at
-      FROM live_responses lr JOIN live_activities la ON lr.activity_id = la.id
-      WHERE lr.student_id = ? ORDER BY lr.created_at DESC
-    `).all(studentId)
-
     const signatures = db.prepare(`
       SELECT id, file_name, status, signer_name, signed_at, created_at
       FROM signature_requests WHERE dm_student_id = ?
@@ -117,7 +118,6 @@ router.get('/:id/export', (req, res, next) => {
       messages: messages.length,
       submissions: depots,
       groups,
-      quiz_responses: liveResponses,
       signatures,
       _note: 'Export RGPD Art. 20 — Données personnelles de l\'étudiant. Les contenus de messages sont disponibles mais limités à 1000 entrées.',
     }

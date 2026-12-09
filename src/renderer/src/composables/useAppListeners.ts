@@ -18,7 +18,6 @@ export function useAppListeners() {
   const { showToast } = useToast()
 
   // ── State expose au template App.vue ─────────────────────────────────────
-  const liveInvite = ref<{ sessionId: number; title: string; joinCode: string; teacherName: string } | null>(null)
   const updateState = ref<'idle' | 'downloading' | 'ready'>('idle')
   const updateVersion = ref('')
 
@@ -43,7 +42,6 @@ export function useAppListeners() {
   let unsubAuthExpired: (() => void) | null = null
 
   // ── IPC listeners (previously inline in App.vue onMounted) ───────────────
-  let unsubLiveInvite: (() => void) | null = null
   let unsubUpdaterAvailable: (() => void) | null = null
   let unsubUpdaterDownloaded: (() => void) | null = null
   let unsubGradeNew: (() => void) | null = null
@@ -51,7 +49,6 @@ export function useAppListeners() {
   let unsubDocument:  (() => void) | null = null
   let unsubAssignment:(() => void) | null = null
   let unsubRuntimeError: (() => void) | null = null
-  let liveInviteTimer: ReturnType<typeof setTimeout> | null = null
   let tokenRefreshTimer: ReturnType<typeof setInterval> | null = null
   let lastTokenRefreshAt = 0
   const MIN_REFRESH_INTERVAL_MS = 10 * 60_000 // pas plus d'un refresh par 10 min
@@ -122,14 +119,6 @@ export function useAppListeners() {
         const pid = appStore.activePromoId ?? appStore.currentUser?.promo_id
         if (pid) docsStore.fetchDocuments(pid)
       }
-    })
-
-    // Live invite (etudiants)
-    unsubLiveInvite = window.api.onLiveInvite((data) => {
-      if (appStore.isStaff) return
-      liveInvite.value = data
-      if (liveInviteTimer) clearTimeout(liveInviteTimer)
-      liveInviteTimer = setTimeout(() => { liveInvite.value = null }, 30_000)
     })
 
     // Auto-updater
@@ -204,7 +193,6 @@ export function useAppListeners() {
     unsubPollUpdate?.()
     unsubPresence?.()
     unsubAuthExpired?.()
-    unsubLiveInvite?.()
     unsubUpdaterAvailable?.()
     unsubUpdaterDownloaded?.()
     unsubGradeNew?.()
@@ -215,25 +203,17 @@ export function useAppListeners() {
     // Null-out pour que initListeners() puisse etre re-appele proprement
     // apres un logout/login cycle.
     unsubUnread = unsubOnline = unsubSocket = unsubTyping = unsubPollUpdate = null
-    unsubPresence = unsubAuthExpired = unsubLiveInvite = null
+    unsubPresence = unsubAuthExpired = null
     unsubUpdaterAvailable = unsubUpdaterDownloaded = unsubGradeNew = null
     unsubSignature = unsubDocument = unsubAssignment = unsubRuntimeError = null
-    if (liveInviteTimer) { clearTimeout(liveInviteTimer); liveInviteTimer = null }
     if (tokenRefreshTimer) { clearInterval(tokenRefreshTimer); tokenRefreshTimer = null }
     initialized = false
-  }
-
-  function dismissLiveInvite() {
-    liveInvite.value = null
-    if (liveInviteTimer) clearTimeout(liveInviteTimer)
   }
 
   return {
     initListeners,
     cleanupListeners,
-    liveInvite,
     updateState,
     updateVersion,
-    dismissLiveInvite,
   }
 }

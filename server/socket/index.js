@@ -2,7 +2,7 @@
  * Socket.io setup : authentification, presence, rooms, typing.
  * Extrait de server/index.js pour separation des responsabilites.
  */
-const jwt = require('jsonwebtoken')
+const { verifyUserToken } = require('../utils/authToken')
 const log = require('../utils/logger')
 
 module.exports = function setupSocket(io, queries, SECRET) {
@@ -11,7 +11,7 @@ module.exports = function setupSocket(io, queries, SECRET) {
     const token = socket.handshake.auth?.token
     if (!token) return next(new Error('Non authentifié'))
     try {
-      socket.user = jwt.verify(token, SECRET)
+      socket.user = verifyUserToken(token, SECRET)
       next()
     } catch {
       next(new Error('Token invalide'))
@@ -51,20 +51,12 @@ module.exports = function setupSocket(io, queries, SECRET) {
 
   // Limites de taille sur les payloads socket — evite qu un client malveillant
   // ou bugue bloque la room avec un blob enorme dans le buffer io.
-  const MAX_LIVE_CODE_LEN    = 200_000
-  const MAX_LIVE_LANG_LEN    = 32
   const MAX_TYPING_NAME_LEN  = 120
-
-  function isValidLiveCode(content, language) {
-    if (typeof content !== 'string' || content.length > MAX_LIVE_CODE_LEN) return false
-    if (language != null && (typeof language !== 'string' || language.length > MAX_LIVE_LANG_LEN)) return false
-    return true
-  }
 
   io.on('connection', (socket) => {
     const name = socket.user?.name ?? socket.id
     const userId = socket.user?.id
-    const role = socket.user?.role ?? 'student'
+    const role = socket.user?.type ?? 'student'
     log.info('ws_connect', { name, userId })
 
     // Rejoindre les salles promo
@@ -77,6 +69,8 @@ module.exports = function setupSocket(io, queries, SECRET) {
       } catch (err) { log.warn('ws_promo_join_error', { error: err.message }) }
     }
     socket.join('all')
+    // Equipe pedagogique : recoit l'activite des canaux prives (voir utils/access).
+    if (socket.user?.type && socket.user.type !== 'student') socket.join('staff')
 
     // Salle personnelle pour envoi cible (DMs, typing DM)
     if (userId != null) {
@@ -96,7 +90,7 @@ module.exports = function setupSocket(io, queries, SECRET) {
     // ── Helper : re-valider le JWT sur les events critiques ──────────────
     function checkTokenValid() {
       try {
-        jwt.verify(socket.handshake.auth?.token, SECRET)
+        verifyUserToken(socket.handshake.auth?.token, SECRET)
         return true
       } catch {
         socket.emit('auth:expired')
@@ -104,25 +98,6 @@ module.exports = function setupSocket(io, queries, SECRET) {
         return false
       }
     }
-
-    // Live quiz
-    socket.on('live:join', ({ promoId }) => {
-      if (promoId && checkTokenValid()) socket.join(`live:${promoId}`)
-    })
-    socket.on('live:leave', ({ promoId }) => {
-      if (promoId) socket.leave(`live:${promoId}`)
-    })
-
-    // Live code broadcast (prof seulement)
-    socket.on('live:code-update', (payload) => {
-      if (!checkTokenValid()) return
-      if (socket.user?.role !== 'teacher' && socket.user?.role !== 'admin') return
-      if (!payload || typeof payload !== 'object') return
-      const { activityId, promoId, content, language } = payload
-      if (!Number.isInteger(activityId) || !Number.isInteger(promoId)) return
-      if (!isValidLiveCode(content, language)) return
-      io.to(`live:${promoId}`).emit('live:code-update', { activityId, content, language: language ?? null })
-    })
 
     // Indicateur de frappe — diffuse UNIQUEMENT a la room concernee pour
     // eviter la fuite cross-promo. Pour un channel, on resout sa promo et
@@ -134,10 +109,10 @@ module.exports = function setupSocket(io, queries, SECRET) {
       const userName = (socket.user?.name ?? '').toString().slice(0, MAX_TYPING_NAME_LEN)
       if (Number.isInteger(channelId)) {
         try {
-          const { getDb } = require('../db/connection')
-          const ch = getDb().prepare('SELECT promo_id FROM channels WHERE id = ?').get(channelId)
-          if (ch?.promo_id) {
-            socket.to(`promo:${ch.promo_id}`).emit('typing', { channelId, userName })
+          const { getChannel, canAccessChannel, channelRooms } = require('../utils/access')
+          const ch = getChannel(channelId)
+          if (ch && canAccessChannel(socket.user, ch)) {
+            socket.to(channelRooms(ch)).emit('typing', { channelId, userName })
           }
         } catch { /* resolution failure : on ne diffuse pas plutot que de leaker */ }
       } else if (Number.isInteger(dmStudentId)) {
