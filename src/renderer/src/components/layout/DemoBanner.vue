@@ -16,7 +16,7 @@
  * `cc_session_backup`. Le bouton "Quitter la demo" la restaure pour qu'il
  * retrouve son app comme avant. La demo est strictement independante.
  */
-import { computed, ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Beaker, ChevronDown, Check, PartyPopper, RotateCcw } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
@@ -25,12 +25,6 @@ import { useDemoMission, DEMO_MISSION_TARGET_ROUTES, trackDemoPath } from '@/com
 import { STORAGE_KEYS } from '@/constants'
 import type { User } from '@/types'
 
-// Marqueur "panneau deja vu dans cette session" : on auto-deplie le panneau
-// au premier chargement de la demo pour que le visiteur comprenne qu'il y a
-// 5 etapes a decouvrir. Une fois marque, on ne re-deplie plus dans la meme
-// session (sessionStorage = scope onglet, reset au reload propre du tab).
-const FIRST_SEEN_KEY = 'cc_demo_banner_seen'
-const AUTO_COLLAPSE_DELAY_MS = 8000     // duree de l'auto-ouverture de bienvenue
 const CELEBRATION_DURATION_MS = 6000    // duree de l'effet de celebration a 5/5
 
 const appStore = useAppStore()
@@ -49,17 +43,15 @@ watch(
 const expanded = ref(false)
 function togglePanel() {
   expanded.value = !expanded.value
-  // Une interaction explicite annule l'auto-collapse de bienvenue.
-  cancelAutoCollapse()
 }
 
-// Auto-deploie le panneau a 5/5 pendant 5s pour celebrer.
+// Tour terminé : la pastille le signale, sans ouvrir le panneau (rien ne
+// doit couvrir l'écran sans que le visiteur l'ait demandé).
 const showCelebration = ref(false)
 let celebrationT: ReturnType<typeof setTimeout> | null = null
 watch(allDone, (done, prev) => {
   if (done && !prev && !showCelebration.value) {
     showCelebration.value = true
-    expanded.value = true
     if (celebrationT) clearTimeout(celebrationT)
     celebrationT = setTimeout(() => { showCelebration.value = false }, CELEBRATION_DURATION_MS)
   }
@@ -72,7 +64,6 @@ function onDocClick(e: MouseEvent) {
   const target = e.target as Node
   if (panelRef.value && !panelRef.value.contains(target)) {
     expanded.value = false
-    cancelAutoCollapse()
   }
 }
 
@@ -80,54 +71,27 @@ function onDocClick(e: MouseEvent) {
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && expanded.value) {
     expanded.value = false
-    cancelAutoCollapse()
   }
-}
-
-// Auto-collapse de l'ouverture de bienvenue : on laisse 8s pour lire et
-// scanner les 5 etapes, puis on referme si l'utilisateur n'a pas interagi.
-let autoCollapseT: ReturnType<typeof setTimeout> | null = null
-function cancelAutoCollapse() {
-  if (autoCollapseT) { clearTimeout(autoCollapseT); autoCollapseT = null }
 }
 
 onMounted(() => {
   document.addEventListener('click', onDocClick)
   document.addEventListener('keydown', onKeydown)
 
-  // Auto-ouverture au 1er mount : resout le cold-start (visiteur qui arrive
-  // sur le dashboard et ne sait pas par ou commencer). Skip si l'utilisateur
-  // a deja interagi (completedCount > 0) ou deja vu cette session.
-  try {
-    const seen = sessionStorage.getItem(FIRST_SEEN_KEY)
-    if (isDemo.value && completedCount.value === 0 && !seen) {
-      // nextTick : laisse le shell parent terminer sa transition de monte.
-      void nextTick(() => {
-        expanded.value = true
-        sessionStorage.setItem(FIRST_SEEN_KEY, '1')
-        autoCollapseT = setTimeout(() => {
-          // Ne se referme automatiquement que si l'utilisateur n'a pas
-          // cliqué dedans entre-temps (cancelAutoCollapse() aura ete appele).
-          if (autoCollapseT) expanded.value = false
-          autoCollapseT = null
-        }, AUTO_COLLAPSE_DELAY_MS)
-      })
-    }
-  } catch { /* sessionStorage indisponible (privacy) : on n'auto-ouvre pas */ }
+  // Pas d'ouverture automatique : la liste se consulte quand on clique sur la
+  // pastille (choix « 4B » de l'audit : à son rythme, rien ne bloque l'écran).
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('keydown', onKeydown)
   if (celebrationT) clearTimeout(celebrationT)
-  cancelAutoCollapse()
 })
 
 function gotoAction(id: string) {
   const path = DEMO_MISSION_TARGET_ROUTES[id]
   if (path) {
     expanded.value = false
-    cancelAutoCollapse()
     router.push(path).catch(() => { /* ignore navigation aborted */ })
   }
 }
@@ -139,7 +103,6 @@ function replayTour() {
   resetMission()
   showCelebration.value = false
   expanded.value = false
-  cancelAutoCollapse()
 }
 
 const hasBackup = computed(() => {

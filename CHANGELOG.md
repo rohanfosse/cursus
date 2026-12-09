@@ -16,8 +16,9 @@
 - **Survol** : une carte survolée fonce sa bordure au lieu de se soulever
   avec une ombre ; 57 effets « la carte décolle » retirés.
 - **Démo** : la visite guidée en bulles est supprimée ; la liste à cocher du
-  bandeau suffit. Son compteur restait bloqué à 0 : il coche désormais la page
-  affichée dès l'arrivée. L'étape « Prendre un rendez-vous », réservée aux
+  bandeau suffit, et elle ne s'ouvre plus d'elle-même par-dessus l'écran (ni à
+  l'arrivée ni à la fin du tour). Son compteur restait bloqué à 0 : il coche
+  désormais la page affichée dès l'arrivée. L'étape « Prendre un rendez-vous », réservée aux
   enseignants, devient « Consulter l'agenda ».
 - **Chiffres** : plus de police à chasse fixe pour les nombres ; des chiffres
   tabulaires à la place.
