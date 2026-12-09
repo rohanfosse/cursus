@@ -136,6 +136,7 @@ function buildDeadlineEvent(row: GanttRow, nowDate: string): CalendarEvent | nul
     sourceId: row.id,
     category: row.category ?? null,
     submissionStatus: status,
+    deadlineAt: row.deadline,
     requiresSubmission: row.requires_submission !== 0,
     depotsCount: row.depots_count ?? 0,
     studentsTotal: row.students_total ?? 0,
@@ -340,6 +341,24 @@ function buildOutlookEvent(ev: OutlookEvent): CalendarEvent | null {
 }
 
 // ─── Store ───────────────────────────────────────────────────────────────────
+
+/**
+ * Prochain devoir à rendre (non déposé) dont l'échéance n'est pas passée.
+ * Se fonde sur `deadlineAt` (date et heure) : `start` ne garde que le jour, et
+ * `new Date('AAAA-MM-JJ')` vaut minuit UTC, pas l'heure réelle de l'échéance.
+ */
+export function findNextDeadline(events: CalendarEvent[], now: Date = new Date()): CalendarEvent | null {
+  const today = fmtDateOnly(now)
+  const nowMs = now.getTime()
+  return events.find((e) => {
+    if (e.eventType !== 'deadline' || e.submissionStatus === 'submitted') return false
+    if (e.deadlineAt) {
+      const ms = new Date(e.deadlineAt).getTime()
+      if (!isNaN(ms)) return ms > nowMs
+    }
+    return e.start >= today
+  }) ?? null
+}
 
 export const useAgendaStore = defineStore('agenda', () => {
   const { api } = useApi()

@@ -10,7 +10,8 @@ vi.mock('@/composables/useApi', () => ({
   useApi: () => ({ api: apiMock }),
 }))
 
-import { useAgendaStore } from '@/stores/agenda'
+import { useAgendaStore, findNextDeadline } from '@/stores/agenda'
+import type { CalendarEvent } from '@/types'
 
 const getGanttDataMock = vi.fn()
 const getRemindersMock = vi.fn()
@@ -184,5 +185,48 @@ describe('agenda store', () => {
     const ok = await s.deleteReminder(1)
     expect(ok).toBe(false)
     expect(s.reminders.length).toBe(1)
+  })
+})
+
+describe('findNextDeadline', () => {
+  const ev = (id: number, start: string, deadlineAt: string | undefined, extra: Partial<CalendarEvent> = {}): CalendarEvent => ({
+    id: `deadline-${id}`, start, end: start, title: `D${id}`, color: '#000',
+    eventType: 'deadline', sourceId: id, submissionStatus: 'pending', deadlineAt, ...extra,
+  })
+
+  it('keeps the full deadline time so the countdown targets the real hour', () => {
+    setActivePinia(createPinia())
+    const s = useAgendaStore()
+    s.ganttRows = [{ id: 1, title: 'TP1', deadline: '2026-04-10T18:00:00', start_date: null }]
+    const next = findNextDeadline(s.events, new Date(2026, 3, 10, 9, 0))
+    expect(next?.deadlineAt).toBe('2026-04-10T18:00:00')
+    // 9 h séparent 9 h 00 de 18 h 00 le même jour ; avec `start` seul on visait minuit.
+    expect(new Date(next!.deadlineAt!).getTime() - new Date(2026, 3, 10, 9, 0).getTime()).toBe(9 * 3600_000)
+  })
+
+  it('skips a deadline already passed earlier today', () => {
+    const now = new Date(2026, 3, 10, 12, 0)
+    const events = [
+      ev(1, '2026-04-10', '2026-04-10T10:00:00'),
+      ev(2, '2026-04-10', '2026-04-10T18:00:00'),
+    ]
+    expect(findNextDeadline(events, now)?.sourceId).toBe(2)
+  })
+
+  it('skips submitted deadlines and non-deadline events', () => {
+    const now = new Date(2026, 3, 10, 8, 0)
+    const events = [
+      ev(1, '2026-04-10', '2026-04-10T18:00:00', { submissionStatus: 'submitted' }),
+      ev(2, '2026-04-10', undefined, { eventType: 'reminder' }),
+      ev(3, '2026-04-11', '2026-04-11T09:00:00'),
+    ]
+    expect(findNextDeadline(events, now)?.sourceId).toBe(3)
+  })
+
+  it('falls back to the local day when the exact time is unknown', () => {
+    // Minuit local à Paris : la date UTC serait la veille.
+    const now = new Date(2026, 3, 10, 0, 30)
+    expect(findNextDeadline([ev(1, '2026-04-10', undefined)], now)?.sourceId).toBe(1)
+    expect(findNextDeadline([ev(1, '2026-04-09', undefined)], now)).toBeNull()
   })
 })
