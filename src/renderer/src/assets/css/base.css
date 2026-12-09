@@ -28,79 +28,74 @@ body.theme-transitioning *::after {
 
 /* ════════════════════════════════════════════
    VARIABLES
-   Defaut : aligne sur la landing page (indigo / Plus Jakarta Sans).
-   Cf. src/landing/style.css §Design Tokens.
+   Defaut : theme sombre graphite, meme bleu d'action que le clair
+   (direction « Clair studieux », v2.356). Plus d'indigo ni de violet.
 ════════════════════════════════════════════ */
 :root {
-  /* Fonds - sombre teinte indigo (landing dark) */
-  --bg-rail:    #0F0D1A;   /* Rail de navigation */
-  --bg-sidebar: #15122B;   /* Sidebar canaux */
-  --bg-main:    #1A1733;   /* Zone principale */
-  --bg-input:   #0F0D1A;   /* Zone de saisie */
-  --bg-hover:   rgba(129,140,248,.08);
+  /* Fonds - gris graphite neutres, sans teinte coloree */
+  --bg-rail:    #0E1013;   /* Rail de navigation */
+  --bg-sidebar: #13161A;   /* Sidebar canaux */
+  --bg-main:    #171A1F;   /* Zone principale */
+  --bg-input:   #0E1013;   /* Zone de saisie */
+  --bg-hover:   rgba(255,255,255,.05);
   --bg-active:  rgba(var(--accent-rgb), .16);
-  --bg-modal:   #1A1733;
-  --bg-elevated: #221E45;  /* Cartes / éléments en relief */
+  --bg-modal:   #1B1E24;
+  --bg-elevated: #1F232A;  /* Cartes / éléments en relief */
   /* Alias v2.68.1 : --bg-secondary etait utilise dans 15+ composants mais
      n'avait jamais ete defini → toutes ces surfaces etaient transparentes.
      On l'alias vers --bg-elevated (meme visuel "card"). */
   --bg-secondary: var(--bg-elevated);
 
   /* Alias legacy (composants existants) */
-  --bg-darkest: #08071A;
-  --bg-dark:    #15122B;
-  --bg-medium:  #1A1733;
-  --bg-light:   #221E45;
-  --bg-primary: #08071A;
+  --bg-darkest: #0A0B0E;
+  --bg-dark:    #13161A;
+  --bg-medium:  #171A1F;
+  --bg-light:   #1F232A;
+  --bg-primary: #0A0B0E;
 
   /* Texte - contraste soigné */
-  --text-primary:   #F1F0FF;   /* AAA sur #1A1733 (16.8:1) et #221E45 (14.5:1) */
-  --text-secondary: #CBD5E1;   /* AAA sur #1A1733 (11.6:1) et #221E45 (10.0:1) */
-  --text-muted:     #94A3B8;   /* AA sur #1A1733 (6.0:1) et #221E45 (5.2:1) */
+  --text-primary:   #ECEEF2;   /* 15.0:1 sur #171A1F, 13.6:1 sur #1F232A */
+  --text-secondary: #C4C9D2;   /* 10.5:1 sur #171A1F,  9.5:1 sur #1F232A */
+  --text-muted:     #959CA8;   /*  6.3:1 sur #171A1F,  5.7:1 sur #1F232A */
 
-  /* Accent - indigo landing (variante claire pour fond sombre) */
-  --accent:        #818CF8;
-  --accent-hover:  #A5B4FC;
-  --accent-dark:   #6366F1;
-  --accent-light:  #A5B4FC;
-  --accent-rgb:    129,140,248;
+  /* Accent - le bleu d'action du theme clair, eclairci pour le sombre.
+     5.2:1 sur #171A1F ; texte blanc dessus 3.4:1 (boutons en gras). */
+  --accent:        #4C8BF0;
+  --accent-hover:  #6A9CF0;
+  --accent-dark:   #1D5FD1;
+  --accent-light:  #78A6F2;
+  --accent-rgb:    76,139,240;
   --accent-subtle: rgba(var(--accent-rgb), .14);
 
-  /* CTA — emerald (alignement landing : .nav-cta + boutons de conversion).
-     Reservé aux actions de validation/creation principales (Submit, Save,
-     Confirmer, Creer). Les actions secondaires (Cancel, Retry) restent sur
-     --accent indigo. Cf. src/landing/style.css §--accent. */
-  --cta:        #34D399;
-  --cta-hover:  #6EE7B7;
-  --cta-dark:   #10B981;
-  --cta-rgb:    52,211,153;
+  /* CTA : meme bleu que l'accent, comme en clair. « Un seul bleu pour
+     agir » : creer, enregistrer et envoyer n'ont plus de seconde couleur. */
+  --cta:        #4C8BF0;
+  --cta-hover:  #6A9CF0;
+  --cta-dark:   #1D5FD1;
+  --cta-rgb:    76,139,240;
   --cta-subtle: rgba(var(--cta-rgb), .14);
 
-  /* Ombres - teintees indigo (landing dark) */
-  --shadow-sm: 0 2px 8px rgba(0,0,0,.3);
-  --shadow-md: 0 8px 32px rgba(0,0,0,.4);
-  --shadow-lg: 0 16px 48px rgba(0,0,0,.55);
-  --shadow-glow: 0 0 40px rgba(129,140,248,.15);
-  --shadow-card: 0 1px 3px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.4);
-  --shadow-card-hover: 0 8px 25px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.45);
+  /* Ombres - neutres, sans halo colore */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.35);
+  --shadow-md: 0 6px 20px rgba(0,0,0,.4);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,.5);
+  --shadow-glow: 0 0 0 3px rgba(var(--accent-rgb),.25);
+  --shadow-card: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-card-hover: 0 6px 18px rgba(0,0,0,.45);
 
   /* Echelle d'elevation unifiee — toute box-shadow doit en venir.
-     v2.272 : ombres multi-niveaux teintees indigo (alignement demo landing).
-     Cf. src/landing/style.css .demo-window. */
+     v2.356 : ombres noires seules, plus de teinte indigo. */
   --elevation-0: none;
   --elevation-1: var(--shadow-card);
   --elevation-2:
-    0 1px 0 rgba(129,140,248,.05),
-    0 4px 16px rgba(0,0,0,.25),
-    0 1px 3px rgba(129,140,248,.08);
+    0 1px 2px rgba(0,0,0,.3),
+    0 4px 12px rgba(0,0,0,.25);
   --elevation-3:
-    0 12px 40px rgba(0,0,0,.45),
-    0 4px 12px rgba(129,140,248,.10),
-    0 0 0 1px rgba(129,140,248,.08) inset;
+    0 2px 6px rgba(0,0,0,.35),
+    0 12px 32px rgba(0,0,0,.4);
   --elevation-4:
-    0 24px 80px rgba(0,0,0,.55),
-    0 8px 24px rgba(129,140,248,.12),
-    0 0 0 1px rgba(129,140,248,.10) inset;
+    0 4px 10px rgba(0,0,0,.4),
+    0 24px 60px rgba(0,0,0,.5);
 
   /* Motion (v2.52.0). Anciens alias --t-* preserves pour compat. */
   --motion-instant: 0ms;
@@ -118,25 +113,25 @@ body.theme-transitioning *::after {
   --t-base: var(--motion-base);
   --t-slow: var(--motion-slow);
 
-  /* Bordures - teintees indigo (landing dark) */
-  --border:       rgba(129,140,248,.15);
-  --border-input: rgba(129,140,248,.22);
+  /* Bordures - blanches translucides, neutres */
+  --border:       rgba(255,255,255,.09);
+  --border-input: rgba(255,255,255,.16);
 
   /* Ligne 1px en bas de #app, separation visuelle avec la taskbar OS.
      v2.273.12 — fond app sombre + taskbar Win souvent sombre : ligne
      plus claire pour ressortir. */
   --app-bottom-border: rgba(255,255,255,.10);
 
-  /* États sémantiques - emerald comme accent secondaire (landing) */
+  /* États sémantiques : orange = urgence, rouge = erreur, vert = valide */
   --color-danger:  #F87171;
-  --color-warning: #FBBF24;
+  --color-warning: #FB923C;
   --color-success: #34D399;
   /* RGB triplets pour rgba(var(--*-rgb), X) dans les composants */
   --color-danger-rgb:  248,113,113;
-  --color-warning-rgb: 251,191,36;
+  --color-warning-rgb: 251,146,60;
   --color-success-rgb: 52,211,153;
-  --color-info-rgb:    129,140,248;
-  --color-cctl-rgb:    167,139,250;
+  --color-info-rgb:    76,139,240;
+  --color-cctl-rgb:    251,146,60;
 
   /* Live : couleurs par categorie (Spark, Pulse, Code, Board) */
   --live-spark:        #F59E0B;  /* Ambre : quiz gamifie */
@@ -148,9 +143,9 @@ body.theme-transitioning *::after {
   --live-code:         #3B82F6;  /* Bleu : live coding */
   --live-code-soft:    rgba(59,130,246,.12);
   --live-code-border:  rgba(59,130,246,.35);
-  --live-board:        #A855F7;  /* Violet : brainstorming */
-  --live-board-soft:   rgba(168,85,247,.12);
-  --live-board-border: rgba(168,85,247,.35);
+  --live-board:        #F43F5E;  /* Rose : brainstorming */
+  --live-board-soft:   rgba(244,63,94,.12);
+  --live-board-border: rgba(244,63,94,.35);
 
   /* Deadlines */
   --deadline-ok-bg:     rgba(46, 204, 113, .16);
@@ -201,8 +196,8 @@ body.theme-transitioning *::after {
   --z-login:    9000;
 
   /* Couleurs sémantiques complémentaires */
-  --color-ta: #7B5EA7;
-  --color-info:    #3B82F6;
+  --color-ta: #2DD4BF;
+  --color-info:    var(--accent);
   --color-gold:    #E5A842;
   --color-online:  #27AE60;
 
@@ -241,26 +236,26 @@ body.theme-transitioning *::after {
   --radius-2xl:  20px;
   --radius-full: 50%;
 
-  /* Types de devoirs - alignes sur la palette landing */
-  --color-livrable:     #818CF8;
-  --color-soutenance:   #FBBF24;
-  --color-cctl:         #A78BFA;
-  --color-etude-de-cas: #34D399;
-  --color-memoire:      #F87171;
-  --color-autre:        #94A3B8;
+  /* Types de devoirs : livrable bleu, examen orange, soutenance vert */
+  --color-livrable:     #4C8BF0;
+  --color-soutenance:   #34D399;
+  --color-cctl:         #FB923C;
+  --color-etude-de-cas: #2DD4BF;
+  --color-memoire:      #FB7185;
+  --color-autre:        #959CA8;
 
-  /* Notes (A-F) - alignes sur la palette landing */
+  /* Notes (A-F) */
   --color-grade-a: #34D399;
-  --color-grade-b: #818CF8;
+  --color-grade-b: #78A6F2;
   --color-grade-c: #FBBF24;
   --color-grade-d: #F87171;
-  --color-grade-na: #94A3B8;
+  --color-grade-na: #959CA8;
 
   /* Widgets — accents semantiques (extraits des fallbacks hardcodes) */
-  --color-bookmark:   #A78BFA;
+  --color-bookmark:   #FBBF24;
   --color-grade-warm: var(--color-grade-c);
-  --color-countdown:  #818CF8;
-  --color-group:      #34D399;
+  --color-countdown:  #FB923C;
+  --color-group:      #2DD4BF;
 
   /* Couleurs par feature - alignees sur la landing (variantes claires
      pour theme sombre). Cf. src/landing/style.css [data-theme="dark"].
@@ -269,7 +264,7 @@ body.theme-transitioning *::after {
        - live : rouge anxiogene → orange (active mais pas alerte)
        - lumen : jaune satur → amber (moins criard)
        - dashboard : violet redondant avec accent → suit l'accent */
-  --color-chat:      #818CF8;
+  --color-chat:      var(--accent);
   --color-devoirs:   #34D399;
   --color-docs:      #60A5FA;
   --color-live:      #FB923C;
@@ -286,11 +281,30 @@ body.theme-transitioning *::after {
 }
 
 /* ════════════════════════════════════════════
+   ALIAS RECALCULES PAR THEME
+   Un var() declare sur :root est resolu une seule fois, avec les valeurs
+   du theme sombre : body.light heritait ainsi d'un --bg-secondary indigo
+   sombre et d'ombres noires a 40 %. Redeclares sur body, ces alias suivent
+   le theme actif ; un theme qui les fixe lui-meme (body.light...) l'emporte.
+════════════════════════════════════════════ */
+body {
+  --bg-active:        rgba(var(--accent-rgb), .16);
+  --bg-secondary:     var(--bg-elevated);
+  --accent-subtle:    rgba(var(--accent-rgb), .14);
+  --cta-subtle:       rgba(var(--cta-rgb), .14);
+  --shadow-glow:      0 0 0 3px rgba(var(--accent-rgb), .25);
+  --elevation-1:      var(--shadow-card);
+  --color-info:       var(--accent);
+  --color-chat:       var(--accent);
+  --color-dashboard:  var(--accent);
+  --color-grade-warm: var(--color-grade-c);
+  --focus-ring: 0 0 0 var(--focus-ring-offset) var(--bg-main),
+                0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--accent);
+}
+
+/* ════════════════════════════════════════════
    THÈME CLAIR  (body.light, body.cursus alias legacy)
-   v2.273.1 — fonds blancs neutres avec accents indigo (au lieu d'une
-   lavande saturee partout). La landing peut se permettre l'effet hero
-   #F5F3FF mais l'app a besoin de neutralite pour la lecture longue.
-   L'identite indigo reste presente via --accent et les hover/active.
+   v2.356 — direction « Clair studieux » : fonds neutres, un seul bleu.
    body.cursus est un alias legacy (migration cursus->light dans
    useSettingsAppearance).
 ════════════════════════════════════════════ */
@@ -393,7 +407,7 @@ body.light, body.cursus {
   --color-livrable:     #1D5FD1;
   --color-soutenance:   #0F7B4F;
   --color-cctl:         #C2410C;
-  --color-etude-de-cas: #6D28D9;
+  --color-etude-de-cas: #0E7490;
   --color-memoire:      #9F1239;
   --color-autre:        #5F6673;
 
@@ -405,7 +419,8 @@ body.light, body.cursus {
   --color-grade-na: #8A919C;
 
   /* Bookmark / countdown / group */
-  --color-bookmark:  #6D28D9;
+  --color-bookmark:  #A16207;
+  --color-ta:        #0E7490;
   --color-countdown: #C2410C;
   --color-group:     #0E7490;
 
@@ -448,6 +463,21 @@ body.sepia {
   --accent-light:  #e8a84c;
   --accent-rgb:    194,124,44;
   --accent-subtle: rgba(194,124,44,.12);
+  /* CTA : meme couleur que l'accent (« une seule couleur pour agir »). */
+  --cta:        #a06420;
+  --cta-hover:  #8a561b;
+  --cta-dark:   #744816;
+  --cta-rgb:    160,100,32;
+  --cta-subtle: rgba(160,100,32,.12);
+  /* Couleurs de type lisibles sur fond creme */
+  --color-livrable:     #2F6FB3;
+  --color-soutenance:   #15803d;
+  --color-cctl:         #b45309;
+  --color-etude-de-cas: #0E7490;
+  --color-memoire:      #9F1239;
+  --color-countdown:    #b45309;
+  --color-bookmark:     #A16207;
+  --color-ta:           #0E7490;
 
   --code-bg: #f5f0eb;
   --code-text: #2c2418;
@@ -474,7 +504,7 @@ body.sepia {
   --color-warning-rgb: 212,133,10;
   --color-success-rgb: 39,174,96;
   --color-info-rgb:    59,130,246;
-  --color-cctl-rgb:    155,135,245;
+  --color-cctl-rgb:    180,83,9;
 
   --deadline-ok-bg:     rgba(39, 174, 96, .14);
   --deadline-ok-text:   #16a34a;
@@ -486,12 +516,11 @@ body.sepia {
 
 /* ════════════════════════════════════════════
    THÈME NUIT  (body.night)
-   Variation tres sombre neutre. Garde l'accent indigo mais
-   sememeique adoucie pour fond noir profond.
+   Variation tres sombre neutre (sous-ton GitHub), meme bleu d'action.
 ════════════════════════════════════════════ */
 body.night {
-  /* v2.290 — Refonte palette "GitHub-like" : sous-ton bleu froid qui
-     harmonise avec l'accent indigo, plus gris et moins noir pour reduire
+  /* v2.290 — Refonte palette "GitHub-like" : sous-ton bleu froid,
+     plus gris et moins noir pour reduire
      la fatigue oculaire. Bordures plus visibles (10 % au lieu de 6 %)
      pour bien delimiter les blocs sans avoir besoin d'ombres lourdes.
      Reference visuelle : github.com/<repo> en mode dark.
@@ -529,37 +558,22 @@ body.night {
 
   /* Semantique - alignee landing dark (heritage explicite pour clarte) */
   --color-danger:  #F87171;
-  --color-warning: #FBBF24;
+  --color-warning: #FB923C;
   --color-success: #34D399;
   --color-danger-rgb:  248,113,113;
-  --color-warning-rgb: 251,191,36;
+  --color-warning-rgb: 251,146,60;
   --color-success-rgb: 52,211,153;
 
   /* Sectorielles (heritage explicite) — refonte v2.290.
      docs (jaune→bleu acier), live (rouge→orange), lumen (jaune→amber),
      dashboard (violet→accent). Cf. :root pour la rationale complete. */
-  --color-chat:      #818CF8;
+  --color-chat:      var(--accent);
   --color-devoirs:   #34D399;
   --color-docs:      #60A5FA;
   --color-live:      #FB923C;
   --color-rex:       #38BDF8;
   --color-lumen:     #F59E0B;
   --color-dashboard: var(--accent);
-}
-
-/* Gradient subtil sur les zones laterales en mode night (v2.289 — pattern
-   Slack). Teinte legerement indigo en haut qui s'estompe vers le bas, donne
-   une signature visuelle sans saturer. ~7 % d'opacite max — quasi imperceptible
-   au premier coup d'oeil mais cree de la profondeur quand on compare.
-   Le main content reste neutre pour rester reposant en lecture longue. */
-body.night .nav-rail,
-body.night .sidebar-wrapper {
-  background-image: linear-gradient(
-    180deg,
-    rgba(var(--accent-rgb), 0.07) 0%,
-    rgba(var(--accent-rgb), 0.025) 30%,
-    transparent 70%
-  );
 }
 
 /* ════════════════════════════════════════════
@@ -608,10 +622,10 @@ body.marine {
 
   /* Semantique - palette marine adoucie */
   --color-danger:  #F87171;
-  --color-warning: #FBBF24;
+  --color-warning: #FB923C;
   --color-success: #34D399;
   --color-danger-rgb:  248,113,113;
-  --color-warning-rgb: 251,191,36;
+  --color-warning-rgb: 251,146,60;
   --color-success-rgb: 52,211,153;
 
   /* Sectorielles - decalees vers les bleus + refonte v2.290.

@@ -122,7 +122,7 @@ function initialsOf(name: string): string {
   return name.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase()
 }
 
-const AVATAR_PALETTE = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#0EA5E9']
+const AVATAR_PALETTE = ['#1D5FD1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#475569', '#EF4444', '#0EA5E9']
 function avatarColor(name: string): string {
   let h = 0
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0
@@ -331,12 +331,12 @@ onUnmounted(() => {
   bottom: 0; left: 0;
   height: 2px;
   width: 100%;
-  background: linear-gradient(90deg, var(--accent), transparent);
+  background: var(--accent);
   transform-origin: left;
   animation: demo-notif-shrink linear forwards;
 }
-.demo-notif--mention .demo-notif-progress { background: linear-gradient(90deg, #F59E0B, transparent); }
-.demo-notif--dm      .demo-notif-progress { background: linear-gradient(90deg, var(--accent), transparent); }
+.demo-notif--mention .demo-notif-progress { background: #F59E0B; }
+.demo-notif--dm      .demo-notif-progress { background: var(--accent); }
 
 @keyframes demo-notif-shrink {
   from { transform: scaleX(1); }

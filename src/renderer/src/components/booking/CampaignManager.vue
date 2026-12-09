@@ -10,7 +10,7 @@
 import { ref, computed, onMounted } from 'vue'
 import {
   Plus, Send, Trash2, X, Check, Clock, Users, BellRing,
-  ChevronDown, ChevronRight, AlertCircle, Copy, MailCheck, Sparkles,
+  ChevronDown, ChevronRight, AlertCircle, Copy, MailCheck,
   CalendarOff, Briefcase, Video, Eye,
 } from 'lucide-vue-next'
 import { useCampaigns, type Campaign, type HebdoRule } from '@/composables/useCampaigns'
@@ -57,10 +57,10 @@ const dayIsoToFr = [1, 2, 3, 4, 5, 6, 0] // index FR -> dayOfWeek (0=dim)
 const todayStr = new Date().toISOString().slice(0, 10)
 const inThreeWeeks = new Date(Date.now() + 21 * 24 * 3600 * 1000).toISOString().slice(0, 10)
 
-// Palette restreinte alignee sur la landing (cf. base.css couleurs sectorielles).
+// Palette restreinte (cf. base.css couleurs sectorielles).
 const COLOR_PALETTE = [
-  { value: '#6366F1', label: 'Indigo' },
-  { value: '#8B5CF6', label: 'Violet' },
+  { value: '#1D5FD1', label: 'Bleu' },
+  { value: '#0E7490', label: 'Sarcelle' },
   { value: '#059669', label: 'Emeraude' },
   { value: '#F59E0B', label: 'Ambre' },
   { value: '#0EA5E9', label: 'Ciel' },
@@ -353,6 +353,7 @@ onMounted(() => {
             @click="toggleExpand(c.id)"
           >
             <component :is="expandedId === c.id ? ChevronDown : ChevronRight" :size="14" class="cm-row-chevron" />
+            <span class="cm-row-dot" :style="{ background: c.color }" aria-hidden="true" />
             <span class="cm-row-title">{{ c.title }}</span>
             <span class="cm-row-period">
               <Clock :size="12" aria-hidden="true" />
@@ -737,7 +738,6 @@ onMounted(() => {
           :loading="submitting"
           @click="onSubmit"
         >
-          <template #leading><Sparkles :size="14" /></template>
           Creer la campagne
         </UiButton>
       </footer>
@@ -845,6 +845,12 @@ onMounted(() => {
 .cm-row:hover { background: var(--bg-hover); }
 .cm-row:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
 .cm-row-chevron { color: var(--text-muted); flex-shrink: 0; }
+.cm-row-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
 .cm-row-title {
   font-size: 13px;
   font-weight: 600;

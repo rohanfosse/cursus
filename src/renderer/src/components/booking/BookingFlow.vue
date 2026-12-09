@@ -527,27 +527,27 @@ const dayInitials = DAY_INITIALS_FR
 
 <style scoped>
 /* ── Tokens : alignes sur la landing Cursus ─────────────────────────────
-   Refonte v2.319 : background lavande, accent indigo #6366F1 (au lieu de
+   Refonte v2.319 : background lavande, accent indigo #1D5FD1 (au lieu de
    l'ancien bleu generique #3b82f6), accent secondaire emerald #059669,
    radius genereux 12/24px, shadow doux teint indigo. */
 .bf {
-  --accent: #6366F1;
-  --accent-hover: #4F46E5;
-  --accent-soft: rgba(99, 102, 241, 0.08);
-  --accent-strong: rgba(99, 102, 241, 0.18);
+  --accent: #1D5FD1;
+  --accent-hover: #164AA6;
+  --accent-soft: rgba(29, 95, 209, 0.08);
+  --accent-strong: rgba(29, 95, 209, 0.18);
   --emerald: #059669;
   --bf-bg: #FFFFFF;
   --bf-bg-elevated: #FFFFFF;
-  --bf-bg-subtle: rgba(245, 243, 255, 0.6);
-  --bf-text: #1E1B4B;
+  --bf-bg-subtle: rgba(246, 247, 249, 0.6);
+  --bf-text: #12141A;
   --bf-text-muted: #64748B;
   --bf-text-faint: #94A3B8;
-  --bf-border: #E0E7FF;
-  --bf-border-strong: #C7D2FE;
+  --bf-border: #DCE7FA;
+  --bf-border-strong: #C9DAF6;
   --bf-radius-sm: 10px;
   --bf-radius: 14px;
   --bf-radius-lg: 24px;
-  --bf-shadow: 0 2px 8px rgba(99, 102, 241, 0.08), 0 16px 48px rgba(99, 102, 241, 0.12);
+  --bf-shadow: 0 2px 8px rgba(29, 95, 209, 0.08), 0 16px 48px rgba(29, 95, 209, 0.12);
   --bf-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
   --bf-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -574,19 +574,19 @@ const dayInitials = DAY_INITIALS_FR
 
 @media (prefers-color-scheme: dark) {
   .bf {
-    --accent: #818CF8;
-    --accent-hover: #A5B4FC;
-    --accent-soft: rgba(129, 140, 248, 0.10);
-    --accent-strong: rgba(129, 140, 248, 0.22);
+    --accent: #4C8BF0;
+    --accent-hover: #78A6F2;
+    --accent-soft: rgba(76, 139, 240, 0.10);
+    --accent-strong: rgba(76, 139, 240, 0.22);
     --emerald: #34D399;
-    --bf-bg: #1A1733;
-    --bf-bg-elevated: #221E3F;
-    --bf-bg-subtle: rgba(15, 13, 26, 0.5);
-    --bf-text: #F1F0FF;
+    --bf-bg: #1F232A;
+    --bf-bg-elevated: #1F232A;
+    --bf-bg-subtle: rgba(23, 26, 31, 0.5);
+    --bf-text: #ECEEF2;
     --bf-text-muted: #94A3B8;
     --bf-text-faint: #64748B;
-    --bf-border: rgba(129, 140, 248, 0.15);
-    --bf-border-strong: rgba(129, 140, 248, 0.30);
+    --bf-border: rgba(76, 139, 240, 0.15);
+    --bf-border-strong: rgba(76, 139, 240, 0.30);
     --bf-shadow: 0 2px 8px rgba(0, 0, 0, 0.30), 0 16px 48px rgba(0, 0, 0, 0.45);
   }
 }
@@ -625,9 +625,7 @@ const dayInitials = DAY_INITIALS_FR
 .bf-side {
   padding: 36px 32px;
   border-right: 1px solid var(--bf-border);
-  background:
-    radial-gradient(ellipse at top right, var(--accent-soft), transparent 70%),
-    var(--bf-bg-subtle);
+  background: var(--bf-bg-subtle);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -709,7 +707,7 @@ const dayInitials = DAY_INITIALS_FR
   background: var(--bf-bg-elevated);
   border: 1px solid var(--bf-border);
   border-radius: var(--bf-radius);
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.06);
+  box-shadow: 0 2px 8px rgba(29, 95, 209, 0.06);
 }
 .bf-summary-date, .bf-summary-time {
   display: flex;
@@ -846,7 +844,7 @@ const dayInitials = DAY_INITIALS_FR
 .bf-day-selected.bf-day-available {
   background: var(--accent);
   color: #fff;
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 4px 16px rgba(29, 95, 209, 0.35);
 }
 .bf-day-selected.bf-day-available:hover {
   background: var(--accent-hover);
@@ -903,7 +901,7 @@ const dayInitials = DAY_INITIALS_FR
   border-color: var(--accent);
   background: var(--accent-soft);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.18);
+  box-shadow: 0 6px 20px rgba(29, 95, 209, 0.18);
 }
 .bf-time-btn:focus-visible {
   outline: none;
@@ -1001,12 +999,12 @@ const dayInitials = DAY_INITIALS_FR
 .bf-btn-primary {
   background: var(--accent);
   color: #fff;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.30);
+  box-shadow: 0 4px 14px rgba(29, 95, 209, 0.30);
 }
 .bf-btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.40);
+  box-shadow: 0 8px 24px rgba(29, 95, 209, 0.40);
 }
 .bf-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 .bf-btn-secondary {
@@ -1017,7 +1015,7 @@ const dayInitials = DAY_INITIALS_FR
 .bf-btn-secondary:hover {
   background: var(--bf-bg-subtle);
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.10);
+  box-shadow: 0 4px 14px rgba(29, 95, 209, 0.10);
 }
 .bf-btn:focus-visible {
   outline: none;
@@ -1048,8 +1046,7 @@ const dayInitials = DAY_INITIALS_FR
   align-items: center;
   justify-content: center;
   margin-bottom: 20px;
-  box-shadow: 0 0 0 8px rgba(5, 150, 105, 0.12),
-              0 12px 40px rgba(5, 150, 105, 0.30);
+  box-shadow: 0 0 0 8px rgba(5, 150, 105, 0.12);
   animation: bfPopIn 480ms var(--bf-ease) both;
 }
 @keyframes bfPopIn {
@@ -1080,7 +1077,7 @@ const dayInitials = DAY_INITIALS_FR
   gap: 14px;
   margin-bottom: 24px;
   text-align: left;
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.06);
+  box-shadow: 0 4px 16px rgba(29, 95, 209, 0.06);
 }
 .bf-conf-row {
   display: flex;

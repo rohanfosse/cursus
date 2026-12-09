@@ -184,7 +184,7 @@ function setRange(range: '7d' | '30d' | 'all') {
 }
 .analytics-trend-bar-fill {
   width: 100%;
-  background: linear-gradient(to top, var(--accent), color-mix(in srgb, var(--accent) 60%, #fff));
+  background: var(--accent);
   border-radius: var(--radius-xs); min-height: 3px; transition: height var(--motion-slow) var(--ease-out);
 }
 .analytics-trend-label { font-size: 10px; color: var(--text-muted); text-transform: capitalize; }

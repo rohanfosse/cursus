@@ -138,19 +138,14 @@ onMounted(() => {
 .bcv-shell {
   min-height: 100vh;
   min-height: 100dvh;
-  background:
-    radial-gradient(ellipse 80% 50% at 50% 25%, rgba(99, 102, 241, 0.12), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 70% 60%, rgba(5, 150, 105, 0.06), transparent 60%),
-    radial-gradient(circle 1px at center, rgba(99, 102, 241, 0.18) 1px, transparent 1px);
-  background-color: #F5F3FF;
-  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-color: #F6F7F9;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 56px 16px 32px;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: #1E1B4B;
+  color: #12141A;
 }
 .bcv-brand {
   margin: 24px 0 0;
@@ -161,11 +156,11 @@ onMounted(() => {
 
 .bcv-card {
   background: #FFFFFF;
-  border: 1px solid #E0E7FF;
+  border: 1px solid #DCE7FA;
   border-radius: 24px;
   padding: 44px 36px;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.08), 0 16px 48px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 2px 8px rgba(29, 95, 209, 0.08), 0 16px 48px rgba(29, 95, 209, 0.12);
   max-width: 460px;
   width: 100%;
   animation: bcvFadeIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -191,23 +186,23 @@ onMounted(() => {
   to   { opacity: 1; transform: scale(1); }
 }
 .bcv-icon--success {
-  background: #6366F1;
-  box-shadow: 0 0 0 8px rgba(99, 102, 241, 0.12), 0 12px 36px rgba(99, 102, 241, 0.30);
+  background: #1D5FD1;
+  box-shadow: 0 0 0 8px rgba(29, 95, 209, 0.12);
 }
 .bcv-icon--warn {
   background: #F59E0B;
-  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.12), 0 12px 36px rgba(245, 158, 11, 0.30);
+  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.12);
 }
 .bcv-icon--error {
   background: #EF4444;
-  box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.12), 0 12px 36px rgba(239, 68, 68, 0.30);
+  box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.12);
 }
 
 .bcv-title {
   font-size: 26px;
   font-weight: 800;
   margin: 0 0 10px;
-  color: #1E1B4B;
+  color: #12141A;
   letter-spacing: -0.025em;
 }
 .bcv-sub {
@@ -221,8 +216,8 @@ onMounted(() => {
   text-align: left;
   margin: 4px 0 16px;
   padding: 18px 20px;
-  background: rgba(245, 243, 255, 0.6);
-  border: 1px solid #E0E7FF;
+  background: rgba(246, 247, 249, 0.6);
+  border: 1px solid #DCE7FA;
   border-radius: 14px;
   display: flex;
   flex-direction: column;
@@ -233,9 +228,9 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
   font-size: 14px;
-  color: #1E1B4B;
+  color: #12141A;
 }
-.bcv-recap-row svg { color: #6366F1; flex-shrink: 0; }
+.bcv-recap-row svg { color: #1D5FD1; flex-shrink: 0; }
 .bcv-recap-strong { font-weight: 700; }
 
 .bcv-foot {
@@ -271,35 +266,31 @@ onMounted(() => {
               background 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .bcv-btn--primary {
-  background: #6366F1;
+  background: #1D5FD1;
   color: #fff;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.30);
+  box-shadow: 0 4px 14px rgba(29, 95, 209, 0.30);
 }
 .bcv-btn--primary:hover {
-  background: #4F46E5;
+  background: #164AA6;
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.40);
+  box-shadow: 0 8px 24px rgba(29, 95, 209, 0.40);
 }
 .bcv-btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.30);
+  box-shadow: 0 0 0 4px rgba(29, 95, 209, 0.30);
 }
 
 @media (prefers-color-scheme: dark) {
   .bcv-shell {
-    background:
-      radial-gradient(ellipse 80% 50% at 50% 25%, rgba(129, 140, 248, 0.10), transparent 70%),
-      radial-gradient(ellipse 40% 30% at 70% 60%, rgba(52, 211, 153, 0.05), transparent 60%),
-      radial-gradient(circle 1px at center, rgba(129, 140, 248, 0.10) 1px, transparent 1px);
-    background-color: #0F0D1A;
-    color: #F1F0FF;
+    background-color: #171A1F;
+    color: #ECEEF2;
   }
-  .bcv-card { background: #1A1733; border-color: rgba(129, 140, 248, 0.15); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.30), 0 16px 48px rgba(0, 0, 0, 0.45); }
-  .bcv-title { color: #F1F0FF; }
+  .bcv-card { background: #1F232A; border-color: rgba(76, 139, 240, 0.15); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.30), 0 16px 48px rgba(0, 0, 0, 0.45); }
+  .bcv-title { color: #ECEEF2; }
   .bcv-sub, .bcv-foot { color: #94A3B8; }
-  .bcv-recap { background: rgba(15, 13, 26, 0.5); border-color: rgba(129, 140, 248, 0.15); }
-  .bcv-recap-row { color: #F1F0FF; }
-  .bcv-recap-row svg { color: #818CF8; }
+  .bcv-recap { background: rgba(23, 26, 31, 0.5); border-color: rgba(76, 139, 240, 0.15); }
+  .bcv-recap-row { color: #ECEEF2; }
+  .bcv-recap-row svg { color: #4C8BF0; }
   .bcv-brand { color: #475569; }
 }
 

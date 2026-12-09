@@ -18,10 +18,10 @@
     padding?: 'sm' | 'md' | 'lg'
     ariaLabel?: string
     /**
-     * Couleur d'accent personnalisee (icone + barre laterale) hors palette
+     * Couleur d'accent personnalisee (icone) hors palette
      * `tone`. Pour les widgets sentinelle (Bookmarks, Countdown, ...) qui
      * portent leur propre couleur semantique. Si fourni, override `tone`
-     * pour la barre et l'icone.
+     * pour l'icone.
      */
     accentColor?: string
   }>(), {

@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import {
-  X, HelpCircle, Search, Keyboard, Wand2, Hash, AtSign, Slash,
+  X, HelpCircle, Search, Keyboard, Zap, Hash, AtSign, Slash,
   BookOpen, FileText, Bell, Megaphone, BarChart2 as BarChart2Icon,
   Table, Code2, Calendar, Minus,
 } from 'lucide-vue-next'
@@ -107,7 +107,7 @@ function close() { emit('update:modelValue', false) }
 
             <!-- Declencheurs rapides -->
             <section class="help-section">
-              <h3 class="help-section-title"><Wand2 :size="13" /> Declencheurs rapides</h3>
+              <h3 class="help-section-title"><Zap :size="13" /> Declencheurs rapides</h3>
               <ul class="help-list">
                 <li v-for="t in triggers" :key="t.key" class="help-row">
                   <span class="help-kbd help-kbd--trigger">

@@ -57,7 +57,7 @@ let publicCopyTimeout: ReturnType<typeof setTimeout> | null = null
 // Palette d'identification fixe (pas des tokens theme — couleurs distinctives
 // pour reconnaitre visuellement chaque type de RDV, alignee landing).
 const COLOR_PRESETS = [
-  '#6366F1', '#8B5CF6', '#059669', '#F59E0B', '#0EA5E9', '#EF4444',
+  '#1D5FD1', '#0E7490', '#059669', '#F59E0B', '#0EA5E9', '#EF4444',
   '#06B6D4', '#EC4899', '#14B8A6', '#F97316', '#64748B', '#78716C',
 ] as const
 

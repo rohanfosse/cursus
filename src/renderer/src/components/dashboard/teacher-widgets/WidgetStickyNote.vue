@@ -48,7 +48,7 @@ onUnmounted(() => {
 
 <style scoped>
 .wsn-card {
-  background: linear-gradient(135deg, rgba(255, 232, 141, 0.08) 0%, rgba(255, 214, 51, 0.04) 100%);
+  background: rgba(255, 224, 102, 0.06);
 }
 
 .wsn-textarea {

@@ -299,7 +299,7 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
   padding: 6px 14px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), white 20%));
+  background: var(--accent);
   color: #fff;
   font-size: 12px;
   font-weight: 800;

@@ -226,7 +226,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
   gap: 12px;
   max-height: 48px;
   padding: 10px 16px;
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),.08) 0%, rgba(155,135,245,.06) 100%);
+  background: rgba(var(--accent-rgb),.06);
   border: 1px solid rgba(var(--accent-rgb),.18);
   border-radius: var(--radius);
 }

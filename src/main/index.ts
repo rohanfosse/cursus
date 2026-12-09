@@ -22,7 +22,7 @@ const THEME_COLORS: Record<StoredTheme, ThemeColors> = {
   light:  { background: '#FFFFFF', titlebar: '#FFFFFF', symbol: '#3D4350' },
   cursus: { background: '#FFFFFF', titlebar: '#FFFFFF', symbol: '#3D4350' },
   sepia:  { background: '#faf8f4', titlebar: '#faf8f4', symbol: '#655a4c' },
-  dark:   { background: '#1A1733', titlebar: '#1A1733', symbol: '#94A3B8' },
+  dark:   { background: '#171A1F', titlebar: '#171A1F', symbol: '#959CA8' },
   night:  { background: '#1C2128', titlebar: '#1C2128', symbol: '#898C90' },
   marine: { background: '#192840', titlebar: '#192840', symbol: '#9FB6CC' },
 }

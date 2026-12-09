@@ -9,7 +9,7 @@
 }
 .type-livrable     { background: rgba(var(--accent-rgb), .15);  color: var(--accent); }
 .type-soutenance   { background: rgba(var(--color-warning-rgb),.15);  color: var(--color-warning); }
-.type-cctl         { background: rgba(123,104,238,.15); color: var(--color-cctl); }
+.type-cctl         { background: rgba(var(--color-cctl-rgb),.15); color: var(--color-cctl); }
 .type-etude_de_cas { background: rgba(var(--color-success-rgb),.15);   color: var(--color-success); }
 .type-memoire      { background: rgba(var(--color-danger-rgb),.15);   color: var(--color-danger); }
 .type-autre        { background: rgba(127,140,141,.15); color: var(--color-autre); }
@@ -60,8 +60,7 @@
 .dv-progress { height: 4px; border-radius: 2px; background: var(--bg-hover); overflow: hidden; }
 .dv-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), #6db3f2);
-  box-shadow: 0 0 8px rgba(var(--accent-rgb), .25);
+  background: var(--accent);
   border-radius: 2px;
   transition: width .4s;
 }
@@ -89,7 +88,7 @@
   background: var(--bg-elevated);
   box-shadow: var(--elevation-1);
 }
-.dv-next-card--exam      { border-left: 3px solid #9b87f5; }
+.dv-next-card--exam      { border-left: 3px solid var(--color-cctl); }
 .dv-next-card--livrable  { border-left: 3px solid var(--accent); }
 .dv-next-card--soutenance { border-left: 3px solid var(--color-warning); }
 .dv-next-card-header {

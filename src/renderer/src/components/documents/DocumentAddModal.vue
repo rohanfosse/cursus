@@ -23,7 +23,7 @@
     { id: 'github',   label: 'GitHub',    icon: Github,     color: '#24292e' },
     { id: 'linkedin', label: 'LinkedIn',  icon: Linkedin,   color: '#0a66c2' },
     { id: 'web',      label: 'Site Web',  icon: Globe,      color: '#22c55e' },
-    { id: 'package',  label: 'Package',   icon: Package,       color: '#8b5cf6' },
+    { id: 'package',  label: 'Package',   icon: Package,       color: '#a16207' },
     { id: 'grille',   label: 'Grille',    icon: ClipboardList, color: '#ef4444' },
     { id: 'note-peda', label: 'Note Peda', icon: GraduationCap, color: '#06b6d4' },
     { id: 'fiche-validation', label: 'Fiche de validation', icon: ShieldCheck, color: '#10b981' },

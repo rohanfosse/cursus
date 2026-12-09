@@ -7,7 +7,7 @@ const BUCKETS = [
   { label: '0 – 7',   min: 0,  max: 7,  color: '#EF4444' },
   { label: '8 – 9',   min: 8,  max: 9,  color: '#F97316' },
   { label: '10 – 11', min: 10, max: 11, color: '#F59E0B' },
-  { label: '12 – 13', min: 12, max: 13, color: '#6366F1' },
+  { label: '12 – 13', min: 12, max: 13, color: '#1D5FD1' },
   { label: '14 – 20', min: 14, max: 20, color: '#059669' },
 ]
 

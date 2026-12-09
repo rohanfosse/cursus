@@ -107,7 +107,7 @@ const bookingsByDay = computed(() => {
 // Color for a booking based on its event type
 function bookingColor(bk: Booking): string {
   const et = props.eventTypes.find(e => e.title === bk.event_type_title)
-  return et?.color || '#6366f1'
+  return et?.color || '#1D5FD1'
 }
 
 /**
@@ -249,7 +249,7 @@ const todayIso = new Date().toISOString().slice(0, 10)
 }
 
 .bcv-day { flex: 1; min-width: 0; border-left: 1px solid var(--border); display: flex; flex-direction: column; }
-.bcv-day--today { background: rgba(99, 102, 241, 0.04); }
+.bcv-day--today { background: rgba(var(--accent-rgb), 0.05); }
 .bcv-day-header {
   font-size: 12px; font-weight: 600; text-align: center; padding: 9px 2px;
   color: var(--text-secondary); border-bottom: 1px solid var(--border);

@@ -678,7 +678,7 @@
 }
 .type-livrable     { background: rgba(var(--accent-rgb),.2);   color: var(--accent); }
 .type-soutenance   { background: rgba(var(--color-warning-rgb),.2);   color: var(--color-warning); }
-.type-cctl         { background: rgba(123,104,238,.2);  color: var(--color-cctl); }
+.type-cctl         { background: rgba(var(--color-cctl-rgb),.2);  color: var(--color-cctl); }
 .type-etude_de_cas { background: rgba(var(--color-success-rgb),.2);    color: var(--color-success); }
 .type-memoire      { background: rgba(var(--color-danger-rgb),.2);    color: var(--color-danger); }
 .type-autre        { background: rgba(127,140,141,.2);  color: var(--color-autre); }
@@ -720,7 +720,7 @@
 .stat-noted   { background: rgba(var(--color-success-rgb),.12);  color: var(--color-success); border-color: rgba(var(--color-success-rgb),.25); }
 .stat-waiting { background: rgba(var(--color-warning-rgb),.12); color: var(--color-warning); border-color: rgba(var(--color-warning-rgb),.25); }
 .stat-submitted { background: var(--bg-hover); color: var(--text-muted); border-color: var(--border); }
-.stat-mode    { background: rgba(123,104,238,.12); color: var(--color-cctl); border-color: rgba(123,104,238,.25); }
+.stat-mode    { background: rgba(var(--color-cctl-rgb),.12); color: var(--color-cctl); border-color: rgba(var(--color-cctl-rgb),.25); }
 .stat-badge strong { font-weight: 800; }
 
 /* Search + sort */

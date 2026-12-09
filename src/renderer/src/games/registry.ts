@@ -65,6 +65,6 @@ export const GAMES: Game[] = [
     description: 'Tetris moderne avec rotations SRS, 7-bag randomizer, hold piece, ghost et T-spins. Score Guideline officiel avec combos et back-to-back.',
     route:       '/tetris',
     badge:       'new',
-    accent:      '#a855f7',
+    accent:      '#0ea5e9',
   },
 ]

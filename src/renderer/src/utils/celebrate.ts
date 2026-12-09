@@ -25,7 +25,7 @@ export async function celebrate(options?: { origin?: { x?: number; y?: number } 
       scalar: .8,
       ticks: 120,
       origin,
-      colors: ['#4dd0e1', '#2ECC71', '#9B87F5', '#F39C12'],
+      colors: ['#4dd0e1', '#2ECC71', '#1D5FD1', '#F39C12'],
       disableForReducedMotion: true,
     })
   } catch {

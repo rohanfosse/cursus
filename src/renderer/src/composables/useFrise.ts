@@ -57,7 +57,7 @@ export function flattenMilestones(promos: FrisePromo[], colorMap: Map<string, st
   const all: EnrichedMilestone[] = []
   for (const promo of promos) {
     for (const proj of promo.projects) {
-      const color = colorMap.get(proj.key) ?? '#6366F1'
+      const color = colorMap.get(proj.key) ?? '#1D5FD1'
       for (const ms of proj.milestones) {
         if (excludePast && new Date(ms.deadline).getTime() < now) continue
         all.push({ ...ms, projectKey: proj.key, projectLabel: proj.label, color })
@@ -248,7 +248,7 @@ export function useFrise(ganttFiltered: Ref<GanttRow[]>) {
       })
     }
     return [{
-      name: appStore.currentUser?.promo_name ?? 'Ma promo', color: '#9b87f5',
+      name: appStore.currentUser?.promo_name ?? 'Ma promo', color: '#4A90D9',
       projects: Array.from(projMap.entries())
         .map(([key, milestones]) => ({
           key, label: parseCategoryIcon(key).label, icon: parseCategoryIcon(key).icon,

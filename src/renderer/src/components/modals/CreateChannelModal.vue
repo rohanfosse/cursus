@@ -386,9 +386,9 @@
   color: var(--accent-light);
 }
 .cc-pill-private.active {
-  border-color: var(--color-cctl);
-  background: rgba(var(--color-cctl-rgb),.12);
-  color: #b8a8f7;
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb),.12);
+  color: var(--accent);
 }
 .cc-pill-hint {
   font-size: 10px;
@@ -453,8 +453,8 @@
   transition: background .1s, color .1s;
 }
 .cc-member-row.checked .cc-member-avatar {
-  background: rgba(var(--color-cctl-rgb),.25);
-  color: #b8a8f7;
+  background: rgba(var(--accent-rgb),.2);
+  color: var(--accent);
 }
 .cc-member-name {
   font-size: 13px;

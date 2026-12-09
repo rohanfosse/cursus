@@ -70,7 +70,7 @@ function getTransporter() {
 function emailShell({ eyebrow, title, intro, bodyHtml, cta, footnote }) {
   const ctaHtml = cta && cta.url
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 28px 0 8px;">
-         <tr><td style="border-radius: 8px; background: #6366F1;">
+         <tr><td style="border-radius: 8px; background: #1D5FD1;">
            <a href="${escHtml(cta.url)}" style="display: inline-block; padding: 12px 24px; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">${escHtml(cta.label)}</a>
          </td></tr>
        </table>`
@@ -99,7 +99,7 @@ function emailShell({ eyebrow, title, intro, bodyHtml, cta, footnote }) {
     <tr><td align="center">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="580" style="max-width: 580px; width: 100%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;">
         <tr><td style="padding: 36px 36px 32px;">
-          ${eyebrow ? `<p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #6366F1;">${escHtml(eyebrow)}</p>` : ''}
+          ${eyebrow ? `<p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #1D5FD1;">${escHtml(eyebrow)}</p>` : ''}
           <h1 style="margin: 0 0 18px; font-size: 22px; font-weight: 700; line-height: 1.3; color: #0f172a;">${escHtml(title)}</h1>
           ${introHtml}
           ${bodyHtml || ''}
@@ -163,7 +163,7 @@ async function sendBookingConfirmation({ to, tutorName, teacherName, studentName
   ]);
 
   const cancelLine = safeCancel
-    ? `Pour annuler ou reporter ce rendez-vous, <a href="${escHtml(safeCancel)}" style="color: #6366F1; text-decoration: underline;">cliquez ici</a>.`
+    ? `Pour annuler ou reporter ce rendez-vous, <a href="${escHtml(safeCancel)}" style="color: #1D5FD1; text-decoration: underline;">cliquez ici</a>.`
     : '';
 
   const html = emailShell({
@@ -499,10 +499,10 @@ async function sendTripartiteConfirmation({ studentEmail, studentName, tutorEmai
     'Une invitation calendrier (.ics) est jointe à cet email. Ouvrez-la pour ajouter le rendez-vous à votre agenda.',
   ];
   if (safeConfirm) {
-    footnoteParts.push(`<a href="${escHtml(safeConfirm)}" style="color: #6366F1; text-decoration: underline; font-weight: 600;">Confirmer ma présence</a> en un clic — le prof saura que vous serez bien là.`);
+    footnoteParts.push(`<a href="${escHtml(safeConfirm)}" style="color: #1D5FD1; text-decoration: underline; font-weight: 600;">Confirmer ma présence</a> en un clic — le prof saura que vous serez bien là.`);
   }
   if (safeCancel) {
-    footnoteParts.push(`Pour annuler ou reporter, <a href="${escHtml(safeCancel)}" style="color: #6366F1; text-decoration: underline;">cliquez ici</a>.`);
+    footnoteParts.push(`Pour annuler ou reporter, <a href="${escHtml(safeCancel)}" style="color: #1D5FD1; text-decoration: underline;">cliquez ici</a>.`);
   }
 
   const html = emailShell({

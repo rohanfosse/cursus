@@ -257,7 +257,7 @@ function save() {
   cursor: pointer;
   color: var(--text-secondary);
 }
-.pep-checkbox { width: 12px; height: 12px; accent-color: var(--color-cctl, #9B87F5); }
+.pep-checkbox { width: 12px; height: 12px; accent-color: var(--color-cctl); }
 
 .pep-actions {
   display: flex;
@@ -287,7 +287,7 @@ function save() {
 .pep-btn-cancel:hover { color: var(--text-primary); background: var(--bg-hover); }
 
 .pep-btn-save {
-  background: var(--color-cctl, #9B87F5);
+  background: var(--color-cctl);
   color: #fff;
 }
 .pep-btn-save:hover { filter: brightness(1.1); }

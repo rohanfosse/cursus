@@ -122,7 +122,7 @@ function fileColor(f: DmFile) {
 }
 
 function avatarColor(name: string) {
-  const colors = ['#4a90d9','#22c55e','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#f97316']
+  const colors = ['#4a90d9','#22c55e','#f59e0b','#475569','#ec4899','#06b6d4','#f97316']
   let h = 0
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) % colors.length
   return colors[h]
@@ -335,7 +335,7 @@ function toggleCollapse(studentId: number) {
 .fv-title-block { display: flex; align-items: center; gap: 12px; }
 .fv-title-icon-wrap {
   width: 36px; height: 36px; border-radius: var(--radius);
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),.2), rgba(var(--accent-rgb),.08));
+  background: rgba(var(--accent-rgb),.12);
   border: 1px solid rgba(var(--accent-rgb),.2);
   display: flex; align-items: center; justify-content: center;
   color: var(--accent); flex-shrink: 0;
@@ -451,7 +451,7 @@ function toggleCollapse(studentId: number) {
 .fv-card-thumb {
   height: 100px; display: flex; align-items: center; justify-content: center;
   overflow: hidden; position: relative;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--fc) 8%, transparent), color-mix(in srgb, var(--fc) 3%, transparent));
+  background: color-mix(in srgb, var(--fc) 6%, transparent);
 }
 .fv-card-img { width: 100%; height: 100%; object-fit: cover; }
 

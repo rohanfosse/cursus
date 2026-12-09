@@ -38,7 +38,7 @@ const SCHEMA = `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     tenant_id TEXT NOT NULL,
     name TEXT NOT NULL,
-    color TEXT DEFAULT '#6366F1',
+    color TEXT DEFAULT '#4A90D9',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE INDEX IF NOT EXISTS idx_demo_promotions_tenant ON demo_promotions(tenant_id);

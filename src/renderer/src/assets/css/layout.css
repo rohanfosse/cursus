@@ -496,7 +496,6 @@ nav[aria-label="Messages directs"] {
   font-weight: 700;
 }
 .nav-promo-btn.active .nav-promo-dot {
-  box-shadow: 0 0 4px var(--promo-color, var(--accent));
 }
 
 /* ── Zone principale ─────────────────────────────────────────────────────── */

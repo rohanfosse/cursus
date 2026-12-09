@@ -21,19 +21,16 @@ button { font-family: var(--font); }
   transition: filter var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
 }
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.08);
-  /* v2.273 : micro-lift -1px + halo indigo (alignement .nav-cta landing). */
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb),.25);
+  /* v2.356 : simple changement de teinte, sans decollage ni halo. */
+  background: var(--accent-hover);
 }
 .btn-primary:active:not(:disabled) { filter: brightness(.92); transform: translateY(0); box-shadow: none; }
 .btn-primary:disabled               { opacity: .4; cursor: not-allowed; filter: saturate(.6); }
 .btn-primary:focus-visible          { outline: 2px solid var(--accent-light); outline-offset: 2px; }
 
-/* CTA — emerald, alignement landing (.nav-cta + .btn-accent).
-   Reserve aux actions de conversion/validation principales (Submit, Save,
-   Confirmer, Creer, Envoyer, Demarrer). Les actions secondaires gardent
-   .btn-primary indigo. Cf. base.css §--cta. */
+/* CTA — actions de validation principales (Submit, Save, Confirmer, Creer,
+   Envoyer, Demarrer). Depuis v2.356 --cta vaut le bleu d'action, comme
+   .btn-primary. Cf. base.css §--cta. */
 .btn-cta {
   display: inline-flex;
   align-items: center;
@@ -53,8 +50,6 @@ button { font-family: var(--font); }
 }
 .btn-cta:hover:not(:disabled) {
   background: var(--cta-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(var(--cta-rgb),.30);
 }
 .btn-cta:active:not(:disabled) { filter: brightness(.92); transform: translateY(0); box-shadow: none; }
 .btn-cta:disabled              { opacity: .4; cursor: not-allowed; filter: saturate(.6); }
@@ -412,14 +407,14 @@ body.sepia .msg-text .code-block pre.hljs {
 .msg-text .msg-file-card.mfc--doc     { border-left: 3px solid #3b82f6; }
 .msg-text .msg-file-card.mfc--xls     { border-left: 3px solid #059669; }
 .msg-text .msg-file-card.mfc--ppt     { border-left: 3px solid #d97706; }
-.msg-text .msg-file-card.mfc--zip     { border-left: 3px solid #8b5cf6; }
+.msg-text .msg-file-card.mfc--zip     { border-left: 3px solid #a16207; }
 .msg-text .msg-file-card.mfc--img     { border-left: 3px solid #06b6d4; }
 .msg-text .msg-file-card.mfc--default { border-left: 3px solid var(--text-muted); }
 .msg-file-card-icon.mfc--pdf     { color: #dc2626; }
 .msg-file-card-icon.mfc--doc     { color: #3b82f6; }
 .msg-file-card-icon.mfc--xls     { color: #059669; }
 .msg-file-card-icon.mfc--ppt     { color: #d97706; }
-.msg-file-card-icon.mfc--zip     { color: #8b5cf6; }
+.msg-file-card-icon.mfc--zip     { color: #a16207; }
 .msg-file-card-icon.mfc--img     { color: #06b6d4; }
 .msg-file-card-icon.mfc--default { color: var(--text-muted); }
 
@@ -1457,9 +1452,6 @@ body.sepia .msg-text .code-block pre.hljs {
   justify-content: center;
   z-index: 9000;
   padding: 20px;
-  /* Fond texturé subtil */
-  background-image: radial-gradient(ellipse at 30% 20%, rgba(var(--accent-rgb),.06) 0%, transparent 60%),
-                    radial-gradient(ellipse at 80% 80%, rgba(var(--color-cctl-rgb),.04) 0%, transparent 50%);
 }
 
 #login-panel {
@@ -1639,7 +1631,7 @@ body.sepia .msg-text .code-block pre.hljs {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  /* Ombre multi-niveaux teintee indigo (alignement demo landing). */
+  /* Ombre neutre (echelle --elevation-*). */
   box-shadow: var(--elevation-3);
 }
 

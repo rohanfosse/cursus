@@ -11,13 +11,11 @@ const {
 
 const ACCENT_PRESETS = [
   { color: '', label: 'Theme par defaut' },
-  { color: '#6366F1', label: 'Indigo' },
-  { color: '#3b82f6', label: 'Bleu' },
+  { color: '#1D5FD1', label: 'Bleu' },
   { color: '#059669', label: 'Emeraude' },
   { color: '#22c55e', label: 'Vert' },
   { color: '#f59e0b', label: 'Ambre' },
   { color: '#ef4444', label: 'Rouge' },
-  { color: '#8b5cf6', label: 'Violet' },
   { color: '#ec4899', label: 'Rose' },
   { color: '#14b8a6', label: 'Teal' },
 ]
@@ -159,7 +157,7 @@ const fontSizePreview: Record<string, string> = { small: '13px', default: '14px'
           <input
             type="color"
             class="sa-accent-custom-input"
-            :value="customAccent || '#6366F1'"
+            :value="customAccent || '#1D5FD1'"
             aria-label="Choisir une couleur personnalisee"
             @input="(e) => customAccent = (e.target as HTMLInputElement).value"
           />

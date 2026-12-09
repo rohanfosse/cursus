@@ -419,7 +419,7 @@ function gradeColor(note: string | null | undefined): string {
 .stl-dot--done    { background: var(--color-success); border-color: var(--color-success); }
 .stl-dot--overdue { background: var(--color-danger);  border-color: var(--color-danger);  }
 .stl-dot--urgent  { background: var(--color-warning); border-color: var(--color-warning); }
-.stl-dot--event   { background: #9B87F5;              border-color: var(--color-cctl);              }
+.stl-dot--event   { background: var(--color-cctl);             border-color: var(--color-cctl);              }
 .stl-dot--pending { background: var(--bg-secondary);  border-color: var(--border);        }
 
 .stl-line-v {
@@ -464,7 +464,7 @@ function gradeColor(note: string | null | undefined): string {
 }
 .type-livrable     { background: rgba(var(--accent-rgb),.2);   color: var(--accent); }
 .type-soutenance   { background: rgba(var(--color-warning-rgb),.2);   color: var(--color-warning); }
-.type-cctl         { background: rgba(123,104,238,.2);  color: var(--color-cctl); }
+.type-cctl         { background: rgba(var(--color-cctl-rgb),.2);  color: var(--color-cctl); }
 .type-etude_de_cas { background: rgba(var(--color-success-rgb),.2);    color: var(--color-success); }
 .type-memoire      { background: rgba(var(--color-danger-rgb),.2);    color: var(--color-danger); }
 .type-autre        { background: rgba(127,140,141,.2);  color: var(--color-autre); }

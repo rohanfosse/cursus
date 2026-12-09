@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Trophy, Play, Sparkles } from 'lucide-vue-next'
+import { Trophy, Play } from 'lucide-vue-next'
 import { useApi } from '@/composables/useApi'
 import { useAppStore } from '@/stores/app'
 import type { Game } from '@/games/registry'
@@ -94,7 +94,6 @@ function play() { router.push(props.game.route) }
         <p class="gc-tagline">{{ game.tagline }}</p>
       </div>
       <span v-if="game.badge === 'new'" class="gc-badge gc-badge--new">
-        <Sparkles :size="10" />
         Nouveau
       </span>
       <span v-else-if="game.badge === 'beta'" class="gc-badge gc-badge--beta">

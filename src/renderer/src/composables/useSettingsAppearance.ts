@@ -4,7 +4,7 @@
  * Used by SettingsModal.vue
  */
 import { ref, watch } from 'vue'
-import { Monitor, Sun, Moon, Waves, Sparkles } from 'lucide-vue-next'
+import { Monitor, Sun, Moon, Waves } from 'lucide-vue-next'
 import { usePrefs } from '@/composables/usePrefs'
 import { buildAccentTokens } from '@/utils/colorUtils'
 
@@ -13,9 +13,9 @@ export type ThemeId = 'auto' | 'dark' | 'light' | 'sepia' | 'night' | 'marine' |
 import { Laptop, Coffee } from 'lucide-vue-next'
 
 export const THEMES: { id: ThemeId; label: string; icon: typeof Moon; colors: string[]; accent: string }[] = [
-  { id: 'auto',   label: 'Auto',    icon: Laptop,   colors: ['#0D1117', '#FAFBFC', '#1C2128'], accent: '#6366F1' },
-  { id: 'night',  label: 'Nuit',    icon: Moon,     colors: ['#0D1117', '#161B22', '#1C2128'], accent: '#818CF8' },
-  { id: 'dark',   label: 'Sombre',  icon: Monitor,  colors: ['#0F0D1A', '#15122B', '#1A1733'], accent: '#818CF8' },
+  { id: 'auto',   label: 'Auto',    icon: Laptop,   colors: ['#171A1F', '#F6F7F9', '#1F232A'], accent: '#1D5FD1' },
+  { id: 'night',  label: 'Nuit',    icon: Moon,     colors: ['#0D1117', '#161B22', '#1C2128'], accent: '#4C8BF0' },
+  { id: 'dark',   label: 'Sombre',  icon: Monitor,  colors: ['#0E1013', '#13161A', '#171A1F'], accent: '#4C8BF0' },
   { id: 'light',  label: 'Clair',   icon: Sun,      colors: ['#F6F7F9', '#FFFFFF', '#E3E6EB'], accent: '#1D5FD1' },
   { id: 'sepia',  label: 'S\u00e9pia',   icon: Coffee,   colors: ['#f0ebe3', '#f5f0e8', '#faf8f4'], accent: '#c27c2c' },
   { id: 'marine', label: 'Marine',  icon: Waves,    colors: ['#0e1829', '#132036', '#192840'], accent: '#5B9BD5' },
@@ -145,7 +145,9 @@ export function useSettingsAppearance() {
    * customises.
    */
   function applyCustomAccent(hex: string): void {
-    const root = document.documentElement
+    // Sur body et non sur html : les themes clair, sepia et marine
+    // redefinissent --accent sur body, ce qui masquait l'accent choisi.
+    const root = document.body
     if (!hex) {
       root.style.removeProperty('--accent')
       root.style.removeProperty('--accent-rgb')

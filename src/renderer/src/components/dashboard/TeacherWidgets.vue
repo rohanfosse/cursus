@@ -332,7 +332,7 @@ const emit = defineEmits<{
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .db-agenda-deadline   { background: rgba(var(--accent-rgb),.15); color: var(--accent); }
-.db-agenda-soutenance { background: rgba(139,92,246,.15); color: #8b5cf6; }
+.db-agenda-soutenance { background: color-mix(in srgb, var(--color-soutenance) 15%, transparent); color: var(--color-soutenance); }
 .db-agenda-reminder   { background: rgba(34,197,94,.15); color: #22c55e; }
 .db-agenda-draft      { background: rgba(245,158,11,.15); color: #f59e0b; }
 .db-agenda-resource   { background: rgba(107,114,128,.15); color: #6b7280; }
