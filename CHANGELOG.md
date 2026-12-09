@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.355.2 (2026-12-09)
+
+### Tableaux de bord : des chiffres qui se recoupent
+
+- **Etudiant** : les widgets Echeances, compte a rebours et calendrier
+  comptent enfin les examens. L'onglet CCTL restait toujours vide, et
+  quelques retards suffisaient a chasser les echeances a venir.
+- **Enseignant** : les CCTL et soutenances n'entrent plus dans les taux de
+  rendu (plus de « 0 % de rendus » sur un examen). « X rendus a evaluer » ne
+  compte que les rendus sans note : un devoir deja corrige annoncait encore
+  ses 17 copies.
+- **Carte multi-promo** : « 4/20 rendus » au lieu d'un « 4/20 » qui se lisait
+  comme une note, « corriges » au lieu de « notes ».
+- **Agenda** : le debut d'un devoir s'intitule « Debut : ... » au lieu de
+  ressembler a une seconde echeance ; plus de « 01h00 » sur les evenements
+  d'une journee entiere ; le resume de la semaine ignore les examens.
+- **Demo** : memes chiffres partout (« 22 a noter » a cote de « 0 a noter »
+  auparavant), une promo par carte, des heures de rendu realistes.
+
 ## v2.355.1 (2026-12-09)
 
 ### Securite : pdfjs-dist 5.7 -> 6.5
