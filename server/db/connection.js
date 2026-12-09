@@ -27,12 +27,22 @@ function resolveDbPath() {
 }
 
 /**
+ * Dossier des sauvegardes : BACKUP_DIR, sinon `backups/` a cote de la base.
+ * En Docker la base est sur un volume (/data/db), les sauvegardes y sont donc
+ * aussi et survivent aux redeploiements. Seule source de verite : le backup
+ * quotidien, le panneau admin et la restauration au demarrage l'utilisent.
+ */
+function getBackupDir(dbPath = resolveDbPath()) {
+  return process.env.BACKUP_DIR || path.join(path.dirname(dbPath), 'backups')
+}
+
+/**
  * Tente de restaurer la DB depuis le backup le plus recent.
  * Retourne true si la restauration a reussi.
  */
 function tryRestoreFromBackup(dbPath) {
   const log = require('../utils/logger')
-  const backupDir = process.env.BACKUP_DIR || path.join(path.dirname(dbPath), '..', 'backups')
+  const backupDir = getBackupDir(dbPath)
   try {
     if (!fs.existsSync(backupDir)) return false
     const backups = fs.readdirSync(backupDir)
@@ -139,4 +149,4 @@ function closeDb() {
   }
 }
 
-module.exports = { getDb, closeDb };
+module.exports = { getDb, closeDb, getBackupDir };

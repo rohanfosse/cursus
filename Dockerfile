@@ -48,6 +48,8 @@ COPY --from=native /app/package.json ./
 # Copier le serveur + le frontend builde depuis le stage 1
 COPY server/ ./server/
 COPY src/landing/ ./src/landing/
+# Restauration manuelle de la base (docs/BACKUP.md)
+COPY scripts/restore-db.js ./scripts/
 COPY --from=build /app/dist-web/ ./dist-web/
 
 RUN mkdir -p /data/db /data/uploads logs

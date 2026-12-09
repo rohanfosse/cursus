@@ -4,17 +4,17 @@ Guide opérationnel du système de sauvegarde SQLite de Cursus : architecture, p
 
 ## Architecture
 
-Cursus utilise **une seule base SQLite** (`cursus.db`) qui contient toutes les données : utilisateurs, promos, messages, devoirs, documents, Lumen, audit log, etc. La résilience repose sur trois mécanismes complémentaires :
+Cursus utilise **une seule base SQLite** (`cursus.db`) qui contient toutes les données : utilisateurs, promos, messages, devoirs, documents, Page vive, audit log, etc. La résilience repose sur trois mécanismes complémentaires :
 
 ### 1. Backup quotidien automatique
 
 [server/services/backup.js](../server/services/backup.js) démarre à T+5 min après le boot du serveur, puis toutes les 24 h. Chaque backup :
 
 - utilise `VACUUM INTO` (SQLite 3.27+) qui produit un fichier propre et déduit (pas de WAL en cours),
-- nomme le fichier `cursus-YYYY-MM-DDTHH-MM-SS.db` dans le dossier `BACKUP_DIR` (défaut : `<racine>/backups`),
+- nomme le fichier `cursus-YYYY-MM-DDTHH-MM-SS.db` dans le dossier `BACKUP_DIR` (défaut : `backups/` à côté de la base, soit `/data/db/backups` en Docker : les sauvegardes sont sur le volume de la base et survivent aux redéploiements),
 - applique une rotation : on garde les **7 backups les plus récents**, les plus anciens sont supprimés automatiquement.
 
-Le service est wired dans [server/index.js:313](../server/index.js#L313).
+Le dossier est donné par `getBackupDir()` ([server/db/connection.js](../server/db/connection.js)), seule source de vérité pour le backup quotidien, le panneau admin et la restauration au démarrage.
 
 ### 2. Restauration automatique au démarrage
 
@@ -36,48 +36,49 @@ Un script CLI [scripts/restore-db.js](../scripts/restore-db.js) permet à un op�
 
 ## Procédure de restauration manuelle
 
-**Pré-requis** : arrêter le serveur avant toute manipulation du fichier DB.
+**Le serveur doit être arrêté** pendant la restauration. Le script vérifie la sauvegarde (`PRAGMA integrity_check`) avant de toucher à quoi que ce soit, et garde la base actuelle sous `cursus.db.avant-restauration-<date>`.
 
-### Lister les backups disponibles
+### En production (Docker, sur le VPS)
 
 ```bash
-node scripts/restore-db.js --list
+cd /opt/cursus
+docker compose run --rm --no-deps cursus node scripts/restore-db.js      # lister
+docker compose stop cursus
+docker compose run --rm --no-deps cursus node scripts/restore-db.js latest
+docker compose up -d
 ```
 
-### Restaurer le backup le plus récent
+Restaurer une sauvegarde précise : remplacer `latest` par son nom (`cursus-2026-12-09T03-00-00.db`).
+
+Restaurer une sauvegarde quotidienne du VPS (`/opt/backups-cursus/auto-*.db.gz`, voir « Hors du serveur » plus bas), le script décompresse lui-même :
 
 ```bash
-pm2 stop cursus-server
-node scripts/restore-db.js
-pm2 start cursus-server
+docker compose run --rm --no-deps -v /opt/backups-cursus:/restauration:ro cursus \
+  node scripts/restore-db.js /restauration/auto-2026-12-09-0345.db.gz
 ```
 
-### Restaurer un backup spécifique
+### En développement
 
 ```bash
-pm2 stop cursus-server
-node scripts/restore-db.js cursus-2026-04-07T03-00-00.db
-pm2 start cursus-server
+node scripts/restore-db.js            # lister
+node scripts/restore-db.js latest     # ou un nom de fichier, ou un chemin .db / .db.gz
 ```
 
-### Rollback si la restauration a été une erreur
-
-Le script sauvegarde systématiquement le fichier courant sous `cursus.db.corrupted-<timestamp>` avant de copier le backup. Pour annuler la restauration :
+### Annuler une restauration
 
 ```bash
-pm2 stop cursus-server
-mv cursus.db.corrupted-2026-04-08T10-30-00 cursus.db
-pm2 start cursus-server
+docker compose stop cursus
+docker compose run --rm --no-deps cursus sh -c \
+  'mv /data/db/cursus.db.avant-restauration-<date> /data/db/cursus.db'
+docker compose up -d
 ```
 
 ### Variables d'environnement
 
 | Variable | Défaut | Usage |
 |---|---|---|
-| `DB_PATH` | `<racine>/cursus.db` | Chemin du fichier DB cible |
-| `BACKUP_DIR` | `<racine>/backups` | Dossier contenant les backups |
-
-En prod, `DB_PATH` pointe typiquement vers un volume persistant (`/var/lib/cursus/cursus.db`) et `BACKUP_DIR` vers un second volume (`/var/backups/cursus/`) idéalement monté sur un autre disque physique.
+| `DB_PATH` | `<racine>/cursus.db` (`/data/db/cursus.db` dans l'image) | Base cible |
+| `BACKUP_DIR` | `backups/` à côté de la base | Dossier des sauvegardes du serveur |
 
 ## Monitoring
 
@@ -128,23 +129,18 @@ Return code 0 si `ok`, 1 sinon. À brancher dans UptimeRobot / Prometheus / cron
 
 ### Perte totale du fichier DB et des backups
 
-→ Mode dégradé : une DB vide est créée. Si vous avez un backup hors-site (rsync, S3), le restaurer manuellement :
-
-```bash
-pm2 stop cursus-server
-cp /chemin/vers/backup/cursus-latest.db /var/lib/cursus/cursus.db
-pm2 start cursus-server
-```
+→ Mode dégradé : une DB vide est créée. Restaurer la dernière sauvegarde quotidienne du VPS, ou à défaut sa copie sur le serveur de la maison, avec la commande `.db.gz` ci-dessus.
 
 ### Rollback après bug applicatif (données supprimées par erreur)
 
 → `integrity_check` ne détectera pas ce type de corruption logique. Utiliser le script CLI pour restaurer un backup antérieur à l'incident :
 
 ```bash
-pm2 stop cursus-server
-node scripts/restore-db.js --list    # identifier le backup avant incident
-node scripts/restore-db.js cursus-2026-04-07T03-00-00.db
-pm2 start cursus-server
+cd /opt/cursus
+docker compose run --rm --no-deps cursus node scripts/restore-db.js   # identifier le backup avant incident
+docker compose stop cursus
+docker compose run --rm --no-deps cursus node scripts/restore-db.js cursus-2026-04-07T03-00-00.db
+docker compose up -d
 ```
 
 **Attention** : toutes les données postérieures à ce backup seront perdues (messages, devoirs rendus, documents ajoutés). Vérifier avec l'équipe pédagogique avant de procéder.
@@ -152,7 +148,7 @@ pm2 start cursus-server
 ## Limites connues
 
 - **Granularité journalière** : en cas de perte, on peut perdre jusqu'à 24 h de données. Pour un pilote CESI, c'est acceptable ; en prod large échelle, envisager WAL streaming (Litestream) ou un backup plus fréquent.
-- **Pas de backup off-site par défaut** : les backups sont sur le même serveur que la DB. Pour le pilote, ajouter un cron externe qui `rsync` quotidiennement `BACKUP_DIR` vers un stockage hors-site (Nextcloud CESI, S3, rsync.net).
+- **Hors du serveur** : en plus des sauvegardes internes, le VPS fait chaque nuit une copie vérifiée de la base (`sauvegarde-cursus.timer`, 14 copies dans `/opt/backups-cursus/`), rapatriée sur le serveur de la maison puis copiée hors site (restic). Détails dans le guide du serveur de la maison, section « Cursus ».
 - **Pas de chiffrement des backups** : les backups contiennent des données personnelles RGPD. Les restreindre à un volume chiffré (LUKS) et limiter les accès SSH.
 
 ## Tests

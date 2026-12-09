@@ -5,6 +5,7 @@ const router  = require('express').Router()
 const queries = require('../../db/index')
 const fs      = require('fs')
 const path    = require('path')
+const { getBackupDir } = require('../../db/connection')
 
 const ROOT = path.join(__dirname, '../../..')
 
@@ -19,14 +20,6 @@ router.post('/reset-seed', (req, res) => {
     res.status(500).json({ ok: false, error: err.message })
   }
 })
-
-/**
- * Repertoire de backup par defaut. Surchargeable via la variable d'environnement
- * BACKUP_DIR pour correspondre au service de backup quotidien (server/services/backup.js).
- */
-function getBackupDir() {
-  return process.env.BACKUP_DIR || path.join(ROOT, 'backups')
-}
 
 // ── POST /maintenance/backup : declenche un backup on-demand ─────────────────
 // Delegue au service unifie pour garantir le meme pattern de nommage

@@ -409,9 +409,8 @@ const _pagevivePartieTimer = require('./services/pagevivePartie').demarrer(io)
 
 // ── Backup quotidien SQLite ──────────────────────────────────────────────────
 const { startDailyBackup } = require('./services/backup')
-const { getDb } = require('./db/connection')
-const _backupDir = process.env.BACKUP_DIR || path.join(__dirname, '..', 'backups')
-const _backup = startDailyBackup(getDb(), _backupDir)
+const { getDb, getBackupDir } = require('./db/connection')
+const _backup = startDailyBackup(getDb(), getBackupDir())
 
 // ── Middleware d'erreur global (masque les détails internes en production) ────
 app.use((err, _req, res, _next) => {
