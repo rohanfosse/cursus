@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.356.0 (2026-12-09)
+
+### Refonte visuelle, etape 1 : la palette « Clair studieux »
+
+- **Theme clair par defaut** pour les nouveaux utilisateurs, et pour ceux
+  qui n'ont jamais ouvert les reglages (ils passent du sombre au clair a la
+  mise a jour). Quiconque a deja ouvert les reglages garde son theme.
+- **Nouvelle palette claire** : fond gris bleute, cartes blanches cernees
+  d'une bordure, un seul bleu pour agir (#1D5FD1), l'orange pour l'urgence,
+  le vert pour ce qui est valide. Contrastes AA verifies.
+- **Typographie** : Inter pour le texte, Manrope pour les titres (tous les
+  themes).
+- **Rayons resserres** 6 · 8 · 12 (« arrondi » et « net » restent proposes
+  dans les reglages).
+- Correctif : la migration de theme v2.272 faisait passer en sepia tout
+  nouvel utilisateur a sa premiere ouverture des reglages.
+
 ## v2.355.2 (2026-12-09)
 
 ### Tableaux de bord : des chiffres qui se recoupent

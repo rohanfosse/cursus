@@ -75,7 +75,7 @@ describe('useSettingsAppearance', () => {
 
   it('initializes with default values from prefs', () => {
     const s = scope.run(() => useSettingsAppearance())!
-    expect(s.currentTheme.value).toBe('dark')
+    expect(s.currentTheme.value).toBe('light')
     expect(s.fontSize.value).toBe('default')
     expect(s.density.value).toBe('default')
     expect(s.msgSpacing.value).toBe('normal')
@@ -192,12 +192,12 @@ describe('useSettingsAppearance', () => {
     expect(document.documentElement.style.getPropertyValue('--radius-sm')).toBe('2px')
   })
 
-  it('setting borderRadius to round sets 20px radius', async () => {
+  it('setting borderRadius to round sets 14px radius', async () => {
     const s = scope.run(() => useSettingsAppearance())!
     s.borderRadius.value = 'round'
     await nextTick()
-    expect(document.documentElement.style.getPropertyValue('--radius')).toBe('20px')
-    expect(document.documentElement.style.getPropertyValue('--radius-sm')).toBe('14px')
+    expect(document.documentElement.style.getPropertyValue('--radius')).toBe('14px')
+    expect(document.documentElement.style.getPropertyValue('--radius-sm')).toBe('10px')
   })
 
   // ── resetAppearance ───────────────────────────────────────────────────────
@@ -229,7 +229,7 @@ describe('useSettingsAppearance', () => {
     s.resetAllAppearance()
     await nextTick()
 
-    expect(s.currentTheme.value).toBe('dark')
+    expect(s.currentTheme.value).toBe('light')
     expect(s.fontSize.value).toBe('default')
     expect(s.density.value).toBe('default')
     expect(s.msgSpacing.value).toBe('normal')

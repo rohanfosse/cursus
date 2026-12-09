@@ -16,7 +16,7 @@ export const THEMES: { id: ThemeId; label: string; icon: typeof Moon; colors: st
   { id: 'auto',   label: 'Auto',    icon: Laptop,   colors: ['#0D1117', '#FAFBFC', '#1C2128'], accent: '#6366F1' },
   { id: 'night',  label: 'Nuit',    icon: Moon,     colors: ['#0D1117', '#161B22', '#1C2128'], accent: '#818CF8' },
   { id: 'dark',   label: 'Sombre',  icon: Monitor,  colors: ['#0F0D1A', '#15122B', '#1A1733'], accent: '#818CF8' },
-  { id: 'light',  label: 'Clair',   icon: Sun,      colors: ['#F8F9FB', '#FAFBFC', '#FFFFFF'], accent: '#6366F1' },
+  { id: 'light',  label: 'Clair',   icon: Sun,      colors: ['#F6F7F9', '#FFFFFF', '#E3E6EB'], accent: '#1D5FD1' },
   { id: 'sepia',  label: 'S\u00e9pia',   icon: Coffee,   colors: ['#f0ebe3', '#f5f0e8', '#faf8f4'], accent: '#c27c2c' },
   { id: 'marine', label: 'Marine',  icon: Waves,    colors: ['#0e1829', '#132036', '#192840'], accent: '#5B9BD5' },
 ]
@@ -64,8 +64,11 @@ function setupSystemThemeListener(currentThemeRef: { value: ThemeId }) {
 /**
  * Migration one-shot v2.272 (alignement landing).
  *   - 'cursus' (ancien clair indigo) -> 'light'
- *   - 'light'  (ancien creme/sepia)  -> 'sepia'   (le nouveau 'light' est indigo)
  * Pose le flag `themeMigratedLandingV2` pour eviter une re-migration.
+ *
+ * v2.356 : la conversion 'light' -> 'sepia' (ancien clair creme) est
+ * retiree. 'light' etant devenu le defaut, elle basculait en sepia tout
+ * nouvel utilisateur a sa premiere ouverture des reglages.
  * Retourne le theme apres migration.
  */
 function migrateThemePref(
@@ -73,15 +76,12 @@ function migrateThemePref(
   setPref: ReturnType<typeof usePrefs>['setPref'],
 ): ThemeId {
   const alreadyMigrated = getPref('themeMigratedLandingV2')
-  // v2.290 : nouveau defaut = 'night' (palette GitHub-like, plus reposante
-  // que l'ancien 'dark' a base aubergine indigo). Les utilisateurs qui ont
-  // explicitement choisi 'dark' avant gardent leur choix.
-  const stored = (getPref('theme') ?? 'night') as ThemeId
+  // v2.356 : le defaut est le theme clair (direction « Clair studieux »).
+  // Un theme deja enregistre est conserve tel quel.
+  const stored = (getPref('theme') ?? 'light') as ThemeId
   if (alreadyMigrated) return stored
 
-  let migrated: ThemeId = stored
-  if (stored === 'cursus') migrated = 'light'
-  else if (stored === 'light') migrated = 'sepia'
+  const migrated: ThemeId = stored === 'cursus' ? 'light' : stored
 
   if (migrated !== stored) setPref('theme', migrated)
   setPref('themeMigratedLandingV2', true)
@@ -132,9 +132,9 @@ export function useSettingsAppearance() {
 
   watch(borderRadius, (v) => {
     setPref('borderRadius', v as 'sharp' | 'default' | 'round')
-    const radii: Record<string, string> = { sharp: '4px', default: '12px', round: '20px' }
+    const radii: Record<string, string> = { sharp: '4px', default: '8px', round: '14px' }
     document.documentElement.style.setProperty('--radius', radii[v])
-    document.documentElement.style.setProperty('--radius-sm', v === 'sharp' ? '2px' : v === 'round' ? '14px' : '8px')
+    document.documentElement.style.setProperty('--radius-sm', v === 'sharp' ? '2px' : v === 'round' ? '10px' : '6px')
   })
 
   /**
@@ -186,8 +186,8 @@ export function useSettingsAppearance() {
   applyTheme(currentTheme.value as ThemeId)
   setupSystemThemeListener(currentTheme as { value: ThemeId })
   // Apply initial border radius
-  const initRadii: Record<string, string> = { sharp: '4px', default: '12px', round: '20px' }
-  document.documentElement.style.setProperty('--radius', initRadii[borderRadius.value] ?? '12px')
+  const initRadii: Record<string, string> = { sharp: '4px', default: '8px', round: '14px' }
+  document.documentElement.style.setProperty('--radius', initRadii[borderRadius.value] ?? '8px')
   // Apply initial animations pref
   if (!animationsEnabled.value) document.documentElement.classList.add('no-animations')
   // Apply initial custom accent (toutes les vars derivees, cf. fix v2.286)
@@ -201,7 +201,7 @@ export function useSettingsAppearance() {
   }
 
   function resetAllAppearance() {
-    setTheme('dark')
+    setTheme('light')
     fontSize.value = 'default'
     density.value = 'default'
     msgSpacing.value = 'normal'

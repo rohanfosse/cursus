@@ -160,12 +160,12 @@ body.theme-transitioning *::after {
   --deadline-over-bg:   rgba(231, 76, 60, .16);
   --deadline-over-text: #EB5757;
 
-  /* Typographie - Plus Jakarta Sans aligne sur la landing.
-     Inter conserve en --font-reading pour les zones de lecture dense
-     (chat long, documents) si besoin ponctuel. */
-  --font:         'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-base:    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter Variable', 'Inter', sans-serif;
+  /* Typographie - direction « Clair studieux » (v2.356) : Inter pour le
+     texte courant, Manrope pour les titres et les grands chiffres.
+     Plus Jakarta Sans (ancienne police) reste en repli. */
+  --font:         'Inter Variable', 'Inter', 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-base:    'Inter Variable', 'Inter', 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Manrope Variable', 'Manrope', 'Inter Variable', 'Inter', sans-serif;
   --font-reading: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono:    'JetBrains Mono', 'SF Mono', 'Cascadia Code', ui-monospace, monospace;
   --font-size-base: 14px;
@@ -177,10 +177,11 @@ body.theme-transitioning *::after {
      §--r-sm/md/lg). v2.278 : bump --radius-lg 16 → 20 pour matcher --r-md
      landing (cards/modals plus douces). --radius-bento 24px nouvelle valeur
      pour les bento cards dashboard (matche les .bento-card landing). */
-  --radius-sm:    8px;
-  --radius:       12px;
-  --radius-lg:    20px;
-  --radius-bento: 24px;
+  /* v2.356 « Clair studieux » : rayons resserres 6 · 8 · 12. */
+  --radius-sm:    6px;
+  --radius:       8px;
+  --radius-lg:    12px;
+  --radius-bento: 12px;
 
   /* Spacing scale */
   --space-xs: 4px;
@@ -236,8 +237,8 @@ body.theme-transitioning *::after {
   /* --radius:       12px (déjà défini) */
   /* --radius-lg:    20px (déjà défini, alignement --r-md landing) */
   /* --radius-bento: 24px (déjà défini, matche .bento-card landing) */
-  --radius-xl:   28px;
-  --radius-2xl:  32px;
+  --radius-xl:   16px;
+  --radius-2xl:  20px;
   --radius-full: 50%;
 
   /* Types de devoirs - alignes sur la palette landing */
@@ -294,127 +295,126 @@ body.theme-transitioning *::after {
    useSettingsAppearance).
 ════════════════════════════════════════════ */
 body.light, body.cursus {
-  /* Fonds - blanc / off-white, distingues par bordures plus que par teintes */
-  --bg-rail:    #F8F9FB;   /* Rail nav : tres legerement gris pour le distinguer */
-  --bg-sidebar: #FAFBFC;   /* Sidebar : encore plus clair */
-  --bg-main:    #FFFFFF;   /* Contenu principal : blanc pur */
+  /* Direction « Clair studieux » (v2.356). Fond gris bleute, cartes
+     blanches cernees d'une bordure : la hierarchie vient des surfaces et
+     des bordures, pas des ombres. Un seul bleu pour agir, l'orange pour
+     l'urgence, le vert pour ce qui est valide. Contrastes AA verifies
+     sur #FFFFFF et sur #F6F7F9. */
+  --bg-rail:    #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+  --bg-main:    #F6F7F9;
   --bg-input:   #FFFFFF;
-  --bg-hover:   rgba(99,102,241,.05);
-  --bg-active:  rgba(99,102,241,.10);
+  --bg-hover:   rgba(29,95,209,.06);
+  --bg-active:  rgba(29,95,209,.10);
   --bg-modal:   #FFFFFF;
   --bg-elevated: #FFFFFF;
 
-  /* Alias legacy : en theme light on les ramene tous a du blanc / off-white
-     pour que les composants qui les utilisent (notamment lumen/* et widgets
-     dashboard) ne tombent pas sur des gris fonces issus de l'epoque dark. */
-  --bg-darkest: #F1F3F5;
-  --bg-dark:    #F5F6F8;
-  --bg-medium:  #FAFBFC;
+  /* Alias legacy : ramenes sur la meme echelle de gris bleutes. */
+  --bg-darkest: #E9ECF1;
+  --bg-dark:    #EEF0F3;
+  --bg-medium:  #F6F7F9;
   --bg-light:   #FFFFFF;
   --bg-primary: #FFFFFF;
 
-  /* Texte - bleu profond / slate (landing) */
-  --text-primary:   #1E1B4B;   /* AAA sur #FFFFFF (17.3:1) */
-  --text-secondary: #475569;   /* AAA sur #FFFFFF (8.5:1) */
-  --text-muted:     #64748B;   /* AA strong sur #FFFFFF (5.6:1) */
+  /* Texte */
+  --text-primary:   #12141A;   /* 18.4:1 sur #FFFFFF, 17.3:1 sur #F6F7F9 */
+  --text-secondary: #3D4350;   /* 10.3:1 sur #FFFFFF */
+  --text-muted:     #5F6673;   /*  5.9:1 sur #FFFFFF, 5.5:1 sur #F6F7F9 */
 
-  /* Accent - indigo landing (variante saturee pour fond clair) */
-  --accent:        #6366F1;
-  --accent-hover:  #4F46E5;
-  --accent-dark:   #4338CA;
-  --accent-light:  #818CF8;
-  --accent-rgb:    99,102,241;
-  --accent-subtle: rgba(99,102,241,.10);
+  /* Accent : le bleu d'action */
+  --accent:        #1D5FD1;   /* 5.9:1 sur #FFFFFF, texte blanc dessus 5.9:1 */
+  --accent-hover:  #164AA6;
+  --accent-dark:   #123D8A;
+  --accent-light:  #4B82E0;
+  --accent-rgb:    29,95,209;
+  --accent-subtle: rgba(29,95,209,.10);
 
-  /* CTA emerald — variante saturee pour fond clair (landing light) */
-  --cta:        #059669;
-  --cta-hover:  #047857;
-  --cta-dark:   #065F46;
-  --cta-rgb:    5,150,105;
-  --cta-subtle: rgba(5,150,105,.10);
+  /* CTA : meme bleu. « Un seul bleu pour agir » : creer, enregistrer et
+     envoyer ne se distinguent plus par une seconde couleur. */
+  --cta:        #1D5FD1;
+  --cta-hover:  #164AA6;
+  --cta-dark:   #123D8A;
+  --cta-rgb:    29,95,209;
+  --cta-subtle: rgba(29,95,209,.10);
 
-  /* Code blocks (light theme) */
-  --code-bg: #F8F9FB;
-  --code-text: #1E1B4B;
-  --code-header-bg: rgba(15,23,42,0.04);
-  --code-header-border: rgba(15,23,42,0.08);
-  --code-lang-color: rgba(30,27,75,0.55);
+  /* Code blocks */
+  --code-bg: #F6F7F9;
+  --code-text: #12141A;
+  --code-header-bg: rgba(18,20,26,.04);
+  --code-header-border: #E3E6EB;
+  --code-lang-color: #5F6673;
 
-  /* Bordures - neutres (pas de teinte indigo qui jaurait sur fond blanc pur) */
-  --border:       rgba(15,23,42,.08);
-  --border-input: rgba(15,23,42,.16);
+  /* Bordures pleines : plus nettes que des rgba sur deux fonds differents */
+  --border:       #E3E6EB;
+  --border-input: #D5DAE1;
 
   /* Ligne 1px en bas de #app — ressort sur taskbar Win 11 mode clair */
-  --app-bottom-border: rgba(15,23,42,.14);
+  --app-bottom-border: #D5DAE1;
 
-  /* Ombres - subtilement teintees indigo, mais douces sur fond blanc */
-  --shadow-sm: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(99,102,241,.04);
-  --shadow-md: 0 4px 12px rgba(15,23,42,.06), 0 2px 4px rgba(99,102,241,.04);
-  --shadow-lg: 0 12px 32px rgba(15,23,42,.08), 0 4px 12px rgba(99,102,241,.06);
-  --shadow-glow: 0 0 40px rgba(99,102,241,.12);
-  --shadow-card: 0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.06);
-  --shadow-card-hover: 0 8px 24px rgba(15,23,42,.08), 0 2px 8px rgba(99,102,241,.06);
+  /* Ombres : presque plates, les bordures font le travail */
+  --shadow-sm: 0 1px 2px rgba(18,20,26,.05);
+  --shadow-md: 0 4px 12px rgba(18,20,26,.07);
+  --shadow-lg: 0 12px 32px rgba(18,20,26,.10);
+  --shadow-glow: 0 0 0 3px rgba(29,95,209,.18);
+  --shadow-card: 0 1px 2px rgba(18,20,26,.04);
+  --shadow-card-hover: 0 4px 12px rgba(18,20,26,.07);
 
-  /* Elevation light - douces, sans teinte trop marquee */
   --elevation-2:
-    0 1px 2px rgba(15,23,42,.04),
-    0 2px 4px rgba(15,23,42,.04);
+    0 1px 2px rgba(18,20,26,.04),
+    0 2px 6px rgba(18,20,26,.04);
   --elevation-3:
-    0 1px 2px rgba(15,23,42,.04),
-    0 4px 8px rgba(15,23,42,.05),
-    0 12px 24px rgba(15,23,42,.06);
+    0 1px 2px rgba(18,20,26,.05),
+    0 8px 24px rgba(18,20,26,.08);
   --elevation-4:
-    0 1px 2px rgba(15,23,42,.04),
-    0 8px 16px rgba(15,23,42,.06),
-    0 24px 48px rgba(15,23,42,.10);
+    0 2px 4px rgba(18,20,26,.05),
+    0 24px 48px rgba(18,20,26,.12);
 
-  /* Sémantique - emerald + variantes landing */
-  --color-danger:  #DC2626;
-  --color-warning: #D97706;
-  --color-success: #059669;
-  --color-info:    #0EA5E9;
-  --color-danger-rgb:  220,38,38;
-  --color-warning-rgb: 217,119,6;
-  --color-success-rgb: 5,150,105;
-  --color-info-rgb:    14,165,233;
-  --color-cctl-rgb:    139,92,246;
+  /* Semantique : orange = urgence, rouge = erreur, vert = valide */
+  --color-danger:  #C81E1E;    /* 6.0:1 sur blanc */
+  --color-warning: #C2410C;    /* 5.2:1 sur blanc */
+  --color-success: #0F7B4F;    /* 5.4:1 sur blanc */
+  --color-info:    #1D5FD1;
+  --color-danger-rgb:  200,30,30;
+  --color-warning-rgb: 194,65,12;
+  --color-success-rgb: 15,123,79;
+  --color-info-rgb:    29,95,209;
+  --color-cctl-rgb:    194,65,12;
 
-  /* Couleurs par feature - landing light (v2.290 refonte sectorielle).
-     Variantes saturees pour fond clair, alignees sur la palette dark. */
-  --color-chat:      #6366F1;
-  --color-devoirs:   #059669;
-  --color-docs:      #3B82F6;   /* bleu acier */
-  --color-live:      #EA580C;   /* orange (au lieu de rouge) */
-  --color-rex:       #0EA5E9;
-  --color-lumen:     #D97706;   /* amber */
+  /* Couleurs par fonctionnalite : ramenees vers la palette, sans arc-en-ciel */
+  --color-chat:      #1D5FD1;
+  --color-devoirs:   #0F7B4F;
+  --color-docs:      #2F6FB3;
+  --color-live:      #C2410C;
+  --color-rex:       #0E7490;
+  --color-lumen:     #A16207;
   --color-dashboard: var(--accent);
 
-  /* Types de devoirs (variantes light) */
-  --color-livrable:     #6366F1;
-  --color-soutenance:   #F59E0B;
-  --color-cctl:         #8B5CF6;
-  --color-etude-de-cas: #059669;
-  --color-memoire:      #EF4444;
-  --color-autre:        #64748B;
+  /* Types de devoirs : livrable bleu, examen orange, soutenance vert */
+  --color-livrable:     #1D5FD1;
+  --color-soutenance:   #0F7B4F;
+  --color-cctl:         #C2410C;
+  --color-etude-de-cas: #6D28D9;
+  --color-memoire:      #9F1239;
+  --color-autre:        #5F6673;
 
   /* Notes (A-F) */
-  --color-grade-a: #059669;
-  --color-grade-b: #6366F1;
-  --color-grade-c: #F59E0B;
-  --color-grade-d: #EF4444;
-  --color-grade-na: #94A3B8;
+  --color-grade-a: #0F7B4F;
+  --color-grade-b: #1D5FD1;
+  --color-grade-c: #A16207;
+  --color-grade-d: #C81E1E;
+  --color-grade-na: #8A919C;
 
   /* Bookmark / countdown / group */
-  --color-bookmark:  #8B5CF6;
-  --color-countdown: #6366F1;
-  --color-group:     #14B8A6;
+  --color-bookmark:  #6D28D9;
+  --color-countdown: #C2410C;
+  --color-group:     #0E7490;
 
   /* Deadlines */
-  --deadline-ok-bg:     rgba(5, 150, 105, .12);
-  --deadline-ok-text:   #047857;
-  --deadline-soon-bg:   rgba(217, 119, 6, .12);
-  --deadline-soon-text: #B45309;
-  --deadline-over-bg:   rgba(220, 38, 38, .12);
+  --deadline-ok-bg:     rgba(15,123,79,.10);
+  --deadline-ok-text:   #0F7B4F;
+  --deadline-soon-bg:   rgba(194,65,12,.10);
+  --deadline-soon-text: #C2410C;
+  --deadline-over-bg:   rgba(200,30,30,.10);
   --deadline-over-text: #B91C1C;
 }
 
@@ -642,6 +642,13 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Titres en Manrope (v2.356). Selecteur d'element : une classe de
+   composant qui fixe sa propre police l'emporte toujours. */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 #app {
   height: 100vh;
   height: 100dvh; /* Mobile-safe viewport height */
@@ -682,11 +689,11 @@ html, body {
 
 /* Scrollbars - themes clairs (light + cursus alias) */
 body.light ::-webkit-scrollbar-thumb,
-body.cursus ::-webkit-scrollbar-thumb       { background: rgba(99,102,241,.25); }
+body.cursus ::-webkit-scrollbar-thumb       { background: rgba(18,20,26,.18); }
 body.light ::-webkit-scrollbar-thumb:hover,
-body.cursus ::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,.4); }
+body.cursus ::-webkit-scrollbar-thumb:hover { background: rgba(18,20,26,.32); }
 body.light *,
-body.cursus * { scrollbar-color: rgba(99,102,241,.25) transparent; }
+body.cursus * { scrollbar-color: rgba(18,20,26,.18) transparent; }
 
 /* Scrollbars - theme sepia (ancien light) */
 body.sepia ::-webkit-scrollbar-thumb       { background: rgba(120,80,40,.2); }
