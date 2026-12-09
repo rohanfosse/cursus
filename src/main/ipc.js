@@ -12,6 +12,7 @@ const documents = require('./ipc/documents')
 const projects  = require('./ipc/projects')
 const files     = require('./ipc/files')
 const onboarding = require('./ipc/onboarding')
+const exam      = require('./ipc/exam')
 const { registerOfflineHandlers } = require('./ipc/offline')
 
 function register() {
@@ -27,6 +28,7 @@ function register() {
   projects.register()
   files.register()
   onboarding.register()
+  exam.register()
   registerOfflineHandlers()
 }
 

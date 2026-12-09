@@ -1,5 +1,30 @@
 # Changelog
 
+## v2.353.0 (2026-12-09)
+
+### Fusion de main : le mode examen surveille rejoint la refonte
+
+La branche `refonte/pagevive` partait de v2.340.0 et n'avait pas le mode
+examen surveille (v2.341.0, publie le 14/05/2026). Il la rejoint, sans
+changement de comportement.
+
+- **Migration renumerotee** : sur main, le mode examen etait la v95, numero
+  que la refonte donne au retrait des cahiers. Il devient la v101,
+  idempotente. Une base deja passee par la v95 de main garde ses colonnes et
+  sa table `exam_events`, et rattrape ici le `DROP TABLE cahiers` qu'elle
+  n'avait jamais execute.
+- **Numeros de version** : `v2.341.0` reste la release du mode examen.
+  L'entree securite du 04/12, numerotee v2.341.0 dans son commit, devient
+  v2.341.1 dans ce journal.
+- **CodeMirror remis** : le retrait de Live (v2.344.0) l'avait enleve, or
+  `ExamSessionView` et `ExamReviewView` l'importent. Aucun conflit git ne le
+  signalait, mais le typecheck et le build echouaient. Seuls les quatre
+  paquets que ces vues utilisent reviennent : `@codemirror/view`, `state`,
+  `commands` et `lang-python`.
+- IPC Electron : `exam` est enregistre a cote des modules restants
+  (`lumen` et `cahiers` restent retires).
+- `vue-eslint-parser` (ajoute sur main) passe en dependance directe.
+
 ## v2.352.0 (2026-12-07)
 
 ### Page vive : apercus des liens dans les messages (etape C8 du pont)
@@ -333,7 +358,10 @@ Page vive ; Cursus n'en heberge plus.
 - Le test de la vue SQL `users` (v70, utilisee aussi par les rendez-vous)
   est garde sous `tests/backend/db/users-view.test.js`.
 
-## v2.341.0 (2026-12-04)
+## v2.341.1 (2026-12-04)
+
+Numerotee v2.341.0 dans son commit : ce numero est celui de la release du
+mode examen surveille (14/05/2026), voir v2.353.0.
 
 ### Securite : 4 failles critiques de controle d'acces
 
@@ -362,6 +390,81 @@ Audit du 04/12/2026, avant la mise en production.
 Tests de non-regression dans `auth.test.js`, `bookmarks-routes.test.js`,
 `auth-register.test.js`, `admin-users.test.js` (18 echouent sans le
 correctif).
+
+## v2.341.0 (2026-05-14)
+
+### Mode examen surveille (partiel de code en classe)
+
+Un travail peut maintenant etre cree en "mode examen surveille" depuis
+la modale de creation de devoir (CCTL / etude de cas uniquement). Quand
+un eleve demarre l'examen, l'app Electron passe en plein ecran kiosk,
+bloque les raccourcis devtools/reload/fermeture, et empeche le copier-
+coller externe. Les comportements suspects (sortie de focus, paste
+tentee, heartbeat) sont enregistres dans une nouvelle table
+`exam_events` pour debrief prof post-mortem. Aucun proctoring lourd :
+zero capture image / audio.
+
+**Cote prof — creation** :
+
+- Toggle "Mode examen surveille" dans `NewDevoirModal`, visible
+  uniquement pour CCTL / etude de cas (epreuves chronometrees). Force
+  `requires_submission = true` et expose un champ "Code de depart"
+  (textarea monospace) pour pre-remplir l'editeur de l'eleve avec un
+  squelette de fonction / imports.
+- Lien "Voir le post-mortem" dans `GestionDevoirModal` quand le devoir
+  est en mode examen, qui ouvre la nouvelle vue `ExamReviewView` :
+  liste deroulante par eleve, code soumis en CodeMirror read-only,
+  timeline des events suspects, formulaire de notation reutilisant
+  l'infra depots existante.
+
+**Cote eleve — session d'examen** :
+
+- Nouvelle vue plein ecran `ExamSessionView` (route
+  `/exam/:travailId`) : enonce Markdown a gauche, editeur CodeMirror
+  (Python par defaut) a droite, timer countdown en haut.
+- Auto-save local toutes les 10s (`localStorage`, cle par travail +
+  user) qui permet la reprise apres crash de l'app : au remount, si un
+  state local existe, on reprend la session au lieu de recommencer.
+- Soumission via `/api/depots` avec `type='code'`, le contenu va dans
+  une nouvelle colonne `code_content`. Soumission auto si le timer
+  expire (event `exam_timeout`).
+- Paste guard dans l'editeur : tout paste est bloque (toast + event
+  `paste_blocked` logue). MVP "prevention soft" : on accepte le faux
+  positif intra-editeur pour eviter la complexite de distinguer
+  clipboard interne vs externe.
+
+**Verrouillage Electron** (`src/main/ipc/exam.js`) :
+
+- `exam:enterKiosk` : combine `setFullScreen`, `setKiosk`,
+  `setAlwaysOnTop` et menubar invisible. Snapshot de l'etat
+  fenetre avant pour restauration exacte a l'exit.
+- `before-input-event` guard qui bloque DevTools (Ctrl+Shift+I, F12),
+  reload (Ctrl+R), fermeture (Ctrl+W, Ctrl+Q).
+- Limitations OS connues : Alt+Tab et Wayland compose ne sont pas
+  blocables sans hook OS-level (hors scope MVP). On detecte via
+  `visibilitychange` + `blur` cote renderer et on log les events
+  focus_loss.
+
+**Schema DB (migration v95 sur main, v101 depuis v2.353.0)** :
+
+- `travaux.exam_mode` (INTEGER 0/1) + `travaux.starter_code` (TEXT).
+- `depots.code_content` (TEXT) pour le code soumis.
+- Nouvelle table `exam_events` (id, travail_id, student_id, type, ts,
+  payload JSON) avec CHECK constraint sur les 7 types valides.
+
+**Securite** :
+
+- `POST /api/exam-events` force `student_id = req.user.id` (un eleve
+  ne peut pas attribuer des events a un autre). Verifie que le travail
+  est bien `exam_mode = 1`. Restreint a la promo via `requirePromo`.
+- `GET /api/exam-events` et `/summary` : `requireRole('teacher')` +
+  `requirePromo`.
+- Desktop only par design : `exam` est en whitelist
+  `ALLOWED_MISSING_IN_SHIM` car le verrouillage kiosk ne peut pas etre
+  garanti en web (le navigateur garde toujours sa barre).
+
+**Tests** : couverture du model `examEvents` (insertion, validation
+des types, aggregation summary) + cas `type='code'` pour `addDepot`.
 
 ## v2.340.0 (2026-05-13)
 

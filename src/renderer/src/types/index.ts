@@ -191,6 +191,9 @@ export interface Devoir {
   requires_submission?: number | 0 | 1
   promo_id?: number | null
   scheduled_publish_at?: string | null
+  exam_mode?: number | 0 | 1
+  starter_code?: string | null
+  duration_min?: number | null
   // Devoirs de groupe v2.199 : auteur du dernier upload du depot partage.
   // null si pas de depot encore soumis ou si depot individuel ou si l'API
   // ancienne n'a pas renvoye le champ.
@@ -214,10 +217,11 @@ export interface Depot {
   student_name: string
   student_initials?: string
   student_photo?: string | null
-  type: 'file' | 'link'
+  type: 'file' | 'link' | 'code'
   content: string
   file_name?: string | null
   link_url?: string | null
+  code_content?: string | null
   submitted_at: string | null
   note: string | null
   feedback: string | null

@@ -1,6 +1,6 @@
 const { getDb } = require('./connection');
 
-const CURRENT_VERSION = 100;
+const CURRENT_VERSION = 101;
 
 // ─── Schema initial ───────────────────────────────────────────────────────────
 // Crée toutes les tables avec leur schéma complet (colonnes UTC, toutes colonnes incluses).
@@ -2317,6 +2317,39 @@ function runMigrations(db) {
           created_at         TEXT NOT NULL DEFAULT (datetime('now'))
         );
         CREATE INDEX IF NOT EXISTS idx_pagevive_liaisons_teacher ON pagevive_liaisons(teacher_id);
+      `);
+    },
+
+    // v101 : Mode examen surveille (release v2.341.0 de mai, migration v95 sur
+    // main). Renumerotee a la fusion de decembre : la v95 de la refonte retire
+    // les cahiers. Un `travail` peut etre marque comme examen (exam_mode=1)
+    // avec un code de depart optionnel (starter_code). Le rendu (depots)
+    // stocke alors le code soumis en BD via `code_content` plutot qu'un
+    // fichier upload. La table exam_events trace les comportements suspects
+    // (focus loss, paste bloque, heartbeat, crash recovered) pour un debrief
+    // post-mortem. Pas de proctoring lourd : aucune image / aucun audio.
+    // Tout est idempotent : une base venue de main a deja ces colonnes et
+    // cette table en v95, mais n'a jamais execute le retrait des cahiers
+    // (sa v95 etait l'examen), d'ou le DROP repete ici.
+    (db) => {
+      db.exec('DROP TABLE IF EXISTS cahiers');
+      tryAlter(db, 'ALTER TABLE travaux ADD COLUMN exam_mode INTEGER NOT NULL DEFAULT 0');
+      tryAlter(db, 'ALTER TABLE travaux ADD COLUMN starter_code TEXT');
+      tryAlter(db, 'ALTER TABLE depots  ADD COLUMN code_content TEXT');
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS exam_events (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          travail_id INTEGER NOT NULL REFERENCES travaux(id)  ON DELETE CASCADE,
+          student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+          type       TEXT NOT NULL CHECK(type IN (
+            'exam_start','exam_submit','exam_timeout',
+            'focus_loss','paste_blocked','heartbeat','crash_recovered'
+          )),
+          ts         INTEGER NOT NULL,
+          payload    TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_exam_events_travail_student
+          ON exam_events(travail_id, student_id, ts);
       `);
     },
   ];
