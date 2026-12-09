@@ -1116,6 +1116,8 @@ const apiImpl = {
   getUpdaterRemoteConfig: () => Promise.resolve({ ok: true, data: { betaOptIn: false } }),
   setUpdaterBetaOptIn:    (_enabled: boolean) => Promise.resolve({ ok: true, data: null }),
   onUpdaterError:         (_cb: (error: string) => void) => () => {},
+  // Rappel J-1 en secours d'une notification native (bureau uniquement)
+  onNotificationFallback: (_cb: (n: { title: string; body: string }) => void) => () => {},
   onUpdaterProgress:      (_cb: (percent: number) => void) => () => {},
 }
 

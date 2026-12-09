@@ -22,17 +22,19 @@ ENV VITE_TURNSTILE_SITE_KEY=${VITE_TURNSTILE_SITE_KEY}
 
 RUN npx vite build --config vite.web.config.ts --mode production
 
-# ── Stage 2 : Compilation des modules natifs ─────────────────────────────────
+# ── Stage 2 : Dependances de production ──────────────────────────────────────
+# better-sqlite3 (v13+, N-API) livre ses binaires precompiles : rien a
+# compiler. On ne garde que celui d'Alpine (musl), sans les sources SQLite.
 FROM node:22-alpine AS native
 
 WORKDIR /app
 
-RUN apk add --no-cache python3 make g++
-
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && \
-    npm rebuild better-sqlite3 && \
-    npm cache clean --force
+    npm cache clean --force && \
+    cd node_modules/better-sqlite3 && \
+    rm -rf deps src binding.gyp && \
+    find prebuilds -type f ! -name 'linuxmusl-*' -delete
 
 # ── Stage 3 : Image de production (serveur uniquement) ──────────────────────
 FROM node:22-alpine

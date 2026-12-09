@@ -9,6 +9,9 @@ const queries = require('../../server/db/index')
 const notifiedIds = new Set()
 let _checkInterval = null
 let _cleanupInterval = null
+// Appele quand la notification native echoue : le rappel s'affiche alors
+// dans la fenetre (cf. start()).
+let _onFallback = null
 
 function formatHoursLeft(deadlineStr) {
   const ms = new Date(deadlineStr).getTime() - Date.now()
@@ -25,10 +28,16 @@ function checkAndNotify() {
       if (notifiedIds.has(t.id)) continue
       notifiedIds.add(t.id)
 
-      const notif = new Notification({
+      const contenu = {
         title: `⏰ Rendu demain - ${t.title}`,
         body:  `${t.promo_name} · encore ${formatHoursLeft(t.deadline)}`,
-        urgency: 'normal',
+      }
+      const notif = new Notification({ ...contenu, urgency: 'normal' })
+      // macOS (Electron 42+) : sans signature de code, la notification n'est
+      // pas affichee et seul l'evenement 'failed' le signale.
+      notif.on('failed', (_e, error) => {
+        console.warn(`[Notifications] Non affichee (${error}) : rappel dans la fenetre`)
+        if (_onFallback) _onFallback(contenu)
       })
       notif.show()
       console.log(`[Notifications] Notification envoyée : ${t.title} (ID ${t.id})`)
@@ -38,7 +47,12 @@ function checkAndNotify() {
   }
 }
 
-function start() {
+/**
+ * @param {(n: { title: string, body: string }) => void} [onFallback]
+ *   rappel a afficher dans la fenetre si la notification native echoue
+ */
+function start(onFallback) {
+  _onFallback = onFallback || null
   // Première vérification au démarrage (légère pause pour laisser la DB s'init)
   setTimeout(checkAndNotify, 5_000)
   // Puis toutes les 30 minutes

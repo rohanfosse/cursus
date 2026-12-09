@@ -1,6 +1,6 @@
 {
   "name": "cursus",
-  "version": "2.354.1",
+  "version": "2.355.0",
   "description": "Cursus - Suivez votre parcours de formation",
   "main": "out/main/index.js",
   "scripts": {
@@ -19,7 +19,6 @@
     "check:design": "node scripts/check-design-tokens.js",
     "check:design:snapshot": "node scripts/check-design-tokens.js --snapshot",
     "check:design:full": "node scripts/check-design-tokens.js --full",
-    "rebuild": "electron-rebuild -f -w better-sqlite3",
     "postinstall": "node scripts/postinstall.js",
     "server": "node server/index.js",
     "server:dev": "node --watch server/index.js",
@@ -51,7 +50,7 @@
     "@azure/msal-node": "^7.2.4",
     "@microsoft/microsoft-graph-client": "^3.0.7",
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^12.8.0",
+    "better-sqlite3": "^13.2.0",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "electron-log": "^5.4.3",
@@ -71,7 +70,6 @@
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
-    "@electron/rebuild": "^4.0.3",
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.8",
     "@playwright/test": "^1.58.2",
@@ -87,7 +85,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "canvas-confetti": "^1.9.4",
     "dompurify": "^3.4.1",
-    "electron": "^38.8.6",
+    "electron": "^45.6.2",
     "electron-builder": "^26.8.1",
     "electron-vite": "^3.1.0",
     "eslint": "^9.17.0",
@@ -130,16 +128,16 @@
     },
     "asar": true,
     "asarUnpack": [
-      "node_modules/better-sqlite3/**",
-      "node_modules/bindings/**",
-      "node_modules/file-uri-to-path/**"
+      "node_modules/better-sqlite3/**"
     ],
     "files": [
       "out/**/*",
       "resources/**/*",
       "node_modules/better-sqlite3/**/*",
-      "node_modules/bindings/**/*",
-      "node_modules/file-uri-to-path/**/*",
+      "!node_modules/better-sqlite3/{deps,src}/**",
+      "!node_modules/better-sqlite3/binding.gyp",
+      "!node_modules/better-sqlite3/prebuilds/**",
+      "node_modules/better-sqlite3/prebuilds/${platform}-${arch}.node",
       "node_modules/bcryptjs/**/*",
       "!**/*.pdb",
       "!**/*.map",
@@ -216,6 +214,7 @@
       "artifactName": "Cursus-Setup-${version}.${ext}",
       "uninstallDisplayName": "Cursus ${version}",
       "unicode": true
-    }
+    },
+    "npmRebuild": false
   }
 }

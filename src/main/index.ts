@@ -56,7 +56,21 @@ import notificationsRaw from './notifications'
 
 const db            = dbRaw            as unknown as { init: () => void; close: () => void }
 const ipc           = ipcRaw           as unknown as { register: () => void }
-const notifications = notificationsRaw as unknown as { start: () => void; stop: () => void }
+const notifications = notificationsRaw as unknown as {
+  start: (onFallback?: (n: { title: string; body: string }) => void) => void
+  stop: () => void
+}
+
+// Rappel affiche dans la fenetre quand la notification native echoue (macOS
+// non signe, Electron 42+). Fenetre cachee ou en arriere-plan : envoye au
+// prochain focus, pour que le toast ne passe pas inapercu.
+function rappelDansFenetre(n: { title: string; body: string }): void {
+  const win = mainWin
+  if (!win || win.isDestroyed()) return
+  const envoyer = (): void => { if (!win.isDestroyed()) win.webContents.send('notification:fallback', n) }
+  if (win.isVisible() && win.isFocused()) envoyer()
+  else win.once('focus', envoyer)
+}
 
 // ── Logging persistant (rotation quotidienne dans %APPDATA%/Cursus/logs) ───
 // electron-log auto-capte console.log/warn/error + uncaughtException.
@@ -411,7 +425,7 @@ app.whenReady().then(() => {
     app.quit()
     return
   }
-  notifications.start()
+  notifications.start(rappelDansFenetre)
 
   createWindow(splash)
 

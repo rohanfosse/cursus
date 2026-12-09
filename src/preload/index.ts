@@ -770,6 +770,13 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.on('main:runtime-error', handler)
     return () => { ipcRenderer.removeListener('main:runtime-error', handler) }
   },
+  /** Rappel de rendu a afficher dans la fenetre quand la notification native
+   *  echoue (macOS non signe). */
+  onNotificationFallback: (cb: (n: { title: string; body: string }) => void) => {
+    const handler = (_e: Electron.IpcRendererEvent, n: { title: string; body: string }) => cb(n)
+    ipcRenderer.on('notification:fallback', handler)
+    return () => { ipcRenderer.removeListener('notification:fallback', handler) }
+  },
   /** Ouvre le dossier des logs (utile pour le support pilote). */
   openLogsFolder: () => ipcRenderer.invoke('logs:open-folder'),
 

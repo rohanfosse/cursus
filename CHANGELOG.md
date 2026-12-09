@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.355.0 (2026-12-09)
+
+### Application de bureau : Electron 38 -> 45
+
+- **Electron 45** (derniere version stable) : fin des deux alertes de
+  securite hautes d'Electron 38 et de son `extract-zip`.
+- **better-sqlite3 13** : le module repose desormais sur N-API et livre un
+  binaire precompile par plateforme, valable sous Node comme sous Electron.
+  Plus de recompilation apres chaque mise a jour d'Electron, plus de
+  toolchain C++ a installer (postes de dev, CI, image Docker).
+  `electron-rebuild` et le script `npm run rebuild` disparaissent.
+- **Paquetage** : seul le binaire de la plateforme visee est embarque, sans
+  les sources SQLite (~10 Mo). better-sqlite3 pese 2,3 Mo dans l'application.
+- **Dialogues de fichiers** : depuis Electron 43 ils s'ouvraient toujours dans
+  Telechargements ; le dernier dossier utilise est de nouveau retenu.
+- **Notifications macOS** : Electron exige maintenant une application signee
+  pour les afficher. L'application macOS ne l'etant pas, le rappel de rendu
+  s'affiche alors dans la fenetre, au prochain passage au premier plan si elle
+  est cachee (le bandeau de mise a jour reste lui aussi visible).
+- `postinstall` telecharge le binaire Electron (Electron 42+ ne le fait plus a
+  l'installation, or `npm run dev` en a besoin).
+- `check-runtime-deps` (jobs de release) charge reellement better-sqlite3 au
+  lieu de chercher un dossier de compilation qui n'existe plus.
+
+npm audit : 19 alertes -> 17 (2 hautes : pdfjs-dist, et `tar` des outils de
+build).
+
 ## v2.354.1 (2026-12-09)
 
 ### Rapidite de l'application

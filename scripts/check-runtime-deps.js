@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ─── Vérification des dépendances runtime avant le build ─────────────────────
 // Usage : node scripts/check-runtime-deps.js
-// Échoue avec exit(1) si un module nécessaire au processus main est manquant.
+// Échoue avec exit(1) si un module nécessaire au processus main est manquant
+// ou si le binaire natif de better-sqlite3 ne se charge pas.
 
 const path = require('path')
 const fs   = require('fs')
@@ -11,8 +12,6 @@ const fs   = require('fs')
 const RUNTIME_DEPS = [
   'better-sqlite3',
   'bcryptjs',
-  'bindings',
-  'file-uri-to-path',
 ]
 
 let ok = true
@@ -29,21 +28,20 @@ for (const dep of RUNTIME_DEPS) {
   }
 }
 
-// Vérifier que le binaire natif de better-sqlite3 existe
-const nativePath = path.join(
-  __dirname, '..', 'node_modules', 'better-sqlite3', 'build', 'Release'
-)
-if (!fs.existsSync(nativePath)) {
-  console.error('[check-runtime-deps] MANQUANT : better-sqlite3 natif (build/Release/)')
-  console.error('  → Lancez : npm run rebuild')
-  ok = false
-} else {
-  const natives = fs.readdirSync(nativePath).filter(f => f.endsWith('.node'))
-  if (natives.length === 0) {
-    console.error('[check-runtime-deps] MANQUANT : aucun .node dans better-sqlite3/build/Release/')
+// better-sqlite3 (N-API) : le binaire precompile de la plateforme sert aussi
+// bien a Node qu'a Electron. Le charger ici prouve qu'il est utilisable.
+if (ok) {
+  try {
+    const Database = require('better-sqlite3')
+    const db = new Database(':memory:')
+    const { v } = db.prepare('SELECT sqlite_version() AS v').get()
+    db.close()
+    const compile = path.join(__dirname, '..', 'node_modules', 'better-sqlite3', 'build', 'Release')
+    const origine = fs.existsSync(compile) ? 'compile localement' : `precompile ${process.platform}-${process.arch}`
+    console.log(`[check-runtime-deps] OK  better-sqlite3 natif (${origine}, SQLite ${v})`)
+  } catch (err) {
+    console.error(`[check-runtime-deps] ECHEC : better-sqlite3 ne se charge pas (${err.message})`)
     ok = false
-  } else {
-    console.log(`[check-runtime-deps] OK  better-sqlite3 natif (${natives[0]})`)
   }
 }
 
