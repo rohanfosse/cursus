@@ -61,7 +61,7 @@
           </div>
           <div class="mpc-stat" :class="{ 'mpc-stat--danger': m.toGrade > 0 }">
             <span class="mpc-stat-value">{{ m.toGrade }}</span>
-            <span class="mpc-stat-label">a noter</span>
+            <span class="mpc-stat-label">à noter</span>
           </div>
           <div class="mpc-stat">
             <span class="mpc-stat-value">{{ m.progressPct }}%</span>
@@ -81,11 +81,11 @@
             <Clock :size="11" />
             <span class="mpc-deadline-title">{{ d.title }}</span>
             <span class="mpc-deadline-date">{{ formatDate(d.deadline) }}</span>
-            <span class="mpc-deadline-progress">{{ d.depots_count }}/{{ d.students_total }}</span>
+            <span class="mpc-deadline-progress">{{ d.depots_count }}/{{ d.students_total }} rendus</span>
             <ChevronRight :size="11" />
           </button>
         </div>
-        <div v-else class="mpc-empty">Aucun devoir a venir</div>
+        <div v-else class="mpc-empty">Aucun devoir à venir</div>
       </div>
     </div>
   </div>

@@ -51,7 +51,7 @@ const displayText = computed(() => {
   if (isNaN(d.getTime())) return ''
   const datePart = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   const timePart = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  return `${datePart} a ${timePart}`
+  return `${datePart} à ${timePart}`
 })
 
 const monthLabel = computed(() => {
@@ -240,7 +240,7 @@ onBeforeUnmount(() => {
       <Transition name="dtp-pop">
         <div v-if="open" ref="pickerRef" class="dtp-popup" :style="popupStyle" role="dialog" aria-label="Calendrier">
           <div class="dtp-month-nav">
-            <button type="button" class="dtp-nav-btn" aria-label="Mois precedent" @click="prevMonth">
+            <button type="button" class="dtp-nav-btn" aria-label="Mois précédent" @click="prevMonth">
               <ChevronLeft :size="16" />
             </button>
             <span class="dtp-month-label">{{ monthLabel }}</span>

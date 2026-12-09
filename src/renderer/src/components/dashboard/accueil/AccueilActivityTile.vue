@@ -58,7 +58,7 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
     </button>
     <h3 class="tile-title"><Clock :size="14" /> Derniers rendus</h3>
     <div v-if="!items.length" class="activity-empty">
-      Aucune activite recente
+      Aucune activité récente
     </div>
     <div v-else class="activity-list">
       <div v-for="item in items" :key="item.id" class="activity-item" @contextmenu="openCtx($event, item)">

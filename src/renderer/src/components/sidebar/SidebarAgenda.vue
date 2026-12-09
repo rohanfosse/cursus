@@ -124,7 +124,7 @@ function copyIcalUrl() {
   try {
     const url = window.api.getCalendarFeedUrl()
     navigator.clipboard.writeText(url)
-    showToast('URL iCal copiee — colle-la dans Outlook', 'success')
+    showToast('URL iCal copiée — collez-la dans Outlook', 'success')
   } catch { showToast('Impossible de copier', 'error') }
 }
 </script>
@@ -194,7 +194,7 @@ function copyIcalUrl() {
       <button type="button" class="sb-sync-btn" @click="copyIcalUrl">
         <ExternalLink :size="11" /> Copier l'URL iCal
       </button>
-      <p class="sb-sync-hint">Outlook &gt; Ajouter un calendrier &gt; A partir d'Internet</p>
+      <p class="sb-sync-hint">Outlook &gt; Ajouter un calendrier &gt; À partir d'Internet</p>
     </div>
   </div>
 </template>

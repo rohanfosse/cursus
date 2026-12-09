@@ -49,7 +49,7 @@ const parsed = computed(() => parseCategoryIcon(props.name))
 
     <!-- Stats compactes : "N/M soumis · K à noter" + barre progression sur une ligne -->
     <div v-if="total > 0" class="dpc-stats-row">
-      <span class="dpc-submitted">{{ submitted }}/{{ total }}</span>
+      <span class="dpc-submitted">{{ submitted }}/{{ total }} rendus</span>
       <div class="dv-progress dpc-progress">
         <div class="dv-progress-fill" :style="{ width: pct + '%' }" />
       </div>

@@ -112,13 +112,13 @@ function submitInsert() {
   <Teleport to="body">
     <Transition name="modal-fade">
       <div v-if="modelValue" class="modal-overlay" @click.self="close">
-        <div class="cpoll-modal" role="dialog" aria-modal="true" aria-label="Creer un sondage">
+        <div class="cpoll-modal" role="dialog" aria-modal="true" aria-label="Créer un sondage">
 
           <div class="cpoll-header">
             <BarChart3 :size="18" class="cpoll-header-icon" />
             <div>
               <h2 class="cpoll-title">Nouveau sondage</h2>
-              <p class="cpoll-sub">Les reponses sont comptees en temps reel</p>
+              <p class="cpoll-sub">Les réponses sont comptées en temps réel</p>
             </div>
             <button class="btn-icon cpoll-close" aria-label="Fermer" @click="close"><X :size="16" /></button>
           </div>
@@ -180,7 +180,7 @@ function submitInsert() {
                   <List :size="13" /> Autoriser plusieurs choix
                 </span>
               </label>
-              <label class="cpoll-toggle" :title="'Les noms des votants ne seront pas affiches (seuls les totaux le sont).'">
+              <label class="cpoll-toggle" :title="'Les noms des votants ne seront pas affichés (seuls les totaux le sont).'">
                 <input v-model="anonymous" type="checkbox" />
                 <span class="cpoll-toggle-label">
                   <Lock :size="13" /> Votes anonymes
@@ -195,7 +195,7 @@ function submitInsert() {
                 class="cpoll-input cpoll-textarea"
                 rows="2"
                 maxlength="500"
-                placeholder="Ajoutez une precision ou un lien utile..."
+                placeholder="Ajoutez une précision ou un lien utile..."
               />
             </div>
           </div>

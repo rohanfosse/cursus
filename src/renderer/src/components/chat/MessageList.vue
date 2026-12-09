@@ -394,10 +394,10 @@ const dateGroups = computed<DateGroup[]>(() => {
   -webkit-backdrop-filter: blur(10px) saturate(1.3);
   border: 1px solid var(--border);
   letter-spacing: .3px;
-  text-transform: capitalize;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
   transition: box-shadow var(--motion-fast) var(--ease-out);
 }
+.date-separator span::first-letter { text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) {
   .date-separator span { transition: none; }
 }

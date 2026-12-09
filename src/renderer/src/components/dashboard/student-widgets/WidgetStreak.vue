@@ -22,9 +22,9 @@
 <template>
   <UiWidgetCard
     :icon="Flame"
-    label="Streak"
+    label="Série"
     :tone="tone"
-    aria-label="Streak d'activite consecutive"
+    aria-label="Série de jours d'activité consécutifs"
   >
     <div class="ws-body">
       <div class="ws-flame" :class="{ 'ws-flame--active': current > 0, 'ws-flame--today': isActiveToday }">
@@ -36,10 +36,10 @@
         <span class="ws-count">{{ current }}</span>
         <span class="ws-label">jour{{ current > 1 ? 's' : '' }} d'affilée</span>
         <div v-if="longest > 0" class="ws-best">
-          <Trophy :size="10" /> Record : {{ longest }}j
+          <Trophy :size="10" /> Record : {{ longest }} j
         </div>
         <div v-if="!isActiveToday && current > 0" class="ws-nudge">
-          Fais quelque chose aujourd'hui pour garder ton streak !
+          Faites quelque chose aujourd'hui pour garder votre série !
         </div>
       </template>
     </div>

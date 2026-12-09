@@ -100,12 +100,12 @@ function scoreLabel(score: number): string {
       <div v-if="stats.atRisk > 0" class="te-card te-card--danger">
         <AlertTriangle :size="16" />
         <span class="te-card-value">{{ stats.atRisk }}</span>
-        <span class="te-card-label">A risque</span>
+        <span class="te-card-label">À risque</span>
       </div>
       <div class="te-card">
         <TrendingUp :size="16" />
         <span class="te-card-value">{{ stats.active }}/{{ stats.total }}</span>
-        <span class="te-card-label">Actifs (7j)</span>
+        <span class="te-card-label">Actifs (7 j)</span>
       </div>
     </div>
 
@@ -113,30 +113,30 @@ function scoreLabel(score: number): string {
     <div class="te-filters">
       <div class="te-search">
         <Search :size="13" />
-        <input v-model="search" type="text" class="te-search-input" placeholder="Rechercher un etudiant..." />
+        <input v-model="search" type="text" class="te-search-input" placeholder="Rechercher un étudiant..." />
       </div>
       <button class="te-filter-btn" :class="{ active: showAtRiskOnly }" @click="showAtRiskOnly = !showAtRiskOnly">
-        <Filter :size="13" /> A risque uniquement
+        <Filter :size="13" /> À risque uniquement
       </button>
     </div>
 
     <!-- Table -->
     <div v-if="loading" class="te-loading">Chargement...</div>
-    <div v-else-if="!filtered.length" class="te-empty">Aucun etudiant</div>
+    <div v-else-if="!filtered.length" class="te-empty">Aucun étudiant</div>
     <div v-else class="te-table">
       <div class="te-table-header">
-        <span class="te-col-name">Etudiant</span>
+        <span class="te-col-name">Étudiant</span>
         <span class="te-col-score">Score</span>
         <span class="te-col-stat">Messages</span>
         <span class="te-col-stat">Rendus</span>
         <span class="te-col-stat">Retards</span>
         <span class="te-col-stat">Manques</span>
-        <span class="te-col-activity">Derniere activite</span>
+        <span class="te-col-activity">Dernière activité</span>
       </div>
       <div v-for="s in filtered" :key="s.studentId" class="te-row" :class="{ 'te-row--risk': s.atRisk }">
         <div class="te-col-name">
           <span class="te-student-name">{{ s.name }}</span>
-          <span v-if="s.atRisk" class="te-risk-badge"><AlertTriangle :size="10" /> A risque</span>
+          <span v-if="s.atRisk" class="te-risk-badge"><AlertTriangle :size="10" /> À risque</span>
         </div>
         <div class="te-col-score">
           <div class="te-score-bar">
@@ -146,7 +146,7 @@ function scoreLabel(score: number): string {
           <span class="te-score-label">{{ scoreLabel(s.score) }}</span>
         </div>
         <span class="te-col-stat"><MessageSquare :size="11" /> {{ s.messages }}</span>
-        <span class="te-col-stat"><BookOpen :size="11" /> {{ s.submitted }}/{{ s.totalDevoirs }}</span>
+        <span class="te-col-stat"><BookOpen :size="11" /> {{ s.submitted }}/{{ s.totalDevoirs }} rendus</span>
         <span class="te-col-stat te-stat--warn">{{ s.late }}</span>
         <span class="te-col-stat te-stat--danger">{{ s.missing }}</span>
         <span class="te-col-activity">

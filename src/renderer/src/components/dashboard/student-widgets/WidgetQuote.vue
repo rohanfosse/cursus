@@ -18,7 +18,7 @@ const QUOTES = [
   { text: "Le courage n'est pas l'absence de peur, mais la capacité de vaincre ce qui fait peur.", author: 'Nelson Mandela' },
   { text: "Un voyage de mille lieues commence toujours par un premier pas.", author: 'Lao Tseu' },
   { text: "La connaissance s'acquiert par l'expérience, tout le reste n'est que de l'information.", author: 'Albert Einstein' },
-  { text: "Vis comme si tu devais mourir demain. Apprends comme si tu devais vivre toujours.", author: 'Gandhi' },
+  { text: "Vivez comme si vous deviez mourir demain. Apprenez comme si vous deviez vivre toujours.", author: 'Gandhi' },
 ]
 
 const todayQuote = computed(() => {

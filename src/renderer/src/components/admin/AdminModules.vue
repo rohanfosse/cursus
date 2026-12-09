@@ -16,8 +16,8 @@ interface ModuleMeta {
 const MODULE_META: Record<ModuleName, ModuleMeta> = {
   kanban:     { id: 'kanban',     icon: Kanban,    description: 'Tableau kanban par projet et par groupe.' },
   frise:      { id: 'frise',      icon: Calendar,  description: 'Frise chronologique de projet (phases, jalons).' },
-  signatures: { id: 'signatures', icon: PenTool,   description: 'Signature electronique de documents PDF.' },
-  games:      { id: 'games',      icon: Gamepad2,  description: 'Jeux (TypeRace, Snake, Space Invaders). Opt-in etudiants, toujours visible pour les profs.' },
+  signatures: { id: 'signatures', icon: PenTool,   description: 'Signature électronique de documents PDF.' },
+  games:      { id: 'games',      icon: Gamepad2,  description: 'Jeux (TypeRace, Snake, Space Invaders). Opt-in étudiants, toujours visible pour les profs.' },
 }
 
 const saving = ref<ModuleName | null>(null)
@@ -32,7 +32,7 @@ async function toggle(module: ModuleName) {
   try {
     await setEnabled(module, next)
     showToast(
-      next ? `Module "${MODULE_LABELS[module]}" active.` : `Module "${MODULE_LABELS[module]}" desactive.`,
+      next ? `Module "${MODULE_LABELS[module]}" activé.` : `Module "${MODULE_LABELS[module]}" désactivé.`,
       'success',
     )
   } catch {
@@ -46,8 +46,8 @@ async function toggle(module: ModuleName) {
 <template>
   <div class="adm-modules">
     <p class="adm-modules-hint">
-      Desactive un module pour le masquer a tous les utilisateurs (etudiants et enseignants).
-      Les modules opt-in comme les Jeux restent visibles pour les enseignants meme desactives.
+      Désactivez un module pour le masquer à tous les utilisateurs (étudiants et enseignants).
+      Les modules opt-in comme les Jeux restent visibles pour les enseignants même désactivés.
     </p>
 
     <ul class="adm-modules-list">
@@ -69,7 +69,7 @@ async function toggle(module: ModuleName) {
           :class="{ 'adm-toggle--on': modules[id] }"
           :disabled="saving === id"
           :aria-pressed="modules[id]"
-          :aria-label="`${modules[id] ? 'Desactiver' : 'Activer'} le module ${MODULE_LABELS[id]}`"
+          :aria-label="`${modules[id] ? 'Désactiver' : 'Activer'} le module ${MODULE_LABELS[id]}`"
           @click="toggle(id)"
         >
           <span class="adm-toggle-knob" />

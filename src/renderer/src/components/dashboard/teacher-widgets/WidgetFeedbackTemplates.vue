@@ -15,9 +15,9 @@ const STORAGE_KEY = 'teacher_feedback_templates'
 
 // Templates pre-seedes : retours frequents en correction CESI.
 const DEFAULTS: FeedbackTemplate[] = [
-  { id: 't1', label: 'Bien structuré', content: 'Bien structuré et clair. Continue dans cette direction.' },
+  { id: 't1', label: 'Bien structuré', content: 'Bien structuré et clair. Continuez dans cette direction.' },
   { id: 't2', label: 'À reprendre',    content: 'Le fond est bon mais à reprendre sur la forme. Voir mes annotations.' },
-  { id: 't3', label: 'Manque de profondeur', content: 'Le sujet mériterait davantage de profondeur d\'analyse. Étoffe avec des exemples concrets.' },
+  { id: 't3', label: 'Manque de profondeur', content: 'Le sujet mériterait davantage de profondeur d\'analyse. Étoffez avec des exemples concrets.' },
   { id: 't4', label: 'Excellent',      content: 'Travail remarquable, très au-dessus des attentes. Bravo.' },
   { id: 't5', label: 'Insuffisant',    content: 'Les attendus du référentiel ne sont pas atteints. Revoyons cela ensemble.' },
 ]
@@ -97,7 +97,7 @@ function removeTemplate(id: string) {
       size="sm"
       tone="muted"
       title="Aucun template"
-      subtitle="Ajoute des retours fréquents pour les coller en 1 clic."
+      subtitle="Ajoutez des retours fréquents pour les coller en 1 clic."
     />
 
     <div v-else class="wft-list">

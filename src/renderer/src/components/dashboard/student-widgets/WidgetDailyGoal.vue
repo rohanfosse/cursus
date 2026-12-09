@@ -76,7 +76,7 @@ const hasText = computed(() => goal.value.text.trim().length > 0)
       class="wdg-textarea"
       :class="{ 'wdg-textarea--done': goal.done }"
       :maxlength="MAX_CHARS"
-      placeholder="Quel est ton objectif aujourd'hui ?"
+      placeholder="Quel est votre objectif aujourd'hui ?"
       aria-label="Objectif du jour"
       rows="3"
     />

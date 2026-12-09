@@ -100,11 +100,11 @@ function close() { emit('update:modelValue', false) }
         <div class="bpm-header-left">
           <Eye :size="14" aria-hidden="true" />
           <h3 class="bpm-title">
-            Apercu visiteur
+            Aperçu visiteur
             <span v-if="info" class="bpm-title-sep" aria-hidden="true">·</span>
             <span v-if="info" class="bpm-title-sub">{{ info.title }}</span>
           </h3>
-          <UiPill tone="warning" size="xs">Mode apercu</UiPill>
+          <UiPill tone="warning" size="xs">Mode aperçu</UiPill>
         </div>
         <div class="bpm-header-right">
           <button
@@ -121,8 +121,8 @@ function close() { emit('update:modelValue', false) }
       </header>
 
       <p class="bpm-warn">
-        Cet apercu utilise des creneaux fictifs (jours ouvres a venir, 9h–15h).
-        Les inscriptions reelles passent par le lien public — aucune action
+        Cet aperçu utilise des créneaux fictifs (jours ouvrés à venir, 9 h–15 h).
+        Les inscriptions réelles passent par le lien public — aucune action
         ici n'envoie de mail ni n'enregistre de RDV.
       </p>
 
@@ -147,7 +147,7 @@ function close() { emit('update:modelValue', false) }
       </div>
 
       <footer class="bpm-footer">
-        <button type="button" class="bpm-close-btn" @click="close">Fermer l'apercu</button>
+        <button type="button" class="bpm-close-btn" @click="close">Fermer l'aperçu</button>
       </footer>
     </div>
   </Modal>

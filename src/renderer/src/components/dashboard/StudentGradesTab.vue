@@ -85,17 +85,17 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
   const items: ContextMenuItem[] = [
     { label: 'Copier le titre', icon: Copy, action: async () => {
       await navigator.clipboard.writeText(d.title)
-      showToast('Titre copie', 'success')
+      showToast('Titre copié', 'success')
     } },
     { label: 'Copier la note', icon: Copy, action: async () => {
       await navigator.clipboard.writeText(d.note)
-      showToast(`Note ${d.note} copiee`, 'success')
+      showToast(`Note ${d.note} copiée`, 'success')
     } },
   ]
   if (d.feedback) {
     items.push({ label: 'Copier le feedback', icon: Copy, action: async () => {
       await navigator.clipboard.writeText(d.feedback!)
-      showToast('Feedback copie', 'success')
+      showToast('Feedback copié', 'success')
     } })
   }
   if (d.category) {

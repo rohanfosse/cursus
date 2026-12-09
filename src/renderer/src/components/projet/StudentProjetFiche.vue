@@ -315,7 +315,7 @@ function gradeColor(note: string | null | undefined): string {
           <div class="spf-aside-header">
             <Award :size="11" />
             <span>Mes résultats</span>
-            <span class="spf-aside-count">{{ stats.graded }}/{{ devoirsSubmitted.length }}</span>
+            <span class="spf-aside-count">{{ stats.graded }}/{{ devoirsSubmitted.length }} notés</span>
           </div>
           <div class="spf-results-list">
             <div

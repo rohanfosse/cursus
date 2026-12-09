@@ -39,13 +39,13 @@ const emit = defineEmits<{
           <Users :size="18" style="color: #60a5fa" />
         </div>
         <div class="tr-card-body">
-          <h4 class="tr-card-title">Intervenants et acces</h4>
-          <p class="tr-card-desc">Gerez les intervenants, leurs acces aux canaux et promotions.</p>
-          <div class="tr-card-stat">{{ allStudents.length > 0 ? Math.max(1, Math.floor(allStudents.length / 10)) : 0 }} intervenants actifs</div>
+          <h4 class="tr-card-title">Intervenants et accès</h4>
+          <p class="tr-card-desc">Gérez les intervenants, leurs accès aux canaux et promotions.</p>
+          <div class="tr-card-stat">{{ allStudents.length > 0 ? Math.max(1, Math.floor(allStudents.length / 10)) : 0 }} intervenant(s) actif(s)</div>
         </div>
         <div class="tr-card-footer">
           <button class="tr-btn" @click="emit('openIntervenants')">
-            <Users :size="12" /> Gerer les intervenants
+            <Users :size="12" /> Gérer les intervenants
           </button>
         </div>
       </div>
@@ -56,15 +56,15 @@ const emit = defineEmits<{
           <Upload :size="18" style="color: #4ade80" />
         </div>
         <div class="tr-card-body">
-          <h4 class="tr-card-title">Import et donnees</h4>
-          <p class="tr-card-desc">Importez des etudiants, examens, ou exportez les donnees.</p>
+          <h4 class="tr-card-title">Import et données</h4>
+          <p class="tr-card-desc">Importez des étudiants, des examens, ou exportez les données.</p>
         </div>
         <div class="tr-card-footer">
           <button class="tr-btn" @click="emit('openImportStudents', undefined)">
-            <Upload :size="12" /> Importer etudiants
+            <Upload :size="12" /> Importer des étudiants
           </button>
           <button class="tr-btn" @click="emit('exportNotes')">
-            <Download :size="12" /> Exporter notes
+            <Download :size="12" /> Exporter les notes
           </button>
         </div>
       </div>
@@ -75,12 +75,12 @@ const emit = defineEmits<{
           <CalendarDays :size="18" style="color: #fbbf24" />
         </div>
         <div class="tr-card-body">
-          <h4 class="tr-card-title">Echeancier et planning</h4>
-          <p class="tr-card-desc">Visualisez et gerez les deadlines de tous les devoirs.</p>
+          <h4 class="tr-card-title">Échéancier et planning</h4>
+          <p class="tr-card-desc">Visualisez et gérez les échéances de tous les devoirs.</p>
         </div>
         <div class="tr-card-footer">
           <button class="tr-btn" @click="emit('openEcheancier')">
-            <CalendarDays :size="12" /> Ouvrir l'echeancier
+            <CalendarDays :size="12" /> Ouvrir l'échéancier
           </button>
         </div>
       </div>
@@ -92,14 +92,14 @@ const emit = defineEmits<{
         </div>
         <div class="tr-card-body">
           <h4 class="tr-card-title">Communication</h4>
-          <p class="tr-card-desc">Accedez aux canaux et messages de la promotion.</p>
+          <p class="tr-card-desc">Accédez aux canaux et messages de la promotion.</p>
         </div>
         <div class="tr-card-footer">
           <button class="tr-btn" @click="emit('navigateMessages')">
             <MessageSquare :size="12" /> Messages
           </button>
           <button class="tr-btn" @click="emit('createChannel')">
-            <PlusCircle :size="12" /> Creer un canal
+            <PlusCircle :size="12" /> Créer un canal
           </button>
         </div>
       </div>
@@ -110,12 +110,12 @@ const emit = defineEmits<{
           <Settings :size="18" style="color: #f472b6" />
         </div>
         <div class="tr-card-body">
-          <h4 class="tr-card-title">Parametres</h4>
-          <p class="tr-card-desc">Theme, notifications, densite d'affichage.</p>
+          <h4 class="tr-card-title">Paramètres</h4>
+          <p class="tr-card-desc">Thème, notifications, densité d'affichage.</p>
         </div>
         <div class="tr-card-footer">
           <button class="tr-btn" @click="emit('openSettings')">
-            <Settings :size="12" /> Preferences
+            <Settings :size="12" /> Préférences
           </button>
         </div>
       </div>
@@ -131,8 +131,8 @@ const emit = defineEmits<{
           <div class="tr-about-stats">
             <span>Version Cursus v0.1.0-beta</span>
             <span>{{ promos.length }} promotion{{ promos.length > 1 ? 's' : '' }}</span>
-            <span>{{ allStudents.length }} etudiants</span>
-            <span>{{ ganttAll.length }} devoirs</span>
+            <span>{{ allStudents.length }} étudiant{{ allStudents.length > 1 ? 's' : '' }}</span>
+            <span>{{ ganttAll.length }} devoir{{ ganttAll.length > 1 ? 's' : '' }}</span>
           </div>
         </div>
         <div class="tr-card-footer">

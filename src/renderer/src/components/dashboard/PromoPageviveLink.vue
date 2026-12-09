@@ -126,7 +126,7 @@ watch(pv.version, () => { edition.value = false; void chargerLiaison() })
         </button>
       </template>
       <span v-else-if="pv.chargee.value" class="pvl-meta">
-        Pour relier cette promo, ajoute ta clé Page vive dans Réglages, Intégrations.
+        Pour relier cette promo, ajoutez votre clé Page vive dans Réglages, Intégrations.
       </span>
     </template>
 
@@ -142,7 +142,7 @@ watch(pv.version, () => { edition.value = false; void chargerLiaison() })
           {{ enregistrement ? '…' : 'Relier' }}
         </button>
       </template>
-      <span v-else class="pvl-meta">Aucun espace rattaché à une promo dans ton compte Page vive.</span>
+      <span v-else class="pvl-meta">Aucun espace rattaché à une promo dans votre compte Page vive.</span>
       <button class="pvl-btn" @click="edition = false">Annuler</button>
     </template>
   </div>

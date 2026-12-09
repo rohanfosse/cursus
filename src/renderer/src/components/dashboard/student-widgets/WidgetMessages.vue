@@ -95,7 +95,7 @@ function openItem(item: InboxItem) {
       v-if="!inbox.length"
       size="sm"
       tone="muted"
-      title="Inbox vide"
+      title="Aucun message"
     />
 
     <ul v-else class="wm-list">

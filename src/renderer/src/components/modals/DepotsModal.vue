@@ -140,7 +140,7 @@
         </div>
         <div class="batch-progress-bar">
           <ProgressBar :value="batch.progressPct.value" />
-          <span class="batch-progress-label">{{ batch.gradedCount.value }}/{{ batch.totalCount.value }}</span>
+          <span class="batch-progress-label">{{ batch.gradedCount.value }}/{{ batch.totalCount.value }} notés</span>
         </div>
       </div>
 
@@ -240,7 +240,7 @@
 
     <!-- ═══ MODE NORMAL (liste classique) ═══ -->
     <div v-if="!batch.active.value" class="depots-body">
-      <EmptyState v-if="travauxStore.depots.length === 0" title="Aucun rendu depose" subtitle="Les etudiants n'ont pas encore soumis de travail." compact />
+      <EmptyState v-if="travauxStore.depots.length === 0" title="Aucun rendu déposé" subtitle="Les étudiants n'ont pas encore soumis de travail." compact />
 
       <div
         v-for="d in filteredDepots"
