@@ -19,6 +19,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
   Calendar, Plus, CalendarCheck, LayoutGrid, CalendarRange, CalendarPlus, Clock,
+  Link2, Check as CheckIcon,
 } from 'lucide-vue-next'
 import CampaignManager from '@/components/booking/CampaignManager.vue'
 import TabBookingEventTypes from './TabBookingEventTypes.vue'
@@ -36,6 +37,28 @@ defineProps<{
 }>()
 
 const booking = useBooking()
+
+// ── Mon lien public (déplacé depuis la barre latérale, navigation B) ──────
+// URL stable cursus.school/#/book/u/<slug> à coller en signature de mail.
+const profileLink = ref<string | null>(null)
+const profileLinkCopied = ref(false)
+let profileLinkTimer: ReturnType<typeof setTimeout> | null = null
+async function loadProfileLink() {
+  try {
+    const res = await window.api.getMyBookingProfileLink()
+    if (res?.ok && res.data?.publicUrl) profileLink.value = res.data.publicUrl
+  } catch { /* fonction secondaire : silencieux */ }
+}
+async function copyProfileLink() {
+  if (!profileLink.value) return
+  try {
+    await navigator.clipboard.writeText(profileLink.value)
+    profileLinkCopied.value = true
+    if (profileLinkTimer) clearTimeout(profileLinkTimer)
+    profileLinkTimer = setTimeout(() => { profileLinkCopied.value = false }, 2000)
+  } catch { /* presse-papiers refusé */ }
+}
+onMounted(() => { void loadProfileLink() })
 const { campaigns, fetchAll: fetchCampaigns } = useCampaigns()
 
 // Signal pour ouvrir le formulaire de creation depuis le parent (CTA + Ctrl+N)
@@ -128,6 +151,17 @@ function selectStat(view: BookingView) {
         <Calendar :size="18" aria-hidden="true" class="hdr-icon" />
       </template>
       <template #actions>
+        <UiButton
+          v-if="profileLink"
+          variant="ghost"
+          size="sm"
+          :title="profileLink"
+          :aria-label="profileLinkCopied ? 'Lien copié' : 'Copier mon lien public de réservation'"
+          @click="copyProfileLink"
+        >
+          <template #leading><CheckIcon v-if="profileLinkCopied" :size="14" /><Link2 v-else :size="14" /></template>
+          {{ profileLinkCopied ? 'Lien copié' : 'Copier mon lien' }}
+        </UiButton>
         <UiButton variant="cta" size="sm" @click="triggerCreate">
           <template #leading><Plus :size="14" /></template>
           Nouveau type
