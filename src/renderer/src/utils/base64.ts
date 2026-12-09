@@ -3,7 +3,7 @@
  *
  * Usage typique : le backend renvoie du contenu binaire encode en base64
  * (PDF, DOCX, XLSX, images, videos). Selon la destination, on veut :
- *   - un Uint8Array / ArrayBuffer (parsers comme pdf.js, mammoth, exceljs)
+ *   - un Uint8Array / ArrayBuffer (parsers comme pdf.js, mammoth, read-excel-file)
  *   - un Blob (pour URL.createObjectURL → <img>, <video>)
  *   - un data URL (fallback quand Blob URL impossible ou API exige une string)
  *

@@ -23,7 +23,7 @@
   import { useDemoTyping } from '@/composables/useDemoTyping'
   import { useDemoMessagesPoll } from '@/composables/useDemoMessagesPoll'
   import { useUnreadCounts } from '@/composables/useUnreadCounts'
-  import { resolveStartRoute } from '@/router'
+  import { resolveStartRoute, resumeAfterLogin } from '@/router'
   import { reportError, isBenignError }    from '@/utils/errorReporter'
   import { MessageSquare, FileText, Camera, Lock, Trash2, Download, UserX, Download as DownloadIcon, RefreshCw, Shield, Scale, Clock, Mail, Globe, Eye, Pencil, ChevronDown, Server } from 'lucide-vue-next'
   import Toast        from '@/components/ui/Toast.vue'
@@ -351,6 +351,7 @@
     // Init/reset stores par-user suivant l'etat de session
     watch(() => appStore.currentUser?.id ?? null, (uid, prev) => {
       if (uid && uid !== prev) {
+        resumeAfterLogin()
         bookmarksStore.initIds()
         statusesStore.init(uid)
         scheduledStore.load(true)
