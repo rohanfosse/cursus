@@ -1,5 +1,27 @@
 # Changelog
 
+## v2.361.0 (2026-12-09)
+
+### Plus de liseré coloré
+
+- Les barres de couleur sur le bord gauche des cartes, lignes et encadrés
+  disparaissent partout : événements de l'agenda, messages épinglés,
+  citations, aperçus de lien, cartes devoirs, réservation, signets,
+  notifications, administration.
+- L'état passe par un mot, un badge ou le fond : l'épingle pour un message
+  épinglé, le fond pour l'élément sélectionné, un badge « À vérifier » pour
+  un rendu d'examen à risque.
+- « Prochaines échéances » : les en-têtes de type passent en gris, et une
+  échéance lointaine s'affiche en badge neutre plutôt qu'en vert.
+
+### Sur téléphone
+
+- L'agenda s'ouvre en vue Jour et « Mes rendez-vous » en liste.
+- En-tête Rendez-vous compact, onglets sur une seule ligne qui défile.
+- Le bouton « ? » n'est plus caché sous la barre du bas.
+- Onglets, sélecteur de promo et liens des cartes offrent une zone de
+  toucher de 44 px.
+
 ## v2.360.0 (2026-12-09)
 
 ### Accueil étudiant : « Les 7 prochains jours »
