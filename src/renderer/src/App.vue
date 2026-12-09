@@ -227,8 +227,12 @@
   function onOffline() { isOffline.value = true }
 
   // ── Guard router : bloquer la navigation si must_change_password ou onboarding ─
-  router.beforeEach((_to, _from, next) => {
-    if (showForcedPasswordChange.value || showOnboarding.value) {
+  // La toute premiere navigation (aucune vue encore affichee) passe toujours :
+  // elle n'a lieu qu'apres la connexion (cf. router/index.ts) et la vue doit
+  // exister derriere la modale, sinon la zone principale reste vide une fois
+  // le mot de passe defini (comptes importes : must_change_password = 1).
+  router.beforeEach((_to, from, next) => {
+    if (from.matched.length && (showForcedPasswordChange.value || showOnboarding.value)) {
       next(false)
       return
     }
