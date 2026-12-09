@@ -1,5 +1,23 @@
 # Changelog
 
+## v2.353.2 (2026-12-09)
+
+### Securite : deux alertes CodeQL dans le code touche par la refonte
+
+Toutes deux existaient deja sur main ; CodeQL les rattache a la PR parce que
+la refonte a modifie ces fichiers.
+
+- **Recherche dans un canal** (`searchMessages`) : `req.query.q` pouvait
+  arriver en tableau (`?q=a&q=b`) ou en objet (`?q[x]=1`). `slice(0, 200)`
+  coupait alors le nombre d'elements et non la longueur, ce qui contournait
+  la limite de 200 caracteres, ou levait une exception (500). Seule une
+  chaine se cherche maintenant. Test dans `messages-fts.test.js` (il echoue
+  sans le correctif).
+- **Nom d'une piece jointe dans un message** (`utils/html.ts`) : apres le
+  retrait des balises, les chevrons restants sont retires aussi. Pas de faille
+  constatee (le nom est echappe a l'affichage, puis DOMPurify passe) : la
+  passe en plus leve l'alerte « incomplete multi-character sanitization ».
+
 ## v2.353.1 (2026-12-09)
 
 ### Securite : evenements du mode examen surveille

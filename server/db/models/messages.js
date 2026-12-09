@@ -148,7 +148,11 @@ function buildFtsQuery(rawQuery) {
  * @returns {Array} messages tries par pertinence (BM25), max 200
  */
 function searchMessages(channelId, query) {
-  const q = (query ?? '').slice(0, 200)
+  // req.query.q arrive en tableau (?q=a&q=b) ou en objet (?q[x]=1) si on le
+  // force : seule une chaine se cherche. Sinon slice coupait le nombre
+  // d'elements et non la longueur (limite des 200 caracteres contournee),
+  // ou levait une exception (500).
+  const q = typeof query === 'string' ? query.slice(0, 200) : ''
   if (!q) return []
   const fts = buildFtsQuery(q)
   if (!fts) {

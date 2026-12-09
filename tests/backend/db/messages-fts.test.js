@@ -168,6 +168,14 @@ describe('searchMessages: FTS5 + BM25', () => {
 })
 
 describe('searchMessages: securite (caracteres speciaux)', () => {
+  it('ignore une query qui n est pas une chaine (tableau ou objet venus de req.query)', () => {
+    insertMessage({ content: 'Implementer le tri rapide' })
+    expect(queries.searchMessages(1, ['tri', 'rapide'])).toEqual([])
+    expect(queries.searchMessages(1, ['t'])).toEqual([])
+    expect(queries.searchMessages(1, { x: 'tri' })).toEqual([])
+    expect(queries.searchMessages(1, ['a'.repeat(150), 'b'.repeat(150)])).toEqual([])
+  })
+
   it('ne casse pas avec des caracteres SQL/FTS speciaux', () => {
     insertMessage({ content: 'Test du module' })
     // Tous ces caracteres doivent etre sanitizes par buildFtsQuery
