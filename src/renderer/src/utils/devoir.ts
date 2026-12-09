@@ -19,6 +19,13 @@ export function typeLabel(t: string): string {
   return TYPE_LABELS[t] ?? t
 }
 
+/** « 1 Livrable », « 3 Livrables », « 2 Études de cas », « 2 CCTL ». */
+export function typeLabelCount(t: string, count: number): string {
+  const label = typeLabel(t)
+  if (count <= 1 || t === 'cctl') return `${count} ${label}`
+  return `${count} ${label.replace(/^(\S+?)s?(?=\s|$)/, '$1s')}`
+}
+
 export function extractDuration(desc: string | null): string | null {
   if (!desc) return null
   const m = desc.match(/Durée\s*:\s*(\d+)\s*min/i)

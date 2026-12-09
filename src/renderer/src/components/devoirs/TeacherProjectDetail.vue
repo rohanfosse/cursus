@@ -9,7 +9,7 @@ import { useTravauxStore } from '@/stores/travaux'
 import { useModalsStore }  from '@/stores/modals'
 import { useConfirm }      from '@/composables/useConfirm'
 import { deadlineClass, deadlineLabel } from '@/utils/date'
-import { typeLabel, extractDuration } from '@/utils/devoir'
+import { typeLabel, typeLabelCount, extractDuration } from '@/utils/devoir'
 import type { GanttRow } from '@/types'
 import type { UnifiedFlatRow } from '@/composables/useDevoirsTeacher'
 import KanbanBoard from './KanbanBoard.vue'
@@ -153,7 +153,7 @@ function iconForType(type: string) {
 
       <div v-if="projectTypeCounts(appStore.activeProject!).length" class="proj-summary-pills">
         <span v-for="tl in projectTypeCounts(appStore.activeProject!)" :key="tl.type" class="proj-type-pill" :class="`type-${tl.type}`">
-          {{ tl.count }} {{ tl.count > 1 && tl.type !== 'cctl' ? typeLabel(tl.type).replace(/^(\S+)/, '$1s') : typeLabel(tl.type) }}
+          {{ typeLabelCount(tl.type, tl.count) }}
         </span>
       </div>
 
