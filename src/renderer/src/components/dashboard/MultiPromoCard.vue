@@ -5,6 +5,7 @@
   import { useMultiPromo, type PromoMetrics, type GanttRow, type RenduRow } from '@/composables/useMultiPromo'
   import ProgressBar from '@/components/ui/ProgressBar.vue'
   import { formatDate } from '@/utils/date'
+  import { needsSubmission } from '@/utils/devoir'
   import type { Promotion } from '@/types'
 
   const props = defineProps<{
@@ -63,9 +64,9 @@
             <span class="mpc-stat-value">{{ m.toGrade }}</span>
             <span class="mpc-stat-label">a noter</span>
           </div>
-          <div class="mpc-stat">
+          <div class="mpc-stat" title="Part des rendus déjà notés">
             <span class="mpc-stat-value">{{ m.progressPct }}%</span>
-            <span class="mpc-stat-label">notes</span>
+            <span class="mpc-stat-label">corrigés</span>
           </div>
         </div>
 
@@ -81,7 +82,12 @@
             <Clock :size="11" />
             <span class="mpc-deadline-title">{{ d.title }}</span>
             <span class="mpc-deadline-date">{{ formatDate(d.deadline) }}</span>
-            <span class="mpc-deadline-progress">{{ d.depots_count }}/{{ d.students_total }}</span>
+            <!-- "3/20" seul se lit comme une note : on dit ce qu'on compte. -->
+            <span
+              v-if="needsSubmission(d)"
+              class="mpc-deadline-progress"
+              :title="`${d.depots_count} rendu${d.depots_count > 1 ? 's' : ''} sur ${d.students_total} étudiant${d.students_total > 1 ? 's' : ''}`"
+            >{{ d.depots_count }}/{{ d.students_total }} rendus</span>
             <ChevronRight :size="11" />
           </button>
         </div>

@@ -244,6 +244,22 @@ describe('getGanttData', () => {
     expect(Array.isArray(data)).toBe(true)
     expect(data.length).toBeGreaterThan(0)
   })
+
+  it('counts ungraded depots apart from all depots', () => {
+    const db = getTestDb()
+    const t = queries.createTravail({
+      title: 'Gantt notes', type: 'livrable', channelId: 1, promoId: 1,
+      deadline: '2020-01-31T23:59:00', published: true,
+    })
+    const tid = Number(t.lastInsertRowid)
+    db.prepare(`INSERT INTO students (promo_id, name, email, avatar_initials, password) VALUES (1, 'Lea Note', 'lea.gantt@test.fr', 'LN', 'x')`).run()
+    const lea = db.prepare(`SELECT id FROM students WHERE email = 'lea.gantt@test.fr'`).get().id
+    db.prepare(`INSERT INTO depots (travail_id, student_id, file_name, file_path, note) VALUES (?, 1, 'a.pdf', '/tmp/a.pdf', 'B')`).run(tid)
+    db.prepare(`INSERT INTO depots (travail_id, student_id, file_name, file_path) VALUES (?, ?, 'b.pdf', '/tmp/b.pdf')`).run(tid, lea)
+    const row = queries.getGanttData(1).find(r => r.id === tid)
+    expect(row.depots_count).toBe(2)
+    expect(row.ungraded_count).toBe(1)
+  })
 })
 
 describe('getAllRendus', () => {

@@ -19,8 +19,14 @@ onMounted(async () => {
   }
 })
 
+// Une date seule ("2026-12-09", événement sur la journée) est lue par
+// new Date() comme minuit UTC : 01h00 à Paris, voire la veille ailleurs.
+function toLocalDate(iso: string): Date {
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00`) : new Date(iso)
+}
+
 function isSameDay(iso: string, ref: Date): boolean {
-  const d = new Date(iso)
+  const d = toLocalDate(iso)
   return d.getFullYear() === ref.getFullYear()
     && d.getMonth() === ref.getMonth()
     && d.getDate() === ref.getDate()
@@ -85,7 +91,7 @@ function goToAgenda() {
         :class="{ 'waj-item--next': ev.id === nextUpId }"
       >
         <span class="waj-dot" :style="{ background: dotColor(ev.eventType) }" />
-        <span class="waj-time">{{ fmtTime(ev.start) }}</span>
+        <span class="waj-time">{{ ev.allDay ? 'Journée' : fmtTime(ev.start) }}</span>
         <span class="waj-title">{{ ev.title }}</span>
         <span v-if="ev.location" class="waj-meta" :title="ev.location">
           <MapPin :size="10" /> {{ ev.location }}

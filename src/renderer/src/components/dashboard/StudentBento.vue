@@ -49,6 +49,7 @@ import { openPagevive } from '@/utils/pagevive'
 const props = defineProps<{
   studentStats: { pending: number; submitted: number; graded: number; modeGrade: string | null }
   urgentActions: { id: number; title: string; isOverdue: boolean; urgency: string; category?: string | null; deadline?: string; type?: string }[]
+  upcomingDeadlines: { id: number; title: string; isOverdue: boolean; urgency: string; category?: string | null; deadline?: string; type?: string }[]
   recentGrades: { title: string; note: string; category?: string | null }[]
   recentFeedback?: { title: string; feedback: string; note: string | null; category: string | null }[]
   studentProjectCards: StudentProjectCard[]
@@ -99,9 +100,11 @@ const activeProject = computed(() => {
   return withDeadline[0] ?? props.studentProjectCards[0]
 })
 
-const nextExams = computed(() => nextUpcoming(props.urgentActions, ['cctl', 'etude_de_cas'], Date.now(), 4))
-const nextLivrables = computed(() => nextUpcoming(props.urgentActions, ['livrable', 'memoire'], Date.now(), 2))
-const nextSoutenances = computed(() => nextUpcoming(props.urgentActions, ['soutenance'], Date.now(), 2))
+// upcomingDeadlines et non urgentActions : ce dernier exclut les examens (pas
+// de rendu), l'onglet CCTL restait donc toujours vide.
+const nextExams = computed(() => nextUpcoming(props.upcomingDeadlines, ['cctl', 'etude_de_cas'], Date.now(), 4))
+const nextLivrables = computed(() => nextUpcoming(props.upcomingDeadlines, ['livrable', 'memoire'], Date.now(), 2))
+const nextSoutenances = computed(() => nextUpcoming(props.upcomingDeadlines, ['soutenance'], Date.now(), 2))
 
 const widgetComponents: Record<string, Component> = {
   project: WidgetProject, echeances: WidgetEcheances, exams: WidgetExams,
@@ -119,7 +122,9 @@ const widgetComponents: Record<string, Component> = {
 const latestFeedback = computed(() => props.recentFeedback?.[0] ?? null)
 
 const calendarDeadlines = computed(() =>
-  props.urgentActions.filter(a => a.deadline).map(a => ({ date: a.deadline!, title: a.title })),
+  [...props.urgentActions.filter(a => a.isOverdue), ...props.upcomingDeadlines]
+    .filter(a => a.deadline)
+    .map(a => ({ date: a.deadline!, title: a.title })),
 )
 
 const widgetProps = computed<Record<string, Record<string, unknown>>>(() => ({
@@ -135,7 +140,7 @@ const widgetProps = computed<Record<string, Record<string, unknown>>>(() => ({
   quicklinks: {}, pomodoro: {},
   grades: { grades: props.recentGrades },
   bookmarks: {},
-  countdown: { nextDeadline: props.urgentActions.filter(a => a.deadline && !a.isOverdue).sort((a, b) => new Date(a.deadline!).getTime() - new Date(b.deadline!).getTime())[0] ?? null },
+  countdown: { nextDeadline: props.upcomingDeadlines[0] ?? null },
   group: {},
   messages: {}, rendus: {}, actu: {},
   typerace: {},

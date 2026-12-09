@@ -223,6 +223,7 @@ function getGanttData(promoId, channelId) {
            ch.name AS channel_name, ch.id AS channel_id,
            p.name AS promo_name, p.color AS promo_color, p.id AS promo_id,
            (SELECT COUNT(*) FROM depots d WHERE d.travail_id = t.id) AS depots_count,
+           (SELECT COUNT(*) FROM depots d WHERE d.travail_id = t.id AND d.note IS NULL) AS ungraded_count,
            CASE WHEN t.group_id IS NOT NULL
              THEN (SELECT COUNT(*) FROM group_members WHERE group_id = t.group_id)
              ELSE (SELECT COUNT(*) FROM students WHERE promo_id = t.promo_id)

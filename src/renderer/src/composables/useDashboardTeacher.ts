@@ -23,7 +23,11 @@ export interface GanttRow {
   promo_name:     string
   promo_color:    string
   depots_count:   number
+  /** Rendus sans note. Absent des anciennes reponses : retomber sur depots_count. */
+  ungraded_count?: number
   students_total: number
+  /** 0 = evenement en salle (CCTL, soutenance) : pas de rendu attendu. */
+  requires_submission?: number
 }
 
 export interface ProjectCard {

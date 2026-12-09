@@ -57,6 +57,18 @@ describe('useActionCenter', () => {
       expect(gradeItem!.subtitle).toMatch(/rendu/)
     })
 
+    it('grade action counts only ungraded rendus', () => {
+      const pastDeadline = new Date(Date.now() - 2 * DAY).toISOString()
+      const gantt = ref([
+        makeRow({ id: 1, deadline: pastDeadline, depots_count: 17, ungraded_count: 3 }),
+        makeRow({ id: 2, deadline: pastDeadline, depots_count: 17, ungraded_count: 0 }),
+      ])
+      const { actionItems } = useActionCenter(gantt)
+      const grades = actionItems.value.filter(i => i.type === 'grade')
+      expect(grades).toHaveLength(1)
+      expect(grades[0].subtitle).toBe('3 rendus à évaluer')
+    })
+
     it('generates critical grade action for old expired devoir (>7 days)', () => {
       const oldDeadline = new Date(Date.now() - 10 * DAY).toISOString()
       const gantt = ref([makeRow({ id: 1, deadline: oldDeadline, depots_count: 3, published: 1 })])
@@ -130,6 +142,29 @@ describe('useActionCenter', () => {
   })
 
   // ── classHealth ───────────────────────────────────────────────────────
+  describe('evenements sans rendu (CCTL, soutenance)', () => {
+    it('no deadline nor late item: a 0 % submission rate is expected', () => {
+      const soon = new Date(Date.now() + 1 * DAY).toISOString()
+      const past = new Date(Date.now() - 1 * DAY).toISOString()
+      const gantt = ref([
+        makeRow({ id: 1, type: 'cctl', requires_submission: 0, deadline: soon, depots_count: 0 }),
+        makeRow({ id: 2, type: 'soutenance', requires_submission: 0, deadline: past, depots_count: 0 }),
+      ])
+      const { actionItems } = useActionCenter(gantt)
+      expect(actionItems.value).toEqual([])
+    })
+
+    it('classHealth ignores them', () => {
+      const future = new Date(Date.now() + 5 * DAY).toISOString()
+      const gantt = ref([
+        makeRow({ id: 1, deadline: future, depots_count: 30, students_total: 30 }),
+        makeRow({ id: 2, type: 'cctl', requires_submission: 0, deadline: future, depots_count: 0, students_total: 30 }),
+      ])
+      const { classHealth } = useActionCenter(gantt)
+      expect(classHealth.value!.avgSubmission).toBe(100)
+    })
+  })
+
   describe('classHealth', () => {
     it('returns null with no published data', () => {
       const gantt = ref<GanttRow[]>([])

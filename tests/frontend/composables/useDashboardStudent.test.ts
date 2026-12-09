@@ -131,6 +131,29 @@ describe('useDashboardStudent', () => {
     expect(urgentActions.value[0].urgency).toMatch(/retard/i)
   })
 
+  // ── upcomingDeadlines ─────────────────────────────────────────────────
+  it('upcomingDeadlines includes exams, which urgentActions leaves out', () => {
+    travauxStore.devoirs = [
+      makeDevoir({ id: 1, type: 'cctl', requires_submission: 0, deadline: '2030-03-01' }),
+      makeDevoir({ id: 2, type: 'livrable', deadline: '2030-02-01' }),
+      makeDevoir({ id: 3, type: 'livrable', deadline: '2030-01-01', depot_id: 7 }), // deja rendu
+      makeDevoir({ id: 4, type: 'livrable', deadline: '2020-01-01' }), // passe
+    ] as Devoir[]
+    const { upcomingDeadlines, urgentActions } = useDashboardStudent()
+    expect(upcomingDeadlines.value.map(d => d.id)).toEqual([2, 1])
+    expect(urgentActions.value.map(d => d.id)).not.toContain(1)
+  })
+
+  it('upcomingDeadlines is not cut off by overdue work', () => {
+    travauxStore.devoirs = [
+      ...Array.from({ length: 6 }, (_, i) => makeDevoir({ id: i + 1, deadline: `2020-0${i + 1}-01` })),
+      makeDevoir({ id: 99, deadline: '2030-01-01' }),
+    ] as Devoir[]
+    const { upcomingDeadlines, urgentActions } = useDashboardStudent()
+    expect(urgentActions.value.map(d => d.id)).not.toContain(99)
+    expect(upcomingDeadlines.value.map(d => d.id)).toEqual([99])
+  })
+
   it('returns max 5 urgent actions', () => {
     travauxStore.devoirs = Array.from({ length: 10 }, (_, i) =>
       makeDevoir({ id: i + 1, depot_id: null, deadline: `2030-0${(i % 9) + 1}-01` }),

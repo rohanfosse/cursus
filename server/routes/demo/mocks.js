@@ -383,47 +383,18 @@ router.get('/scheduled', (_req, res) => res.json({
   ],
 }))
 
-// ── Assignments (vues avancees : gantt, rendus) ──────────────────────
-// Le shim renderer attend `data: GanttRow[]` (pas `{ tasks, links }` qui
-// etait une fausse hypothese de l'ancienne version : aucun consommateur
-// dans src/renderer ne lit `.tasks`). Le dashboard prof faisait
-// `ganttAll.value.filter(...)` -> crash quand on lui donnait un objet.
-//
-// On synthetise une liste GanttRow depuis demo_assignments + demo_channels
-// + demo_promotions avec quelques champs derives (start_date = deadline-3j,
-// depots_count = 0, students_total compte les eleves de la promo).
+// ── Assignments (vues avancees : gantt, rendus, echeancier prof) ─────
+// Les trois routes partagent les rendus simules de ./devoirs.js : le
+// compteur "a noter" de la carte multi-promo (rendus) et celui de la tuile
+// d'accueil (teacher-schedule) doivent tomber sur le meme nombre.
+// Le shim renderer attend `data: GanttRow[]` pour la frise.
+const { ganttDemo, rendusDemo, echeancierDemo } = require('./devoirs')
+
+const promoDemandee = (req) => Number(req.query.promoId) || null
+
 router.get('/assignments/gantt', (req, res) => {
   try {
-    const db = getDemoDb()
-    const rows = db.prepare(`
-      SELECT
-        a.id,
-        a.title,
-        a.type,
-        COALESCE(c.category, a.type) AS category,
-        a.is_published AS published,
-        a.is_published AS is_published,
-        datetime(a.deadline, '-3 days') AS start_date,
-        a.deadline,
-        NULL AS group_id,
-        NULL AS group_name,
-        NULL AS room,
-        NULL AS aavs,
-        1 AS requires_submission,
-        c.name AS channel_name,
-        c.id AS channel_id,
-        p.name AS promo_name,
-        p.color AS promo_color,
-        p.id AS promo_id,
-        0 AS depots_count,
-        (SELECT COUNT(*) FROM demo_students s WHERE s.tenant_id = a.tenant_id AND s.promo_id = p.id) AS students_total
-      FROM demo_assignments a
-      JOIN demo_channels    c ON c.id = a.channel_id  AND c.tenant_id = a.tenant_id
-      JOIN demo_promotions  p ON p.id = c.promo_id    AND p.tenant_id = a.tenant_id
-      WHERE a.tenant_id = ?
-      ORDER BY a.deadline ASC
-    `).all(req.tenantId)
-    res.json({ ok: true, data: rows })
+    res.json({ ok: true, data: ganttDemo(req.tenantId, promoDemandee(req)) })
   } catch (e) {
     // Pas un blocker en demo : on renvoie une liste vide plutot que de
     // casser le dashboard. Le warn aide le debug si la schema bouge.
@@ -431,103 +402,22 @@ router.get('/assignments/gantt', (req, res) => {
     res.json({ ok: true, data: [] })
   }
 })
-// ── Rendus (depots des etudiants) ────────────────────────────────────
-// Synthetises depuis demo_assignments (passes uniquement). Pour chaque
-// devoir passe, on suppose que la majorite des etudiants ont rendu et
-// genere une note pseudo-aleatoire mais stable. Le widget RecentRendus
-// du dashboard prof affiche ces depots en timeline.
+
 router.get('/assignments/rendus', (req, res) => {
   try {
-    const { getSimulatedSubmissions } = require('../../services/demoBotsAlgo')
-    const db = getDemoDb()
-    const tenantId = req.tenantId
-    // 4 derniers devoirs deja rendus + 3 a venir (deadline future) :
-    // les passes ont des notes/feedback, les a-venir n'en ont pas mais
-    // affichent les rendus qui arrivent au fil de la session demo.
-    const pastAssigns = db.prepare(`
-      SELECT a.id, a.title, a.type, a.deadline, c.id AS channel_id, c.name AS channel_name, c.promo_id
-      FROM demo_assignments a JOIN demo_channels c ON c.id = a.channel_id AND c.tenant_id = a.tenant_id
-      WHERE a.tenant_id = ? AND a.is_published = 1 AND a.deadline < datetime('now')
-      ORDER BY a.deadline DESC
-      LIMIT 4
-    `).all(tenantId)
-    const upcomingAssigns = db.prepare(`
-      SELECT a.id, a.title, a.type, a.deadline, c.id AS channel_id, c.name AS channel_name, c.promo_id
-      FROM demo_assignments a JOIN demo_channels c ON c.id = a.channel_id AND c.tenant_id = a.tenant_id
-      WHERE a.tenant_id = ? AND a.is_published = 1 AND a.deadline >= datetime('now')
-      ORDER BY a.deadline ASC
-      LIMIT 3
-    `).all(tenantId)
-    const students = db.prepare(`
-      SELECT id, name, promo_id, avatar_initials FROM demo_students WHERE tenant_id = ? ORDER BY id
-    `).all(tenantId)
-    const grades = ['A', 'A', 'B', 'B', 'B', 'C', 'C', 'D']
-    const feedbacks = [
-      'Tres bon travail, code propre et tests complets.',
-      'Solide. Quelques points a creuser sur l\'efficacite.',
-      'Bon rendu, la doc reste a etoffer.',
-      'Convenable, manque de tests.',
-      'Fonctionne mais structure perfectible.',
-    ]
-    const rendus = []
-    let id = 6000
-    // Devoirs passes : tout le monde a rendu, notes + feedback
-    for (const a of pastAssigns) {
-      const promoStudents = students.filter(s => s.promo_id === a.promo_id)
-      const submitters = promoStudents.slice(0, Math.max(1, Math.floor(promoStudents.length * 0.85)))
-      submitters.forEach((s, i) => {
-        const submittedAt = new Date(new Date(a.deadline).getTime() - (1 + i) * 3600_000)
-        const note = grades[(s.id + a.id) % grades.length]
-        const feedback = feedbacks[(s.id + a.id) % feedbacks.length]
-        rendus.push({
-          id: id++,
-          travail_id: a.id,
-          travail_title: a.title,
-          channel_id: a.channel_id,
-          channel_name: a.channel_name,
-          student_id: s.id,
-          student_name: s.name,
-          student_initials: s.avatar_initials,
-          submitted_at: submittedAt.toISOString(),
-          note,
-          feedback,
-          file_name: `rendu-${a.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${s.name.split(' ')[0].toLowerCase()}.zip`,
-          file_size: 800_000 + (s.id * 17_000),
-        })
-      })
-    }
-    // Devoirs a venir : simulateur progressif (cf. getSimulatedSubmissions)
-    // qui retourne les rendus tels qu'ils existeraient au temps t. Plus la
-    // deadline approche et plus la session demo dure, plus de rendus
-    // apparaissent. Pas de note (pas encore corrige).
-    for (const a of upcomingAssigns) {
-      const promoStudents = students.filter(s => s.promo_id === a.promo_id)
-      const subs = getSimulatedSubmissions(tenantId, a, promoStudents)
-      for (const sub of subs) {
-        const s = sub.student
-        rendus.push({
-          id: id++,
-          travail_id: a.id,
-          travail_title: a.title,
-          channel_id: a.channel_id,
-          channel_name: a.channel_name,
-          student_id: s.id,
-          student_name: s.name,
-          student_initials: s.avatar_initials,
-          submitted_at: sub.submittedAt,
-          note: null,
-          feedback: null,
-          file_name: `rendu-${a.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${s.name.split(' ')[0].toLowerCase()}.zip`,
-          file_size: 800_000 + (s.id * 17_000),
-        })
-      }
-    }
-    // Tri global : plus recents en premier (le widget affiche un fil)
-    rendus.sort((x, y) => new Date(y.submitted_at).getTime() - new Date(x.submitted_at).getTime())
-    res.json({ ok: true, data: rendus })
+    res.json({ ok: true, data: rendusDemo(req.tenantId, promoDemandee(req)) })
   } catch (e) {
     console.warn('[demo/rendus] failed:', e?.message)
     res.json({ ok: true, data: [] })
+  }
+})
+
+router.get('/assignments/teacher-schedule', (req, res) => {
+  try {
+    res.json({ ok: true, data: echeancierDemo(req.tenantId) })
+  } catch (e) {
+    console.warn('[demo/teacher-schedule] failed:', e?.message)
+    res.json({ ok: true, data: { aNoter: [], jalons: [], brouillons: [], urgents: [] } })
   }
 })
 

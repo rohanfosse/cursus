@@ -124,6 +124,16 @@ describe('useTeacherAnalytics', () => {
     expect(analytics.submissionRates.value.length).toBe(1)
   })
 
+  it('submissionRates excludes exams and defenses (no submission expected)', () => {
+    const dashTab = ref('analytique')
+    const ganttFiltered = ref<GanttRow[]>([
+      makeGanttRow({ id: 1, published: 1, depots_count: 5, students_total: 10 }),
+      makeGanttRow({ id: 2, published: 1, depots_count: 0, students_total: 10, type: 'cctl', requires_submission: 0 }),
+    ])
+    const analytics = useTeacherAnalytics(dashTab, ganttFiltered)
+    expect(analytics.submissionRates.value.length).toBe(1)
+  })
+
   it('submissionRates excludes devoirs with 0 students', () => {
     const dashTab = ref('analytique')
     const ganttFiltered = ref<GanttRow[]>([

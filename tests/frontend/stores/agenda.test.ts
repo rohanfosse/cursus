@@ -54,10 +54,23 @@ describe('agenda store', () => {
     // Should be sorted by start date
     expect(s.events[0].start).toBe('2026-04-01')
     expect(s.events[0].eventType).toBe('start_date')
+    // Sans prefixe, le debut se lisait comme une deuxieme echeance
+    expect(s.events[0].title).toBe('Début : TP1')
     expect(s.events[1].start).toBe('2026-04-03')
     expect(s.events[1].eventType).toBe('reminder')
     expect(s.events[2].start).toBe('2026-04-05')
     expect(s.events[3].start).toBe('2026-04-10')
+  })
+
+  it('deadline events say whether something has to be submitted', () => {
+    const s = useAgendaStore()
+    s.ganttRows = [
+      { id: 1, title: 'TP1',  deadline: '2026-04-10T23:59:00', start_date: null, requires_submission: 1 },
+      { id: 2, title: 'CCTL', deadline: '2026-04-11T10:00:00', start_date: null, requires_submission: 0 },
+    ]
+    const byId = (id: string) => s.events.find(e => e.id === id)
+    expect(byId('deadline-1')?.requiresSubmission).toBe(true)
+    expect(byId('deadline-2')?.requiresSubmission).toBe(false)
   })
 
   it('flags deadline/start_date/date-only reminders as allDay for agenda top bar', () => {

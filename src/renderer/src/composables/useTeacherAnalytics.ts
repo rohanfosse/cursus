@@ -4,6 +4,7 @@ import { useAppStore }     from '@/stores/app'
 import { useApi }          from '@/composables/useApi'
 import { MAX_SUBMISSION_RATES } from '@/constants'
 import { gradeColor } from '@/utils/grade'
+import { needsSubmission } from '@/utils/devoir'
 import type { Ref }        from 'vue'
 import type { GanttRow }   from './useDashboardTeacher'
 
@@ -59,7 +60,7 @@ export function useTeacherAnalytics(
 
     return ganttFiltered.value
       .filter(t => {
-        if (!t.published || t.students_total <= 0) return false
+        if (!t.published || !needsSubmission(t) || t.students_total <= 0) return false
         if (rangeMs > 0) {
           const dl = new Date(t.deadline).getTime()
           if (dl < now - rangeMs) return false

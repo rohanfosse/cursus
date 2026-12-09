@@ -4,6 +4,7 @@ import { useAppStore }     from '@/stores/app'
 import { useModalsStore }  from '@/stores/modals'
 import { useTravauxStore } from '@/stores/travaux'
 import { MAX_ACTION_ITEMS, URGENCY_ORDER } from '@/constants'
+import { needsSubmission } from '@/utils/devoir'
 import type { Ref }        from 'vue'
 import type { GanttRow }   from './useDashboardTeacher'
 
@@ -29,16 +30,21 @@ export function useActionCenter(ganttFiltered: Ref<GanttRow[]>) {
     const DAY = 86_400_000
 
     for (const t of ganttFiltered.value) {
-      if (!t.published) continue
+      // Un CCTL ou une soutenance n'attend aucun rendu : pas de taux de
+      // rendu a surveiller (sinon "0 % de rendus" sur chaque examen).
+      if (!t.published || !needsSubmission(t)) continue
       const dl = new Date(t.deadline).getTime()
       const submissionRate = t.students_total > 0 ? t.depots_count / t.students_total : 0
 
-      if (t.depots_count > 0 && dl < now) {
+      // Seuls les rendus sans note restent "à évaluer" : compter tous les
+      // dépôts annonçait 17 copies à corriger sur un devoir déjà noté.
+      const aEvaluer = t.ungraded_count ?? t.depots_count
+      if (aEvaluer > 0 && dl < now) {
         items.push({
           id: `grade-${t.id}`,
           type: 'grade',
           title: t.title,
-          subtitle: `${t.depots_count} rendu${t.depots_count > 1 ? 's' : ''} à évaluer`,
+          subtitle: `${aEvaluer} rendu${aEvaluer > 1 ? 's' : ''} à évaluer`,
           urgency: dl < now - 7 * DAY ? 'critical' : 'warning',
           action: () => { appStore.currentTravailId = t.id; modals.gestionDevoir = true },
         })
@@ -89,7 +95,7 @@ export function useActionCenter(ganttFiltered: Ref<GanttRow[]>) {
 
   // ── Santé de la classe ────────────────────────────────────────────────────
   const classHealth = computed(() => {
-    const rows = ganttFiltered.value.filter(t => t.published && t.students_total > 0)
+    const rows = ganttFiltered.value.filter(t => t.published && needsSubmission(t) && t.students_total > 0)
     if (!rows.length) return null
 
     const avgSubmission = rows.reduce((s, t) => s + (t.depots_count / t.students_total), 0) / rows.length

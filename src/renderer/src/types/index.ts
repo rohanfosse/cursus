@@ -348,6 +348,8 @@ export interface CalendarEvent {
   sourceId: number
   category?: string | null
   submissionStatus?: 'submitted' | 'pending' | 'late' | 'upcoming'
+  /** false pour un examen ou une soutenance : rien à déposer. */
+  requiresSubmission?: boolean
   depotsCount?: number
   studentsTotal?: number
   promoId?: number
