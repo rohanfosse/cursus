@@ -47,7 +47,7 @@ describe('usePageviveEspace', () => {
 
   it('refus ou panne : message du serveur, adresse videe', async () => {
     openPageviveEspace.mockResolvedValueOnce(PRET)
-    openPageviveEspace.mockResolvedValueOnce({ ok: false, error: 'Page vive ne répond pas, réessaie dans un moment.' })
+    openPageviveEspace.mockResolvedValueOnce({ ok: false, error: 'Page vive ne répond pas, réessayez dans un moment.' })
     const pv = usePageviveEspace()
     await pv.ouvrir(null, true)
     await pv.ouvrir(null, true)

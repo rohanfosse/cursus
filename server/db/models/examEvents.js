@@ -15,7 +15,7 @@ const VALID_TYPES = new Set([
 ]);
 
 function addExamEvent({ travailId, studentId, type, ts, payload }) {
-  if (!VALID_TYPES.has(type)) throw new Error(`Type d'event examen invalide : ${type}`);
+  if (!VALID_TYPES.has(type)) throw new Error(`Type d'événement d'examen invalide : ${type}`);
   const tsMs = Number.isFinite(ts) ? Math.trunc(ts) : Date.now();
   const payloadStr = payload == null ? null : JSON.stringify(payload);
   return getDb().prepare(`

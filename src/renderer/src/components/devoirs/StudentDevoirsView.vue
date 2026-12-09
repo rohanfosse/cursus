@@ -202,7 +202,7 @@ const globalPct = computed(() => {
       </div>
       <div class="sdv-summary-info">
         <span class="sdv-summary-title">Progression globale</span>
-        <span class="sdv-summary-desc">{{ studentStats.submitted }} / {{ studentStats.total }} devoirs rendus</span>
+        <span class="sdv-summary-desc">{{ studentStats.submitted }} / {{ studentStats.total }} devoir{{ studentStats.total > 1 ? 's' : '' }} rendu{{ studentStats.submitted > 1 ? 's' : '' }}</span>
       </div>
     </div>
 
@@ -361,8 +361,8 @@ const globalPct = computed(() => {
         :icon="AlertTriangle"
         label="Urgent"
         :count="studentGroups.urgent.length"
-        subtitle="Moins de 3 jours avant la deadline"
-        title="Moins de 3 jours avant la deadline"
+        subtitle="Moins de 3 jours avant l'échéance"
+        title="Moins de 3 jours avant l'échéance"
         v-bind="depositProps"
         @update:deposit-mode="$emit('update:depositMode', $event)"
         @update:deposit-link="$emit('update:depositLink', $event)"
@@ -376,7 +376,7 @@ const globalPct = computed(() => {
         label="À rendre"
         :count="studentGroups.pending.length"
         subtitle="Vous avez encore du temps, mais pensez-y"
-        title="Plus de 3 jours avant la deadline"
+        title="Plus de 3 jours avant l'échéance"
         v-bind="depositProps"
         @update:deposit-mode="$emit('update:depositMode', $event)"
         @update:deposit-link="$emit('update:depositLink', $event)"

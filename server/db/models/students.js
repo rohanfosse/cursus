@@ -377,7 +377,7 @@ function completeOnboarding(studentId) {
 function anonymizeStudentAccount(studentId) {
   const db = getDb();
   const id = Number(studentId);
-  if (!id) throw new Error('ID etudiant invalide.');
+  if (!id) throw new Error('ID étudiant invalide.');
   const existing = db.prepare('SELECT id FROM students WHERE id = ?').get(id);
   if (!existing) throw new Error('Compte introuvable.');
   const anonName = `Compte supprime #${id}`;

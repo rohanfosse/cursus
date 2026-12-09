@@ -239,12 +239,12 @@ function close() { emit('update:modelValue', false) }
         <div class="cbm-field">
           <label class="cbm-label" for="cbm-time">
             <Clock :size="11" />
-            Debut
+            Début
           </label>
           <input id="cbm-time" v-model="startTime" class="cbm-input" type="time" step="900" required />
         </div>
         <div class="cbm-field">
-          <label class="cbm-label" for="cbm-duration">Duree (min)</label>
+          <label class="cbm-label" for="cbm-duration">Durée (min)</label>
           <input
             id="cbm-duration"
             :value="effectiveDuration"
@@ -261,11 +261,11 @@ function close() { emit('update:modelValue', false) }
         <div class="cbm-label-row">
           <span class="cbm-label">
             <Users :size="11" />
-            Etudiants
+            Étudiants
             <span v-if="selectedIds.length > 0" class="cbm-count-pill">{{ selectedIds.length }}</span>
           </span>
           <button v-if="selectedIds.length > 0" type="button" class="cbm-link-btn" @click="clearSelection">
-            Tout decocher
+            Tout décocher
           </button>
         </div>
 
@@ -286,14 +286,14 @@ function close() { emit('update:modelValue', false) }
             v-model="studentSearch"
             class="cbm-input cbm-search-input"
             type="text"
-            placeholder="Rechercher un etudiant ou une promo..."
+            placeholder="Rechercher un étudiant ou une promo..."
           />
         </div>
 
         <div class="cbm-students-list" role="listbox" aria-multiselectable="true">
           <div v-if="filteredStudents.length === 0" class="cbm-empty">
-            <span v-if="studentSearch">Aucun resultat pour "{{ studentSearch }}".</span>
-            <span v-else>Aucun etudiant disponible.</span>
+            <span v-if="studentSearch">Aucun résultat pour "{{ studentSearch }}".</span>
+            <span v-else>Aucun étudiant disponible.</span>
           </div>
 
           <div v-for="group in studentsByPromo" :key="group.promoName" class="cbm-group">
@@ -305,7 +305,7 @@ function close() { emit('update:modelValue', false) }
                 'cbm-group-header--some': isGroupPartiallySelected(group),
               }"
               :aria-pressed="isGroupFullySelected(group)"
-              :title="isGroupFullySelected(group) ? 'Tout decocher dans cette promo' : 'Tout cocher dans cette promo'"
+              :title="isGroupFullySelected(group) ? 'Tout décocher dans cette promo' : 'Tout cocher dans cette promo'"
               @click="toggleGroup(group)"
             >
               <span class="cbm-group-checkmark">

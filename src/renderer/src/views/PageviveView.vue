@@ -157,8 +157,8 @@ const sousTitre = computed(() => {
         tone="muted"
         title="Cette promo n'est pas encore reliée à Page vive"
         :subtitle="estEtudiant
-          ? 'Ton enseignant peut la relier depuis son tableau de bord. En attendant, les cours sont sur pagevive.fr.'
-          : 'Relie-la depuis le tableau de bord, onglet Promotions, avec ta clé Page vive (Réglages, Intégrations).'"
+          ? 'Votre enseignant peut la relier depuis son tableau de bord. En attendant, les cours sont sur pagevive.fr.'
+          : 'Reliez-la depuis le tableau de bord, onglet Promotions, avec votre clé Page vive (Réglages, Intégrations).'"
       />
 
       <EmptyState
@@ -166,7 +166,7 @@ const sousTitre = computed(() => {
         :icon="Library"
         size="lg"
         tone="muted"
-        title="Choisis une promo"
+        title="Choisissez une promo"
         subtitle="L'espace affiché est celui de la promo active."
       />
 

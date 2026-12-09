@@ -136,7 +136,7 @@
       <div class="suivi-progress-header">
         <div class="suivi-progress-labels">
           <span class="suivi-progress-title">Progression des rendus</span>
-          <span class="suivi-progress-pct">{{ submitted.length }} / {{ rows.length }} - {{ pct }}%</span>
+          <span class="suivi-progress-pct">{{ submitted.length }} / {{ rows.length }} – {{ pct }}%</span>
         </div>
         <div class="suivi-progress-track">
           <div class="suivi-progress-fill" :style="{ width: `${pct}%` }" />

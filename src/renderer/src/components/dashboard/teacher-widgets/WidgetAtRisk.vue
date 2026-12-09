@@ -45,9 +45,9 @@
 <template>
   <UiWidgetCard
     :icon="AlertTriangle"
-    label="Etudiants a risque"
+    label="Étudiants à risque"
     tone="danger"
-    aria-label="Liste des etudiants a risque"
+    aria-label="Liste des étudiants à risque"
   >
     <template v-if="atRiskCount > 0" #header-extra>
       <span class="war-count">{{ atRiskCount }}</span>

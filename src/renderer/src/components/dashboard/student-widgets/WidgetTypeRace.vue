@@ -100,7 +100,7 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
 
         <p v-else class="wt-empty">
           <Sparkles :size="14" />
-          <span>Personne n'a encore joue. <strong>Sois le premier !</strong></span>
+          <span>Personne n'a encore joué. <strong>Soyez le premier !</strong></span>
         </p>
       </div>
 
@@ -116,12 +116,12 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
             :stroke="1.8"
           />
           <div class="wt-perso-text">
-            <span class="wt-perso-label">{{ myBest.week ? 'Ton best' : 'Pas encore joue' }}</span>
+            <span class="wt-perso-label">{{ myBest.week ? 'Votre record' : 'Pas encore joué' }}</span>
             <span v-if="myBest.week" class="wt-perso-value">{{ myBest.week }} pts</span>
           </div>
         </div>
 
-        <button class="wt-cta" :aria-label="'Jouer a TypeRace'" @click="play">
+        <button class="wt-cta" :aria-label="'Jouer à TypeRace'" @click="play">
           <Play :size="13" />
           <span>Jouer</span>
         </button>

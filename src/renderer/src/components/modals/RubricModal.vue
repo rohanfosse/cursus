@@ -192,13 +192,13 @@
   <Modal
     :model-value="modelValue"
     :title="isScoring
-      ? `Évaluation - ${scoringDepotName}`
+      ? `Évaluation – ${scoringDepotName}`
       : `Grille d'évaluation`"
     max-width="560px"
     @update:model-value="close"
   >
     <div v-if="loading" class="rubric-loading">Chargement…</div>
-    <div v-else-if="loadError" class="rubric-loading" style="color:var(--color-danger)">Erreur de chargement - vérifiez votre connexion.</div>
+    <div v-else-if="loadError" class="rubric-loading" style="color:var(--color-danger)">Erreur de chargement : vérifiez votre connexion.</div>
 
     <!-- ── Mode édition grille ── -->
     <template v-else-if="!isScoring">
@@ -266,12 +266,12 @@
           <!-- Better empty state -->
           <EmptyState
             v-if="!draftCriteria.length"
-            title="Ajoutez votre premier critere"
-            subtitle="Definissez les criteres d'evaluation pour noter vos etudiants de maniere structuree."
+            title="Ajoutez votre premier critère"
+            subtitle="Définissez les critères d'évaluation pour noter vos étudiants de manière structurée."
             compact
           >
             <button class="btn-primary" style="font-size:12px;margin-top:8px" @click="addCriterion">
-              <Plus :size="13" /> Ajouter un critere
+              <Plus :size="13" /> Ajouter un critère
             </button>
           </EmptyState>
 
@@ -308,8 +308,8 @@
     <template v-else>
       <EmptyState
         v-if="!rubric"
-        title="Aucune grille definie pour ce travail."
-        subtitle="Gerez la grille depuis la liste des depots."
+        title="Aucune grille définie pour ce travail."
+        subtitle="Gérez la grille depuis la liste des dépôts."
         compact
       />
 

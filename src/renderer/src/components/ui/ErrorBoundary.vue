@@ -28,7 +28,7 @@
     <p v-if="label" class="eb-label">{{ label }}</p>
     <p class="eb-detail">{{ error.message }}</p>
     <button class="btn-ghost eb-retry" @click="retry">
-      <RotateCcw :size="14" /> Reessayer
+      <RotateCcw :size="14" /> Réessayer
     </button>
   </div>
 </template>

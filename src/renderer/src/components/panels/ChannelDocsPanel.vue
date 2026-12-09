@@ -120,7 +120,7 @@
       v-else-if="!docs.length"
       :icon="FolderOpen"
       title="Aucun document dans ce canal."
-      subtitle="Glissez-deposez un fichier dans le chat pour en ajouter un."
+      subtitle="Glissez-déposez un fichier dans le chat pour en ajouter un."
       compact
     />
 

@@ -78,7 +78,7 @@ async function startDemo(role: 'student' | 'teacher') {
       error?: string
     }
     if (!json.ok || !json.data) {
-      errorMsg.value = json.error || 'Impossible de demarrer la demo.'
+      errorMsg.value = json.error || 'Impossible de démarrer la démo.'
       submitting.value = null
       return
     }
@@ -97,10 +97,10 @@ async function startDemo(role: 'student' | 'teacher') {
       else useBentoPrefs().applyDemoPreset()
     } catch { /* non bloquant */ }
 
-    showToast('Demo demarree. Bonne exploration !', 'success')
+    showToast('Démo démarrée. Bonne exploration !', 'success')
     router.replace('/dashboard')
   } catch (err) {
-    errorMsg.value = (err as Error).message || 'Erreur reseau.'
+    errorMsg.value = (err as Error).message || 'Erreur réseau.'
     submitting.value = null
   }
 }
@@ -127,10 +127,10 @@ onMounted(() => {
   <div v-if="autoStarting && !errorMsg" class="demo-landing">
     <div class="demo-card demo-card--loading">
       <img :src="logoUrl" class="demo-logo" alt="Cursus" />
-      <h1 class="demo-title">Demarrage de la demo...</h1>
+      <h1 class="demo-title">Démarrage de la démo...</h1>
       <p class="demo-subtitle">
-        Une seconde, on prepare ton espace
-        <strong>{{ route.query.role === 'teacher' ? 'enseignant' : 'etudiant' }}</strong>.
+        Un instant, nous préparons votre espace
+        <strong>{{ route.query.role === 'teacher' ? 'enseignant' : 'étudiant' }}</strong>.
       </p>
       <div class="demo-spinner" aria-hidden="true"></div>
     </div>
@@ -139,22 +139,22 @@ onMounted(() => {
   <div v-else class="demo-landing">
     <div class="demo-card">
       <img :src="logoUrl" class="demo-logo" alt="Cursus" />
-      <h1 class="demo-title">Tester Cursus en demonstration</h1>
+      <h1 class="demo-title">Tester Cursus en démonstration</h1>
       <p class="demo-subtitle">
-        Aucune inscription. Donnees fictives, regenerees apres 24h.<br />
-        Choisis ton point de vue pour explorer l'app.
+        Aucune inscription. Données fictives, régénérées après 24 h.<br />
+        Choisissez votre point de vue pour explorer l'app.
       </p>
 
       <!-- Bandeau si l'utilisateur a deja une vraie session : on lui dit
            clairement que la demo est independante et qu'il pourra revenir. -->
       <div v-if="hasRealSession" class="demo-existing-session">
         <span class="demo-existing-text">
-          Tu es deja connecte en tant que <strong>{{ appStore.currentUser?.name }}</strong>.
-          La demo est independante : ta session reelle sera restauree automatiquement
-          quand tu cliqueras sur <em>Quitter la demo</em>.
+          Vous êtes déjà connecté en tant que <strong>{{ appStore.currentUser?.name }}</strong>.
+          La démo est indépendante : votre session réelle sera restaurée automatiquement
+          quand vous cliquerez sur <em>Quitter la démo</em>.
         </span>
         <button type="button" class="demo-existing-back" @click="backToApp">
-          <ArrowLeft :size="13" /> Retour a mon app
+          <ArrowLeft :size="13" /> Retour à mon app
         </button>
       </div>
 
@@ -170,9 +170,9 @@ onMounted(() => {
             <GraduationCap :size="28" />
           </div>
           <div class="demo-role-body">
-            <span class="demo-role-title">Etudiant</span>
+            <span class="demo-role-title">Étudiant</span>
             <span class="demo-role-desc">
-              Vois les devoirs, discute dans les canaux, ouvre un cours pour lire un chapitre.
+              Consultez les devoirs, discutez dans les canaux, ouvrez un cours pour lire un chapitre.
             </span>
           </div>
           <ArrowRight :size="18" class="demo-role-arrow" />
@@ -191,7 +191,7 @@ onMounted(() => {
           <div class="demo-role-body">
             <span class="demo-role-title">Enseignant</span>
             <span class="demo-role-desc">
-              Cree un devoir, envoie un message a la promo, gere les ressources et le dashboard.
+              Créez un devoir, envoyez un message à la promo, gérez les ressources et le tableau de bord.
             </span>
           </div>
           <ArrowRight :size="18" class="demo-role-arrow" />
@@ -205,8 +205,8 @@ onMounted(() => {
       <div class="demo-info">
         <Info :size="13" />
         <span>
-          Tes donnees demo sont isolees des autres visiteurs et seront effacees automatiquement.
-          A tout moment, tu peux <a href="https://app.cursus.school/login">creer un compte</a> pour conserver tes donnees.
+          Vos données de démo sont isolées des autres visiteurs et seront effacées automatiquement.
+          À tout moment, vous pouvez <a href="https://app.cursus.school/login">créer un compte</a> pour conserver vos données.
         </span>
       </div>
     </div>

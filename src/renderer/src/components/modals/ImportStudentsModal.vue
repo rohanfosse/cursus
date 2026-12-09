@@ -69,7 +69,7 @@
       const res = await window.api.importStudents(selectedPromo.value, path)
       if (!res?.ok) { showToast(res?.error ?? 'Erreur import', 'error'); return }
       result.value = res.data ?? { imported: 0, errors: [] }
-      if (result.value.imported > 0) showToast(`${result.value.imported} étudiant(s) importé(s)`, 'success')
+      if (result.value.imported > 0) showToast(`${result.value.imported} étudiant${result.value.imported > 1 ? 's' : ''} importé${result.value.imported > 1 ? 's' : ''}`, 'success')
     } finally { loading.value = false }
   }
 
@@ -102,7 +102,7 @@
         const data = res.data ?? { imported: 0, errors: [] }
         result.value = data
         if (data.imported > 0) {
-          showToast(`${data.imported} étudiant(s) ajouté(s)`, 'success')
+          showToast(`${data.imported} étudiant${data.imported > 1 ? 's' : ''} ajouté${data.imported > 1 ? 's' : ''}`, 'success')
           textInput.value = ''
         }
       } else {
@@ -148,7 +148,7 @@
 Marie Martin ; marie.martin@viacesi.fr
 Pierre Durand
 
-Sans email, il sera généré automatiquement :
+Sans e-mail, il sera généré automatiquement :
 prenom.nom@viacesi.fr"
           />
         </div>
@@ -185,7 +185,7 @@ Marie Martin;marie@viacesi.fr;</pre>
           <p class="is-hint-block">
             Séparateur <code>;</code> ou <code>,</code>.
             Colonne <code>password</code> optionnelle (défaut : mot de passe temporaire).
-            Les doublons d'email sont ignorés.
+            Les doublons d'e-mail sont ignorés.
           </p>
         </div>
 
@@ -194,9 +194,9 @@ Marie Martin;marie@viacesi.fr;</pre>
           :allowed-extensions="['csv', 'txt']"
           :disabled="csvDropDisabled"
           label="Glisser un .csv ou cliquer pour choisir"
-          drag-over-label="Relacher pour importer"
+          drag-over-label="Relâcher pour importer"
           processing-label="Import en cours..."
-          success-label="Import termine"
+          success-label="Import terminé"
           hint="Max 50 Mo · .csv ou .txt"
           require-electron-path
           @drop="onCsvDropped"

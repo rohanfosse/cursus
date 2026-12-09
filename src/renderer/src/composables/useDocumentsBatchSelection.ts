@@ -48,7 +48,7 @@ export function useDocumentsBatchSelection(filtered: Ref<AppDocument[]>) {
       const res = await docStore.deleteDocument(id)
       if (res) deleted++
     }
-    showToast(`${deleted} document${deleted > 1 ? 's' : ''} supprime${deleted > 1 ? 's' : ''}.`, 'success')
+    showToast(`${deleted} document${deleted > 1 ? 's' : ''} supprimé${deleted > 1 ? 's' : ''}.`, 'success')
     clear()
   }
 

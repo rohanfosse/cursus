@@ -104,17 +104,17 @@
 
     <!-- More button -->
     <button v-if="hasMore" class="gd-link-btn gd-see-all" @click="emit('open-depots')">
-      Voir les {{ totalCount }} etudiants &rarr;
+      Voir les {{ totalCount }} étudiants &rarr;
     </button>
     <button v-else class="gd-link-btn gd-see-all" @click="emit('open-depots')">
-      Gerer les depots &rarr;
+      Gérer les dépôts &rarr;
     </button>
   </section>
 
   <!-- Empty state -->
   <section v-else class="gd-rendus gd-rendus--empty">
     <span class="gd-section-label">Rendus</span>
-    <p class="gd-empty-text">Aucun etudiant assigne.</p>
+    <p class="gd-empty-text">Aucun étudiant assigné.</p>
   </section>
 </template>
 

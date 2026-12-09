@@ -141,7 +141,7 @@ async function apiFetch(path: string, options: RequestInit = {}, retries = MAX_R
         const isDemo = jwtToken?.startsWith('demo-') === true
         const isAuthOnlyPath = AUTH_ONLY_ROUTES.test(path)
         if (isDemo && isAuthOnlyPath) {
-          return { ok: false, error: 'Action non disponible en mode demo.' }
+          return { ok: false, error: 'Action non disponible en mode démo.' }
         }
         jwtToken = null
         fileTokens.clear()
@@ -783,7 +783,7 @@ const apiImpl = {
       if (json.ok && json.data) {
         return { ok: true, data: { url: `${SERVER_URL}${json.data}`, file_size: json.file_size } }
       }
-      return { ok: false, error: json.error ?? 'Upload échoué' }
+      return { ok: false, error: json.error ?? 'Échec de l\'envoi' }
     } catch (err) {
       return { ok: false, error: String(err) }
     }

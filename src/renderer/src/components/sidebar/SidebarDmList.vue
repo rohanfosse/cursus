@@ -84,7 +84,7 @@
       />
       <span class="dm-name">{{ s.name }}</span>
     </button>
-    <EmptyState v-if="newDmQuery.trim() && !newDmFilteredStudents.length" title="Aucun resultat" compact />
+    <EmptyState v-if="newDmQuery.trim() && !newDmFilteredStudents.length" title="Aucun résultat" compact />
   </div>
 
   <!-- Conversations -->
@@ -112,7 +112,7 @@
         </span>
         <span class="dm-name">
           {{ s.name }}
-          <span v-if="appStore.isDmMuted(s.name)" class="dm-muted-icon" title="Notifications desactivees">&#x1F507;</span>
+          <span v-if="appStore.isDmMuted(s.name)" class="dm-muted-icon" title="Notifications désactivées">&#x1F507;</span>
         </span>
         <span v-if="appStore.unreadDms[s.name]" class="dm-unread-badge">
           {{ (appStore.unreadDms[s.name] as number) > 9 ? '9+' : appStore.unreadDms[s.name] }}
@@ -122,8 +122,8 @@
     </nav>
 
     <template v-if="showAllDmStudents">
-      <div class="dm-all-header">Tous les etudiants</div>
-      <nav aria-label="Tous les etudiants">
+      <div class="dm-all-header">Tous les étudiants</div>
+      <nav aria-label="Tous les étudiants">
         <button
           v-for="s in dmStudents"
           :key="'all-' + s.id"

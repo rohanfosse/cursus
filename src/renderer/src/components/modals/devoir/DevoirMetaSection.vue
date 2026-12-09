@@ -37,21 +37,21 @@
 
   const devoirStatus = computed(() => {
     const t = props.travail
-    if (t.scheduled_publish_at) return { label: 'Programme', cls: 'status-scheduled' }
+    if (t.scheduled_publish_at) return { label: 'Programmé', cls: 'status-scheduled' }
     if (!t.is_published) return { label: 'Brouillon', cls: 'status-draft' }
     // "Complet" (tous les depots recus) ne s'applique pas aux evaluations en salle
     if (!isEventType(t.type) && props.depotsCounts.total > 0 && props.depotsCounts.submitted >= props.depotsCounts.total)
       return { label: 'Complet', cls: 'status-complete' }
-    if (new Date(t.deadline).getTime() < Date.now()) return { label: 'Expire', cls: 'status-expired' }
-    return { label: 'Publie', cls: 'status-published' }
+    if (new Date(t.deadline).getTime() < Date.now()) return { label: 'Expiré', cls: 'status-expired' }
+    return { label: 'Publié', cls: 'status-published' }
   })
 
   const requiresSubmission = computed(() => props.travail.requires_submission !== 0)
   const isEvent = computed(() => isEventType(props.travail.type))
   const submissionToggleLabel = computed(() => {
-    if (!isEvent.value) return 'Requiert un depot'
-    if (props.travail.type === 'soutenance') return 'Autoriser le depot des slides'
-    return 'Autoriser le depot de fichiers'
+    if (!isEvent.value) return 'Requiert un dépôt'
+    if (props.travail.type === 'soutenance') return 'Autoriser le dépôt des slides'
+    return 'Autoriser le dépôt de fichiers'
   })
 </script>
 
@@ -132,7 +132,7 @@
 
       <!-- Badge programme (visible uniquement si applicable) : haute importance,
            reste au premier niveau pour ne pas surprendre le prof -->
-      <div v-if="travail.scheduled_publish_at" class="gd-info-field gd-field-scheduled" :title="`Sera publie le ${formatDate(travail.scheduled_publish_at)}`">
+      <div v-if="travail.scheduled_publish_at" class="gd-info-field gd-field-scheduled" :title="`Sera publié le ${formatDate(travail.scheduled_publish_at)}`">
         <Clock :size="12" class="gd-info-icon" />
         <span>Publication le {{ formatDate(travail.scheduled_publish_at) }}</span>
       </div>

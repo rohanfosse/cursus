@@ -40,7 +40,7 @@ onMounted(async () => {
     const res = await fetch(`${SERVER_URL}/api/bookings/public/cancel/${cancelToken}/info`)
     const data = await res.json()
     if (!res.ok || !data.ok) {
-      error.value = data?.error || 'Reservation introuvable.'
+      error.value = data?.error || 'Réservation introuvable.'
       phase.value = 'error'
       return
     }
@@ -88,7 +88,7 @@ async function confirmCancel() {
           <AlertTriangle :size="34" />
         </div>
         <h1 class="bcv-title">Annuler ce rendez-vous ?</h1>
-        <p class="bcv-sub">Cette action est definitive. Vous pourrez reserver un nouveau creneau ensuite.</p>
+        <p class="bcv-sub">Cette action est définitive. Vous pourrez réserver un nouveau créneau ensuite.</p>
 
         <div class="bcv-recap">
           <div class="bcv-recap-row">
@@ -116,10 +116,10 @@ async function confirmCancel() {
         <div class="bcv-icon bcv-icon--success">
           <Check :size="34" />
         </div>
-        <h1 class="bcv-title">RDV annule</h1>
-        <p class="bcv-sub">Un email de confirmation a ete envoye. Merci d'avoir prevenu.</p>
+        <h1 class="bcv-title">RDV annulé</h1>
+        <p class="bcv-sub">Un e-mail de confirmation a été envoyé. Merci d'avoir prévenu.</p>
         <a v-if="rebookUrl" :href="rebookUrl" class="bcv-btn bcv-btn--primary">
-          Reserver un autre creneau
+          Réserver un autre créneau
         </a>
       </template>
 
@@ -127,8 +127,8 @@ async function confirmCancel() {
         <div class="bcv-icon bcv-icon--warn">
           <AlertTriangle :size="34" />
         </div>
-        <h1 class="bcv-title">Deja annule</h1>
-        <p class="bcv-sub">Ce rendez-vous a deja ete annule, rien d'autre a faire de votre cote.</p>
+        <h1 class="bcv-title">Déjà annulé</h1>
+        <p class="bcv-sub">Ce rendez-vous a déjà été annulé, rien d'autre à faire de votre côté.</p>
       </template>
 
       <template v-else>

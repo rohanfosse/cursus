@@ -56,7 +56,7 @@ const remaining = computed(() => Math.max(0, props.total - props.submitted))
         <span class="wpg-pct">{{ pct }}%</span>
       </div>
       <span class="wpg-detail">
-        {{ submitted }} soumis · {{ graded }} notés · {{ remaining }} restants
+        {{ submitted }} soumis · {{ graded }} noté{{ graded > 1 ? 's' : '' }} · {{ remaining }} restant{{ remaining > 1 ? 's' : '' }}
       </span>
     </div>
   </UiWidgetCard>

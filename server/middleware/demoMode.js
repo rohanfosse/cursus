@@ -35,18 +35,18 @@ function extractToken(req) {
 function demoMode(req, res, next) {
   const token = extractToken(req)
   if (!token) {
-    return res.status(401).json({ ok: false, error: 'Token demo manquant ou invalide.' })
+    return res.status(401).json({ ok: false, error: 'Jeton de démo manquant ou invalide.' })
   }
 
   let decoded
   try {
     decoded = jwt.verify(token, demoSecret(req.app.get('jwtSecret')), { algorithms: ALGORITHMS })
   } catch {
-    return res.status(401).json({ ok: false, error: 'Token demo expire ou corrompu.' })
+    return res.status(401).json({ ok: false, error: 'Jeton de démo expiré ou corrompu.' })
   }
 
   if (decoded.scope !== 'demo' || !decoded.sessionId || !decoded.tenantId) {
-    return res.status(401).json({ ok: false, error: 'Token demo invalide.' })
+    return res.status(401).json({ ok: false, error: 'Jeton de démo invalide.' })
   }
 
   // Verifier que la session existe encore en DB (pas purgée par expiration).
@@ -55,11 +55,11 @@ function demoMode(req, res, next) {
     .get(decoded.sessionId)
 
   if (!session) {
-    return res.status(401).json({ ok: false, error: 'Session demo expiree, veuillez relancer la demo.' })
+    return res.status(401).json({ ok: false, error: 'Session de démo expirée, veuillez relancer la démo.' })
   }
 
   if (new Date(session.expires_at) < new Date()) {
-    return res.status(401).json({ ok: false, error: 'Session demo expiree, veuillez relancer la demo.' })
+    return res.status(401).json({ ok: false, error: 'Session de démo expirée, veuillez relancer la démo.' })
   }
 
   req.demoMode = true

@@ -117,7 +117,7 @@ async function save() {
     emit('created', full)
     emit('update:modelValue', false)
   } catch (e: unknown) {
-    showToast(e instanceof Error ? e.message : 'Erreur lors de la creation.', 'error')
+    showToast(e instanceof Error ? e.message : 'Erreur lors de la création.', 'error')
   } finally {
     saving.value = false
   }

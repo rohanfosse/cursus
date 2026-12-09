@@ -64,7 +64,7 @@ const {
           :style="{ background: pendingPhoto ? 'transparent' : avatarBg }"
           role="button"
           tabindex="0"
-          :title="isPhotoDragOver ? 'Relacher pour changer la photo' : 'Glisser une image ou cliquer pour changer'"
+          :title="isPhotoDragOver ? 'Relâcher pour changer la photo' : 'Glisser une image ou cliquer pour changer'"
           @click="pickPhoto"
           @keydown.enter.prevent="pickPhoto"
           @keydown.space.prevent="pickPhoto"
@@ -75,7 +75,7 @@ const {
         >
           <img v-if="pendingPhoto" :src="pendingPhoto" class="stg-avatar-img" alt="Photo de profil" />
           <span v-else class="stg-avatar-initials">{{ appStore.currentUser?.avatar_initials }}</span>
-          <span v-if="isPhotoDragOver" class="stg-avatar-drop-hint">Deposer ici</span>
+          <span v-if="isPhotoDragOver" class="stg-avatar-drop-hint">Déposer ici</span>
         </div>
         <div class="stg-profile-info">
           <h4 class="stg-profile-name">{{ appStore.currentUser?.name }}</h4>
@@ -163,7 +163,7 @@ const {
         <h4 class="stg-group-title">Stockage local</h4>
       </div>
       <div class="stg-info-chip">
-        <span>Preferences et cache</span>
+        <span>Préférences et cache</span>
         <span class="stg-chip-badge">{{ storageUsed }}</span>
       </div>
     </div>
@@ -184,20 +184,20 @@ const {
       </div>
       <div class="stg-action-row">
         <div class="stg-toggle-info">
-          <span class="stg-toggle-label">Se deconnecter</span>
-          <span class="stg-toggle-desc">Vos preferences locales sont conservees pour la prochaine connexion.</span>
+          <span class="stg-toggle-label">Se déconnecter</span>
+          <span class="stg-toggle-desc">Vos préférences locales sont conservées pour la prochaine connexion.</span>
         </div>
         <button class="stg-btn stg-btn-ghost" @click="handleLogout">
-          <LogOut :size="13" /> Deconnexion
+          <LogOut :size="13" /> Déconnexion
         </button>
       </div>
       <div v-if="appStore.isStudent" class="stg-action-row">
         <div class="stg-toggle-info">
           <span class="stg-toggle-label stg-label-danger">Supprimer mon compte</span>
           <span class="stg-toggle-desc">
-            Anonymisation conforme RGPD. Vos rendus de devoirs et notes sont conserves
-            pour l'integrite de la formation, mais nom, email et photo seront effaces.
-            <strong>Action irreversible.</strong>
+            Anonymisation conforme RGPD. Vos rendus de devoirs et notes sont conservés
+            pour l'intégrité de la formation, mais nom, e-mail et photo seront effacés.
+            <strong>Action irréversible.</strong>
           </span>
         </div>
         <button class="stg-btn stg-btn-danger" @click="openDeleteAccount">
@@ -216,9 +216,9 @@ const {
               <h3 class="stg-delete-title">Supprimer votre compte ?</h3>
             </div>
             <p class="stg-delete-text">
-              Cette action est <strong>irreversible</strong>. Vos donnees personnelles
-              (nom, email, photo) seront definitivement effacees. Vos rendus de devoirs
-              et notes restent dans le systeme pour preserver l'integrite pedagogique
+              Cette action est <strong>irréversible</strong>. Vos données personnelles
+              (nom, e-mail, photo) seront définitivement effacées. Vos rendus de devoirs
+              et notes restent dans le système pour préserver l'intégrité pédagogique
               (anonymisation conforme RGPD Art. 17).
             </p>
             <label class="stg-delete-label">
@@ -251,7 +251,7 @@ const {
                 @click="confirmDeleteAccount"
               >
                 <Trash2 :size="13" />
-                {{ deleting ? 'Suppression...' : 'Supprimer definitivement' }}
+                {{ deleting ? 'Suppression...' : 'Supprimer définitivement' }}
               </button>
             </div>
           </div>

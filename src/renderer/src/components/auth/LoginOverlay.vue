@@ -101,7 +101,7 @@
 
           <form class="auth-form" @submit.prevent="handleLogin">
             <div class="auth-field">
-              <label class="auth-label" for="auth-email">Adresse email</label>
+              <label class="auth-label" for="auth-email">Adresse e-mail</label>
               <input
                 id="auth-email"
                 v-model="email"
@@ -184,7 +184,7 @@
                 :style="{ background: pendingPhoto ? 'transparent' : previewColor() }"
                 role="button"
                 tabindex="0"
-                :title="isAuthPhotoDragOver ? 'Relacher pour charger la photo' : 'Glisser une image ou cliquer'"
+                :title="isAuthPhotoDragOver ? 'Relâcher pour charger la photo' : 'Glisser une image ou cliquer'"
                 @click="pickPhoto"
                 @keydown.enter.prevent="pickPhoto"
                 @keydown.space.prevent="pickPhoto"
@@ -195,7 +195,7 @@
               >
                 <img v-if="pendingPhoto" :src="pendingPhoto" alt="Photo de profil" class="auth-avatar-img" />
                 <span v-else>{{ previewInitials() }}</span>
-                <span v-if="isAuthPhotoDragOver" class="auth-avatar-drop-hint">Deposer ici</span>
+                <span v-if="isAuthPhotoDragOver" class="auth-avatar-drop-hint">Déposer ici</span>
               </div>
               <div class="auth-avatar-actions">
                 <button type="button" class="auth-outline-btn" @click="pickPhoto">
@@ -220,7 +220,7 @@
             </div>
 
             <div class="auth-field">
-              <label class="auth-label">Adresse email</label>
+              <label class="auth-label">Adresse e-mail</label>
               <input v-model="regEmail" type="email" class="auth-input" placeholder="prenom.nom@ecole.fr" required />
               <Transition name="err-pop">
                 <span v-if="regEmailErr" class="auth-field-error">{{ regEmailErr }}</span>
@@ -263,12 +263,12 @@
         <!-- ── Mot de passe oublié ── -->
         <div v-else-if="screen === 'forgot'" key="forgot" class="auth-card">
           <h2 class="auth-card-title">Mot de passe oublié</h2>
-          <p class="auth-card-sub">Saisissez votre adresse email pour recevoir les instructions</p>
+          <p class="auth-card-sub">Saisissez votre adresse e-mail pour recevoir les instructions</p>
 
           <template v-if="!forgotSent">
             <form class="auth-form" @submit.prevent="handleForgot">
               <div class="auth-field">
-                <label class="auth-label">Adresse email</label>
+                <label class="auth-label">Adresse e-mail</label>
                 <input
                   v-model="forgotEmail"
                   type="email"

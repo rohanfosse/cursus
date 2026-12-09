@@ -18,7 +18,7 @@ defineEmits<{
   (e: 'submit'): void
 }>()
 
-const QUICK_REASONS = ['Harcelement', 'Spam', 'Contenu inapproprie', 'Hors-sujet']
+const QUICK_REASONS = ['Harcèlement', 'Spam', 'Contenu inapproprié', 'Hors-sujet']
 </script>
 
 <template>
@@ -40,7 +40,7 @@ const QUICK_REASONS = ['Harcelement', 'Spam', 'Contenu inapproprie', 'Hors-sujet
           :value="reason"
           class="report-textarea"
           rows="2"
-          placeholder="Ou decrivez la raison..."
+          placeholder="Ou décrivez la raison..."
           @input="$emit('update:reason', ($event.target as HTMLTextAreaElement).value)"
         />
         <div class="report-actions">

@@ -22,7 +22,7 @@ function openDocuments() {
 </script>
 
 <template>
-  <UiWidgetCard :icon="Plus" label="Creation rapide">
+  <UiWidgetCard :icon="Plus" label="Création rapide">
     <div class="wqc-grid">
       <button type="button" class="wqc-btn" @click="createDevoir">
         <FileText :size="18" />

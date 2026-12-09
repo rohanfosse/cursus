@@ -85,7 +85,7 @@ function goTo(gameId: string) {
         </button>
       </div>
       <p class="sbg-subtitle">
-        {{ currentGame ? currentGame.label : 'Choisis ton jeu' }}
+        {{ currentGame ? currentGame.label : 'Choisissez votre jeu' }}
       </p>
     </div>
 
@@ -132,7 +132,7 @@ function goTo(gameId: string) {
       </ol>
     </section>
     <p v-else class="sbg-empty">
-      Pas encore de scores aujourd hui. <br>Sois le premier.
+      Pas encore de scores aujourd'hui. <br>Soyez le premier.
     </p>
 
     <!-- Mes stats -->
@@ -140,7 +140,7 @@ function goTo(gameId: string) {
       <header class="sbg-section-title">Mes stats ({{ hubGame?.label }})</header>
       <div class="sbg-stats-row">
         <div class="sbg-stat">
-          <span class="sbg-stat-label">Best</span>
+          <span class="sbg-stat-label">Record</span>
           <span class="sbg-stat-value">{{ myBest }}</span>
         </div>
         <div class="sbg-stat">

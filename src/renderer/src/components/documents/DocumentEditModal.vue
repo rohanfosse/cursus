@@ -20,7 +20,7 @@
     { id: 'web',      label: 'Site Web',  icon: Globe,      color: '#22c55e' },
     { id: 'package',  label: 'Package',   icon: Package,       color: '#8b5cf6' },
     { id: 'grille',   label: 'Grille',    icon: ClipboardList, color: '#ef4444' },
-    { id: 'note-peda', label: 'Note Peda', icon: GraduationCap, color: '#06b6d4' },
+    { id: 'note-peda', label: 'Note péda', icon: GraduationCap, color: '#06b6d4' },
     { id: 'fiche-validation', label: 'Fiche de validation', icon: ShieldCheck, color: '#10b981' },
     { id: 'autre',    label: 'Autre',     icon: HelpCircle,    color: '#8b8d91' },
   ]
@@ -31,11 +31,11 @@
     <form class="da" @submit.prevent="submitEdit">
       <div class="da-field">
         <label class="da-label">Nom du document</label>
-        <input v-model="editName" type="text" class="da-input" placeholder="ex : Cours reseaux" autofocus />
+        <input v-model="editName" type="text" class="da-input" placeholder="ex : Cours réseaux" autofocus />
       </div>
 
       <div class="da-field">
-        <label class="da-label">Categorie</label>
+        <label class="da-label">Catégorie</label>
         <div class="da-cat-pills">
           <button
             v-for="cat in CATEGORIES" :key="cat.id" type="button" class="da-cat-pill"
@@ -59,7 +59,7 @@
 
       <div class="da-field">
         <label class="da-label">Description <span class="da-hint">(optionnelle)</span></label>
-        <textarea v-model="editDescription" class="da-input da-textarea" rows="2" placeholder="Breve description..." />
+        <textarea v-model="editDescription" class="da-input da-textarea" rows="2" placeholder="Brève description..." />
       </div>
 
       <div class="da-footer">

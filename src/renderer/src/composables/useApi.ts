@@ -52,7 +52,7 @@ const ERROR_CONTEXT = Object.freeze<Record<string, Readonly<{ msg: string; detai
   download: { msg: 'Impossible de télécharger le fichier.',        detail: 'Le fichier a peut-être été déplacé ou supprimé.' },
   doc:      { msg: 'Erreur lors de l\'opération sur le document.', detail: 'Vérifiez vos permissions et réessayez.' },
   // Devoirs
-  submit:   { msg: 'Impossible de soumettre le rendu.',            detail: 'Vérifiez que la deadline n\'est pas dépassée et que le fichier est valide.' },
+  submit:   { msg: 'Impossible de soumettre le rendu.',            detail: 'Vérifiez que l\'échéance n\'est pas dépassée et que le fichier est valide.' },
   grade:    { msg: 'Impossible d\'enregistrer la note.',           detail: 'Vérifiez que le format de note est correct (A-F ou numérique).' },
   feedback: { msg: 'Impossible d\'enregistrer le feedback.',       detail: 'Le texte est peut-être trop long (max 5 000 caractères).' },
   devoir:   { msg: 'Erreur lors de l\'opération sur le devoir.',   detail: 'Vérifiez les champs requis et réessayez.' },
@@ -64,7 +64,7 @@ const ERROR_CONTEXT = Object.freeze<Record<string, Readonly<{ msg: string; detai
   promo:    { msg: 'Erreur lors de l\'opération sur la promotion.', detail: 'Vérifiez que la promotion existe toujours.' },
   group:    { msg: 'Erreur lors de l\'opération sur le groupe.',   detail: 'Le groupe a peut-être été modifié.' },
   // Auth
-  login:    { msg: 'Échec de la connexion.',                       detail: 'Vérifiez votre email et votre mot de passe.' },
+  login:    { msg: 'Échec de la connexion.',                       detail: 'Vérifiez votre e-mail et votre mot de passe.' },
   register: { msg: 'Échec de la création du compte.',              detail: 'Vérifiez les informations saisies.' },
   password: { msg: 'Impossible de changer le mot de passe.',       detail: 'Le mot de passe doit contenir au moins 8 caractères, une majuscule, un chiffre et un caractère spécial.' },
   // Permissions

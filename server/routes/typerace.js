@@ -90,7 +90,7 @@ router.post('/scores', validate(scoreSchema), wrap((req) => {
       phraseWords: phrase.text.trim().split(/\s+/).length,
       phraseChars: phrase.text.length,
     })
-    throw new AppError('Score incoherent (anti-triche)', 400)
+    throw new AppError('Score incohérent (anti-triche)', 400)
   }
 
   const score = Math.round(wpm * accuracy)

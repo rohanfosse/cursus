@@ -133,7 +133,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onDashKeydown))
     <!-- Compact welcome banner -->
     <div v-if="showOnboarding" class="db-welcome-banner">
       <div class="db-welcome-text">
-        <strong>Bienvenue sur Cursus</strong> - Retrouvez vos devoirs, messages et documents au même endroit.
+        <strong>Bienvenue sur Cursus</strong> – Retrouvez vos devoirs, messages et documents au même endroit.
       </div>
       <button class="db-welcome-dismiss" @click="emit('dismissOnboarding')">OK</button>
     </div>

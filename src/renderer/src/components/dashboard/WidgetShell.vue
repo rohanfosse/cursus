@@ -45,7 +45,7 @@ function cycleSize() {
     :style="gridStyle"
   >
     <!-- Drag handle (visible en mode edit) -->
-    <div v-if="editing" class="ws-drag-handle" title="Glisser pour deplacer">
+    <div v-if="editing" class="ws-drag-handle" title="Glisser pour déplacer">
       <GripVertical :size="14" />
     </div>
 

@@ -39,7 +39,7 @@ export function hungarian(costMatrix: number[][]): AssignmentResult {
   const n = costMatrix.length
   if (n === 0) return { assignment: [], totalCost: 0 }
   if (costMatrix.some(row => row.length !== n)) {
-    throw new Error('hungarian: la matrice doit etre carree')
+    throw new Error('hungarian: la matrice doit être carrée')
   }
 
   // Copie defensive de la matrice (l'algorithme la modifie en place)

@@ -98,7 +98,7 @@ function openDetail(bk: Booking) {
           <LayoutList :size="12" />
         </button>
       </div>
-      <button type="button" class="add-btn" title="Creer un RDV pour 1+ etudiants" @click="openCreateBlank">
+      <button type="button" class="add-btn" title="Créer un RDV pour un ou plusieurs étudiants" @click="openCreateBlank">
         <Plus :size="13" />
         <span>Nouveau RDV</span>
       </button>
@@ -119,7 +119,7 @@ function openDetail(bk: Booking) {
         type="button"
         class="booking-card"
         :style="{ '--bk-accent': bookingColor(bk) }"
-        :aria-label="`Detail du RDV ${bk.event_type_title || ''} le ${booking.formatDate(bk.date)} a ${booking.formatTime(bk.start_time)}`"
+        :aria-label="`Détail du RDV ${bk.event_type_title || ''} le ${booking.formatDate(bk.date)} à ${booking.formatTime(bk.start_time)}`"
         @click="openDetail(bk)"
       >
         <div class="bk-date">
@@ -139,10 +139,10 @@ function openDetail(bk: Booking) {
         </span>
       </button>
       <div v-if="booking.sortedBookings.value.length === 0" class="empty-state">
-        <p>Aucun rendez-vous a venir.</p>
+        <p>Aucun rendez-vous à venir.</p>
         <button type="button" class="empty-cta" @click="openCreateBlank">
           <Plus :size="13" />
-          <span>Creer un RDV</span>
+          <span>Créer un RDV</span>
         </button>
       </div>
     </div>

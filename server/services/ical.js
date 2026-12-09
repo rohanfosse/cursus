@@ -95,14 +95,14 @@ function collectEvents(user) {
       const travaux = queries.getStudentTravaux(user.id) || []
       for (const t of travaux) {
         if (t.deadline) {
-          events.push({ type: 'deadline', id: t.id, date: t.deadline, title: `[Echeance] ${t.title}`, description: t.description || '', category: t.category })
+          events.push({ type: 'deadline', id: t.id, date: t.deadline, title: `[Échéance] ${t.title}`, description: t.description || '', category: t.category })
         }
       }
     } else {
       const schedule = queries.getTeacherSchedule() || []
       for (const t of schedule) {
         if (t.deadline) {
-          events.push({ type: 'deadline', id: t.id, date: t.deadline, title: `[Echeance] ${t.title}`, description: '', category: t.category })
+          events.push({ type: 'deadline', id: t.id, date: t.deadline, title: `[Échéance] ${t.title}`, description: '', category: t.category })
         }
       }
     }

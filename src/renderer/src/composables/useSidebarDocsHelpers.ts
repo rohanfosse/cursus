@@ -8,7 +8,7 @@ export function useSidebarDocsHelpers() {
   const docStore = useDocumentsStore()
 
   const docCategories = computed(() => {
-    const cats = new Set(docStore.documents.map((d) => d.category ?? 'General'))
+    const cats = new Set(docStore.documents.map((d) => d.category ?? 'Général'))
     return Array.from(cats).sort()
   })
 
@@ -24,7 +24,7 @@ export function useSidebarDocsHelpers() {
   const docCatCounts = computed(() => {
     const counts: Record<string, number> = {}
     for (const d of docStore.documents) {
-      const cat = d.category ?? 'General'
+      const cat = d.category ?? 'Général'
       counts[cat] = (counts[cat] ?? 0) + 1
     }
     return counts

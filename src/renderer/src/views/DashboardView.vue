@@ -7,6 +7,7 @@ import { useAppStore }    from '@/stores/app'
 import { useModalsStore } from '@/stores/modals'
 import { useTravauxStore } from '@/stores/travaux'
 import { useRouter, useRoute } from 'vue-router'
+import { capitalizeFirst } from '@/utils/date'
 
 import { useDashboardTeacher } from '@/composables/useDashboardTeacher'
 import { useDashboardStudent } from '@/composables/useDashboardStudent'
@@ -33,7 +34,7 @@ function dismissOnboarding() {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const greetingName = computed(() => (appStore.currentUser?.name ?? '').split(' ')[0])
 const today = computed(() =>
-  new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+  capitalizeFirst(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })),
 )
 
 function goToProject(key: string) {
@@ -166,7 +167,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <ErrorBoundary label="Dashboard">
+  <ErrorBoundary label="Accueil">
   <div class="dashboard-shell">
 
     <!-- ════════════════════ VUE PROFESSEUR ════════════════════ -->

@@ -161,7 +161,7 @@ describe('useBooking', () => {
         title: 'X', slug: 'x', duration_minutes: 30, color: '#000',
       })
       expect(ok).toBe(true)
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('cree'), 'success')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('créé'), 'success')
       expect(b.eventTypes.value).toHaveLength(1)
     })
 
@@ -242,7 +242,7 @@ describe('useBooking', () => {
       await b.togglePublic(b.eventTypes.value[0])
       expect(b.eventTypes.value[0].slug).toBe('short-aBcd1234')
       expect(showToast).toHaveBeenCalledWith(
-        expect.stringContaining('Slug allonge'),
+        expect.stringContaining('Slug allongé'),
         'success',
       )
     })
@@ -254,7 +254,7 @@ describe('useBooking', () => {
         data: et({ is_public: 1, slug: 'short' }),
       })
       await b.togglePublic(b.eventTypes.value[0])
-      expect(showToast).toHaveBeenCalledWith('Lien public active', 'success')
+      expect(showToast).toHaveBeenCalledWith('Lien public activé', 'success')
     })
 
     it('fallback : si la reponse n\'a pas de data, patch local', async () => {
@@ -262,7 +262,7 @@ describe('useBooking', () => {
       apiMethods.updateBookingEventType.mockResolvedValue({ ok: true })
       await b.togglePublic(b.eventTypes.value[0])
       expect(b.eventTypes.value[0].is_public).toBe(1)
-      expect(showToast).toHaveBeenCalledWith('Lien public active', 'success')
+      expect(showToast).toHaveBeenCalledWith('Lien public activé', 'success')
     })
 
     it('desactivation : toast "desactive"', async () => {
@@ -272,7 +272,7 @@ describe('useBooking', () => {
         data: et({ is_public: 0, slug: 'long-slug-xxx' }),
       })
       await b.togglePublic(b.eventTypes.value[0])
-      expect(showToast).toHaveBeenCalledWith('Lien public desactive', 'success')
+      expect(showToast).toHaveBeenCalledWith('Lien public désactivé', 'success')
     })
   })
 
@@ -289,7 +289,7 @@ describe('useBooking', () => {
       await b.toggleJitsi(b.eventTypes.value[0])
       expect(b.eventTypes.value[0].use_jitsi).toBe(1)
       expect(showToast).toHaveBeenCalledWith(
-        expect.stringContaining('Jitsi Meet active'),
+        expect.stringContaining('Jitsi Meet activé'),
         'success',
       )
     })
@@ -324,7 +324,7 @@ describe('useBooking', () => {
       apiMethods.deleteBookingEventType.mockResolvedValue({ ok: true })
       await b.deleteEventType(1)
       expect(b.eventTypes.value.map(e => e.id)).toEqual([2])
-      expect(showToast).toHaveBeenCalledWith('Type supprime', 'success')
+      expect(showToast).toHaveBeenCalledWith('Type supprimé', 'success')
     })
 
     it('garde le state intact si l\'API rejette', async () => {
@@ -368,7 +368,7 @@ describe('useBooking', () => {
       const b = useBooking()
       const data = await b.generateBulkLinks(1, 7)
       expect(data).toHaveLength(3)
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('3 liens generes'), 'success')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('3 liens générés'), 'success')
     })
   })
 
@@ -490,10 +490,10 @@ describe('useBooking', () => {
   describe('statusLabel', () => {
     it('mappe les statuts connus', () => {
       const b = useBooking()
-      expect(b.statusLabel('confirmed')).toBe('Confirme')
+      expect(b.statusLabel('confirmed')).toBe('Confirmé')
       expect(b.statusLabel('pending')).toBe('En attente')
-      expect(b.statusLabel('cancelled')).toBe('Annule')
-      expect(b.statusLabel('completed')).toBe('Termine')
+      expect(b.statusLabel('cancelled')).toBe('Annulé')
+      expect(b.statusLabel('completed')).toBe('Terminé')
     })
 
     it('renvoie le statut brut pour un code inconnu', () => {

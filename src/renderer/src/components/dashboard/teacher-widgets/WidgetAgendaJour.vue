@@ -80,7 +80,7 @@ function goToAgenda() {
       size="sm"
       tone="muted"
       title="Rien aujourd’hui"
-      subtitle="Profite d’une journée plus calme."
+      subtitle="Profitez d’une journée plus calme."
     />
 
     <ul v-else class="waj-list">

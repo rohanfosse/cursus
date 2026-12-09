@@ -29,28 +29,28 @@ export const CHANGELOG: ChangelogEntry[] = [
     highlights: [
       'Ancien overlay hover satur\u00e9 supprim\u00e9 (visuellement bruyant)',
       'Bouton \u201c\u2026\u201d top-right ouvre un menu propre avec toutes les actions',
-      'Type chip (Tableur, PDF, etc.) deplac\u00e9 inline dans la meta',
+      'Type chip (Tableur, PDF, etc.) d\u00e9plac\u00e9 inline dans la meta',
       'Card respire enfin sans 6 ic\u00f4nes empil\u00e9es',
     ],
   },
   {
     version: '2.166.2',
     date: '2026-04-19',
-    title: 'Agenda semaine : jours plus visibles + devoirs apaises',
+    title: 'Agenda semaine : jours plus visibles + devoirs apaisés',
     highlights: [
-      'Headers de jour redesignes : nom du jour au-dessus, numero plus gros (style Apple Calendar)',
-      'Devoirs all-day : fond tinte avec la couleur de la promo (au lieu du flat satur\u00e9)',
-      'Barre laterale 3px qui preserve l\'identite couleur',
-      'UPPERCASE letter-spaced retire des headers de colonnes',
+      'Headers de jour redessinés : nom du jour au-dessus, numéro plus gros (style Apple Calendar)',
+      'Devoirs all-day : fond teinté avec la couleur de la promo (au lieu du flat satur\u00e9)',
+      'Barre latérale 3px qui préserve l\'identité couleur',
+      'UPPERCASE letter-spaced retiré des headers de colonnes',
     ],
   },
   {
     version: '2.166.1',
     date: '2026-04-19',
-    title: 'Lumen : rendu markdown apaise',
+    title: 'Lumen : rendu markdown apaisé',
     highlights: [
       'Headings sobres : drop des border-bottom et border-left accent',
-      'Blockquote = vraie citation litteraire (separe des admonitions)',
+      'Blockquote = vraie citation littéraire (séparée des admonitions)',
       'Tables, code blocks et inline code en sentence case',
       'text-wrap: balance sur tous les titres pour des coupures propres',
     ],
@@ -58,7 +58,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '2.166.0',
     date: '2026-04-19',
-    title: 'Widgets alignes sur la voix Cursus',
+    title: 'Widgets alignés sur la voix Cursus',
     highlights: [
       'Plus Jakarta Sans pour les labels widgets et hero numbers',
       'Headers en sentence case (fini les UPPERCASE letter-spaced)',
@@ -71,10 +71,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-04-19',
     title: 'Six nouveaux widgets dashboard',
     highlights: [
-      'WidgetMessages : inbox miniature avec DMs et mentions non lus',
-      'WidgetAgendaJour : agenda detaille du jour pour le prof',
-      'WidgetFeedbackTemplates : raccourcis pour vos retours frequents',
-      'WidgetRendus : devoirs en attente de note cote etudiant',
+      'WidgetMessages : messagerie miniature avec DMs et mentions non lus',
+      'WidgetAgendaJour : agenda détaillé du jour pour le prof',
+      'WidgetFeedbackTemplates : raccourcis pour vos retours fréquents',
+      'WidgetRendus : devoirs en attente de note côté étudiant',
       'WidgetCahier : raccourci vers vos cahiers collaboratifs',
       'WidgetActuCursus : ce changelog 🙂',
     ],
@@ -82,10 +82,10 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '2.164.2',
     date: '2026-04-19',
-    title: 'Empty states unifies',
+    title: 'Empty states unifiés',
     highlights: [
-      '17 widgets migrent vers le composant EmptyState partage',
-      '95 lignes de CSS dupliquee supprimees',
+      '17 widgets migrent vers le composant EmptyState partagé',
+      '95 lignes de CSS dupliqué supprimées',
     ],
   },
   {
@@ -93,7 +93,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-04-19',
     title: 'accentColor + UiWidgetHeaderLink',
     highlights: [
-      'Couleur d\'accent sentinelle unifiee sur 6 widgets',
+      'Couleur d\'accent sentinelle unifiée sur 6 widgets',
       'Composant UiWidgetHeaderLink pour le pattern "Ouvrir ›"',
     ],
   },
@@ -103,9 +103,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'UiWidgetCard + 36 widgets refondus',
     highlights: [
       'Nouveau wrapper UiWidgetCard (header + slot extra) pour tous les widgets',
-      'Couleurs hex hardcodees remplacees par des tokens semantiques',
-      'Accessibilite : Space + focus-ring sur tous les widgets cliquables',
-      'Performance : WidgetGroupMembers parallelise ses appels IPC',
+      'Couleurs hex codées en dur remplacées par des tokens sémantiques',
+      'Accessibilité : Space + focus-ring sur tous les widgets cliquables',
+      'Performance : WidgetGroupMembers parallélise ses appels IPC',
     ],
   },
 ]

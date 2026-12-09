@@ -33,11 +33,11 @@
     const sessionMatch = desc.match(/\*\*Session\s+(\w+)\*\*/)
     if (sessionMatch) fields.push({ label: 'Session', value: sessionMatch[1], iconKey: 'calendar' })
     const dureeMatch = desc.match(/Dur\u00e9e\s*:\s*(\d+)\s*min/i)
-    if (dureeMatch) fields.push({ label: 'Duree', value: dureeMatch[1] + ' min', iconKey: 'clock' })
+    if (dureeMatch) fields.push({ label: 'Durée', value: dureeMatch[1] + ' min', iconKey: 'clock' })
     const formatMatch = desc.match(/Format\s*:\s*(.+)/i)
     if (formatMatch) fields.push({ label: 'Format', value: formatMatch[1].trim(), iconKey: 'filetext' })
-    if (/Calculatrice autoris\u00e9e/i.test(desc)) fields.push({ label: 'Calculatrice', value: 'Autorisee', iconKey: 'calculator' })
-    else if (/Calculatrice non/i.test(desc)) fields.push({ label: 'Calculatrice', value: 'Non autorisee', iconKey: 'calculator' })
+    if (/Calculatrice autoris\u00e9e/i.test(desc)) fields.push({ label: 'Calculatrice', value: 'Autorisée', iconKey: 'calculator' })
+    else if (/Calculatrice non/i.test(desc)) fields.push({ label: 'Calculatrice', value: 'Non autorisée', iconKey: 'calculator' })
     const resMatch = desc.match(/(?:Aucune ressource|Ressources?\s*:\s*(.+))/i)
     if (resMatch) fields.push({ label: 'Ressources', value: resMatch[1] || 'Aucune', iconKey: 'bookopen' })
     const salleMatch = desc.match(/Salle\s*:\s*(.+)/i)
@@ -71,7 +71,7 @@
 
     <template v-else-if="!editingDesc">
       <div class="gd-description" role="button" tabindex="0" title="Cliquer pour modifier" aria-label="Modifier la description" @click="startEditDesc" @keydown.enter="startEditDesc" @keydown.space.prevent="startEditDesc">
-        <pre class="gd-desc-pre">{{ travail.description || 'Aucune description - cliquez pour en ajouter.' }}</pre>
+        <pre class="gd-desc-pre">{{ travail.description || 'Aucune description – cliquez pour en ajouter.' }}</pre>
       </div>
     </template>
 
@@ -97,7 +97,7 @@
       <FileText :size="12" style="opacity:.5" />
       <span>{{ r.name }}</span>
     </div>
-    <button class="gd-link-btn" style="margin-top:4px" @click="emit('open-ressources-modal')">+ Gerer les ressources</button>
+    <button class="gd-link-btn" style="margin-top:4px" @click="emit('open-ressources-modal')">+ Gérer les ressources</button>
   </section>
 </template>
 

@@ -38,7 +38,7 @@ export function useStudentReminders() {
     const remindAt = deadlineTs - hoursBeforeDeadline * 3600_000
 
     if (remindAt <= Date.now()) {
-      showToast('La deadline est trop proche pour un rappel.', 'info')
+      showToast('L\'échéance est trop proche pour un rappel.', 'info')
       return false
     }
 
@@ -50,7 +50,7 @@ export function useStudentReminders() {
       notified: false,
     })
     saveReminders(reminders.value)
-    showToast(`Rappel programmé ${hoursBeforeDeadline}h avant la deadline.`, 'success')
+    showToast(`Rappel programmé ${hoursBeforeDeadline} h avant l'échéance.`, 'success')
     return true
   }
 
@@ -70,12 +70,12 @@ export function useStudentReminders() {
       if (!r.notified && r.remindAt <= now) {
         r.notified = true
         changed = true
-        showToast(`Rappel : "${r.devoirTitle}" a rendre bientôt !`, 'info')
+        showToast(`Rappel : "${r.devoirTitle}" à rendre bientôt !`, 'info')
 
         // Browser notification if permitted
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification('Cursus - Rappel', {
-            body: `"${r.devoirTitle}" a rendre bientôt !`,
+            body: `"${r.devoirTitle}" à rendre bientôt !`,
             icon: '/assets/icon-192.png',
           })
         }

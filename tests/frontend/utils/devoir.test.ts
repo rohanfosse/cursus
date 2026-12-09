@@ -2,7 +2,7 @@
  * Tests unitaires pour les helpers métier liés aux devoirs.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { typeLabel, TYPE_LABELS, extractDuration, isRattrapage, isEventType, needsSubmission, isExpired } from '@/utils/devoir'
+import { typeLabel, typeLabelCount, TYPE_LABELS, extractDuration, isRattrapage, isEventType, needsSubmission, isExpired } from '@/utils/devoir'
 
 describe('typeLabel', () => {
   it('returns French label for known types', () => {
@@ -118,5 +118,18 @@ describe('isExpired', () => {
   it('returns false for null/undefined deadline', () => {
     expect(isExpired(null, now)).toBe(false)
     expect(isExpired(undefined, now)).toBe(false)
+  })
+})
+
+describe('typeLabelCount', () => {
+  it('accorde le libellé au pluriel', () => {
+    expect(typeLabelCount('livrable', 1)).toBe('1 Livrable')
+    expect(typeLabelCount('livrable', 4)).toBe('4 Livrables')
+    expect(typeLabelCount('soutenance', 2)).toBe('2 Soutenances')
+    expect(typeLabelCount('etude_de_cas', 3)).toBe('3 Études de cas')
+  })
+
+  it('laisse les sigles invariables', () => {
+    expect(typeLabelCount('cctl', 3)).toBe('3 CCTL')
   })
 })

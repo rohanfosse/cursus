@@ -61,7 +61,7 @@ export const ROLE_LABELS: Record<string, string> = {
   admin:   'Admin',
   teacher: 'Responsable',
   ta:      'Intervenant',
-  student: 'Etudiant',
+  student: 'Étudiant',
 }
 
 export function roleLabel(type: string | undefined | null): string {

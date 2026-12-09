@@ -157,7 +157,7 @@ function onTextClick(e: MouseEvent) {
     const text = codeEl?.textContent ?? ''
     if (text) {
       navigator.clipboard.writeText(text).then(() => {
-        showToast('Code copie.', 'success')
+        showToast('Code copié.', 'success')
         copyBtn.classList.add('is-copied')
         setTimeout(() => copyBtn.classList.remove('is-copied'), 1500)
       }).catch(() => { showToast('Erreur lors de la copie.', 'error') })

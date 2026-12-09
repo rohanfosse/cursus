@@ -51,7 +51,7 @@ function toggleSort() {
         {{ travailType }}
       </span>
       <span class="depots-deadline">
-        Echeance : {{ formatDate(deadline) }}
+        Échéance : {{ formatDate(deadline) }}
       </span>
     </div>
 
@@ -68,7 +68,7 @@ function toggleSort() {
         :key="g.grade"
         class="grade-dist-pill"
         :class="gradeClass(g.grade)"
-        :title="`${g.count} etudiant${g.count > 1 ? 's' : ''} - ${g.grade}`"
+        :title="`${g.count} étudiant${g.count > 1 ? 's' : ''} – ${g.grade}`"
       >
         {{ g.grade }} <strong>{{ g.count }}</strong>
       </span>
@@ -76,10 +76,10 @@ function toggleSort() {
 
     <div class="depots-quick-stats">
       <span class="stat-badge stat-total">{{ totalStudents }} rendus</span>
-      <span class="stat-badge stat-noted">{{ notedCount }} notes</span>
+      <span class="stat-badge stat-noted">{{ notedCount }} note{{ notedCount > 1 ? 's' : '' }}</span>
       <span class="stat-badge stat-waiting">{{ totalStudents - notedCount }} en attente</span>
       <span class="stat-badge stat-submitted">{{ submittedCount }} soumis</span>
-      <span v-if="modeGrade" class="stat-badge stat-mode">Frequente : <strong>{{ modeGrade }}</strong></span>
+      <span v-if="modeGrade" class="stat-badge stat-mode">Fréquente : <strong>{{ modeGrade }}</strong></span>
     </div>
 
     <div class="depots-search-row">
@@ -88,8 +88,8 @@ function toggleSort() {
         <input
           :value="searchQuery"
           class="form-input depots-search-input"
-          placeholder="Rechercher un etudiant..."
-          aria-label="Rechercher un etudiant"
+          placeholder="Rechercher un étudiant..."
+          aria-label="Rechercher un étudiant"
           @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
         />
       </div>

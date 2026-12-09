@@ -200,8 +200,12 @@ export function useDevoirsTeacher() {
   function projectStats(cat: string) {
     const devoirs = (travauxStore.ganttData)
       .filter(d => d.category?.trim() === cat)
-    const totalDepots = devoirs.reduce((s, d) => s + (d.depots_count ?? 0), 0)
-    const totalExpected = devoirs.reduce((s, d) => s + (d.students_total ?? 0), 0)
+    // Même périmètre que globalSubmission : publiés, hors examens et
+    // soutenances. Sinon la carte disait « 39/120 rendus » sous un
+    // en-tête « 39/80 » (les CCTL comptaient 20 rendus attendus chacun).
+    const attendus = devoirs.filter(d => d.is_published && !isEventType(d.type))
+    const totalDepots = attendus.reduce((s, d) => s + (d.depots_count ?? 0), 0)
+    const totalExpected = attendus.reduce((s, d) => s + (d.students_total ?? 0), 0)
     const pct = totalExpected > 0 ? Math.round((totalDepots / totalExpected) * 100) : 0
     const drafts = devoirs.filter(d => !d.is_published).length
     const noted = travauxStore.allRendus.filter(r => devoirs.some(d => d.id === r.travail_id) && r.note != null).length

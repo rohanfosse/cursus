@@ -115,17 +115,17 @@ export function useFileDrop(options: FileDropOptions = {}) {
       if (raw.ok && raw.data) {
         pendingFile.value = { name: file.name, path: `${SERVER_URL}${raw.data}` }
       } else {
-        showToast(raw.error ?? 'Erreur lors de l\'upload.', 'error')
+        showToast(raw.error ?? 'Erreur lors de l\'envoi.', 'error')
       }
     } catch (err) {
       // TimeoutError (AbortSignal.timeout) : toast explicite.
       if (err instanceof Error && err.name === 'TimeoutError') {
-        showToast('Upload trop long (timeout)', 'error')
+        showToast('Envoi trop long (délai dépassé)', 'error')
         return
       }
       // Abort volontaire (drop suivant ou unmount) : silencieux.
       if (ctrl.signal.aborted || isAbortError(err)) return
-      showToast('Erreur lors de l\'upload du fichier.', 'error')
+      showToast('Erreur lors de l\'envoi du fichier.', 'error')
     } finally {
       if (inflightCtrl === ctrl) inflightCtrl = null
       uploading.value = false

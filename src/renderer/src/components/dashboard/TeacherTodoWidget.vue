@@ -20,11 +20,11 @@ interface TodoList {
 const STORAGE_KEY = 'cc_teacher_todos'
 
 const DEFAULT_LISTS: TodoList[] = [
-  { id: 'corrections', name: 'Corrections a faire', items: [], enabled: true, collapsed: false },
-  { id: 'preparation', name: 'Preparation de cours', items: [], enabled: false, collapsed: false },
-  { id: 'reunions', name: 'Reunions et RDV', items: [], enabled: false, collapsed: false },
-  { id: 'admin', name: 'Taches administratives', items: [], enabled: false, collapsed: false },
-  { id: 'suivi', name: 'Suivi etudiants', items: [], enabled: false, collapsed: false },
+  { id: 'corrections', name: 'Corrections à faire', items: [], enabled: true, collapsed: false },
+  { id: 'preparation', name: 'Préparation de cours', items: [], enabled: false, collapsed: false },
+  { id: 'reunions', name: 'Réunions et RDV', items: [], enabled: false, collapsed: false },
+  { id: 'admin', name: 'Tâches administratives', items: [], enabled: false, collapsed: false },
+  { id: 'suivi', name: 'Suivi des étudiants', items: [], enabled: false, collapsed: false },
   { id: 'perso', name: 'Notes personnelles', items: [], enabled: false, collapsed: false },
 ]
 
@@ -89,8 +89,8 @@ function clearDone(listId: string) {
   <div class="ttw">
     <div class="ttw-header">
       <CheckSquare :size="16" />
-      <h3 class="ttw-title">Mes taches</h3>
-      <button class="ttw-settings-btn" :title="showSettings ? 'Fermer' : 'Gerer les listes'" @click="showSettings = !showSettings">
+      <h3 class="ttw-title">Mes tâches</h3>
+      <button class="ttw-settings-btn" :title="showSettings ? 'Fermer' : 'Gérer les listes'" @click="showSettings = !showSettings">
         <RotateCcw v-if="showSettings" :size="13" />
         <Plus v-else :size="13" />
       </button>
@@ -112,7 +112,7 @@ function clearDone(listId: string) {
         <component :is="l.collapsed ? ChevronRight : ChevronDown" :size="12" />
         <span class="ttw-list-name">{{ l.name }}</span>
         <span class="ttw-list-count">{{ doneCount(l) }}/{{ l.items.length }}</span>
-        <button v-if="doneCount(l) > 0" class="ttw-clear-btn" title="Supprimer les taches terminees" @click.stop="clearDone(l.id)">
+        <button v-if="doneCount(l) > 0" class="ttw-clear-btn" title="Supprimer les tâches terminées" @click.stop="clearDone(l.id)">
           <Trash2 :size="10" />
         </button>
       </div>
@@ -132,7 +132,7 @@ function clearDone(listId: string) {
             v-model="newItemText[l.id]"
             type="text"
             class="ttw-add-input"
-            placeholder="Ajouter une tache..."
+            placeholder="Ajouter une tâche..."
             @keydown.enter="addItem(l.id)"
           />
           <button class="ttw-add-btn" :disabled="!newItemText[l.id]?.trim()" @click="addItem(l.id)">

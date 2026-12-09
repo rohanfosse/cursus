@@ -291,7 +291,7 @@ const STATUS_QUICK_PRESETS = [
 function applyQuickStatus(p: { emoji: string; text: string }): void {
   const expiresAt = new Date(Date.now() + STATUS_QUICK_DURATION_MS).toISOString()
   statusesStore.setMine({ emoji: p.emoji, text: p.text, expiresAt })
-  showToast(`Statut : ${p.emoji} ${p.text} (1h)`, 'info')
+  showToast(`Statut : ${p.emoji} ${p.text} (1 h)`, 'info')
 }
 
 function openAvatarContextMenu(ev: MouseEvent) {
@@ -323,7 +323,7 @@ function openAvatarContextMenu(ev: MouseEvent) {
 
   navCtxQuickEmojis.value = STATUS_QUICK_PRESETS.map(p => ({
     emoji: p.emoji,
-    label: `${p.text} (1h)`,
+    label: `${p.text} (1 h)`,
     action: () => applyQuickStatus(p),
   }))
   openNavCtx(ev, items)
@@ -420,7 +420,7 @@ function openAvatarContextMenu(ev: MouseEvent) {
       <span
         v-if="showDemoDot(item.id)"
         class="nav-demo-dot"
-        aria-label="A decouvrir en demo"
+        aria-label="À découvrir en démo"
       />
     </button>
 
@@ -515,8 +515,8 @@ function openAvatarContextMenu(ev: MouseEvent) {
     <!-- ── Toggle sidebar collapse ──────────────────────────────────── -->
     <button
       class="nav-btn nav-btn--collapse"
-      :title="sidebarCollapsed ? 'Ouvrir la sidebar' : 'Fermer la sidebar'"
-      :aria-label="sidebarCollapsed ? 'Ouvrir la sidebar' : 'Fermer la sidebar'"
+      :title="sidebarCollapsed ? 'Ouvrir la barre latérale' : 'Fermer la barre latérale'"
+      :aria-label="sidebarCollapsed ? 'Ouvrir la barre latérale' : 'Fermer la barre latérale'"
       :aria-pressed="!sidebarCollapsed"
       @click="emit('toggle-sidebar')"
     >

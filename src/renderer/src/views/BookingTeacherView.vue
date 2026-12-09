@@ -82,7 +82,7 @@ onMounted(async () => {
           <div class="btv-avatar" aria-hidden="true">{{ teacherInitials(data.teacher.name) }}</div>
           <p class="btv-eyebrow">Prendre rendez-vous</p>
           <h1 class="btv-title">{{ data.teacher.name }}</h1>
-          <p class="btv-sub">Choisissez un type de rendez-vous ci-dessous pour voir les disponibilites.</p>
+          <p class="btv-sub">Choisissez un type de rendez-vous ci-dessous pour voir les disponibilités.</p>
         </header>
 
         <ul class="btv-list" role="list">
@@ -91,7 +91,7 @@ onMounted(async () => {
               type="button"
               class="btv-type"
               :style="{ '--type-accent': et.color || '#6366F1' }"
-              :aria-label="`Reserver ${et.title}, ${et.durationMinutes} minutes`"
+              :aria-label="`Réserver ${et.title}, ${et.durationMinutes} minutes`"
               @click="pickEventType(et)"
             >
               <span class="btv-type-dot" aria-hidden="true" />
@@ -114,9 +114,9 @@ onMounted(async () => {
         <div class="btv-icon btv-icon--warn">
           <Calendar :size="34" />
         </div>
-        <h1 class="btv-title">Aucun creneau public</h1>
+        <h1 class="btv-title">Aucun créneau public</h1>
         <p class="btv-sub">
-          {{ data.teacher.name }} n'a pas encore publie de type de rendez-vous accessible publiquement.
+          {{ data.teacher.name }} n'a pas encore publié de type de rendez-vous accessible publiquement.
           Essayez plus tard ou contactez-le directement.
         </p>
       </template>
@@ -127,7 +127,7 @@ onMounted(async () => {
           <AlertCircle :size="34" />
         </div>
         <h1 class="btv-title">Profil introuvable</h1>
-        <p class="btv-sub">Ce lien ne correspond a aucun enseignant. Verifiez l'URL ou contactez la personne qui vous l'a partagee.</p>
+        <p class="btv-sub">Ce lien ne correspond à aucun enseignant. Vérifiez l'URL ou contactez la personne qui vous l'a partagé.</p>
       </template>
 
       <!-- Error -->

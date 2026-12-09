@@ -334,7 +334,7 @@
                     </div>
                     <span class="classe-bar-label">
                       <CheckCircle2 :size="10" />
-                      {{ s.submitted_count }}/{{ s.total_count }}
+                      {{ s.submitted_count }}/{{ s.total_count }} rendus
                     </span>
                   </div>
 

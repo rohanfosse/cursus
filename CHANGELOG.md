@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.355.5 (2026-12-09)
+
+### Une interface en français soigné
+
+- **Vouvoiement** : l'application et la démo vouvoient désormais ; le
+  tutoiement subsistait par endroits. Les e-mails restent à relire.
+- **Accents et typographie** : « Étudiant », « Échéances », « Général »… et
+  une espace avant les deux-points.
+- **Réglages** : la version affichée est la vraie (lue dans le paquet), et les
+  informations inventées disparaissent (« Dernière mise à jour : mars 2026 »,
+  liste d'intervenants factice, « Connecté depuis »).
+- **Publication programmée** : l'échéance s'écrit « mercredi 16 décembre à
+  23 h 59 » au lieu d'une date ISO.
+- **Page Devoirs** : la carte projet compte les mêmes rendus que l'en-tête
+  (39/80, plus 39/120) et les types s'accordent au pluriel (« 4 Livrables »).
+- **Démo** : textes relus, rappel du Projet Web cohérent avec le message épinglé.
+
 ## v2.355.4 (2026-12-09)
 
 ### Rendez-vous : le bon jour

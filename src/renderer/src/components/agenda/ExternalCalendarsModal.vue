@@ -83,9 +83,9 @@ async function submit() {
       const eventCount = (res.data as { last_event_count?: number } | undefined)?.last_event_count ?? 0
       const lastError = (res.data as { last_error?: string | null } | undefined)?.last_error
       if (lastError) {
-        showToast(`Abonnement cree mais echec import : ${lastError}`, 'error')
+        showToast(`Abonnement créé mais échec de l'import : ${lastError}`, 'error')
       } else {
-        showToast(`Abonnement cree (${eventCount} events importes)`, 'success')
+        showToast(`Abonnement créé (${eventCount} événement${eventCount > 1 ? 's' : ''} importé${eventCount > 1 ? 's' : ''})`, 'success')
       }
       formPromoId.value = ''
       formLabel.value = ''
@@ -94,7 +94,7 @@ async function submit() {
       await load()
       emit('changed')
     } else {
-      showToast(res.error || "Echec de l'import", 'error')
+      showToast(res.error || "Échec de l'import", 'error')
     }
   } catch (e) {
     showToast(`Erreur: ${(e as Error).message}`, 'error')
@@ -108,11 +108,11 @@ async function refresh(id: number) {
   try {
     const res = await window.api.refreshPromoCalendarSubscription(id)
     if (res.ok) {
-      showToast('Calendrier rafraichi', 'success')
+      showToast('Calendrier rafraîchi', 'success')
       await load()
       emit('changed')
     } else {
-      showToast(res.error || 'Echec refresh', 'error')
+      showToast(res.error || 'Échec du rafraîchissement', 'error')
     }
   } finally {
     refreshingId.value = null
@@ -120,14 +120,14 @@ async function refresh(id: number) {
 }
 
 async function remove(sub: Subscription) {
-  if (!confirm(`Supprimer l'abonnement "${sub.label}" ? Les events n'apparaitront plus dans l'agenda.`)) return
+  if (!confirm(`Supprimer l'abonnement "${sub.label}" ? Les événements n'apparaîtront plus dans l'agenda.`)) return
   const res = await window.api.deletePromoCalendarSubscription(sub.id)
   if (res.ok) {
-    showToast('Abonnement supprime', 'success')
+    showToast('Abonnement supprimé', 'success')
     await load()
     emit('changed')
   } else {
-    showToast(res.error || 'Echec suppression', 'error')
+    showToast(res.error || 'Échec de la suppression', 'error')
   }
 }
 
@@ -136,7 +136,7 @@ function fmtRelative(iso: string | null): string {
   const t = Date.parse(iso + (iso.endsWith('Z') ? '' : 'Z'))
   if (isNaN(t)) return iso
   const diff = Math.floor((Date.now() - t) / 1000)
-  if (diff < 60) return 'a l\'instant'
+  if (diff < 60) return 'à l\'instant'
   if (diff < 3600) return `il y a ${Math.floor(diff / 60)} min`
   if (diff < 86400) return `il y a ${Math.floor(diff / 3600)} h`
   return `il y a ${Math.floor(diff / 86400)} j`
@@ -151,7 +151,7 @@ onMounted(load)
       <header class="ecm-head">
         <div>
           <h2 class="ecm-title">Calendriers externes</h2>
-          <p class="ecm-subtitle">Importer un calendrier Outlook publie ou Google public dans une promo (lecture seule).</p>
+          <p class="ecm-subtitle">Importer un calendrier Outlook publié ou Google public dans une promo (lecture seule).</p>
         </div>
         <button class="ecm-close" aria-label="Fermer" @click="emit('update:modelValue', false)"><X :size="16" /></button>
       </header>
@@ -179,7 +179,7 @@ onMounted(load)
           URL ICS
           <input v-model="formIcsUrl" type="url" class="ecm-input ecm-input--mono" placeholder="https://outlook.office365.com/owa/calendar/.../calendar.ics" />
           <span class="ecm-hint">
-            Outlook Web : Parametres &gt; Calendrier &gt; Calendriers partages &gt; Publier un calendrier &gt; copier l'URL "ICS".
+            Outlook Web : Paramètres &gt; Calendrier &gt; Calendriers partagés &gt; Publier un calendrier &gt; copier l'URL "ICS".
           </span>
         </label>
         <button type="button" class="ecm-btn ecm-btn--primary" :disabled="!formValid || submitting" @click="submit">
@@ -193,7 +193,7 @@ onMounted(load)
         <h3 class="ecm-section-title">Abonnements actifs ({{ subscriptions.length }})</h3>
         <div v-if="loading" class="ecm-empty">Chargement...</div>
         <div v-else-if="subscriptions.length === 0" class="ecm-empty">
-          Aucun abonnement. Ajoutez-en un ci-dessus pour afficher des cours dans le calendrier de vos etudiants.
+          Aucun abonnement. Ajoutez-en un ci-dessus pour afficher des cours dans le calendrier de vos étudiants.
         </div>
         <ul v-else class="ecm-subs">
           <li v-for="s in subscriptions" :key="s.id" class="ecm-sub" :style="{ borderLeftColor: s.color || s.promo_color || 'var(--accent)' }">
@@ -223,8 +223,8 @@ onMounted(load)
               <button
                 class="ecm-icon-btn"
                 :disabled="refreshingId === s.id"
-                title="Rafraichir maintenant"
-                aria-label="Rafraichir"
+                title="Rafraîchir maintenant"
+                aria-label="Rafraîchir"
                 @click="refresh(s.id)"
               >
                 <RefreshCw :size="14" :class="{ 'ecm-spin': refreshingId === s.id }" />

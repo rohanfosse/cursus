@@ -105,7 +105,7 @@ describe('useCalendarFeed', () => {
       expect(feed.token.value).toBe('new-token')
       expect(feed.url.value).toBe('http://localhost/ical/new-token.ics')
       expect(feed.createdAt.value).toBe('2026-04-19T11:00:00Z')
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('genere'), 'success')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('généré'), 'success')
     })
 
     it('set loading=true pendant l\'operation', async () => {
@@ -138,7 +138,7 @@ describe('useCalendarFeed', () => {
       expect(feed.token.value).toBeNull()
       expect(feed.url.value).toBeNull()
       expect(feed.createdAt.value).toBeNull()
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('revoque'), 'success')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('révoqué'), 'success')
     })
 
     it('ne modifie pas l\'etat si revoked:false', async () => {
@@ -162,7 +162,7 @@ describe('useCalendarFeed', () => {
       await feed.copyUrl()
 
       expect(clipboardWriteText).toHaveBeenCalledWith('http://localhost/ical/t.ics')
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('copiee'), 'success')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('copiée'), 'success')
     })
 
     it('no-op si aucune URL disponible', async () => {
@@ -177,7 +177,7 @@ describe('useCalendarFeed', () => {
 
       clipboardWriteText.mockRejectedValue(new Error('denied'))
       await feed.copyUrl()
-      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('selectionne manuellement'), 'error')
+      expect(showToast).toHaveBeenCalledWith(expect.stringContaining('sélectionnez manuellement'), 'error')
     })
   })
 })

@@ -119,7 +119,7 @@ function selectStat(view: BookingView) {
   <div class="tab-booking">
     <UiPageHeader
       title="Rendez-vous"
-      subtitle="Pilote tes types de RDV, tes disponibilites et tes campagnes."
+      subtitle="Pilotez vos types de RDV, vos disponibilités et vos campagnes."
       section="rex"
       :sticky="false"
     >
@@ -187,7 +187,7 @@ function selectStat(view: BookingView) {
           type="button"
           class="stat-chip"
           :class="{ 'stat-chip--active': activeView === 'campaigns' }"
-          :title="`${activeCampaignsCount} active(s)${draftCampaignsCount ? `, ${draftCampaignsCount} brouillon(s)` : ''}`"
+          :title="`${activeCampaignsCount} active${activeCampaignsCount > 1 ? 's' : ''}${draftCampaignsCount ? `, ${draftCampaignsCount} brouillon${draftCampaignsCount > 1 ? 's' : ''}` : ''}`"
           @click="selectStat('campaigns')"
         >
           <CalendarRange :size="13" class="stat-icon" aria-hidden="true" />

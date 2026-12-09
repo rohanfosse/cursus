@@ -61,7 +61,7 @@ function createUserScheduledMessage({
 
   const activeCount = countActiveScheduledMessages(authorId);
   if (activeCount >= MAX_PENDING_PER_USER) {
-    throw new Error(`Limite de ${MAX_PENDING_PER_USER} messages programmes atteinte. Supprimez-en un avant d'en creer un nouveau.`);
+    throw new Error(`Limite de ${MAX_PENDING_PER_USER} messages programmés atteinte. Supprimez-en un avant d'en créer un nouveau.`);
   }
 
   const storedContent = dmStudentId ? encrypt(content) : content;
@@ -114,7 +114,7 @@ function updateUserScheduledMessage(authorId, id, { content, sendAt }) {
     if (content.length > MAX_CONTENT_LENGTH) throw new Error('Message trop long.');
     // Re-chiffrer uniquement si DM : on lit d'abord la row pour savoir
     const row = getDb().prepare('SELECT dm_student_id FROM scheduled_messages WHERE id = ? AND author_id = ? AND sent = 0').get(id, authorId);
-    if (!row) throw new Error('Message programme introuvable ou deja envoye.');
+    if (!row) throw new Error('Message programmé introuvable ou déjà envoyé.');
     fields.push('content = ?');
     vals.push(row.dm_student_id ? encrypt(content) : content);
   }

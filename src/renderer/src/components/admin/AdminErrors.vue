@@ -153,9 +153,9 @@ async function refreshAll(): Promise<void> {
 }
 
 async function clearAll(): Promise<void> {
-  if (!confirm('Supprimer TOUS les error reports (cette action est definitive) ?')) return
+  if (!confirm("Supprimer TOUS les rapports d'erreur (cette action est définitive) ?")) return
   await api(() => window.api.adminClearErrorReports())
-  showToast('Error reports purges.', 'info')
+  showToast("Rapports d'erreur purgés.", 'info')
   await refreshAll()
 }
 
@@ -265,7 +265,7 @@ function safeMeta(json: string | null): string {
     <section v-if="bootErrors.length" class="adm-boot-section">
       <h2 class="adm-section-title">
         <Zap :size="16" />
-        Boot failures persistantes
+        Échecs de démarrage persistants
         <span class="adm-count-badge adm-count-badge--alert">{{ bootErrors.length }}</span>
       </h2>
       <p class="adm-section-help">
@@ -296,7 +296,7 @@ function safeMeta(json: string | null): string {
           :class="{ 'adm-filter-btn--active': windowFilter === w }"
           @click="windowFilter = w; loadItems()"
         >
-          {{ w === 'all' ? 'Tout' : w }}
+          {{ ({ '1h': '1 h', '24h': '24 h', '7d': '7 j', all: 'Tout' } as Record<WindowFilter, string>)[w] }}
         </button>
       </div>
       <div class="adm-filter-meta">

@@ -164,7 +164,7 @@ function onTapDm(s: Student): void {
           <span class="msg-mobile-row-body">
             <span class="msg-mobile-row-title">
               <span class="msg-mobile-row-name">{{ ch.name }}</span>
-              <Lock v-if="ch.is_private" :size="11" class="msg-mobile-row-lock" aria-label="Canal prive" />
+              <Lock v-if="ch.is_private" :size="11" class="msg-mobile-row-lock" aria-label="Canal privé" />
             </span>
             <span v-if="ch.description" class="msg-mobile-row-preview">{{ ch.description }}</span>
           </span>
@@ -198,7 +198,7 @@ function onTapDm(s: Student): void {
             <span class="msg-mobile-row-title">
               <span class="msg-mobile-row-name">{{ s.name }}</span>
             </span>
-            <span class="msg-mobile-row-preview">{{ dmPreviewByName.get(s.name) || (s.id < 0 ? 'Enseignant' : 'Etudiant') }}</span>
+            <span class="msg-mobile-row-preview">{{ dmPreviewByName.get(s.name) || (s.id < 0 ? 'Enseignant' : 'Étudiant') }}</span>
           </span>
           <span v-if="dmUnread(s.name) > 0" class="msg-mobile-row-badge">
             {{ dmUnread(s.name) > 9 ? '9+' : dmUnread(s.name) }}
@@ -212,7 +212,7 @@ function onTapDm(s: Student): void {
         class="msg-mobile-empty"
       >
         <MessageSquarePlus :size="32" aria-hidden="true" />
-        <p>Aucun resultat pour "{{ filter }}"</p>
+        <p>Aucun résultat pour "{{ filter }}"</p>
       </div>
     </div>
   </section>

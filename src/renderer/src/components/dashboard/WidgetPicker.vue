@@ -33,7 +33,7 @@ const CATEGORY_META: Record<WidgetCategory, { label: string; icon: typeof Zap }>
   essential:     { label: 'Essentiel',     icon: Zap },
   communication: { label: 'Communication', icon: MessageCircle },
   tracking:      { label: 'Suivi',         icon: BarChart3 },
-  productivity:  { label: 'Productivite',  icon: Wrench },
+  productivity:  { label: 'Productivité',  icon: Wrench },
   fun:           { label: 'Fun',           icon: Sparkles },
 }
 
@@ -69,7 +69,7 @@ const enabledCount = computed(() => props.widgets.filter(w => props.isVisible(w.
         <span class="wp-count">{{ enabledCount }}/{{ widgets.length }}</span>
       </div>
       <div class="wp-header-right">
-        <button class="wp-icon-btn" title="Reinitialiser" @click="emit('reset')">
+        <button class="wp-icon-btn" title="Réinitialiser" @click="emit('reset')">
           <RotateCcw :size="13" />
         </button>
         <button class="wp-icon-btn" @click="emit('close')">
@@ -86,7 +86,7 @@ const enabledCount = computed(() => props.widgets.filter(w => props.isVisible(w.
         :class="{ active: activeTab === 'presets' }"
         @click="activeTab = 'presets'"
       >
-        <LayoutGrid :size="12" /> Presets
+        <LayoutGrid :size="12" /> Préréglages
       </button>
       <button
         class="wp-tab"

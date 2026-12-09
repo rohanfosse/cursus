@@ -73,10 +73,10 @@ describe('detectUserTimezone', () => {
 
 describe('bookingErrorTitle', () => {
   it('mappe les codes connus', () => {
-    expect(bookingErrorTitle('closed')).toBe('Reservations fermees')
+    expect(bookingErrorTitle('closed')).toBe('Réservations fermées')
     expect(bookingErrorTitle('inactive')).toBe('Type de RDV indisponible')
     expect(bookingErrorTitle('not_found')).toBe('Lien introuvable')
-    expect(bookingErrorTitle('already_booked')).toBe('Tu as deja reserve')
+    expect(bookingErrorTitle('already_booked')).toBe('Vous avez déjà réservé')
     expect(bookingErrorTitle('invalid_link')).toBe('Lien invalide')
   })
 

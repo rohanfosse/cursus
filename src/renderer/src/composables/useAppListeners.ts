@@ -160,7 +160,7 @@ export function useAppListeners() {
       if (appStore.isStaff) return
       appStore.addNotification({
         category: 'signature',
-        title: data.status === 'signed' ? 'Document signe' : 'Signature refusee',
+        title: data.status === 'signed' ? 'Document signé' : 'Signature refusée',
         preview: data.signer_name ? `Par ${data.signer_name}` : '',
         channelName: 'Signature',
       })

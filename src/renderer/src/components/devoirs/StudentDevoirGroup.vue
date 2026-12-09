@@ -61,7 +61,7 @@ function isExpired(deadline: string | null | undefined): boolean {
 
 <template>
   <template v-if="devoirs.length">
-    <button class="group-header" :class="[headerClass, { 'group-header--clickable': true }]" :title="title" :aria-expanded="!collapsed" :aria-label="`${label} - ${count} devoir${typeof count === 'number' && count > 1 ? 's' : ''}`" @click="toggleCollapse">
+    <button class="group-header" :class="[headerClass, { 'group-header--clickable': true }]" :title="title" :aria-expanded="!collapsed" :aria-label="`${label} – ${count} devoir${typeof count === 'number' && count > 1 ? 's' : ''}`" @click="toggleCollapse">
       <component :is="icon" :size="12" /> {{ label }}
       <span class="group-count">{{ count }}</span>
       <ChevronDown :size="12" class="group-chevron" :class="{ 'group-chevron--collapsed': collapsed }" />

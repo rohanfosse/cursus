@@ -91,7 +91,7 @@ export function useBooking() {
       if (avRes.ok && avRes.data) availability.value = avRes.data
       if (bkRes.ok && bkRes.data) bookings.value = bkRes.data as Booking[]
     } catch {
-      showToast('Erreur lors du chargement des donnees de reservation', 'error')
+      showToast('Erreur lors du chargement des données de réservation', 'error')
     } finally {
       loading.value = false
     }
@@ -106,15 +106,15 @@ export function useBooking() {
     try {
       const res = await window.api.createBookingEventType(toRawPayload(data))
       if (res.ok) {
-        showToast('Type de rendez-vous cree', 'success')
+        showToast('Type de rendez-vous créé', 'success')
         const etRes = await window.api.getBookingEventTypes()
         if (etRes.ok && etRes.data) eventTypes.value = etRes.data
         return true
       }
-      showToast(res.error || 'Erreur lors de la creation', 'error')
+      showToast(res.error || 'Erreur lors de la création', 'error')
       return false
     } catch {
-      showToast('Erreur lors de la creation du type', 'error')
+      showToast('Erreur lors de la création du type', 'error')
       return false
     }
   }
@@ -131,7 +131,7 @@ export function useBooking() {
         showToast(res.error || 'Erreur', 'error')
       }
     } catch {
-      showToast('Erreur lors de la mise a jour', 'error')
+      showToast('Erreur lors de la mise à jour', 'error')
     }
   }
 
@@ -148,21 +148,21 @@ export function useBooking() {
           const slugChanged = refreshed.slug !== et.slug
           eventTypes.value = eventTypes.value.map(e => e.id === et.id ? refreshed : e)
           if (next && slugChanged) {
-            showToast(`Lien public active. Slug allonge en "${refreshed.slug}" pour la securite.`, 'success')
+            showToast(`Lien public activé. Slug allongé en "${refreshed.slug}" pour la sécurité.`, 'success')
           } else {
-            showToast(next ? 'Lien public active' : 'Lien public desactive', 'success')
+            showToast(next ? 'Lien public activé' : 'Lien public désactivé', 'success')
           }
         } else {
           eventTypes.value = eventTypes.value.map(e =>
             e.id === et.id ? { ...e, is_public: next } : e,
           )
-          showToast(next ? 'Lien public active' : 'Lien public desactive', 'success')
+          showToast(next ? 'Lien public activé' : 'Lien public désactivé', 'success')
         }
       } else {
         showToast(res.error || 'Erreur', 'error')
       }
     } catch {
-      showToast('Erreur lors de la mise a jour', 'error')
+      showToast('Erreur lors de la mise à jour', 'error')
     }
   }
 
@@ -180,12 +180,12 @@ export function useBooking() {
         eventTypes.value = eventTypes.value.map(e =>
           e.id === et.id ? { ...e, use_jitsi: next } : e,
         )
-        showToast(next ? 'Jitsi Meet active : un lien unique sera genere par RDV' : 'Jitsi Meet desactive', 'success')
+        showToast(next ? 'Jitsi Meet activé : un lien unique sera généré par RDV' : 'Jitsi Meet désactivé', 'success')
       } else {
         showToast(res.error || 'Erreur', 'error')
       }
     } catch {
-      showToast('Erreur lors de la mise a jour', 'error')
+      showToast('Erreur lors de la mise à jour', 'error')
     }
   }
 
@@ -195,7 +195,7 @@ export function useBooking() {
       const res = await window.api.deleteBookingEventType(id)
       if (res.ok) {
         eventTypes.value = eventTypes.value.filter(e => e.id !== id)
-        showToast('Type supprime', 'success')
+        showToast('Type supprimé', 'success')
       } else {
         showToast(res.error || 'Erreur lors de la suppression', 'error')
       }
@@ -210,10 +210,10 @@ export function useBooking() {
       if (res.ok && res.data) {
         return res.data.bookingUrl
       }
-      showToast(res.error || 'Erreur lors de la generation du lien', 'error')
+      showToast(res.error || 'Erreur lors de la génération du lien', 'error')
       return null
     } catch {
-      showToast('Erreur lors de la generation du lien', 'error')
+      showToast('Erreur lors de la génération du lien', 'error')
       return null
     }
   }
@@ -222,13 +222,13 @@ export function useBooking() {
     try {
       const res = await window.api.createBulkBookingTokens(eventTypeId, promoId)
       if (res.ok && res.data) {
-        showToast(`${res.data.length} liens generes`, 'success')
+        showToast(`${res.data.length} liens générés`, 'success')
         return res.data
       }
-      showToast(res.error || 'Erreur lors de la generation', 'error')
+      showToast(res.error || 'Erreur lors de la génération', 'error')
       return null
     } catch {
-      showToast('Erreur lors de la generation en masse', 'error')
+      showToast('Erreur lors de la génération en masse', 'error')
       return null
     }
   }
@@ -261,7 +261,7 @@ export function useBooking() {
       }))
       const res = await window.api.setBookingAvailability(rules)
       if (res.ok) {
-        showToast('Disponibilites enregistrees', 'success')
+        showToast('Disponibilités enregistrées', 'success')
         const avRes = await window.api.getBookingAvailability()
         if (avRes.ok && avRes.data) availability.value = avRes.data
       } else {
@@ -293,19 +293,19 @@ export function useBooking() {
         const skipped = data.skipped.length
         if (created > 0) {
           const msg = skipped > 0
-            ? `${created} RDV cree(s), ${skipped} ignore(s) (creneau deja pris).`
-            : created === 1 ? 'RDV cree.' : `${created} RDV crees.`
+            ? `${created} RDV créé${created > 1 ? 's' : ''}, ${skipped} ignoré${skipped > 1 ? 's' : ''} (créneau déjà pris).`
+            : created === 1 ? 'RDV créé.' : `${created} RDV créés.`
           showToast(msg, 'success')
         } else {
-          showToast('Aucun RDV cree — creneau deja pris pour tous les etudiants.', 'error')
+          showToast('Aucun RDV créé — créneau déjà pris pour tous les étudiants.', 'error')
         }
         await fetchAll()  // refresh la liste pour le calendrier
         return { created, skipped, eventTypeTitle: data.eventTypeTitle }
       }
-      showToast(res.error || 'Erreur lors de la creation du RDV', 'error')
+      showToast(res.error || 'Erreur lors de la création du RDV', 'error')
       return null
     } catch {
-      showToast('Erreur lors de la creation du RDV', 'error')
+      showToast('Erreur lors de la création du RDV', 'error')
       return null
     }
   }
@@ -321,7 +321,7 @@ export function useBooking() {
       fetchAll() // refresh bookings list
     })
     unsubBookingCancelled = window.api.onBookingCancelled((data) => {
-      showToast(`RDV annule : ${data.tutorName} (${data.eventTitle})`, 'error')
+      showToast(`RDV annulé : ${data.tutorName} (${data.eventTitle})`, 'error')
       fetchAll()
     })
   }
@@ -340,8 +340,8 @@ export function useBooking() {
 
   function statusLabel(status: string): string {
     const map: Record<string, string> = {
-      confirmed: 'Confirme', pending: 'En attente',
-      cancelled: 'Annule', completed: 'Termine',
+      confirmed: 'Confirmé', pending: 'En attente',
+      cancelled: 'Annulé', completed: 'Terminé',
     }
     return map[status] || status
   }

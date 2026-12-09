@@ -8,7 +8,7 @@
 import { computed } from 'vue'
 import { ChevronRight, Clock, FolderOpen, Award } from 'lucide-vue-next'
 import { deadlineClass, deadlineLabel } from '@/utils/date'
-import { typeLabel } from '@/utils/devoir'
+import { typeLabelCount } from '@/utils/devoir'
 import { parseCategoryIcon } from '@/utils/categoryIcon'
 import UiCard from '@/components/ui/UiCard.vue'
 
@@ -43,13 +43,13 @@ const parsed = computed(() => parseCategoryIcon(props.name))
     <!-- Types de devoirs dans ce projet -->
     <div class="dpc-types">
       <span v-for="tl in typeCounts" :key="tl.type" class="devoir-type-badge" :class="`type-${tl.type}`">
-        {{ tl.count }} {{ typeLabel(tl.type) }}
+        {{ typeLabelCount(tl.type, tl.count) }}
       </span>
     </div>
 
     <!-- Stats compactes : "N/M soumis · K à noter" + barre progression sur une ligne -->
     <div v-if="total > 0" class="dpc-stats-row">
-      <span class="dpc-submitted">{{ submitted }}/{{ total }}</span>
+      <span class="dpc-submitted">{{ submitted }}/{{ total }} rendus</span>
       <div class="dv-progress dpc-progress">
         <div class="dv-progress-fill" :style="{ width: pct + '%' }" />
       </div>

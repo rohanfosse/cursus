@@ -47,7 +47,7 @@ export function useLoginForm() {
       const res = await window.api.loginWithCredentials(email.value.trim(), password.value)
       if (!res?.ok || !res.data) {
         const serverErr = (res as { error?: string })?.error
-        loginErr.value = serverErr ?? 'Email ou mot de passe incorrect.'
+        loginErr.value = serverErr ?? 'E-mail ou mot de passe incorrect.'
         password.value = ''
         return
       }

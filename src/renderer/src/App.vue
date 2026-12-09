@@ -460,7 +460,7 @@
     <!-- Bandeau demande de notifications -->
     <Transition name="reconnected-fade">
       <div v-if="showNotifBanner && appStore.currentUser" class="notif-request-banner">
-        <span>Activez les notifications pour ne pas manquer les messages et les deadlines.</span>
+        <span>Activez les notifications pour ne pas manquer les messages et les échéances.</span>
         <div style="display:flex;gap:6px">
           <button class="notif-req-btn notif-req-accept" @click="acceptNotifs">Activer</button>
           <button class="notif-req-btn notif-req-dismiss" @click="dismissNotifs">Plus tard</button>
@@ -488,7 +488,7 @@
       :class="{ 'sidebar-with-banner': appStore.isSimulating || !appStore.isOnline, 'mobile-open': sidebarOpen, 'sidebar-wrapper--collapsed': sidebarCollapsed }"
       :role="sidebarOpen ? 'dialog' : undefined"
       :aria-modal="sidebarOpen ? 'true' : undefined"
-      :aria-label="sidebarOpen ? 'Menu lateral' : undefined"
+      :aria-label="sidebarOpen ? 'Menu latéral' : undefined"
       @keydown.esc="closeSidebar"
     >
       <SidebarWrapper @navigate="closeSidebar" />
@@ -582,13 +582,13 @@
 
   <!-- Banniere RGPD (premiere utilisation ou via Settings) -->
   <Transition name="privacy-fade">
-    <div v-if="showPrivacy && appStore.currentUser" class="privacy-overlay" role="dialog" aria-modal="true" aria-label="Politique de confidentialite">
+    <div v-if="showPrivacy && appStore.currentUser" class="privacy-overlay" role="dialog" aria-modal="true" aria-label="Politique de confidentialité">
       <div class="privacy-box">
         <div class="privacy-header">
           <div class="privacy-header-icon"><Shield :size="20" /></div>
           <div>
-            <h3 class="privacy-title">Protection de vos donnees</h3>
-            <p class="privacy-subtitle">Reglement General sur la Protection des Donnees (RGPD)</p>
+            <h3 class="privacy-title">Protection de vos données</h3>
+            <p class="privacy-subtitle">Règlement général sur la protection des données (RGPD)</p>
           </div>
         </div>
 
@@ -600,8 +600,8 @@
               <ChevronDown :size="14" class="privacy-chevron" :class="{ open: privacySections.controller }" />
             </button>
             <div v-if="privacySections.controller" class="privacy-section-content">
-              <p class="privacy-text"><strong>Rohan Fosse</strong>, enseignant au CESI.</p>
-              <p class="privacy-text">Cursus est un outil pedagogique developpe dans le cadre des cours dispenses au CESI. Il n'est pas edite par le CESI.</p>
+              <p class="privacy-text"><strong>Rohan Fossé</strong>, enseignant au CESI.</p>
+              <p class="privacy-text">Cursus est un outil pédagogique développé dans le cadre des cours dispensés au CESI. Il n'est pas édité par le CESI.</p>
               <div class="privacy-contact">
                 <Mail :size="13" /> <a href="mailto:rfosse@cesi.fr">rfosse@cesi.fr</a>
               </div>
@@ -611,29 +611,29 @@
           <!-- Base legale -->
           <div class="privacy-section">
             <button class="privacy-section-toggle" @click="privacySections.legal = !privacySections.legal">
-              <h4 class="privacy-section-title"><Scale :size="14" /> Base legale</h4>
+              <h4 class="privacy-section-title"><Scale :size="14" /> Base légale</h4>
               <ChevronDown :size="14" class="privacy-chevron" :class="{ open: privacySections.legal }" />
             </button>
             <div v-if="privacySections.legal" class="privacy-section-content">
-              <p class="privacy-text">Le traitement de vos donnees repose sur l'<strong>interet legitime</strong> (art. 6.1.f RGPD) dans le cadre de la mission educative : faciliter la communication, le suivi pedagogique et la remise de travaux au sein de votre promotion.</p>
+              <p class="privacy-text">Le traitement de vos données repose sur l'<strong>intérêt légitime</strong> (art. 6.1.f RGPD) dans le cadre de la mission éducative : faciliter la communication, le suivi pédagogique et la remise de travaux au sein de votre promotion.</p>
             </div>
           </div>
 
           <!-- Donnees collectees -->
           <div class="privacy-section">
             <button class="privacy-section-toggle" @click="privacySections.data = !privacySections.data">
-              <h4 class="privacy-section-title"><Server :size="14" /> Donnees collectees</h4>
+              <h4 class="privacy-section-title"><Server :size="14" /> Données collectées</h4>
               <ChevronDown :size="14" class="privacy-chevron" :class="{ open: privacySections.data }" />
             </button>
             <div v-if="privacySections.data" class="privacy-section-content">
               <div class="privacy-grid">
                 <div class="privacy-item">
                   <MessageSquare :size="15" class="privacy-item-icon" />
-                  <div><strong>Messages</strong><span>Stockes sur le serveur de cours</span></div>
+                  <div><strong>Messages</strong><span>Stockés sur le serveur de cours</span></div>
                 </div>
                 <div class="privacy-item">
                   <FileText :size="15" class="privacy-item-icon" />
-                  <div><strong>Rendus et notes</strong><span>Accessibles a l'enseignant</span></div>
+                  <div><strong>Rendus et notes</strong><span>Accessibles à l'enseignant</span></div>
                 </div>
                 <div class="privacy-item">
                   <Camera :size="15" class="privacy-item-icon" />
@@ -641,29 +641,29 @@
                 </div>
                 <div class="privacy-item">
                   <Lock :size="15" class="privacy-item-icon" />
-                  <div><strong>Mot de passe</strong><span>Chiffre (bcrypt, irreversible)</span></div>
+                  <div><strong>Mot de passe</strong><span>Chiffré (bcrypt, irréversible)</span></div>
                 </div>
                 <div class="privacy-item">
                   <Globe :size="15" class="privacy-item-icon" />
-                  <div><strong>Donnees techniques</strong><span>Adresse IP, navigateur, pages visitees</span></div>
+                  <div><strong>Données techniques</strong><span>Adresse IP, navigateur, pages visitées</span></div>
                 </div>
                 <div class="privacy-item">
                   <Eye :size="15" class="privacy-item-icon" />
-                  <div><strong>Traces d'activite</strong><span>Connexions, tentatives de login</span></div>
+                  <div><strong>Traces d'activité</strong><span>Connexions, tentatives de login</span></div>
                 </div>
               </div>
-              <p class="privacy-text privacy-text-small">Aucune donnee n'est transmise a des tiers. Le serveur est heberge en France.</p>
+              <p class="privacy-text privacy-text-small">Aucune donnée n'est transmise à des tiers. Le serveur est hébergé en France.</p>
             </div>
           </div>
 
           <!-- Duree de conservation -->
           <div class="privacy-section">
             <button class="privacy-section-toggle" @click="privacySections.retention = !privacySections.retention">
-              <h4 class="privacy-section-title"><Clock :size="14" /> Duree de conservation</h4>
+              <h4 class="privacy-section-title"><Clock :size="14" /> Durée de conservation</h4>
               <ChevronDown :size="14" class="privacy-chevron" :class="{ open: privacySections.retention }" />
             </button>
             <div v-if="privacySections.retention" class="privacy-section-content">
-              <p class="privacy-text">Vos donnees sont conservees pendant la duree de votre formation, puis <strong>supprimees dans les 3 mois</strong> suivant la fin de la promotion. Les logs techniques (IP, visites) sont purges automatiquement apres 90 jours.</p>
+              <p class="privacy-text">Vos données sont conservées pendant la durée de votre formation, puis <strong>supprimées dans les 3 mois</strong> suivant la fin de la promotion. Les logs techniques (IP, visites) sont purgés automatiquement après 90 jours.</p>
             </div>
           </div>
 
@@ -671,8 +671,8 @@
           <div class="privacy-section privacy-section-open">
             <h4 class="privacy-section-title privacy-section-title-static"><Shield :size="14" /> Vos droits <span class="privacy-badge">RGPD</span></h4>
             <div class="privacy-rights">
-              <div class="privacy-right"><Eye :size="14" class="privacy-right-icon" /> <strong>Acces</strong> Consulter toutes vos donnees</div>
-              <div class="privacy-right"><Download :size="14" class="privacy-right-icon" /> <strong>Portabilite</strong> Exporter vos donnees <span class="privacy-path">Parametres → Compte</span></div>
+              <div class="privacy-right"><Eye :size="14" class="privacy-right-icon" /> <strong>Accès</strong> Consulter toutes vos données</div>
+              <div class="privacy-right"><Download :size="14" class="privacy-right-icon" /> <strong>Portabilité</strong> Exporter vos données <span class="privacy-path">Paramètres → Compte</span></div>
               <div class="privacy-right"><Pencil :size="14" class="privacy-right-icon" /> <strong>Rectification</strong> Corriger vos informations</div>
               <div class="privacy-right"><Trash2 :size="14" class="privacy-right-icon" /> <strong>Suppression</strong> Supprimer vos messages</div>
               <div class="privacy-right"><UserX :size="14" class="privacy-right-icon" /> <strong>Effacement</strong> Demander la suppression du compte</div>

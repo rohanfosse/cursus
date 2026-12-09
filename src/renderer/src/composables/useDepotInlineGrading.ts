@@ -31,7 +31,7 @@ export function useDepotInlineGrading() {
     try {
       await travauxStore.setNote({ depotId: d.id, note: noteInput.value })
       editingNoteId.value = null
-      showToast('Note enregistree', 'success')
+      showToast('Note enregistrée', 'success')
     } finally {
       saving.value = false
     }
@@ -48,7 +48,7 @@ export function useDepotInlineGrading() {
     try {
       await travauxStore.setFeedback({ depotId: d.id, feedback: feedbackInput.value })
       editingFeedbackId.value = null
-      showToast('Commentaire enregistre', 'success')
+      showToast('Commentaire enregistré', 'success')
     } finally {
       saving.value = false
     }

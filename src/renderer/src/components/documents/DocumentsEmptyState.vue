@@ -19,15 +19,15 @@ const docStore = useDocumentsStore()
     <p class="docs-empty-title">Aucun document</p>
     <p class="docs-empty-sub">
       {{ docStore.searchQuery
-        ? 'Aucun resultat pour cette recherche. Essayez d\'autres mots-cles.'
+        ? 'Aucun résultat pour cette recherche. Essayez d\'autres mots-clés.'
         : appStore.isStudent
-          ? 'Aucun document pour le moment. Les documents seront ajoutes par votre responsable.'
+          ? 'Aucun document pour le moment. Les documents seront ajoutés par votre responsable.'
           : 'Ce canal ne contient pas encore de document.'
       }}
     </p>
     <p v-if="appStore.isTeacher && !docStore.searchQuery" class="docs-empty-hint">
       <Upload :size="14" />
-      Glissez un fichier ici ou cliquez Ajouter
+      Glissez un fichier ici ou cliquez sur Ajouter
     </p>
     <button v-if="appStore.isTeacher && !docStore.searchQuery" class="btn-cta" @click="$emit('add')">
       <Plus :size="14" /> Ajouter un document
