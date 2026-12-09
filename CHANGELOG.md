@@ -1,5 +1,43 @@
 # Changelog
 
+## v2.354.0 (2026-12-09)
+
+### Securite
+
+- **Dependances** : 76 alertes npm audit (6 critiques, 37 hautes) ramenees a
+  25 (0 critique, 6 hautes). Mises a jour compatibles (express, socket.io,
+  multer, dompurify, zod, vue, vite, electron-builder, electron-updater...),
+  puis nodemailer 10, @azure/msal-node 7, vitest 5, et `ws` force en 8.23
+  sous socket.io-client. Restent : Electron 38 (passage a 45 a faire a part,
+  avec un test de l'application de bureau), pdfjs-dist 6, exceljs (aucun
+  correctif publie) et `tar` des outils de build.
+- **Alertes CodeQL** : mots de passe temporaires tires sans biais
+  (`crypto.randomInt`, generateur unique et teste), `search` en tableau
+  ignore dans la liste admin (test), echappement HTML dans les demos de la
+  page d'accueil, antislash echappe dans les tableaux markdown, UID .ics par
+  randomUUID, ETag en sha256. Deux faux positifs ecartes avec justification.
+- Detection des secrets et blocage des pushs qui en contiennent actives sur
+  le depot.
+
+### Image serveur : 705 Mo -> 258 Mo
+
+Les bibliotheques de l'interface passent en devDependencies : Vite les
+embarque deja, l'image serveur n'a plus a les installer. L'application de
+bureau s'allege d'autant (app.asar : 41 Mo).
+
+### Application de bureau publiee une fois par semaine
+
+Le serveur reste deploye a chaque fusion. L'application de bureau sort le
+lundi (`release-weekly.yml`), si la CI du commit est passee, avec en notes
+toutes les entrees du CHANGELOG depuis la release precedente. Release
+urgente : lancement manuel depuis l'onglet Actions.
+
+### Tests
+
+Vitest 5 calcule la couverture v8 sur l'AST, plus finement : a tests
+identiques, les branches passent de 81 % a 47 %. Seuils recales juste sous
+la nouvelle mesure (`vitest.config.ts`).
+
 ## v2.353.4 (2026-12-09)
 
 ### Deploiement : webhook fiabilise et verifie
