@@ -43,7 +43,7 @@ const bento = useTeacherBento()
 import {
   Edit3,
   PlusCircle, Bell, BarChart2,
-  X, Plus, Wand2,
+  X, Plus, LayoutGrid,
   Percent, Wifi, Award,
 } from 'lucide-vue-next'
 import { gradeClass } from '@/utils/format'
@@ -315,10 +315,10 @@ function smartReorganize() {
       <button
         v-if="draggableTiles.length > 1"
         class="bento-edit-btn bento-edit-btn--auto"
-        title="Réorganiser intelligemment"
+        title="Réorganiser automatiquement"
         @click="smartReorganize"
       >
-        <Wand2 :size="16" />
+        <LayoutGrid :size="16" />
         <span>Réorganiser auto</span>
       </button>
       <button
@@ -403,7 +403,7 @@ function smartReorganize() {
 .focus--normal .focus-icon { color: var(--accent); }
 
 .focus--clear {
-  background: linear-gradient(135deg, rgba(34, 197, 94, .06) 0%, rgba(var(--accent-rgb), .04) 100%);
+  background: rgba(34, 197, 94, .05);
   border-color: rgba(34, 197, 94, .2);
 }
 .focus--clear .focus-icon { color: var(--color-success); }
@@ -494,7 +494,6 @@ function smartReorganize() {
   height: 8px;
   border-radius: var(--radius-full);
   background: var(--color-success);
-  box-shadow: 0 0 6px rgba(34, 197, 94, .5);
   margin-bottom: 2px;
 }
 
@@ -557,7 +556,7 @@ function smartReorganize() {
   flex-shrink: 0;
 }
 .schedule-type-deadline   { background: rgba(var(--accent-rgb), .15); color: var(--accent); }
-.schedule-type-soutenance { background: rgba(139, 92, 246, .15); color: var(--color-cctl); }
+.schedule-type-soutenance { background: color-mix(in srgb, var(--color-soutenance) 15%, transparent); color: var(--color-soutenance); }
 .schedule-type-reminder   { background: rgba(34, 197, 94, .15); color: var(--color-success); }
 .schedule-title {
   font-size: 12px;

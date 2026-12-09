@@ -238,12 +238,12 @@ export function enrichExternalEvent(input: {
 export function colorForKind(kind: ExternalEventKind): string {
   switch (kind) {
     case 'workshop':   return '#0ea5e9'   // sky
-    case 'prosit':     return '#a855f7'   // purple
+    case 'prosit':     return '#2563eb'   // blue
     case 'autonomie':  return '#10b981'   // emerald
     case 'lancement':  return '#f59e0b'   // amber
     case 'soutenance': return '#ef4444'   // red
     case 'eval':       return '#dc2626'   // red-600 (TOMIC = important)
-    case 'langue':     return '#8b5cf6'   // violet
+    case 'langue':     return '#db2777'   // pink
     case 'projet':     return '#06b6d4'   // cyan
     case 'period':     return '#64748b'   // slate
     case 'ferie':      return '#f97316'   // orange

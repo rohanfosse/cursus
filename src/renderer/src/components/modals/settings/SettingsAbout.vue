@@ -405,7 +405,7 @@ const systemLanguage = navigator.language
 }
 .stg-progress-fill {
   height: 100%; border-radius: var(--radius-xs);
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 80%, #fff));
+  background: var(--accent);
   transition: width var(--motion-slow) var(--ease-out);
   position: relative;
 }

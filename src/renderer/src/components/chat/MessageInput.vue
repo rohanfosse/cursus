@@ -807,7 +807,7 @@ function onKeydown(e: KeyboardEvent) {
   user-select: none;
 }
 .mi-mention-avatar-everyone {
-  background: linear-gradient(135deg, var(--color-danger), color-mix(in srgb, var(--color-danger) 75%, black)) !important;
+  background: var(--color-danger) !important;
   font-size: 12px;
 }
 .mi-mention-name {

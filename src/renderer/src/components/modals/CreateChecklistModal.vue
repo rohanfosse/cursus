@@ -339,9 +339,8 @@ function submitAndSend() {
 }
 .ccl-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--color-success), color-mix(in srgb, var(--color-success) 70%, var(--accent)));
+  background: var(--color-success);
   transition: width var(--motion-base) var(--ease-out);
-  box-shadow: 0 0 4px rgba(var(--color-success-rgb), .4);
 }
 
 /* ── Body ────────────────────────────────────────────────────────────── */

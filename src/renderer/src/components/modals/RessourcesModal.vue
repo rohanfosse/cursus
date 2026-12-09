@@ -29,11 +29,11 @@
     { id: 'github',   label: 'GitHub',    icon: Github,       color: '#24292e' },
     { id: 'linkedin', label: 'LinkedIn',  icon: Linkedin,     color: '#0a66c2' },
     { id: 'web',      label: 'Site Web',  icon: Globe,        color: '#22c55e' },
-    { id: 'package',  label: 'Package',   icon: Package,        color: '#8b5cf6' },
+    { id: 'package',  label: 'Package',   icon: Package,        color: '#a16207' },
     { id: 'grille',   label: 'Grille',    icon: ClipboardList, color: '#ef4444' },
     // Chapitre ou exercice de Page vive (C7) : un lien vers Page vive seulement
     // (le serveur refuse le reste) ; l'etudiant le voit sur la carte du devoir.
-    { id: 'pagevive', label: 'Page vive', icon: Library,       color: '#6366f1' },
+    { id: 'pagevive', label: 'Page vive', icon: Library,       color: '#1D5FD1' },
     { id: 'autre',    label: 'Autre',     icon: HelpCircle,    color: '#8b8d91' },
   ]
 

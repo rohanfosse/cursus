@@ -1,5 +1,27 @@
 # Changelog
 
+## v2.356.0 (2026-12-09)
+
+### Refonte visuelle, étape 1 : la palette « Clair studieux »
+
+- **Thème clair par défaut** pour les nouveaux utilisateurs, et pour ceux
+  qui n'ont jamais ouvert les réglages (ils passent du sombre au clair à la
+  mise à jour). Quiconque a déjà ouvert les réglages garde son thème.
+- **Nouvelle palette claire** : fond gris bleuté, cartes blanches cernées
+  d'une bordure, un seul bleu pour agir (#1D5FD1), l'orange pour l'urgence,
+  le vert pour ce qui est validé. Contrastes AA vérifiés.
+- **Plus d'indigo ni de violet** : le bleu-violet disparaît de tous les
+  thèmes, des pages de rendez-vous, des e-mails et de l'administration. Les
+  dégradés, halos et icônes « étincelles » s'en vont aussi, et les boutons
+  principaux ne se soulèvent plus au survol.
+- **Typographie** : Inter pour le texte, Manrope pour les titres (tous les
+  thèmes).
+- **Rayons resserrés** 6 · 8 · 12 (« arrondi » et « net » restent proposés
+  dans les réglages).
+- Correctifs : la migration de thème v2.272 faisait passer en sépia tout
+  nouvel utilisateur à sa première ouverture des réglages ; le thème clair
+  héritait de quelques ombres et fonds du thème sombre.
+
 ## v2.355.5 (2026-12-09)
 
 ### Une interface en français soigné

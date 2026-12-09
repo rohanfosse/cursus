@@ -38,7 +38,7 @@ const { getDemoDb } = require('../../db/demo-connection')
 // disponibilites generee pour la semaine courante, 4 bookings deja places.
 const BOOKING_EVENT_TYPES = [
   { id: 1, slug: 'suivi-individuel',  name: 'Suivi individuel',  duration_minutes: 30, color: '#0EA5E9', description: 'Point hebdomadaire projet · 30 min en visio',           is_active: 1, location: 'Teams',     created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
-  { id: 2, slug: 'soutenance',        name: 'Soutenance',        duration_minutes: 60, color: '#8B5CF6', description: 'Présentation 20 min + jury (3 personnes)',              is_active: 1, location: 'Salle B204', created_at: new Date(Date.now() - 25 * 86400_000).toISOString() },
+  { id: 2, slug: 'soutenance',        name: 'Soutenance',        duration_minutes: 60, color: '#0F7B4F', description: 'Présentation 20 min + jury (3 personnes)',              is_active: 1, location: 'Salle B204', created_at: new Date(Date.now() - 25 * 86400_000).toISOString() },
   { id: 3, slug: 'rattrapage-cctl',   name: 'Rattrapage CCTL',   duration_minutes: 45, color: '#F59E0B', description: 'Session de rattrapage pour étudiant absent',           is_active: 1, location: 'Teams',     created_at: new Date(Date.now() - 20 * 86400_000).toISOString() },
 ]
 function genBookingAvailabilities() {
@@ -70,7 +70,7 @@ function genBookingAvailabilities() {
 const BOOKING_BOOKINGS = [
   { id: 5001, event_type_id: 1, event_type_name: 'Suivi individuel',  event_type_color: '#0EA5E9', student_id: 1, student_name: 'Emma Lefevre',   student_email: 'emma.lefevre@demo.cursus',   start_datetime: new Date(Date.now() + 1 * 86400_000 + 9  * 3600_000).toISOString(), end_datetime: new Date(Date.now() + 1 * 86400_000 + 9  * 3600_000 + 30 * 60_000).toISOString(), topic: 'Avancement Projet Web E4 — review architecture',     teams_url: 'https://teams.microsoft.com/l/meetup-join/demo-emma',  ics_url: null, status: 'confirmed', created_at: new Date(Date.now() - 3 * 86400_000).toISOString() },
   { id: 5002, event_type_id: 1, event_type_name: 'Suivi individuel',  event_type_color: '#0EA5E9', student_id: 2, student_name: 'Jean Dupont',    student_email: 'jean.dupont@demo.cursus',    start_datetime: new Date(Date.now() + 1 * 86400_000 + 14 * 3600_000).toISOString(), end_datetime: new Date(Date.now() + 1 * 86400_000 + 14 * 3600_000 + 30 * 60_000).toISOString(), topic: 'Question sur les rotations AVL (TP Algo)',           teams_url: 'https://teams.microsoft.com/l/meetup-join/demo-jean',  ics_url: null, status: 'confirmed', created_at: new Date(Date.now() - 2 * 86400_000).toISOString() },
-  { id: 5003, event_type_id: 2, event_type_name: 'Soutenance',        event_type_color: '#8B5CF6', student_id: 3, student_name: 'Sara Bouhassoun', student_email: 'sara.bouhassoun@demo.cursus', start_datetime: new Date(Date.now() + 4 * 86400_000 + 10 * 3600_000 + 30 * 60_000).toISOString(), end_datetime: new Date(Date.now() + 4 * 86400_000 + 11 * 3600_000 + 30 * 60_000).toISOString(), topic: 'Soutenance mémoire de stage',                        teams_url: null, ics_url: null, status: 'confirmed', created_at: new Date(Date.now() - 1 * 86400_000).toISOString() },
+  { id: 5003, event_type_id: 2, event_type_name: 'Soutenance',        event_type_color: '#0F7B4F', student_id: 3, student_name: 'Sara Bouhassoun', student_email: 'sara.bouhassoun@demo.cursus', start_datetime: new Date(Date.now() + 4 * 86400_000 + 10 * 3600_000 + 30 * 60_000).toISOString(), end_datetime: new Date(Date.now() + 4 * 86400_000 + 11 * 3600_000 + 30 * 60_000).toISOString(), topic: 'Soutenance mémoire de stage',                        teams_url: null, ics_url: null, status: 'confirmed', created_at: new Date(Date.now() - 1 * 86400_000).toISOString() },
   { id: 5004, event_type_id: 3, event_type_name: 'Rattrapage CCTL',   event_type_color: '#F59E0B', student_id: 4, student_name: 'Thomas Martin',   student_email: 'thomas.martin@demo.cursus',   start_datetime: new Date(Date.now() + 5 * 86400_000 + 14 * 3600_000).toISOString(), end_datetime: new Date(Date.now() + 5 * 86400_000 + 14 * 3600_000 + 45 * 60_000).toISOString(), topic: 'Rattrapage CCTL Algo — chapitre arbres équilibrés', teams_url: 'https://teams.microsoft.com/l/meetup-join/demo-thomas', ics_url: null, status: 'confirmed', created_at: new Date().toISOString() },
 ]
 const BOOKING_CAMPAIGNS = [
@@ -423,7 +423,7 @@ router.get('/assignments/teacher-schedule', (req, res) => {
 
 // ── Groupes (equipes pour les projets en binome / trinome) ───────────
 const DEMO_GROUPS = [
-  { id: 1, name: 'Équipe A',  travail_id: null, promo_id: 1, color: '#6366F1', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
+  { id: 1, name: 'Équipe A',  travail_id: null, promo_id: 1, color: '#1D5FD1', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
   { id: 2, name: 'Équipe B',  travail_id: null, promo_id: 1, color: '#059669', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
   { id: 3, name: 'Équipe C',  travail_id: null, promo_id: 1, color: '#F59E0B', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
 ]

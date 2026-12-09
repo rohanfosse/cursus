@@ -35,7 +35,7 @@ describe('usePrefs', () => {
 
   it('returns default value when nothing is stored', () => {
     const { getPref } = usePrefs()
-    expect(getPref('theme')).toBe('dark')
+    expect(getPref('theme')).toBe('light') // v2.356 : clair par defaut
     expect(getPref('fontSize')).toBe('default')
     expect(getPref('notifSound')).toBe(true)
     expect(getPref('docsOpenByDefault')).toBe(false)
@@ -58,7 +58,7 @@ describe('usePrefs', () => {
   it('returns defaults when localStorage contains corrupt JSON', () => {
     store['cc_prefs'] = '{broken!!!'
     const { getPref } = usePrefs()
-    expect(getPref('theme')).toBe('dark')
+    expect(getPref('theme')).toBe('light')
     expect(getPref('notifSound')).toBe(true)
   })
 

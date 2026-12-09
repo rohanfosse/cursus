@@ -425,7 +425,7 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
   font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: var(--radius);
   vertical-align: middle; margin-left: 6px;
 }
-.iv-role-intervenant { background: rgba(var(--color-cctl-rgb),.15); color: #b8a8f7; }
+.iv-role-intervenant { background: color-mix(in srgb, var(--color-ta) 15%, transparent); color: var(--color-ta); }
 
 /* ── Liste ── */
 .iv-list {
@@ -462,7 +462,7 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm);
-  background: #7B5EA7;
+  background: #0E7490;
   color: #fff;
   font-size: 11px;
   font-weight: 800;

@@ -316,8 +316,8 @@
 #sidebar-section-messages::-webkit-scrollbar { width: 4px; }
 #sidebar-section-messages::-webkit-scrollbar-track { background: transparent; }
 #sidebar-section-messages::-webkit-scrollbar-thumb { background: transparent; border-radius: var(--radius-xs); transition: background var(--t-fast); }
-#sidebar-section-messages:hover::-webkit-scrollbar-thumb { background: rgba(99,102,241,.18); }
-#sidebar-section-messages::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,.32); }
+#sidebar-section-messages:hover::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb),.18); }
+#sidebar-section-messages::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb),.32); }
 
 /* En-tête de section : Canaux / Messages directs.
    v2.273.4 : aligne sur .sidebar-section-label de la landing
@@ -496,7 +496,6 @@ nav[aria-label="Messages directs"] {
   font-weight: 700;
 }
 .nav-promo-btn.active .nav-promo-dot {
-  box-shadow: 0 0 4px var(--promo-color, var(--accent));
 }
 
 /* ── Zone principale ─────────────────────────────────────────────────────── */

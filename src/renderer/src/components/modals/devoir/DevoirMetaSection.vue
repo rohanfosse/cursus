@@ -287,7 +287,7 @@
 }
 .type-livrable      { background: rgba(var(--accent-rgb),.2);  color: var(--accent); }
 .type-soutenance    { background: rgba(232,137,26,.2);  color: var(--color-warning); }
-.type-cctl          { background: rgba(142,68,173,.2);  color: #a569bd; }
+.type-cctl          { background: rgba(var(--color-cctl-rgb),.2);  color: var(--color-cctl); }
 .type-etude_de_cas  { background: rgba(39,174,96,.2);   color: var(--color-success); }
 .type-memoire       { background: rgba(231,76,60,.2);   color: var(--color-danger); }
 .type-autre         { background: rgba(127,140,141,.2); color: var(--color-autre); }

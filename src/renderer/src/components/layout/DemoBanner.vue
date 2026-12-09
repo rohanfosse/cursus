@@ -299,11 +299,7 @@ function createAccount() {
   gap: var(--space-sm);
   height: 32px;
   padding: 0 var(--space-md);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 18%, var(--bg-elevated)) 0%,
-    color-mix(in srgb, var(--accent) 12%, var(--bg-elevated)) 100%
-  );
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-elevated));
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
   color: var(--text-primary);
   font-size: 12px;
@@ -371,7 +367,7 @@ function createAccount() {
 .demo-mission-progress-fill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, white));
+  background: var(--accent);
   transition: width 400ms var(--ease-spring);
   border-radius: inherit;
 }

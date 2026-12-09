@@ -17,7 +17,7 @@ const pct = computed(() => (props.total > 0 ? (props.value / props.total) * 100 
 
 const color = computed(() => {
   if (pct.value >= 75) return '#4ade80'
-  if (pct.value >= 40) return 'var(--accent, #6366f1)'
+  if (pct.value >= 40) return 'var(--accent)'
   if (pct.value >= 25) return '#f59e0b'
   return '#ef4444'
 })

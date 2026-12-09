@@ -279,7 +279,7 @@
     initListeners()
 
     // Appliquer le theme sauvegarde
-    const theme = getPref('theme') ?? 'dark'
+    const theme = getPref('theme') ?? 'light'
     document.body.classList.remove('light', 'night', 'marine', 'cursus')
     if (theme !== 'dark') document.body.classList.add(theme)
 

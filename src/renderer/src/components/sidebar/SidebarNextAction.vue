@@ -28,7 +28,7 @@ const borderColor = computed(() => {
   if (dc === 'deadline-passed') return '#ef4444'
   if (dc === 'deadline-critical') return '#f59e0b'
   if (dc === 'deadline-soon') return '#fbbf24'
-  return 'var(--accent, #6366f1)'
+  return 'var(--accent)'
 })
 
 const countdownLabel = computed(() => {
@@ -176,6 +176,6 @@ const countdownLabel = computed(() => {
 }
 .sb-next-action-link:hover {
   opacity: 1;
-  color: var(--accent, #6366f1);
+  color: var(--accent);
 }
 </style>

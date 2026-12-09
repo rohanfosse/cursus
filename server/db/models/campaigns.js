@@ -74,7 +74,7 @@ function createCampaign({
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)
     `).run(
       teacherId, title, ghostSlug, description || null,
-      durationMinutes || 30, color || '#6366f1',
+      durationMinutes || 30, color || '#1D5FD1',
       fallbackVisioUrl || null, bufferMinutes || 0,
       timezone || 'Europe/Paris',
       useJitsi ? 1 : 0,
@@ -96,7 +96,7 @@ function createCampaign({
       description || null,
       durationMinutes || 30,
       bufferMinutes || 0,
-      color || '#6366f1',
+      color || '#1D5FD1',
       startDate,
       endDate,
       JSON.stringify(hebdoRules || []),

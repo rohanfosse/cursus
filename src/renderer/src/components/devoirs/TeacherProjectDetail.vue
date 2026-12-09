@@ -399,8 +399,7 @@ function iconForType(type: string) {
 .proj-summary-progress-fill {
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--color-success), color-mix(in srgb, var(--color-success) 75%, var(--accent)));
-  box-shadow: 0 0 4px rgba(var(--color-success-rgb), .35);
+  background: var(--color-success);
   transition: width var(--motion-base) var(--ease-out);
 }
 .proj-summary-pct {
@@ -478,7 +477,7 @@ function iconForType(type: string) {
   color: var(--text-muted);
   flex-shrink: 0;
 }
-.dc-section-icon--cctl         { background: rgba(var(--color-cctl-rgb, 155, 135, 245), .12); color: var(--color-cctl, #a569bd); }
+.dc-section-icon--cctl         { background: rgba(var(--color-cctl-rgb), .12); color: var(--color-cctl); }
 .dc-section-icon--livrable     { background: rgba(var(--accent-rgb), .12); color: var(--accent); }
 .dc-section-icon--soutenance   { background: rgba(var(--color-warning-rgb), .12); color: var(--color-warning); }
 .dc-section-icon--etude_de_cas { background: rgba(var(--color-success-rgb), .12); color: var(--color-success); }
@@ -615,7 +614,7 @@ function iconForType(type: string) {
 }
 
 /* Barre laterale colorée par type — scan rapide */
-.dc-card--cctl         { border-left: 3px solid var(--color-cctl, #a569bd); }
+.dc-card--cctl         { border-left: 3px solid var(--color-cctl); }
 .dc-card--soutenance   { border-left: 3px solid var(--color-warning); }
 .dc-card--etude_de_cas { border-left: 3px solid var(--color-success); }
 .dc-card--livrable     { border-left: 3px solid var(--accent); }
@@ -668,7 +667,7 @@ function iconForType(type: string) {
 .dc-card-progress-fill {
   height: 100%;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--color-success), color-mix(in srgb, var(--color-success) 70%, var(--accent)));
+  background: var(--color-success);
   transition: width var(--motion-base) var(--ease-out);
 }
 
@@ -798,7 +797,7 @@ function iconForType(type: string) {
 }
 .type-livrable     { background: rgba(var(--accent-rgb), .15);         color: var(--accent);         border-color: rgba(var(--accent-rgb), .3); }
 .type-soutenance   { background: rgba(var(--color-warning-rgb), .15);  color: var(--color-warning);  border-color: rgba(var(--color-warning-rgb), .3); }
-.type-cctl         { background: rgba(123, 104, 238, .15);             color: var(--color-cctl);     border-color: rgba(123, 104, 238, .3); }
+.type-cctl         { background: rgba(var(--color-cctl-rgb),.15);             color: var(--color-cctl);     border-color: rgba(var(--color-cctl-rgb),.3); }
 .type-etude_de_cas { background: rgba(var(--color-success-rgb), .15);  color: var(--color-success);  border-color: rgba(var(--color-success-rgb), .3); }
 .type-memoire      { background: rgba(var(--color-danger-rgb), .15);   color: var(--color-danger);   border-color: rgba(var(--color-danger-rgb), .3); }
 .type-autre        { background: rgba(127, 140, 141, .15);             color: var(--color-autre);    border-color: rgba(127, 140, 141, .3); }

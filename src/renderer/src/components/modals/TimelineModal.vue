@@ -149,7 +149,7 @@
                     <span class="tl-type-badge" :class="`type-${t.type}`">{{ t.type }}</span>
                     <span class="tl-item-title">{{ t.title }}</span>
                     <span v-if="t.promo_name" class="tl-promo-pill"
-                      :style="{ background: (t.promo_color ?? '#6366F1') + '33', color: t.promo_color ?? '#6366F1' }">
+                      :style="{ background: (t.promo_color ?? '#4A90D9') + '33', color: t.promo_color ?? '#4A90D9' }">
                       {{ t.promo_name }}
                     </span>
                   </div>
@@ -378,7 +378,7 @@
 }
 .type-livrable     { background: rgba(var(--accent-rgb),.2);   color: var(--accent); }
 .type-soutenance   { background: rgba(var(--color-warning-rgb),.2);   color: var(--color-warning); }
-.type-cctl         { background: rgba(123,104,238,.2);  color: var(--color-cctl); }
+.type-cctl         { background: rgba(var(--color-cctl-rgb),.2);  color: var(--color-cctl); }
 .type-etude_de_cas { background: rgba(var(--color-success-rgb),.2);    color: var(--color-success); }
 .type-memoire      { background: rgba(var(--color-danger-rgb),.2);    color: var(--color-danger); }
 .type-autre        { background: rgba(127,140,141,.2);  color: var(--color-autre); }

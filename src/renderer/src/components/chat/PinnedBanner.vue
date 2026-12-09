@@ -116,7 +116,7 @@
 /* ── Wrapper racine ── */
 .pinned-wrap {
   flex-shrink: 0;
-  background: linear-gradient(135deg, rgba(232,137,26,.06) 0%, rgba(232,137,26,.03) 100%);
+  background: rgba(232,137,26,.05);
   border-bottom: 1px solid rgba(232,137,26,.18);
   border-left: 3px solid rgba(232,137,26,.5);
 }

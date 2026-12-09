@@ -2,7 +2,7 @@
   import { ref, watch, computed } from 'vue'
   import {
     LogOut, Settings, User, Info, Camera, X, RotateCcw, KeyRound,
-    Download, Palette, Monitor, Moon, Sunset, Waves, Sparkles, Globe, Lock,
+    Download, Palette, Monitor, Moon, Sunset, Waves, Globe, Lock,
     FileText, ChevronRight, Github, Heart, Shield, Mail, BookOpen,
     ExternalLink, Type, BellRing, Maximize2, Sun, MessageSquare,
     Volume2, Clock, MousePointer, Home, AlignJustify, Keyboard, Plug,
@@ -490,7 +490,7 @@
   align-items: center;
   text-align: center;
   padding: 28px 20px 24px;
-  background: linear-gradient(180deg, rgba(var(--accent-rgb),.06) 0%, transparent 100%);
+  background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }

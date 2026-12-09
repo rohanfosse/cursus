@@ -329,7 +329,7 @@
 /* ── Panneau gauche (branding) ── */
 .auth-brand {
   flex: 0 0 42%;
-  background: linear-gradient(155deg, #1a2535 0%, #141618 55%, #111827 100%);
+  background: #14161A;
   background-size: 300% 300%;
   animation: auth-gradient-shift 12s ease infinite;
   display: flex;

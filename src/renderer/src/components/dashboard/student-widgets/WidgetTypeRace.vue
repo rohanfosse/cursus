@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { Keyboard, Play, Trophy, Sparkles } from 'lucide-vue-next'
+import { Keyboard, Play, Trophy } from 'lucide-vue-next'
 import UiWidgetCard from '@/components/ui/UiWidgetCard.vue'
 import { useApi } from '@/composables/useApi'
 import { useAppStore } from '@/stores/app'
@@ -99,7 +99,7 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
         </ol>
 
         <p v-else class="wt-empty">
-          <Sparkles :size="14" />
+          <Keyboard :size="14" />
           <span>Personne n'a encore joué. <strong>Soyez le premier !</strong></span>
         </p>
       </div>
@@ -299,7 +299,7 @@ onBeforeUnmount(() => { if (refreshTimer) clearInterval(refreshTimer) })
   padding: 6px 14px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), white 20%));
+  background: var(--accent);
   color: #fff;
   font-size: 12px;
   font-weight: 800;

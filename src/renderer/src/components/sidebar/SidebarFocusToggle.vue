@@ -79,7 +79,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .sb-toggle input:checked + .sb-toggle-track {
-  background: var(--accent, #6366f1);
+  background: var(--accent);
 }
 .sb-toggle input:checked + .sb-toggle-track::after {
   left: 16px;

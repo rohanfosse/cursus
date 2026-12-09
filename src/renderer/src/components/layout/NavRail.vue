@@ -45,7 +45,7 @@ const avatarStyle = computed(() => {
   const u = user.value
   if (!u) return {}
   if (u.type === 'admin' || u.type === 'teacher') return { background: 'var(--accent)' }
-  if (u.type === 'ta') return { background: '#7B5EA7' }
+  if (u.type === 'ta') return { background: '#0E7490' }
   return { background: avatarColor(u.name) }
 })
 
@@ -602,9 +602,6 @@ function openAvatarContextMenu(ev: MouseEvent) {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.nav-logo-btn:hover {
-  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), .35));
-}
 .nav-logo-img {
   width: 36px;
   height: 36px;
@@ -875,7 +872,6 @@ function openAvatarContextMenu(ev: MouseEvent) {
   height: 2px;
   border-radius: 2px;
   background: var(--accent);
-  box-shadow: 0 0 8px rgba(var(--accent-rgb), .6);
 }
 
 /* ── Micro-interaction icône : subtle lift au hover ──────────────────── */
@@ -887,10 +883,6 @@ function openAvatarContextMenu(ev: MouseEvent) {
   transform: translateY(-1px);
 }
 
-/* Active icon : halo accent subtil pour feel "lit" */
-.nav-btn.active :deep(svg) {
-  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), .45));
-}
 
 /* ── Couleurs sectorielles (alignement landing) ──────────────────────────
    Chaque feature porte une teinte propre quand l'onglet est actif ou survole,

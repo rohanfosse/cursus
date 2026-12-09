@@ -7,7 +7,7 @@
 import { ref, computed } from 'vue'
 import {
   X, Plus, Minus, RotateCcw, Grid3X3, LayoutGrid,
-  Zap, MessageCircle, BarChart3, Wrench, Sparkles,
+  Zap, MessageCircle, BarChart3, Wrench, Gamepad2,
 } from 'lucide-vue-next'
 import { SIZE_LABELS } from '@/types/widgets'
 import type { WidgetDef, WidgetSize, WidgetCategory } from '@/types/widgets'
@@ -34,7 +34,7 @@ const CATEGORY_META: Record<WidgetCategory, { label: string; icon: typeof Zap }>
   communication: { label: 'Communication', icon: MessageCircle },
   tracking:      { label: 'Suivi',         icon: BarChart3 },
   productivity:  { label: 'Productivité',  icon: Wrench },
-  fun:           { label: 'Fun',           icon: Sparkles },
+  fun:           { label: 'Fun',           icon: Gamepad2 },
 }
 
 const CATEGORY_ORDER: WidgetCategory[] = ['essential', 'communication', 'tracking', 'productivity', 'fun']
@@ -367,7 +367,7 @@ const enabledCount = computed(() => props.widgets.filter(w => props.isVisible(w.
   flex-shrink: 0;
 }
 .wp-cat-essential     { background: rgba(var(--accent-rgb), 0.15); color: var(--accent); }
-.wp-cat-communication { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+.wp-cat-communication { background: rgba(var(--accent-rgb), 0.12); color: var(--accent); }
 .wp-cat-tracking      { background: rgba(34, 197, 94, 0.15);  color: #22c55e; }
 .wp-cat-productivity  { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
 .wp-cat-fun           { background: rgba(236, 72, 153, 0.15); color: #ec4899; }

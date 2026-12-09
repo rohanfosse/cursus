@@ -51,7 +51,6 @@ const hasData = computed(() => onlineCount.value > 0 || rendusTotal.value > 0)
   border-radius: var(--radius-full);
   background: var(--color-online);
   flex-shrink: 0;
-  box-shadow: 0 0 4px rgba(var(--color-success-rgb), 0.4);
 }
 
 .wpa-text {

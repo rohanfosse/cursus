@@ -48,7 +48,7 @@ const TAGS = [
   { id: 'autre',       label: 'Autre',       color: '#8b8d91' },
 ]
 
-const AVATAR_COLORS = ['#4a90d9','#22c55e','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#f97316']
+const AVATAR_COLORS = ['#4a90d9','#22c55e','#f59e0b','#ef4444','#475569','#ec4899','#06b6d4','#f97316']
 
 // ── State ─────────────────────────────────────────────────────────────────────
 const allStudents      = ref<StudentItem[]>([])

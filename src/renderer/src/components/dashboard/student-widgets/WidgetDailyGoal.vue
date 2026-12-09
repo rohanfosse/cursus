@@ -88,7 +88,7 @@ const hasText = computed(() => goal.value.text.trim().length > 0)
   transition: background var(--motion-base) var(--ease-out);
 }
 .wdg-card--done {
-  background: linear-gradient(135deg, rgba(var(--color-success-rgb), .05) 0%, rgba(var(--color-success-rgb), .02) 100%);
+  background: rgba(var(--color-success-rgb), .04);
 }
 
 .wdg-textarea {

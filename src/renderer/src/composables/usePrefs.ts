@@ -43,7 +43,9 @@ interface Prefs {
 
 const DEFAULTS: Prefs = {
   docsOpenByDefault: false,
-  theme: 'dark',
+  // v2.356 : clair par defaut. Les prefs sont enregistrees en bloc : un
+  // utilisateur qui a deja regle quoi que ce soit garde le theme qu'il voit.
+  theme: 'light',
   fontSize: 'default',
   density: 'default',
   msgSpacing: 'normal',

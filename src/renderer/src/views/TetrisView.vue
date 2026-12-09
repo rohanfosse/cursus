@@ -1144,7 +1144,7 @@ const visibleNext = computed(() => queue.value.slice(0, 5))
 .t-btn-primary {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 22px;
-  background: linear-gradient(90deg, #a855f7, #6366f1);
+  background: var(--accent);
   color: #fff;
   border: none; border-radius: var(--radius);
   font-size: 14px; font-weight: 700; font-family: var(--font);

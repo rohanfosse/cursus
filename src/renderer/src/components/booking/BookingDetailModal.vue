@@ -323,11 +323,7 @@ async function saveRoom() {
 .bdm-hero {
   position: relative;
   padding: 22px 24px 18px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--bdm-accent) 14%, var(--bg-main)) 0%,
-    var(--bg-main) 100%
-  );
+  background: var(--bg-main);
   border-bottom: 1px solid var(--border);
 }
 .bdm-hero-strip {

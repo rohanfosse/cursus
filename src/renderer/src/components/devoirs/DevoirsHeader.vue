@@ -103,7 +103,7 @@ const modals   = useModalsStore()
   font-size: 10px;
   line-height: 1;
   padding: 2px 5px;
-  border: 1px solid rgba(155,135,245,.3);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
@@ -114,9 +114,8 @@ const modals   = useModalsStore()
   flex-shrink: 0;
 }
 .dh-project-clear:hover {
-  background: rgba(155,135,245,.15);
-  color: var(--color-cctl);
-  border-color: rgba(155,135,245,.6);
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .dh-new {

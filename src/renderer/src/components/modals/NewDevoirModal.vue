@@ -484,7 +484,7 @@
 }
 .nd-duration-fill {
   position: absolute; inset: 0; border-radius: 3px;
-  background: linear-gradient(90deg, var(--accent), rgba(var(--accent-rgb),.3));
+  background: var(--accent);
 }
 .nd-duration-label {
   position: absolute; top: -16px; right: 0;

@@ -84,7 +84,7 @@ interface ExternalCalendarEvent {
 
 const REMINDER_COLOR = '#22c55e'
 const OUTLOOK_COLOR  = '#0ea5e9'
-const BOOKING_COLOR  = '#a855f7'
+const BOOKING_COLOR  = '#0e7490'
 const EXTERNAL_COLOR = '#0ea5e9'
 
 function todayIso(): string {

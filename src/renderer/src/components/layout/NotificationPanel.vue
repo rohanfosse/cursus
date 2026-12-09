@@ -25,7 +25,7 @@ const CATEGORY_ICONS: Record<string, object> = {
 }
 const CATEGORY_COLORS: Record<string, string> = {
   message: 'var(--text-muted)', mention: 'var(--accent)', dm: 'var(--accent)',
-  grade: '#f59e0b', deadline: '#ef4444', signature: '#8b5cf6',
+  grade: '#f59e0b', deadline: '#ef4444', signature: '#0e7490',
   document: '#059669', assignment: '#3b82f6',
   spark: '#eab308', pulse: '#14b8a6',
 }

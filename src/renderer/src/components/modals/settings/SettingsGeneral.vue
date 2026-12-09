@@ -108,7 +108,7 @@ const roleBadgeClass: Record<string, string> = {
   font-size: 11.5px;
   font-weight: 600;
 }
-.stg-role-admin { background: rgba(139,92,246,0.12); color: #8b5cf6; }
+.stg-role-admin { background: rgba(var(--color-danger-rgb),0.12); color: var(--color-danger); }
 .stg-role-teacher { background: rgba(var(--accent-rgb),0.12); color: var(--accent); }
 .stg-role-ta { background: rgba(245,158,11,0.12); color: #d97706; }
 .stg-role-student { background: rgba(34,197,94,0.12); color: #16a34a; }

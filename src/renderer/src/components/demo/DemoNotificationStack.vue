@@ -122,7 +122,7 @@ function initialsOf(name: string): string {
   return name.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase()
 }
 
-const AVATAR_PALETTE = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#0EA5E9']
+const AVATAR_PALETTE = ['#1D5FD1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#475569', '#EF4444', '#0EA5E9']
 function avatarColor(name: string): string {
   let h = 0
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0
@@ -206,7 +206,7 @@ onUnmounted(() => {
 }
 
 .demo-notif--mention { border-left: 3px solid #F59E0B; }
-.demo-notif--dm      { border-left: 3px solid #6366F1; }
+.demo-notif--dm      { border-left: 3px solid var(--accent); }
 .demo-notif--channel { border-left: 3px solid #94A3B8; }
 
 .demo-notif-head {
@@ -259,7 +259,7 @@ onUnmounted(() => {
   color: var(--text, #0F172A);
 }
 .demo-notif--mention .demo-notif-origin svg { color: #F59E0B; }
-.demo-notif--dm      .demo-notif-origin svg { color: #6366F1; }
+.demo-notif--dm      .demo-notif-origin svg { color: var(--accent); }
 
 .demo-notif-close {
   flex-shrink: 0;
@@ -312,10 +312,10 @@ onUnmounted(() => {
 .demo-notif-btn:active { transform: translateY(1px); }
 
 .demo-notif-btn--primary {
-  background: var(--primary, #6366F1);
+  background: var(--accent);
   color: #fff;
 }
-.demo-notif-btn--primary:hover { background: var(--primary-2, #4F46E5); }
+.demo-notif-btn--primary:hover { background: var(--accent-hover); }
 
 .demo-notif-btn--ghost {
   background: transparent;
@@ -331,12 +331,12 @@ onUnmounted(() => {
   bottom: 0; left: 0;
   height: 2px;
   width: 100%;
-  background: linear-gradient(90deg, var(--primary, #6366F1), transparent);
+  background: var(--accent);
   transform-origin: left;
   animation: demo-notif-shrink linear forwards;
 }
-.demo-notif--mention .demo-notif-progress { background: linear-gradient(90deg, #F59E0B, transparent); }
-.demo-notif--dm      .demo-notif-progress { background: linear-gradient(90deg, #6366F1, transparent); }
+.demo-notif--mention .demo-notif-progress { background: #F59E0B; }
+.demo-notif--dm      .demo-notif-progress { background: var(--accent); }
 
 @keyframes demo-notif-shrink {
   from { transform: scaleX(1); }

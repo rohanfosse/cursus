@@ -629,8 +629,7 @@
 }
 .sb-accent-line {
   flex: 1; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  opacity: .2;
+  background: var(--border);
 }
 .sb-accent-dot {
   width: 4px; height: 4px; border-radius: var(--radius-full);
@@ -1115,7 +1114,7 @@
   margin: 4px 10px 2px;
   padding: 10px 14px;
   border-radius: var(--radius);
-  background: linear-gradient(135deg, rgba(var(--accent-rgb),.08), rgba(var(--accent-rgb),.02));
+  background: var(--bg-elevated);
   border: 1px solid rgba(var(--accent-rgb),.12);
 }
 .sb-student-promo-icon {

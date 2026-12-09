@@ -220,11 +220,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: var(--space-lg);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent) 8%, var(--bg-main)) 0%,
-    var(--bg-main) 60%
-  );
+  background: var(--bg-main);
 }
 
 .demo-card {

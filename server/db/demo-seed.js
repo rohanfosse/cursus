@@ -11,7 +11,7 @@
  */
 
 // Avatars colores stables (pas d'aleatoire pour des seeds reproductibles).
-const AVATAR_COLORS = ['#6366F1', '#059669', '#F59E0B', '#EF4444', '#0EA5E9', '#D97706', '#8B5CF6']
+const AVATAR_COLORS = ['#1D5FD1', '#059669', '#F59E0B', '#EF4444', '#0EA5E9', '#D97706', '#0E7490']
 
 // Pool de 33 prenoms+noms varies. La promo Licence en utilise 20, le
 // Master 13 — listes disjointes via slice. Volontairement neutres (pas de
@@ -63,7 +63,7 @@ const MASTER_STUDENTS  = STUDENT_POOL.slice(20, 33)
 // secondaire (Master) sert juste a montrer l'UX multi-promo cote prof
 // (le PromoRail dans la sidebar) sans exploser le volume du seed.
 const PROMOS = [
-  { name: 'Licence Informatique L3',   color: '#6366F1', students: LICENCE_STUDENTS, withSeed: true  },
+  { name: 'Licence Informatique L3',   color: '#2EB871', students: LICENCE_STUDENTS, withSeed: true  },
   { name: 'Master Informatique M1',    color: '#0EA5E9', students: MASTER_STUDENTS,  withSeed: false },
 ]
 
@@ -303,7 +303,7 @@ function seedTenant(db, tenantId, role) {
       name: 'Prof. Lemaire',
       type: 'teacher',
       initials: 'PL',
-      color: '#6366F1',
+      color: '#1D5FD1',
     }
 
     // ── Messages (uniquement dans la promo principale)

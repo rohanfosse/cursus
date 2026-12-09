@@ -66,13 +66,6 @@
 
 .ws-flame--today {
   color: var(--color-danger);
-  filter: drop-shadow(0 0 8px rgba(var(--color-danger-rgb), 0.4));
-  animation: ws-pulse 2s infinite;
-}
-
-@keyframes ws-pulse {
-  0%, 100% { filter: drop-shadow(0 0 8px rgba(var(--color-danger-rgb), 0.4)); }
-  50%      { filter: drop-shadow(0 0 16px rgba(var(--color-danger-rgb), 0.6)); }
 }
 
 .ws-count {

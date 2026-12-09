@@ -1193,11 +1193,7 @@ watch(() => route.query, (q) => {
   display: flex; align-items: center; justify-content: space-between;
   gap: 16px; flex-wrap: wrap;
   padding: 10px 20px 10px;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--accent) 6%, var(--bg-main)) 0%,
-    var(--bg-main) 100%
-  );
+  background: var(--bg-main);
   border-bottom: 1px solid var(--border);
 }
 .ag-day-hero-main {

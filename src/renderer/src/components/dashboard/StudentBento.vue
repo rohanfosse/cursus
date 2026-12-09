@@ -385,13 +385,13 @@ function onReset() {
   transition: border-color 200ms ease, background 200ms ease, color 200ms ease, transform 200ms ease;
 }
 .sb-add-hint:hover {
-  border-color: var(--accent, #6366F1);
-  background: color-mix(in srgb, var(--accent, #6366F1) 5%, transparent);
-  color: var(--accent, #6366F1);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  color: var(--accent);
   transform: translateY(-1px);
 }
 .sb-add-hint:focus-visible {
-  outline: 2px solid var(--accent, #6366F1);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .sb-add-hint-plus {
@@ -410,7 +410,7 @@ function onReset() {
   transition: background 200ms ease;
 }
 .sb-add-hint:hover .sb-add-hint-plus {
-  background: var(--accent, #6366F1);
+  background: var(--accent);
   color: #fff;
 }
 .sb-add-hint-text { font-weight: 600; }

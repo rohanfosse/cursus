@@ -7,8 +7,7 @@
  * actifs ET publics. Click sur un type -> redirige vers /book/e/:slug
  * (le flow de reservation existant).
  *
- * Aligne sur le design landing : background gradient lavande, cards
- * radius 24, accent color du type sur la border-left, hover lift.
+ * Fond uni, cartes cernees d'une bordure, couleur du type en liseré.
  */
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -90,7 +89,7 @@ onMounted(async () => {
             <button
               type="button"
               class="btv-type"
-              :style="{ '--type-accent': et.color || '#6366F1' }"
+              :style="{ '--type-accent': et.color || '#1D5FD1' }"
               :aria-label="`Réserver ${et.title}, ${et.durationMinutes} minutes`"
               @click="pickEventType(et)"
             >
@@ -149,19 +148,14 @@ onMounted(async () => {
 .btv-shell {
   min-height: 100vh;
   min-height: 100dvh;
-  background:
-    radial-gradient(ellipse 80% 50% at 50% 25%, rgba(99, 102, 241, 0.12), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 70% 60%, rgba(5, 150, 105, 0.06), transparent 60%),
-    radial-gradient(circle 1px at center, rgba(99, 102, 241, 0.18) 1px, transparent 1px);
-  background-color: #F5F3FF;
-  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-color: #F6F7F9;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   padding: 56px 16px 32px;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: #1E1B4B;
+  color: #12141A;
 }
 .btv-brand {
   margin: 28px 0 0;
@@ -172,11 +166,11 @@ onMounted(async () => {
 
 .btv-card {
   background: #FFFFFF;
-  border: 1px solid #E0E7FF;
+  border: 1px solid #DCE7FA;
   border-radius: 24px;
   padding: 44px 36px;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.08), 0 16px 48px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 2px 8px rgba(29, 95, 209, 0.08), 0 16px 48px rgba(29, 95, 209, 0.12);
   max-width: 540px;
   width: 100%;
   animation: btvFadeIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -195,7 +189,7 @@ onMounted(async () => {
   height: 72px;
   margin: 0 auto 18px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366F1 0%, #818CF8 100%);
+  background: #1D5FD1;
   color: #fff;
   font-weight: 800;
   font-size: 26px;
@@ -203,7 +197,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 8px rgba(99, 102, 241, 0.10), 0 12px 36px rgba(99, 102, 241, 0.30);
+  box-shadow: 0 0 0 8px rgba(29, 95, 209, 0.10);
   animation: btvAvatarIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes btvAvatarIn {
@@ -216,13 +210,13 @@ onMounted(async () => {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #6366F1;
+  color: #1D5FD1;
 }
 .btv-title {
   margin: 0 0 10px;
   font-size: 26px;
   font-weight: 800;
-  color: #1E1B4B;
+  color: #12141A;
   letter-spacing: -0.025em;
   line-height: 1.2;
 }
@@ -244,13 +238,13 @@ onMounted(async () => {
   text-align: left;
 }
 .btv-type {
-  --type-accent: #6366F1;
+  --type-accent: #1D5FD1;
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
   padding: 16px 18px;
-  border: 1.5px solid #E0E7FF;
+  border: 1.5px solid #DCE7FA;
   border-left: 4px solid var(--type-accent);
   border-radius: 14px;
   background: #FFFFFF;
@@ -289,7 +283,7 @@ onMounted(async () => {
 .btv-type-title {
   font-size: 15px;
   font-weight: 700;
-  color: #1E1B4B;
+  color: #12141A;
   letter-spacing: -0.015em;
 }
 .btv-type-meta {
@@ -335,11 +329,11 @@ onMounted(async () => {
 }
 .btv-icon--warn {
   background: #F59E0B;
-  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.12), 0 12px 36px rgba(245, 158, 11, 0.30);
+  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.12);
 }
 .btv-icon--error {
   background: #EF4444;
-  box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.12), 0 12px 36px rgba(239, 68, 68, 0.30);
+  box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.12);
 }
 
 .btv-loading {
@@ -356,18 +350,14 @@ onMounted(async () => {
 
 @media (prefers-color-scheme: dark) {
   .btv-shell {
-    background:
-      radial-gradient(ellipse 80% 50% at 50% 25%, rgba(129, 140, 248, 0.10), transparent 70%),
-      radial-gradient(ellipse 40% 30% at 70% 60%, rgba(52, 211, 153, 0.05), transparent 60%),
-      radial-gradient(circle 1px at center, rgba(129, 140, 248, 0.10) 1px, transparent 1px);
-    background-color: #0F0D1A;
-    color: #F1F0FF;
+    background-color: #171A1F;
+    color: #ECEEF2;
   }
-  .btv-card { background: #1A1733; border-color: rgba(129, 140, 248, 0.15); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.30), 0 16px 48px rgba(0, 0, 0, 0.45); }
-  .btv-title { color: #F1F0FF; }
+  .btv-card { background: #1F232A; border-color: rgba(76, 139, 240, 0.15); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.30), 0 16px 48px rgba(0, 0, 0, 0.45); }
+  .btv-title { color: #ECEEF2; }
   .btv-sub { color: #94A3B8; }
-  .btv-type { background: rgba(255, 255, 255, 0.03); border-color: rgba(129, 140, 248, 0.20); color: #F1F0FF; }
-  .btv-type-title { color: #F1F0FF; }
+  .btv-type { background: rgba(255, 255, 255, 0.03); border-color: rgba(76, 139, 240, 0.20); color: #ECEEF2; }
+  .btv-type-title { color: #ECEEF2; }
   .btv-type-desc { color: #94A3B8; }
   .btv-brand { color: #475569; }
 }

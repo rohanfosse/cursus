@@ -17,7 +17,8 @@
     tone?: Tone
     padding?: 'sm' | 'md' | 'lg'
     as?: 'div' | 'article' | 'section' | 'button'
-    /** Override couleur de la barre laterale (sinon derivee du `tone`). */
+    /** Conserve pour compatibilite : la carte n'affiche plus de barre
+     *  laterale coloree (v2.356). La couleur passe par l'icone du widget. */
     accentColor?: string
   }>(), {
     interactive: false,
@@ -42,9 +43,8 @@
       `ui-card--pad-${padding}`,
       `ui-card--elev-${elevated}`,
       tone !== 'none' ? `ui-card--tone-${tone}` : null,
-      { 'ui-card--interactive': interactive, 'ui-card--accent': accentColor },
+      { 'ui-card--interactive': interactive },
     ]"
-    :style="accentColor ? { borderLeftColor: accentColor } : undefined"
     :tabindex="interactive ? 0 : undefined"
     :role="interactive && as !== 'button' ? 'button' : undefined"
     @click="onClick"
@@ -84,14 +84,9 @@
 .ui-card--elev-2 { box-shadow: var(--elevation-2); }
 .ui-card--elev-3 { box-shadow: var(--elevation-3); }
 
-/* Tone : barre laterale 3px (style "categorise") */
-.ui-card--tone-accent  { border-left: 3px solid var(--accent); }
-.ui-card--tone-success { border-left: 3px solid var(--color-success); }
-.ui-card--tone-warning { border-left: 3px solid var(--color-warning); }
-.ui-card--tone-danger  { border-left: 3px solid var(--color-danger); }
-.ui-card--tone-info    { border-left: 3px solid var(--color-info); }
-/* Override couleur via prop accentColor (inline style), gere la largeur ici */
-.ui-card--accent       { border-left-width: 3px; border-left-style: solid; }
+/* Tone : plus de barre laterale coloree (v2.356, direction « Clair
+   studieux »). La classe ui-card--tone-* reste posee pour les styles
+   d'un composant parent ; la couleur passe par l'icone (UiWidgetCard). */
 
 /* Interactive : hover state + focus ring */
 .ui-card--interactive {

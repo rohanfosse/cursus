@@ -90,30 +90,30 @@ export const URGENCY_ORDER = { critical: 0, warning: 1, info: 2 } as const
 // (props dynamiques, canvas, etc.). Garder synchronisé avec base.css :root.
 
 export const COLORS = {
-  accent:      '#6366F1',
+  accent:      '#1D5FD1',
   danger:      '#EF4444',
-  warning:     '#F59E0B',
+  warning:     '#C2410C',
   success:     '#059669',
 
-  // Types de devoirs (palette landing)
-  livrable:    '#6366F1',
-  soutenance:  '#F59E0B',
-  cctl:        '#8B5CF6',
-  etudeDeCas:  '#059669',
-  memoire:     '#EF4444',
+  // Types de devoirs : livrable bleu, examen orange, soutenance vert
+  livrable:    '#1D5FD1',
+  soutenance:  '#0F7B4F',
+  cctl:        '#C2410C',
+  etudeDeCas:  '#0E7490',
+  memoire:     '#BE123C',
   autre:       '#64748B',
 
-  // Notes (palette landing)
+  // Notes
   gradeA:      '#059669',
-  gradeB:      '#6366F1',
+  gradeB:      '#1D5FD1',
   gradeC:      '#F59E0B',
   gradeD:      '#EF4444',
   gradeNA:     '#94A3B8',
 } as const
 
-// ─── Palette de couleurs prédéfinies pour les projets (landing-aligned) ─────
+// ─── Palette de couleurs prédéfinies pour les projets ───────────────────────
 
 export const PROJECT_COLORS = [
-  '#6366F1', '#059669', '#8B5CF6', '#F59E0B', '#EF4444',
-  '#0EA5E9', '#F97316', '#3B82F6', '#A855F7', '#14B8A6',
+  '#1D5FD1', '#059669', '#475569', '#F59E0B', '#EF4444',
+  '#0EA5E9', '#F97316', '#3B82F6', '#DB2777', '#14B8A6',
 ] as const

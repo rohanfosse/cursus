@@ -185,7 +185,7 @@ onUnmounted(() => {
   position: absolute;
   border-radius: var(--radius);
   box-shadow:
-    0 0 0 3px var(--accent-color, #6366F1),
+    0 0 0 3px var(--accent),
     0 0 0 9999px rgba(15, 23, 42, 0.55);
   pointer-events: none;
   transition: all 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -220,7 +220,7 @@ onUnmounted(() => {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-color, #6366F1);
+  color: var(--accent);
   font-weight: 600;
   margin-bottom: 6px;
 }

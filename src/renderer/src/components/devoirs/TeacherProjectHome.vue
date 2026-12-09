@@ -9,7 +9,7 @@
 import { computed, ref } from 'vue'
 import {
   BookOpen, Clock, PlusCircle, FolderOpen,
-  FileText, Mic, Award, Check, AlertTriangle, Search, X, SearchX, Sparkles,
+  FileText, Mic, Award, Check, AlertTriangle, Search, X, SearchX,
 } from 'lucide-vue-next'
 import { useAppStore }     from '@/stores/app'
 import { useTravauxStore } from '@/stores/travaux'
@@ -289,7 +289,7 @@ const nothingToDo = computed(() =>
       <div v-if="searchQuery && matchingDevoirsTop.length" class="dh-next-section dh-next-section--results">
         <div class="dh-section-head">
           <h4 class="dv-section-title">
-            <Sparkles :size="14" class="dh-section-title-icon" /> Devoirs trouvés
+            <Search :size="14" class="dh-section-title-icon" /> Devoirs trouvés
             <span class="dv-section-count">{{ matchingDevoirs.length }}</span>
             <span v-if="matchingDevoirs.length > matchingDevoirsTop.length" class="dh-section-more">
               10 premiers affichés
@@ -690,12 +690,12 @@ const nothingToDo = computed(() =>
   background: var(--border);
   transition: background var(--t-fast);
 }
-.dh-timeline-item--exam::before       { background: var(--color-cctl, #9b87f5); }
+.dh-timeline-item--exam::before       { background: var(--color-cctl); }
 .dh-timeline-item--livrable::before   { background: var(--accent); }
 .dh-timeline-item--soutenance::before { background: var(--color-warning); }
 
 .dh-timeline-icon { flex-shrink: 0; }
-.dh-timeline-icon--exam       { color: var(--color-cctl, #9b87f5); }
+.dh-timeline-icon--exam       { color: var(--color-cctl); }
 .dh-timeline-icon--livrable   { color: var(--accent); }
 .dh-timeline-icon--soutenance { color: var(--color-warning); }
 

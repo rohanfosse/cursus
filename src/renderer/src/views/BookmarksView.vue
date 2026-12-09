@@ -308,8 +308,8 @@ function goToMessage(b: BookmarkItem) {
               background var(--motion-fast) var(--ease-out);
 }
 .bm-item--dm {
-  --bm-accent: #8b5cf6;
-  --bm-accent-rgb: 139, 92, 246;
+  --bm-accent: #0e7490;
+  --bm-accent-rgb: 14, 116, 144;
 }
 
 .bm-item:hover {

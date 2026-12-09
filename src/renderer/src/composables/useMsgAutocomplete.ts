@@ -19,14 +19,14 @@ export interface SlashCommand {
 
 export const SLASH_COMMANDS: SlashCommand[] = [
   // Références
-  { name: 'devoir',   description: 'Référencer un devoir',                icon: 'BookOpen',     category: 'ref',    color: '#9B87F5' },
+  { name: 'devoir',   description: 'Référencer un devoir',                icon: 'BookOpen',     category: 'ref',    color: '#0E7490' },
   { name: 'doc',      description: 'Référencer un document',              icon: 'FileText',     category: 'ref',    color: '#2ECC71' },
   // Formatage
-  { name: 'annonce',   description: 'Message d\'annonce officiel',         icon: 'Megaphone',    category: 'format', color: '#6366F1' },
+  { name: 'annonce',   description: 'Message d\'annonce officiel',         icon: 'Megaphone',    category: 'format', color: '#1D5FD1' },
   { name: 'sondage',   description: 'Sondage avec options de vote',        icon: 'BarChart2',    category: 'format', color: '#1ABC9C' },
   { name: 'tableau',   description: 'Tableau en colonnes',                 icon: 'Table',        category: 'format', color: '#E67E22' },
   { name: 'checklist', description: 'Liste de tâches cochables',           icon: 'ListChecks',   category: 'format', color: '#16A085' },
-  { name: 'code',      description: 'Bloc de code avec coloration',        icon: 'Code2',        category: 'format', color: '#8E44AD' },
+  { name: 'code',      description: 'Bloc de code avec coloration',        icon: 'Code2',        category: 'format', color: '#475569' },
   { name: 'math',      description: 'Formule mathématique (LaTeX)',        icon: 'Sigma',        category: 'format', color: '#D35400' },
   // Utilitaires
   { name: 'aide',     description: 'Raccourcis et syntaxe disponibles',   icon: 'HelpCircle',   category: 'util',   color: '#95A5A6' },

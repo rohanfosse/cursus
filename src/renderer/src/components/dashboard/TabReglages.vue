@@ -86,9 +86,9 @@ const emit = defineEmits<{
       </div>
 
       <!-- Card 4: Communication -->
-      <div class="tr-card" style="--card-accent: #c084fc">
-        <div class="tr-card-icon-wrap" style="--icon-bg: rgba(192,132,252,.12)">
-          <MessageSquare :size="18" style="color: #c084fc" />
+      <div class="tr-card" style="--card-accent: #0e7490">
+        <div class="tr-card-icon-wrap" style="--icon-bg: rgba(14,116,144,.12)">
+          <MessageSquare :size="18" style="color: #0e7490" />
         </div>
         <div class="tr-card-body">
           <h4 class="tr-card-title">Communication</h4>

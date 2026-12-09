@@ -148,7 +148,7 @@ const TYPE_ICONS: Record<string, object> = {
 }
 .sp-type-livrable     { background: rgba(var(--accent-rgb),.12); color: var(--accent); }
 .sp-type-soutenance   { background: rgba(243,156,18,.12); color: var(--color-warning); }
-.sp-type-cctl         { background: rgba(155,135,245,.12); color: var(--color-cctl); }
+.sp-type-cctl         { background: rgba(var(--color-cctl-rgb),.12); color: var(--color-cctl); }
 .sp-type-etude_de_cas { background: rgba(46,204,113,.12); color: var(--color-success); }
 .sp-type-memoire      { background: rgba(231,76,60,.12); color: var(--color-danger); }
 .sp-type-autre        { background: rgba(127,140,141,.12); color: var(--color-autre); }

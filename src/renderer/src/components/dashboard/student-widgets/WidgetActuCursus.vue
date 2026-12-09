@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
-import { Sparkles, ChevronDown, ChevronUp } from 'lucide-vue-next'
+import { Newspaper, ChevronDown, ChevronUp } from 'lucide-vue-next'
 import { CHANGELOG } from '@/data/changelog'
 import UiWidgetCard from '@/components/ui/UiWidgetCard.vue'
 
@@ -31,7 +31,7 @@ function toggleExpanded() {
 
 <template>
   <UiWidgetCard
-    :icon="Sparkles"
+    :icon="Newspaper"
     label="Quoi de neuf"
     :tone="isUnseen ? 'accent' : 'none'"
     aria-label="Nouveautés Cursus"
