@@ -24,7 +24,7 @@ router.get('/:token.ics', (req, res) => {
     // ETag base sur le hash du corps : Google/Outlook polleent toutes les
     // 15 min et renvoient If-None-Match → on repond 304 sans body quand le
     // calendrier n'a pas bouge (economise ~95% de la bande passante).
-    const etag = `"${crypto.createHash('sha1').update(ical).digest('base64')}"`
+    const etag = `"${crypto.createHash('sha256').update(ical).digest('base64')}"`
     res.set('Content-Type', 'text/calendar; charset=utf-8')
     res.set('Cache-Control', 'private, max-age=900')
     res.set('ETag', etag)

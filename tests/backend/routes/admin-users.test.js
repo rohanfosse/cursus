@@ -92,6 +92,14 @@ describe('GET /api/admin/users', () => {
     expect(res.status).not.toBe(403)
   })
 
+  it('search en tableau (?search=a&search=b) est ignore, pas cherche en "a,b"', async () => {
+    const auth = ['Authorization', `Bearer ${adminToken}`]
+    const tous = await request(app).get('/api/admin/users').set(...auth)
+    const res  = await request(app).get('/api/admin/users?search=Marie&search=Curie').set(...auth)
+    expect(res.status).toBe(200)
+    expect(JSON.stringify(res.body.data)).toBe(JSON.stringify(tous.body.data))
+  })
+
   it('teacher CAN use promo_id filter (promo route)', async () => {
     const res = await request(app)
       .get('/api/admin/users?promo_id=1')

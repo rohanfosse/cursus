@@ -2,6 +2,7 @@ const { getDb }  = require('../connection');
 const bcrypt     = require('bcryptjs');
 
 const crypto = require('crypto');
+const { generateTempPassword } = require('../../utils/tempPassword');
 
 const BCRYPT_ROUNDS = 10;
 
@@ -17,31 +18,6 @@ function validatePasswordStrength(pwd) {
   if (!/[A-Z]/.test(pwd))           throw new Error('Le mot de passe doit contenir au moins une majuscule.');
   if (!/[0-9]/.test(pwd))           throw new Error('Le mot de passe doit contenir au moins un chiffre.');
   if (!/[^A-Za-z0-9]/.test(pwd))    throw new Error('Le mot de passe doit contenir au moins un caractère spécial.');
-}
-
-/** Génère un mot de passe temporaire aléatoire (12 caractères, conforme aux règles de robustesse). */
-function generateTempPassword() {
-  const upper  = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-  const lower  = 'abcdefghjkmnpqrstuvwxyz';
-  const digits = '23456789';
-  const special = '!@#$%&*';
-  const all    = upper + lower + digits + special;
-  const bytes  = crypto.randomBytes(12);
-  // Garantir au moins 1 majuscule, 1 minuscule, 1 chiffre, 1 spécial
-  const mandatory = [
-    upper[bytes[0] % upper.length],
-    lower[bytes[1] % lower.length],
-    digits[bytes[2] % digits.length],
-    special[bytes[3] % special.length],
-  ];
-  const rest = Array.from(bytes.subarray(4), b => all[b % all.length]);
-  // Mélange Fisher-Yates pour ne pas avoir les obligatoires toujours en tête
-  const chars = [...mandatory, ...rest];
-  for (let i = chars.length - 1; i > 0; i--) {
-    const j = crypto.randomBytes(1)[0] % (i + 1);
-    [chars[i], chars[j]] = [chars[j], chars[i]];
-  }
-  return chars.join('');
 }
 
 /** Compare un mot de passe avec un hash stocké.

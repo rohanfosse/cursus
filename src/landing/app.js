@@ -951,7 +951,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const headerName = win.querySelector('.chat-header-name')
       if (headerName) {
         // Remplace le hash + name par avatar + name.
-        headerName.innerHTML = `<span class="chat-header-avatar" data-presence="${dm.presence}" style="background:${dm.bg}">${dm.av}</span><span id="chat-header-channel">${name}</span>`
+        headerName.innerHTML = `<span class="chat-header-avatar" data-presence="${dm.presence}" style="background:${dm.bg}">${escapeHtml(dm.av)}</span><span id="chat-header-channel">${escapeHtml(name)}</span>`
       }
       if (headerDesc) headerDesc.textContent = dm.lastSeen
     }
@@ -1206,7 +1206,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const t = document.createElement('div')
     t.className = 'demo-typing demo-typing--reply'
     const firstName = (name || '').split(/\s+/)[0] || 'Quelqu\'un'
-    t.innerHTML = `<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span> ${firstName} écrit...`
+    t.innerHTML = `<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span> ${escapeHtml(firstName)} écrit...`
     container.appendChild(t)
     container.scrollTop = container.scrollHeight
     return t
@@ -1218,10 +1218,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const div = document.createElement('div')
     div.className = 'demo-msg'
     div.innerHTML = `
-      <div class="msg-avatar" data-presence="online" style="background:${respondent.bg}">${respondent.av}</div>
+      <div class="msg-avatar" data-presence="online" style="background:${respondent.bg}">${escapeHtml(respondent.av)}</div>
       <div class="msg-body">
         <div class="msg-head">
-          <span class="msg-author" style="color:${respondent.bg}">${respondent.name}</span>
+          <span class="msg-author" style="color:${respondent.bg}">${escapeHtml(respondent.name)}</span>
           <span class="msg-time">${nowHHMM()}</span>
         </div>
         <div class="msg-text">${renderTextWithMentions(txt)}</div>
@@ -3522,10 +3522,10 @@ app.<span class="lm-c-fn">patch</span>(<span class="lm-c-num">'/users/:id'</span
       el.style.setProperty('--c', color)
       el.innerHTML = `
         <div class="preview-header">
-          <span class="preview-type-badge" style="background:${color}">${type || 'FILE'}</span>
+          <span class="preview-type-badge" style="background:${color}">${escapeHtml(type || 'FILE')}</span>
           <div class="preview-titles">
-            <span class="preview-name">${name}</span>
-            ${meta ? `<span class="preview-meta">${meta}</span>` : ''}
+            <span class="preview-name">${escapeHtml(name)}</span>
+            ${meta ? `<span class="preview-meta">${escapeHtml(meta)}</span>` : ''}
           </div>
           <button class="preview-close" type="button" aria-label="Fermer l'aperçu">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>

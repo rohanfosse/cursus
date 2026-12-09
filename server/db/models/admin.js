@@ -221,7 +221,8 @@ function logAudit({ actorId, actorName, actorType, action, target, details, ip }
 function getAdminUsers({ search, promo_id, type, page = 1, limit = 50 }) {
   const db = getDb()
   const offset = (page - 1) * limit
-  const safeSearch = search ? search.slice(0, 200) : null
+  // search vient de req.query : ?search=a&search=b en ferait un tableau
+  const safeSearch = typeof search === 'string' && search ? search.slice(0, 200) : null
 
   let users = []
 
