@@ -133,11 +133,15 @@ function sendToRenderer(runtime: UpdaterRuntime, channel: string, ...args: unkno
 function notifyUpdateReady(version: string): void {
   if (!Notification.isSupported()) return
   try {
-    new Notification({
+    const notif = new Notification({
       title: 'Cursus — Mise a jour prete',
       body:  `La version ${version} est telechargee. Redemarrez pour l'appliquer.`,
       silent: false,
-    }).show()
+    })
+    // macOS non signe (Electron 42+) : 'failed' au lieu d'un affichage. Le
+    // bandeau de mise a jour dans l'application reste visible.
+    notif.on('failed', (_e, error) => console.warn('[Updater] notification non affichee :', error))
+    notif.show()
   } catch (err) {
     console.warn('[Updater] notification failed:', (err as Error).message)
   }

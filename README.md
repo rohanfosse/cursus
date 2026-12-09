@@ -406,17 +406,8 @@ flowchart LR
 
 **Concurrence SQLite : mode WAL.** SQLite est ouvert en `PRAGMA journal_mode = WAL` (Write-Ahead Logging) dès la création. Un writer parallèle aux lecteurs sans verrou global, ce qui suffit pour les ~30 r/w/s qu'une promo génère. La WAL fait que les lectures ne bloquent jamais les écritures et inversement, jusqu'à l'unique writer simultané que SQLite tolère. Si jamais une école atteint plusieurs centaines de writes/s en pic, on bascule sur PostgreSQL avec une migration linéaire (le code utilise `better-sqlite3` derrière une couche de queries paramétrées).
 
-> [!WARNING]
-> **`better-sqlite3` se compile via `node-gyp` à l'install.** C'est un binding natif C++. Pour que `npm install` réussisse, tu dois avoir sur ta machine :
->
-> | OS | Prérequis |
-> |---|---|
-> | **Windows** | Python 3 + Visual Studio Build Tools (workload "C++ build tools") OU `npm install --global windows-build-tools` |
-> | **macOS** | Xcode Command Line Tools (`xcode-select --install`) |
-> | **Linux** | `build-essential` + `python3` (`apt install build-essential python3`) |
-> | **Docker** | L'image base inclut déjà ces deps. Si tu modifies le `Dockerfile`, ne pas oublier `apk add --no-cache python3 make g++` (Alpine) ou `apt-get install -y build-essential python3` (Debian/Ubuntu). |
->
-> Pour Electron en particulier, `npm rebuild better-sqlite3` est nécessaire après chaque mise à jour d'Electron, car les ABI Node.js et Electron diffèrent. Le script `postinstall` du `package.json` s'en charge automatiquement.
+> [!NOTE]
+> **`better-sqlite3` est livré précompilé.** Depuis la v13 (N-API), le paquet npm contient un binaire par plateforme (Windows, macOS, Linux glibc et musl, x64 et arm64) qui fonctionne tel quel sous Node comme sous Electron : `npm install` ne demande aucune toolchain C++, et une mise à jour d'Electron ne demande aucune recompilation. Détails : [ARCHITECTURE.md](ARCHITECTURE.md#choix-3--better-sqlite3-plutôt-que-sqlite3).
 
 <br />
 

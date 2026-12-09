@@ -30,6 +30,9 @@ function checkAndNotify() {
         body:  `${t.promo_name} · encore ${formatHoursLeft(t.deadline)}`,
         urgency: 'normal',
       })
+      // macOS (Electron 42+) : sans signature de code, la notification n'est
+      // pas affichee et seul l'evenement 'failed' le signale.
+      notif.on('failed', (_e, error) => console.warn(`[Notifications] Non affichee : ${error}`))
       notif.show()
       console.log(`[Notifications] Notification envoyée : ${t.title} (ID ${t.id})`)
     }

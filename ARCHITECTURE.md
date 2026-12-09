@@ -79,38 +79,22 @@ Pour Cursus, le profil de charge est `~30 r/w/s` au pic (envoi de message + pres
 - **plus rapide** : pas de surcoût de marshalling async
 - **prepared statements** par défaut, ce qui rend le code plus sécurisé contre l'injection
 
-> [!WARNING]
-> **C'est un binding natif C++ compilé via `node-gyp`.** Toute machine qui fait `npm install` doit avoir une toolchain de build :
+> [!NOTE]
+> **C'est un binding natif, mais livré précompilé.** Depuis la v13, `better-sqlite3` repose sur N-API : le paquet npm contient un binaire par plateforme (`prebuilds/` : Windows, macOS, Linux glibc et musl, en x64 et arm64) qui fonctionne tel quel **sous Node comme sous Electron**, quelle que soit leur version. Conséquences :
 >
-> | OS | Prérequis |
-> |---|---|
-> | **Windows** | Python 3 + Visual Studio Build Tools (workload "C++ build tools") OU `npm install --global windows-build-tools` |
-> | **macOS** | Xcode Command Line Tools (`xcode-select --install`) |
-> | **Linux** (Debian/Ubuntu) | `apt install build-essential python3` |
-> | **Linux** (Alpine, Docker) | `apk add --no-cache python3 make g++` |
-> | **Docker** | L'image base `node:22` Debian inclut déjà tout. Si tu pars d'Alpine, ajoute le bloc ci-dessus. |
+> - aucune toolchain C++ n'est nécessaire pour `npm install`, ni sur un poste de dev ni dans l'image Docker (Alpine prend le binaire `linuxmusl`) ;
+> - plus de recompilation après une mise à jour d'Electron (l'ancien `electron-rebuild` a disparu) ;
+> - le paquetage Electron (`electron-builder`, `npmRebuild: false`) n'embarque que le binaire de la plateforme visée.
 >
-> Pour **Electron**, après chaque mise à jour d'Electron, il faut `npm rebuild better-sqlite3` car les ABI Node et Electron diffèrent. Le script `postinstall` du `package.json` appelle déjà `electron-rebuild` qui recompile pour la bonne ABI.
+> Un binaire compilé localement (`node_modules/better-sqlite3/build/Release/`) reste prioritaire sur le précompilé : en cas de doute, supprimer ce dossier.
 
-### Symptômes d'un build raté
+### Vérifier le binaire
 
-```
-Error: The module 'better_sqlite3.node' was compiled against a different Node.js version
-```
-
-→ Lancer `npm rebuild better-sqlite3` (Node) ou `npm run rebuild` (Electron).
-
-```
-gyp ERR! find Python: Python is not set from command line or npm configuration
+```bash
+node scripts/check-runtime-deps.js   # charge better-sqlite3 et ouvre une base en mémoire
 ```
 
-→ Installer Python 3 et le mettre dans le `PATH`.
-
-```
-gyp ERR! stack Error: not found: make
-```
-
-→ Installer la toolchain C++ (cf. tableau ci-dessus).
+Le même contrôle tourne dans chaque job de release avant `electron-builder`.
 
 ---
 

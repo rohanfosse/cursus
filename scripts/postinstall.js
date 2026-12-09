@@ -1,30 +1,35 @@
-// Recompile better-sqlite3 pour l'ABI d'Electron quand Electron est installe
-// (poste de dev, CI de release). Sans Electron (image Docker du serveur,
-// installe sans devDependencies), le binaire Node standard convient : rien a faire.
+// Prepare le poste de dev pour l'application de bureau.
+//
+// - better-sqlite3 (v13+, N-API) fournit un binaire precompile qui marche tel
+//   quel sous Node comme sous Electron : plus de recompilation a faire.
+// - Electron (v42+) ne telecharge plus son binaire a l'installation, or
+//   electron-vite (npm run dev) le lit directement sans le telecharger : on le
+//   recupere ici s'il manque.
+//
+// Sans Electron (image Docker du serveur, installee sans devDependencies),
+// rien a faire. En CI, npm ci --ignore-scripts saute ce script : la CI ne lance
+// pas Electron, et electron-builder telecharge sa propre copie.
 const { execFileSync } = require('child_process')
+const fs = require('fs')
 const path = require('path')
 
-// Chemin direct : le champ "exports" de @electron/rebuild interdit require.resolve
-const REBUILD_CLI = path.join(__dirname, '..', 'node_modules', '@electron', 'rebuild', 'lib', 'cli.js')
-
-let electronInstalled = true
+let electronDir
 try {
-  require.resolve('electron')
+  electronDir = path.dirname(require.resolve('electron/package.json'))
 } catch {
-  electronInstalled = false
+  console.log('[postinstall] Electron absent : rien a preparer.')
+  process.exit(0)
 }
 
-if (!electronInstalled) {
-  console.log('[postinstall] Electron absent : better-sqlite3 reste compile pour Node.')
-} else {
-  console.log('[postinstall] Electron present : recompilation de better-sqlite3 pour Electron...')
-  try {
-    execFileSync(process.execPath, [REBUILD_CLI, '-f', '-w', 'better-sqlite3'], {
-      stdio: 'inherit',
-    })
-  } catch (err) {
-    // On ne bloque pas npm install, mais l'application de bureau ne pourra
-    // pas ouvrir la base tant que la recompilation n'aura pas reussi.
-    console.warn(`[postinstall] ECHEC de la recompilation (${err.message}). Relancer : npm run rebuild`)
-  }
+if (fs.existsSync(path.join(electronDir, 'path.txt'))) {
+  console.log('[postinstall] Binaire Electron deja present.')
+  process.exit(0)
+}
+
+console.log('[postinstall] Telechargement du binaire Electron...')
+try {
+  execFileSync(process.execPath, [path.join(electronDir, 'install.js')], { stdio: 'inherit' })
+} catch (err) {
+  // On ne bloque pas npm install : seule l'application de bureau en a besoin.
+  console.warn(`[postinstall] ECHEC du telechargement (${err.message}). Relancer : npx install-electron --no`)
 }

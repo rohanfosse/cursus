@@ -5,6 +5,20 @@ const path = require('path')
 const { assertSafePath, MAX_READ_BYTES } = require('./helpers')
 const queries = require('../../../server/db/index')
 
+// Depuis Electron 43, un dialogue sans defaultPath s'ouvre toujours dans
+// Telechargements et le systeme ne retient plus le dernier dossier visite :
+// on le retient ici pour la session (depots ou imports successifs).
+let dernierDossier = null
+
+function cheminParDefaut(nomFichier) {
+  if (!dernierDossier) return nomFichier
+  return nomFichier ? path.join(dernierDossier, nomFichier) : dernierDossier
+}
+
+function retenirDossier(chemin) {
+  if (chemin) dernierDossier = path.dirname(chemin)
+}
+
 function register() {
   // ── Visualisation PDF ───────────────────────────────────────────────────
   ipcMain.handle('window:openPdf', async (_event, filePath) => {
@@ -89,8 +103,9 @@ function register() {
       const resolved = assertSafePath(filePath)
       if (!fs.existsSync(resolved)) return { ok: false, error: 'Fichier introuvable.' }
       const fileName = path.basename(resolved)
-      const { canceled, filePath: dest } = await dialog.showSaveDialog({ defaultPath: fileName })
+      const { canceled, filePath: dest } = await dialog.showSaveDialog({ defaultPath: cheminParDefaut(fileName) })
       if (canceled || !dest) return { ok: true, data: null }
+      retenirDossier(dest)
       fs.copyFileSync(resolved, dest)
       return { ok: true, data: dest }
     } catch (err) {
@@ -102,10 +117,12 @@ function register() {
   ipcMain.handle('dialog:openImage', async () => {
     try {
       const result = await dialog.showOpenDialog({
+        defaultPath: cheminParDefaut(),
         properties: ['openFile'],
         filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif'] }],
       })
       if (result.canceled || !result.filePaths.length) return { ok: true, data: null }
+      retenirDossier(result.filePaths[0])
       const buffer = fs.readFileSync(result.filePaths[0])
       const ext    = path.extname(result.filePaths[0]).slice(1).toLowerCase()
       const mime   = ext === 'jpg' ? 'image/jpeg' : `image/${ext}`
@@ -118,6 +135,7 @@ function register() {
   ipcMain.handle('dialog:openFile', async () => {
     try {
       const result = await dialog.showOpenDialog({
+        defaultPath: cheminParDefaut(),
         properties: ['openFile', 'multiSelections'],
         filters: [
           { name: 'Tous les fichiers', extensions: ['*'] },
@@ -128,6 +146,7 @@ function register() {
         ],
       })
       if (result.canceled || !result.filePaths.length) return { ok: true, data: null }
+      retenirDossier(result.filePaths[0])
       return { ok: true, data: result.filePaths }
     } catch (err) {
       return { ok: false, error: err.message }
@@ -156,10 +175,11 @@ function register() {
 
       const safeName = travail.title.replace(/[\\/:*?"<>|]/g, '_')
       const { canceled, filePath: dest } = await dialog.showSaveDialog({
-        defaultPath: `notes_${safeName}.csv`,
+        defaultPath: cheminParDefaut(`notes_${safeName}.csv`),
         filters: [{ name: 'CSV', extensions: ['csv'] }],
       })
       if (canceled || !dest) return { ok: true, data: null }
+      retenirDossier(dest)
 
       fs.writeFileSync(dest, '\uFEFF' + csv, 'utf8')
       return { ok: true, data: path.basename(dest) }
@@ -174,10 +194,12 @@ function register() {
     try {
       const { canceled, filePaths } = await dialog.showOpenDialog({
         title: 'Importer des étudiants (CSV)',
+        defaultPath: cheminParDefaut(),
         filters: [{ name: 'Fichiers CSV', extensions: ['csv', 'txt'] }],
         properties: ['openFile'],
       })
       if (canceled || !filePaths.length) return { ok: true, data: null }
+      retenirDossier(filePaths[0])
 
       const csvStats = fs.statSync(filePaths[0])
       if (csvStats.size > 10 * 1024 * 1024) return { ok: false, error: 'Fichier trop volumineux (max 10 Mo).' }
