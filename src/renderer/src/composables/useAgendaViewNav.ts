@@ -4,6 +4,7 @@
  */
 import { ref, computed } from 'vue'
 import { startOfISOWeek, capitalizeFirst } from '@/utils/date'
+import { isPhoneViewport } from '@/utils/viewport'
 
 export type AgendaView = 'month' | 'week' | 'day'
 
@@ -19,6 +20,9 @@ function getWeekBounds(iso: string): [Date, Date] {
 
 const VIEW_KEY = 'cc_agenda_view'
 function loadInitialView(): AgendaView {
+  // Sur téléphone, sept colonnes sont illisibles : l'agenda s'ouvre sur le
+  // jour (choix « Mobile A »), quel que soit le choix gardé sur ordinateur.
+  if (isPhoneViewport()) return 'day'
   try {
     const v = localStorage.getItem(VIEW_KEY)
     if (v === 'month' || v === 'week' || v === 'day') return v
@@ -71,6 +75,8 @@ export function useAgendaViewNav(initialDate?: string) {
   function goToday() { selectedDate.value = toIso(new Date()) }
   function switchView(view: AgendaView) {
     activeView.value = view
+    // Le choix fait sur téléphone ne remplace pas celui de l'ordinateur.
+    if (isPhoneViewport()) return
     try { localStorage.setItem(VIEW_KEY, view) } catch { /* ignore */ }
   }
 

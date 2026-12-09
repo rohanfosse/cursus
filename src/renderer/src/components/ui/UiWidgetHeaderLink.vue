@@ -41,6 +41,12 @@
   transition: background var(--motion-fast) var(--ease-out);
 }
 .uwhl:hover { background: var(--bg-hover); }
+/* Au doigt, la zone de clic déborde du libellé (44 px de haut) sans
+   changer la mise en page. */
+@media (pointer: coarse), (max-width: 768px) {
+  .uwhl { position: relative; }
+  .uwhl::after { content: ''; position: absolute; inset: -13px -6px; }
+}
 .uwhl:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);

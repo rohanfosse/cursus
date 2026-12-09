@@ -1064,13 +1064,13 @@
     font-size: 18px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0,0,0,.35);
-    transition: transform var(--t-base), box-shadow var(--t-base);
+    box-shadow: 0 2px 8px rgba(0,0,0,.18);
+    transition: background var(--t-base);
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .fab-feedback:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+  .fab-feedback:hover { background: var(--accent-hover); }
   .fab-feedback:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
   /* ── Mini-modale feedback ── */
@@ -1085,6 +1085,11 @@
     border-radius: var(--radius-lg);
     padding: 14px;
     box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  }
+  /* Sur téléphone, la barre du bas (56 px) recouvrait le bouton : on le pose au-dessus. */
+  @media (max-width: 768px) {
+    .fab-feedback { bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 12px); right: 16px; width: 44px; height: 44px; }
+    .fab-feedback-modal { bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 64px); right: 16px; left: 16px; width: auto; }
   }
   .fab-fb-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .fab-fb-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
