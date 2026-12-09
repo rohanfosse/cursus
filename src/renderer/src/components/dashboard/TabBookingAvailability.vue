@@ -145,8 +145,7 @@ function onAddSlot(day: number) {
               box-shadow var(--motion-fast) var(--ease-out);
 }
 .day-block:hover {
-  border-color: color-mix(in srgb, var(--color-rex) 30%, transparent);
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--color-rex) 10%, transparent);
+  border-color: var(--border-hover);
 }
 .day-name {
   font-family: var(--font-display);

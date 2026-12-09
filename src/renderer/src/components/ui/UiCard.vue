@@ -64,12 +64,9 @@
   color: var(--text-primary);
   text-align: left;
   width: 100%;
-  /* Spring easing + transitions allongees pour un feedback "habite",
-     pattern landing page (cf. design-system §motion). */
   transition:
-    transform var(--motion-slow) var(--ease-spring),
     border-color var(--motion-base) var(--ease-out),
-    box-shadow var(--motion-slow) var(--ease-spring),
+    box-shadow var(--motion-base) var(--ease-out),
     background var(--motion-base) var(--ease-out);
 }
 
@@ -93,14 +90,12 @@
   cursor: pointer;
   user-select: none;
 }
+/* Règle « survol » de la refonte : la bordure fonce, la carte ne décolle pas. */
 .ui-card--interactive:hover {
   border-color: var(--border-hover);
-  /* v2.273 : alignement landing .bento-card:hover (translateY(-6px) scale(1.02)) —
-     compromis density app : -4px / 1.01. */
-  transform: translateY(-4px) scale(1.01);
 }
 .ui-card--interactive:active {
-  transform: translateY(-1px) scale(1);
+  background: var(--bg-hover);
 }
 .ui-card--interactive:focus-visible {
   outline: none;
