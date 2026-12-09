@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { Award, FileText, Mic, ListChecks } from 'lucide-vue-next'
-import { relativeTime } from '@/utils/date'
+import { deadlineLabel } from '@/utils/date'
 import UiWidgetCard from '@/components/ui/UiWidgetCard.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 
@@ -86,7 +86,7 @@ function handleClick(action: Action) {
       >
         <span class="we-item-title">{{ item.title }}</span>
         <span v-if="item.deadline" class="we-item-deadline" :class="{ overdue: item.isOverdue }">
-          {{ relativeTime(item.deadline) }}
+          {{ deadlineLabel(item.deadline) }}
         </span>
       </li>
     </ul>
