@@ -1,0 +1,32 @@
+name: Release hebdomadaire (bureau)
+
+# L'application de bureau sort une fois par semaine, avec toutes les
+# entrees du CHANGELOG depuis la release precedente ; le serveur, lui, est
+# deploye a chaque fusion sur main (test.yml). Lancement manuel possible
+# depuis l'onglet Actions pour une release urgente.
+on:
+  schedule:
+    - cron: '0 5 * * 1' # lundi 5 h UTC (6 h a Paris en hiver)
+  workflow_dispatch:
+
+concurrency:
+  group: release-weekly
+  cancel-in-progress: false
+
+permissions:
+  contents: write # creer le tag et la release
+  actions: write  # lancer release.yml
+
+jobs:
+  release:
+    name: Tag et release de la semaine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Publier la version de main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/release-weekly.sh

@@ -79,8 +79,13 @@ Le pipeline CI/CD (`.github/workflows/test.yml`) :
 3. Build Docker + push vers GHCR
 4. `scripts/trigger-deploy.sh` appelle `/webhook/deploy` (avec reessais), puis
    attend que `/health` reponde la version de `package.json` sur un serveur
-   redemarre ; le job echoue sinon, et le tag de version n'est pas cree
-5. Tag de version + release de l'application de bureau
+   redemarre ; le job echoue sinon
+
+L'application de bureau sort a part, une fois par semaine : le lundi a 5 h UTC,
+`release-weekly.yml` publie la version de `main` si elle n'a pas encore de
+release et si sa CI est passee, avec en notes toutes les entrees du CHANGELOG
+depuis la release precedente. Release urgente : lancer « Release hebdomadaire
+(bureau) » a la main dans l'onglet Actions.
 
 Sur le serveur, le service systemd `cursus-deploy-watcher` surveille le volume
 `deploy-signal` et lance `/opt/cursus/deploy.sh` (copie de `scripts/deploy.sh`) :

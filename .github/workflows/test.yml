@@ -151,15 +151,12 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       packages: write
-      actions: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -190,20 +187,3 @@ jobs:
           SERVER_URL: ${{ secrets.VITE_SERVER_URL }}
           DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}
         run: bash scripts/trigger-deploy.sh
-
-      - name: Auto-tag & trigger Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION="v$(node -p "require('./package.json').version")"
-          if git rev-parse "$VERSION" >/dev/null 2>&1; then
-            echo "Tag $VERSION already exists, skipping release."
-          else
-            echo "Creating tag $VERSION..."
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git tag -a "$VERSION" -m "$VERSION"
-            git push origin "$VERSION"
-            echo "Triggering Release workflow for $VERSION..."
-            gh workflow run release.yml -f tag="$VERSION" --ref "$VERSION"
-          fi
