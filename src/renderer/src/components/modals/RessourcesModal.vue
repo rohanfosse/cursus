@@ -647,10 +647,8 @@
 }
 
 .ress-item-type {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .3px;
   color: var(--text-muted);
   flex-shrink: 0;
 }

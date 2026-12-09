@@ -44,7 +44,7 @@
 .ui-pill__leading { display: inline-flex; }
 
 /* Tailles */
-.ui-pill--xs { font-size: 10px; padding: 2px 6px; letter-spacing: .04em; text-transform: uppercase; font-weight: 800; }
+.ui-pill--xs { font-size: 11px; padding: 2px 6px; font-weight: 800; }
 .ui-pill--sm { font-size: 11px; padding: 4px 10px; }
 .ui-pill--md { font-size: 13px; padding: var(--space-sm) var(--space-md); }
 

@@ -238,8 +238,7 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
   font-size: 22px; font-weight: 800; color: var(--text-primary);
 }
 .sgt-summary-label {
-  font-size: 10px; font-weight: 700; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .5px;
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
 }
 
 /* ── Pills ── */
@@ -300,7 +299,7 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
   display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;
 }
 .sgt-card-cat {
-  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+  font-size: 11px; font-weight: 700;
   padding: 2px 7px; border-radius: var(--radius-xs);
   background: var(--bg-hover); color: var(--text-muted);
   white-space: nowrap; flex-shrink: 0;
@@ -325,7 +324,7 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
   font-size: 11px; color: var(--text-muted);
 }
 .sgt-card-has-fb {
-  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px;
+  font-size: 11px; font-weight: 700;
   color: var(--accent); cursor: pointer;
 }
 
@@ -354,7 +353,6 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
 }
 .sgt-chart-title {
   font-size: 12px; font-weight: 700; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .04em;
   margin: 0 0 10px;
 }
 .sgt-chart-area {
@@ -391,7 +389,6 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
 .sgt-badges-header {
   display: flex; align-items: center; gap: 6px;
   font-size: 12px; font-weight: 700; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .04em;
   margin-bottom: 10px;
 }
 .sgt-badges-grid {
@@ -406,7 +403,7 @@ function openGradeCtxMenu(ev: MouseEvent, d: GradedDevoir) {
   min-width: 80px; text-align: center;
   transition: all .2s;
 }
-.sgt-badge:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+
 .sgt-badge--locked { opacity: .3; filter: grayscale(1); }
 .sgt-badge-emoji { font-size: 22px; line-height: 1; }
 .sgt-badge-label { font-size: 10px; font-weight: 600; color: var(--text-secondary); }

@@ -454,7 +454,7 @@
 }
 .nd-type-card:hover { border-color: var(--text-secondary); color: var(--text-primary); }
 .nd-type-card.active { color: var(--text-primary); }
-.nd-type-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+.nd-type-label { font-size: 11px; font-weight: 700; }
 
 .nd-type-desc {
   font-size: 12px; font-weight: 500; text-align: center;

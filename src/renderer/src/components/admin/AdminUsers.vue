@@ -509,11 +509,9 @@ async function bulkChangePromo() {
 
 .adm-role-student {
   display: inline-block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .adm-promo-chip {

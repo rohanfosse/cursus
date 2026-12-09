@@ -83,8 +83,8 @@ const emit = defineEmits<{
 .line-through { text-decoration: line-through; opacity: .6; }
 .db-week-meta { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .db-week-promo {
-  font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px;
-  background: rgba(var(--accent-rgb),.1); color: var(--accent); text-transform: uppercase;
+  font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 3px;
+  background: rgba(var(--accent-rgb),.1); color: var(--accent);
 }
 .db-week-late { font-size: 10px; font-weight: 700; color: var(--color-danger); }
 .db-week-today-tag { font-size: 10px; font-weight: 600; color: var(--accent); }

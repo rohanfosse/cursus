@@ -100,7 +100,7 @@ function goToFiles() { router.push('/files') }
   flex-shrink: 0;
 }
 .wdf-date {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   color: var(--text-muted);
   flex-shrink: 0;

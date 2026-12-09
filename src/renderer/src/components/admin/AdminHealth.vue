@@ -491,15 +491,12 @@ const dbRowsList = computed(() => {
   display: flex; align-items: center; gap: 8px;
   font-size: 13px; font-weight: 600;
   color: var(--text-primary);
-  text-transform: uppercase;
-  letter-spacing: .5px;
 }
 .card-head-badge {
   margin-left: auto;
-  font-size: 10px; font-weight: 700;
+  font-size: 11px; font-weight: 700;
   padding: 2px 8px;
   border-radius: var(--radius-full, 999px);
-  text-transform: uppercase;
 }
 .card-head-badge--alert { background: var(--color-danger); color: white; }
 .card-head-badge--warn  { background: #f59e0b; color: white; }

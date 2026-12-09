@@ -331,11 +331,9 @@ function submitAndSend() {
   position: relative;
 }
 .can-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .5px;
 }
 .can-label-hint {
   font-weight: 500;
@@ -545,7 +543,6 @@ function submitAndSend() {
 }
 .can-btn-primary:hover:not(:disabled) {
   background: var(--cta-hover);
-  transform: translateY(-1px);
 }
 .can-btn-primary:disabled {
   opacity: .45;

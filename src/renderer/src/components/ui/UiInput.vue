@@ -134,8 +134,6 @@
 .ui-input__label {
   font-size: 12px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .08em;
   color: var(--text-secondary);
   display: flex;
   align-items: center;

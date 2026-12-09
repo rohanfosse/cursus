@@ -195,8 +195,8 @@ function goTo(gameId: string) {
 .sbg-section { display: flex; flex-direction: column; gap: 5px; }
 .sbg-section-title {
   display: inline-flex; align-items: center; gap: 4px;
-  font-size: 10px; font-weight: 800; letter-spacing: .5px;
-  color: var(--text-secondary); text-transform: uppercase;
+  font-size: 11px; font-weight: 800;
+  color: var(--text-secondary);
 }
 
 .sbg-games {
@@ -231,14 +231,12 @@ function goTo(gameId: string) {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .sbg-game-badge {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: .3px;
   padding: 1px 5px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--g-accent) 18%, transparent);
   color: var(--g-accent);
-  text-transform: uppercase;
 }
 
 .sbg-top {
@@ -283,7 +281,7 @@ function goTo(gameId: string) {
   min-width: 0;
 }
 .sbg-stat-label {
-  font-size: 9px; text-transform: uppercase; letter-spacing: .3px;
+  font-size: 11px;
   color: var(--text-muted); font-weight: 700;
 }
 .sbg-stat-value {

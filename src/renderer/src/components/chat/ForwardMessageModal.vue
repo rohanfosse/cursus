@@ -251,11 +251,9 @@ const messagePreview = computed(() => {
   border-left: 3px solid var(--accent);
 }
 .fm-preview-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .4px;
   margin-bottom: 4px;
 }
 .fm-preview-content {
@@ -281,8 +279,6 @@ const messagePreview = computed(() => {
   font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .4px;
 }
 .fm-comment-hint {
   text-transform: none;
@@ -371,11 +367,9 @@ const messagePreview = computed(() => {
   flex-direction: column;
 }
 .fm-group-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .5px;
   padding: 6px 10px 4px;
 }
 .fm-channel {
@@ -414,10 +408,8 @@ const messagePreview = computed(() => {
   white-space: nowrap;
 }
 .fm-channel-tag {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .4px;
   padding: 2px 7px;
   border-radius: var(--radius-lg);
   background: var(--bg-active);

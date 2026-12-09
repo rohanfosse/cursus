@@ -245,10 +245,8 @@
 .dp-chevron.rotated { transform: rotate(-90deg); }
 .dp-cat-name {
   flex: 1;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .04em;
   color: var(--text-muted);
 }
 .dp-cat-count {

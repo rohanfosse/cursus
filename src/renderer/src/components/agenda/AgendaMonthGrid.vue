@@ -379,7 +379,6 @@ function parseEventTime(s: string): string {
   display: flex; align-items: center; justify-content: center;
   font-size: 11px; font-weight: 700;
   color: var(--text-secondary);
-  text-transform: uppercase; letter-spacing: 0.6px;
   border-right: 1px solid var(--mg-border-soft);
 }
 .mg-head:last-child { border-right: none; }
@@ -467,7 +466,7 @@ function parseEventTime(s: string): string {
   transition: filter 0.14s, transform 0.12s;
   min-width: 0;
 }
-.mg-band:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.mg-band:hover { filter: brightness(1.08); }
 .mg-band-title {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -499,7 +498,7 @@ function parseEventTime(s: string): string {
   transition: filter 0.14s, transform 0.12s;
   min-width: 0;
 }
-.mg-event:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.mg-event:hover { filter: brightness(1.08); }
 .mg-event[draggable="true"] { cursor: grab; }
 .mg-event[draggable="true"]:active { cursor: grabbing; }
 .mg-event-time {

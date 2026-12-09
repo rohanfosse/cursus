@@ -420,8 +420,6 @@
   padding: 5px 14px 4px;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .6px;
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   margin-top: 4px;

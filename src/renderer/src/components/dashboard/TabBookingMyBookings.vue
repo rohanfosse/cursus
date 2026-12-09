@@ -250,8 +250,7 @@ function openDetail(bk: Booking) {
               box-shadow var(--motion-fast) var(--ease-out);
 }
 .booking-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--bk-accent) 16%, transparent);
+  border-color: var(--border-hover);
 }
 .booking-card:focus-visible {
   outline: none;
@@ -261,7 +260,7 @@ function openDetail(bk: Booking) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
   color: var(--bk-accent);
@@ -286,12 +285,10 @@ function openDetail(bk: Booking) {
 .bk-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: .04em;
   justify-self: end;
 }
 .bk-badge.badge-success {

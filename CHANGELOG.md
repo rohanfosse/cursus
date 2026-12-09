@@ -1,5 +1,28 @@
 # Changelog
 
+## v2.357.0 (2026-12-09)
+
+### Refonte visuelle, étape 2 : quatre règles appliquées partout
+
+- **Types de devoir en gris** : Livrable, CCTL, Soutenance, Étude de cas et
+  Mémoire s'affichent dans une même étiquette neutre. La couleur ne dit plus
+  que l'état : orange pour moins de 72 h ou un retard, vert pour rendu ou
+  corrigé. La soutenance n'emprunte plus l'orange de l'urgence, ni le mémoire
+  le rouge de l'erreur. Le liseré coloré des prochaines échéances disparaît.
+- **Casse normale partout** : plus de petits libellés en capitales forcées
+  (rail, barre latérale, sections, formulaires, tableaux). Les plus petits
+  passent à 11 px. Restent en capitales les initiales, les extensions de
+  fichier et les jeux.
+- **Survol** : une carte survolée fonce sa bordure au lieu de se soulever
+  avec une ombre ; 57 effets « la carte décolle » retirés.
+- **Démo** : la visite guidée en bulles est supprimée ; la liste à cocher du
+  bandeau suffit. Son compteur restait bloqué à 0 : il coche désormais la page
+  affichée dès l'arrivée. L'étape « Prendre un rendez-vous », réservée aux
+  enseignants, devient « Consulter l'agenda ».
+- **Chiffres** : plus de police à chasse fixe pour les nombres ; des chiffres
+  tabulaires à la place.
+- Correctif : l'en-tête « Messages directs » de la barre latérale était centré.
+
 ## v2.356.0 (2026-12-09)
 
 ### Refonte visuelle, étape 1 : la palette « Clair studieux »

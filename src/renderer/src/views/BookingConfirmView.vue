@@ -272,8 +272,6 @@ onMounted(() => {
 }
 .bcv-btn--primary:hover {
   background: #164AA6;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(29, 95, 209, 0.40);
 }
 .bcv-btn:focus-visible {
   outline: none;

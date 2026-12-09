@@ -105,8 +105,8 @@
 .gd-section { padding: 8px 20px; }
 .gd-section-title {
   display: flex; align-items: center; gap: 5px;
-  font-size: 10px; font-weight: 700; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px;
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
+  margin-bottom: 6px;
 }
 .gd-aavs {
   font-size: 13px; color: var(--text-secondary); line-height: 1.5;
@@ -125,8 +125,8 @@
 }
 .gd-parsed-icon { font-size: 14px; flex-shrink: 0; }
 .gd-parsed-label {
-  font-size: 10px; font-weight: 600; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .3px; min-width: 55px;
+  font-size: 11px; font-weight: 600; color: var(--text-muted);
+  min-width: 55px;
 }
 .gd-parsed-value { color: var(--text-primary); font-weight: 500; }
 @media (max-width: 450px) { .gd-parsed-fields { grid-template-columns: 1fr; } }

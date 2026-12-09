@@ -235,7 +235,6 @@ function close() { emit('update:modelValue', false) }
 .help-section-title {
   display: flex; align-items: center; gap: 6px;
   font-size: 11px; font-weight: 800; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .06em;
   margin: 0 0 8px 0;
 }
 .help-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }

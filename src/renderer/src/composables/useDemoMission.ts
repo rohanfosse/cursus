@@ -41,8 +41,8 @@ const ACTIONS_CATALOG: ReadonlyArray<{
 }> = [
   {
     id: 'dashboard',
-    label: 'Voir mon tableau de bord',
-    hint: 'Le hub avec vos promos, devoirs et messages épinglés.',
+    label: 'Voir l\'accueil',
+    hint: 'Ce qui vous attend : devoirs, messages et échéances.',
     routeMatcher: (p) => p === '/dashboard' || p === '/',
     targetRoute: '/dashboard',
   },
@@ -62,10 +62,11 @@ const ACTIONS_CATALOG: ReadonlyArray<{
   },
   {
     id: 'booking',
-    label: 'Prendre un rendez-vous',
-    hint: 'Prise de rendez-vous avec un tuteur, ou l\'agenda de la promo.',
-    routeMatcher: (p) => p.startsWith('/booking') || p.startsWith('/agenda'),
-    targetRoute: '/booking',
+    label: 'Consulter l\'agenda',
+    hint: 'Cours, échéances et rendez-vous de la promo.',
+    routeMatcher: (p) => p.startsWith('/agenda') || p.startsWith('/booking'),
+    // /agenda est ouvert aux deux rôles ; /booking est réservé aux enseignants.
+    targetRoute: '/agenda',
   },
 ]
 
@@ -103,19 +104,25 @@ let routerWired = false
 export function wireDemoMissionRouter(router: Router): void {
   if (routerWired) return
   routerWired = true
-  router.afterEach((to) => {
-    // Pas en mode demo : on ne tracke rien (evite de polluer cc_demo_mission
-    // pour les vrais utilisateurs).
-    const appStore = useAppStore()
-    if (!appStore.currentUser?.demo) return
-    const path = to.path || '/'
-    for (const action of ACTIONS_CATALOG) {
-      if (action.routeMatcher(path) && !completedIds.value.has(action.id)) {
-        completedIds.value = new Set([...completedIds.value, action.id])
-        persist()
-      }
+  router.afterEach((to) => trackDemoPath(to.path || '/'))
+}
+
+/**
+ * Coche l'étape qui correspond à `path`. Appelée à chaque navigation, et
+ * aussi au montage du bandeau : la toute première navigation a lieu avant
+ * que la session démo soit chargée, ce qui laissait le compteur à 0.
+ */
+export function trackDemoPath(path: string): void {
+  // Pas en mode démo : on ne suit rien (évite de polluer cc_demo_mission
+  // pour les vrais utilisateurs).
+  const appStore = useAppStore()
+  if (!appStore.currentUser?.demo) return
+  for (const action of ACTIONS_CATALOG) {
+    if (action.routeMatcher(path) && !completedIds.value.has(action.id)) {
+      completedIds.value = new Set([...completedIds.value, action.id])
+      persist()
     }
-  })
+  }
 }
 
 // ── API publique du composable ──────────────────────────────────────────

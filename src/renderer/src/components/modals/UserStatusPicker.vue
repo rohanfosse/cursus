@@ -177,8 +177,6 @@ watch(() => props.modelValue, async (open) => {
 
 .usp-label {
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .5px;
   font-weight: 700;
   color: var(--text-muted);
   margin-top: 4px;

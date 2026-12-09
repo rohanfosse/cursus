@@ -316,9 +316,7 @@ function onReset() {
   color: var(--accent);
 }
 .sb-onboarding-card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
+  border-color: var(--border-hover);
 }
 .sb-onboarding-card-label {
   font-size: 15px;
@@ -388,7 +386,6 @@ function onReset() {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 5%, transparent);
   color: var(--accent);
-  transform: translateY(-1px);
 }
 .sb-add-hint:focus-visible {
   outline: 2px solid var(--accent);

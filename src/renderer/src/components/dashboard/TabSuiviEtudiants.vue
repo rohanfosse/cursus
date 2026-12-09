@@ -419,7 +419,6 @@ function selectStudent(s: typeof studentList.value[number]) {
   display: flex; align-items: center; gap: 7px;
   padding: 14px 14px 10px;
   font-size: 11.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .06em;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;

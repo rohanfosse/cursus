@@ -638,8 +638,6 @@ const dayInitials = DAY_INITIALS_FR
 .bf-host {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--accent);
 }
 
@@ -900,8 +898,6 @@ const dayInitials = DAY_INITIALS_FR
 .bf-time-btn:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(29, 95, 209, 0.18);
 }
 .bf-time-btn:focus-visible {
   outline: none;
@@ -951,8 +947,6 @@ const dayInitials = DAY_INITIALS_FR
   color: var(--bf-text-faint);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .bf-section-divider::before, .bf-section-divider::after {
   content: '';
@@ -1003,8 +997,6 @@ const dayInitials = DAY_INITIALS_FR
 }
 .bf-btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(29, 95, 209, 0.40);
 }
 .bf-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 .bf-btn-secondary {
@@ -1014,8 +1006,6 @@ const dayInitials = DAY_INITIALS_FR
 }
 .bf-btn-secondary:hover {
   background: var(--bf-bg-subtle);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(29, 95, 209, 0.10);
 }
 .bf-btn:focus-visible {
   outline: none;

@@ -436,7 +436,7 @@ function smartReorganize() {
   cursor: pointer;
   transition: filter var(--t-base), transform var(--t-base);
 }
-.focus-action:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.focus-action:hover { filter: brightness(1.1); }
 .focus-action:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
 /* ── STAT TILES ── */
@@ -459,8 +459,6 @@ function smartReorganize() {
   font-size: 11px;
   color: var(--text-muted);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .5px;
 }
 .stat-icon {
   position: absolute;
@@ -556,7 +554,7 @@ function smartReorganize() {
   flex-shrink: 0;
 }
 .schedule-type-deadline   { background: rgba(var(--accent-rgb), .15); color: var(--accent); }
-.schedule-type-soutenance { background: color-mix(in srgb, var(--color-soutenance) 15%, transparent); color: var(--color-soutenance); }
+.schedule-type-soutenance { background: var(--tag-bg); color: var(--text-secondary); }
 .schedule-type-reminder   { background: rgba(34, 197, 94, .15); color: var(--color-success); }
 .schedule-title {
   font-size: 12px;
@@ -662,7 +660,6 @@ function smartReorganize() {
 }
 .action-btn--primary:hover {
   filter: brightness(1.1);
-  transform: translateY(-1px);
 }
 .action-btn--secondary {
   background: var(--bg-elevated);
@@ -795,8 +792,6 @@ function smartReorganize() {
 }
 .bento-edit-btn:hover {
   border-color: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0,0,0,.06);
 }
 .bento-edit-btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
@@ -842,8 +837,7 @@ function smartReorganize() {
   color: var(--text-primary); font-size: 12px; font-weight: 600;
 }
 .bento-drawer-item:hover {
-  border-color: var(--accent); transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  border-color: var(--border-hover);
 }
 .bento-drawer-item:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .bento-drawer-item-add { color: var(--accent); opacity: .5; }

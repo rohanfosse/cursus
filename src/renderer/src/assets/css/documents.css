@@ -150,10 +150,8 @@
   flex-wrap: wrap;
 }
 .docs-options-group-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
   color: var(--text-muted);
   margin-right: 2px;
 }
@@ -286,8 +284,6 @@
 .docs-group-label {
   font-size: 12px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .6px;
   color: var(--text-secondary);
 }
 
@@ -321,9 +317,7 @@
 }
 
 .doc-card:hover {
-  border-color: rgba(var(--accent-rgb), .35);
-  box-shadow: 0 8px 24px rgba(15,23,42, .08), 0 0 0 1px rgba(var(--accent-rgb), .08);
-  transform: translateY(-2px);
+  border-color: var(--border-hover);
 }
 
 .doc-card--selected {
@@ -988,10 +982,8 @@
 /* ── "Nouveau" badge ── */
 .doc-new-badge {
   display: inline-block;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .4px;
   padding: 1px 6px;
   border-radius: var(--radius-sm);
   background: rgba(var(--color-success-rgb), .18);
@@ -1016,7 +1008,6 @@
 }
 .docs-lh-col {
   font-size: 11px; font-weight: 600; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .3px;
   border: none; background: transparent; cursor: pointer;
   text-align: left; padding: 2px 0;
   transition: color .15s; font-family: var(--font);

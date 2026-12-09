@@ -306,7 +306,7 @@ Marie Martin;marie@viacesi.fr;</pre>
   background: var(--bg-elevated); border: 1px solid var(--border);
   border-radius: var(--radius-sm); padding: 12px 14px;
 }
-.is-format-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-bottom: 8px; }
+.is-format-title { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
 .is-format-pre {
   font-family: 'Fira Code', 'Consolas', monospace; font-size: 12px;
   color: var(--text-secondary); background: rgba(0,0,0,.2);

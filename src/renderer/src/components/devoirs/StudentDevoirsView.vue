@@ -545,7 +545,6 @@ const globalPct = computed(() => {
 .devoirs-scroll-top:hover {
   background: var(--accent);
   color: #fff;
-  transform: translateY(-2px);
 }
 .scroll-btn-fade-enter-active, .scroll-btn-fade-leave-active { transition: opacity .2s, transform .2s; }
 .scroll-btn-fade-enter-from, .scroll-btn-fade-leave-to { opacity: 0; transform: translateY(8px); }

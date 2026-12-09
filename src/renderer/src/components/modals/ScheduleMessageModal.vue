@@ -151,7 +151,7 @@ watch(() => props.modelValue, (open) => {
 .sched-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
 .sched-target {
   font-size: 12px; color: var(--text-muted); margin: 0;
-  text-transform: uppercase; letter-spacing: .4px; font-weight: 700;
+  font-weight: 700;
 }
 .sched-preview {
   background: var(--bg-hover);

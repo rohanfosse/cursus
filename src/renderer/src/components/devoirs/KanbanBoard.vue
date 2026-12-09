@@ -170,8 +170,8 @@
   background: var(--bg-elevated);
 }
 .kb-col-title {
-  font-size: 12px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.5px; color: var(--text-primary);
+  font-size: 12px; font-weight: 700;
+  color: var(--text-primary);
 }
 .kb-col-count {
   font-size: 11px; font-weight: 700;
@@ -201,7 +201,7 @@
   cursor: grab;
   transition: border-color .15s, box-shadow .15s;
 }
-.kb-card:hover { border-color: rgba(255,255,255,.18); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.kb-card:hover { border-color: var(--border-hover); }
 .kb-card.kb-ghost { opacity: .4; border-style: dashed; }
 .kb-card-readonly { cursor: default; padding: 10px 12px; }
 .kb-grip {

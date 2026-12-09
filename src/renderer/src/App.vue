@@ -34,7 +34,6 @@
   import TitleBar   from '@/components/layout/TitleBar.vue'
   import DemoBanner from '@/components/layout/DemoBanner.vue'
   import PagevivePartieBanner from '@/components/layout/PagevivePartieBanner.vue'
-  import DemoOnboardingTour from '@/components/demo/DemoOnboardingTour.vue'
   import DemoNotificationStack from '@/components/demo/DemoNotificationStack.vue'
   import SidebarWrapper from '@/components/sidebar/SidebarWrapper.vue'
   import LoginOverlay        from '@/components/auth/LoginOverlay.vue'
@@ -409,9 +408,6 @@
 
     <!-- Quiz en cours dans Page vive (etudiants de la promo) -->
     <PagevivePartieBanner />
-
-    <!-- Mini-tour d'onboarding (demo uniquement, auto-start a 1.5s) -->
-    <DemoOnboardingTour v-if="appStore.currentUser?.demo" />
 
     <!-- Pile de notifications riches (demo uniquement, ecoute cursus:demo-notification) -->
     <DemoNotificationStack v-if="appStore.currentUser?.demo" />

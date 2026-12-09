@@ -764,8 +764,6 @@ function onKeydown(e: KeyboardEvent) {
   padding: 6px 14px 5px;
   font-size: 11px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .6px;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
   user-select: none;
@@ -845,8 +843,6 @@ function onKeydown(e: KeyboardEvent) {
 .mi-mention-badge {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .4px;
   padding: 1px 6px;
   border-radius: var(--radius);
   flex-shrink: 0;
@@ -911,8 +907,8 @@ function onKeydown(e: KeyboardEvent) {
 
 /* ── Commandes slash ── */
 .mi-cmd-cat {
-  font-size: 10px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .5px; color: var(--text-muted);
+  font-size: 11px; font-weight: 700;
+  color: var(--text-muted);
   padding: 8px 12px 4px; opacity: .7;
 }
 .mi-cmd-item {

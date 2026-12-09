@@ -480,8 +480,6 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: .4px;
 }
 
 .auth-input {
@@ -695,7 +693,6 @@
   display: flex; align-items: center; justify-content: center;
   background: rgba(var(--accent-rgb), .75);
   color: #fff; font-size: 10px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .4px;
   pointer-events: none;
 }
 .auth-avatar-img {

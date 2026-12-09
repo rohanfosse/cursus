@@ -60,8 +60,6 @@ const iconSize = computed(() => props.size === 'xs' ? 8 : 9)
   align-items: center;
   gap: 3px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .04em;
   border-radius: 999px;
   line-height: 1;
   white-space: nowrap;

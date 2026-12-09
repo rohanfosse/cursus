@@ -170,8 +170,8 @@
 <style scoped>
 /* Status */
 .gd-status {
-  text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .5px; padding: 4px 0;
+  text-align: center; font-size: 11px; font-weight: 700;
+  padding: 4px 0;
 }
 .status-draft     { background: var(--bg-hover); color: var(--text-muted); border-bottom: 1px dashed var(--border); }
 .status-published { background: rgba(34,197,94,.08); color: #22c55e; }
@@ -218,7 +218,7 @@
 .gd-info-field { display: inline-flex; align-items: center; gap: 4px; }
 .gd-field-scheduled { color: #f59e0b; font-weight: 600; font-size: 11px; }
 .gd-info-icon { color: var(--text-muted); flex-shrink: 0; }
-.gd-info-label { color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; min-width: 92px; }
+.gd-info-label { color: var(--text-muted); font-size: 11px; font-weight: 600; min-width: 92px; }
 .gd-info-value { font-size: 12px; color: var(--text-secondary); }
 
 /* Accordion infos secondaires : details natif pour l'a11y (chevron visuel) */
@@ -232,7 +232,6 @@
   display: flex; align-items: center; gap: 6px;
   padding: 6px 10px;
   font-size: 11px; font-weight: 700; color: var(--text-secondary);
-  text-transform: uppercase; letter-spacing: .4px;
   cursor: pointer; user-select: none; list-style: none;
   transition: background var(--t-fast);
 }
@@ -282,15 +281,15 @@
 
 /* Shared badges (from parent) */
 .travail-type-badge {
-  font-size: 10px; font-weight: 800; text-transform: uppercase;
-  letter-spacing: .4px; padding: 3px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 800;
+  padding: 3px 9px; border-radius: 20px;
 }
-.type-livrable      { background: rgba(var(--accent-rgb),.2);  color: var(--accent); }
-.type-soutenance    { background: rgba(232,137,26,.2);  color: var(--color-warning); }
-.type-cctl          { background: rgba(var(--color-cctl-rgb),.2);  color: var(--color-cctl); }
-.type-etude_de_cas  { background: rgba(39,174,96,.2);   color: var(--color-success); }
-.type-memoire       { background: rgba(231,76,60,.2);   color: var(--color-danger); }
-.type-autre         { background: rgba(127,140,141,.2); color: var(--color-autre); }
+.type-livrable      { background: var(--tag-bg);  color: var(--text-secondary); }
+.type-soutenance    { background: var(--tag-bg);  color: var(--text-secondary); }
+.type-cctl          { background: var(--tag-bg);  color: var(--text-secondary); }
+.type-etude_de_cas  { background: var(--tag-bg);   color: var(--text-secondary); }
+.type-memoire       { background: var(--tag-bg);   color: var(--text-secondary); }
+.type-autre         { background: var(--tag-bg); color: var(--text-secondary); }
 .tag-badge {
   font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius);
   background: var(--bg-hover); color: var(--text-secondary);

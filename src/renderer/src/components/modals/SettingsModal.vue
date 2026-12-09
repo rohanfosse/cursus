@@ -262,8 +262,6 @@
 .stg-group-title {
   font-size: 11.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .7px;
   color: var(--text-muted);
 }
 
@@ -464,7 +462,6 @@
   display: flex; align-items: center; justify-content: center;
   background: rgba(var(--accent-rgb), .75);
   color: #fff; font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .5px;
   pointer-events: none;
 }
 
@@ -552,7 +549,7 @@
 .stg-info-link:hover {
   border-color: var(--accent);
 }
-.stg-info-label { font-size: 10.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+.stg-info-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
 .stg-info-value { font-size: 13px; font-weight: 600; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px; }
 
 /* ── Author card ── */

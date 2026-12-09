@@ -1039,8 +1039,7 @@ watch(() => route.query, (q) => {
 }
 .agenda-detail-head { display: flex; align-items: center; gap: 8px; }
 .agenda-detail-type {
-  font-size: 10.5px; font-weight: 700; color: var(--text-muted); flex: 1;
-  text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: 11px; font-weight: 700; color: var(--text-muted); flex: 1;
 }
 /* Pour les events externes (cours Outlook), on affiche le kindLabel en chip
    teinte de la couleur du kind — donne un signal visuel fort dans le panneau
@@ -1092,7 +1091,6 @@ watch(() => route.query, (q) => {
 .agenda-detail-meta-label {
   font-size: 11px; font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: 0.04em;
   margin-right: 6px;
 }
 .agenda-detail-link {
@@ -1202,7 +1200,6 @@ watch(() => route.query, (q) => {
 }
 .ag-day-hero-weekday {
   font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.1em;
   color: var(--text-muted);
 }
 .ag-day-hero-date {

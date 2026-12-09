@@ -79,7 +79,7 @@ function scrollTo(target: Target) {
   font-family: var(--font);
   transition: transform .12s ease, filter .12s ease;
 }
-.stat-chip:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.1); }
+.stat-chip:hover:not(:disabled) { filter: brightness(1.1); border-color: var(--border-hover); }
 .stat-chip:disabled { cursor: default; opacity: .7; }
 .stat-chip strong { font-weight: 700; }
 

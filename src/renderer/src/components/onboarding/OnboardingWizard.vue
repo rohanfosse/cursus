@@ -490,8 +490,6 @@ async function savePhoto() {
 .ob-channel-group-label {
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   color: var(--text-muted);
   margin-bottom: 2px;
 }

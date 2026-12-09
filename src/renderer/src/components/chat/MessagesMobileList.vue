@@ -303,8 +303,6 @@ function onTapDm(s: Student): void {
   padding: 6px 16px 4px;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .6px;
   color: var(--text-muted);
 }
 

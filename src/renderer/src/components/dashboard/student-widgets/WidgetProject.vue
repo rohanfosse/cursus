@@ -44,7 +44,7 @@ const emit = defineEmits<{
 
 <style scoped>
 .wp-mono {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
 }
 .wp-chevron { color: var(--text-muted); }
@@ -72,7 +72,7 @@ const emit = defineEmits<{
   color: var(--text-muted);
 }
 .wp-badge {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-2xs);
   font-weight: 700;
   padding: 2px var(--space-xs);

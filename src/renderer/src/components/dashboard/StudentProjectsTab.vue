@@ -121,9 +121,7 @@ function openProjectCtx(ev: MouseEvent, p: StudentProjectCard) {
               border-color .15s cubic-bezier(.4, 0, .2, 1),
               box-shadow .15s cubic-bezier(.4, 0, .2, 1);
 }
-.spt-card:hover {
-  background: rgba(var(--accent-rgb),.07); border-color: rgba(var(--accent-rgb),.3);
-  box-shadow: 0 2px 12px rgba(0,0,0,.15);
+.spt-card:hover { border-color: var(--border-hover);
 }
 
 .spt-card-head {
@@ -162,8 +160,8 @@ function openProjectCtx(ev: MouseEvent, p: StudentProjectCard) {
 
 .spt-card-overdue {
   display: inline-flex; align-items: center; gap: 3px;
-  font-size: 10px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .3px; padding: 2px 7px; border-radius: var(--radius-xs);
+  font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: var(--radius-xs);
   background: rgba(231,76,60,.12); color: var(--color-danger);
 }
 

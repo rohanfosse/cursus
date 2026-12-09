@@ -208,8 +208,6 @@ onMounted(async () => {
   margin: 0 0 6px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #1D5FD1;
 }
 .btv-title {
@@ -257,9 +255,7 @@ onMounted(async () => {
               box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btv-type:hover {
-  transform: translateY(-2px);
-  border-color: var(--type-accent);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--type-accent) 20%, transparent);
+  border-color: var(--border-hover);
 }
 .btv-type:focus-visible {
   outline: none;

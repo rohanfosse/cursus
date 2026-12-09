@@ -556,10 +556,8 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
 }
 
 .iv-promo-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .5px;
   color: var(--text-muted);
   margin-bottom: 6px;
 }

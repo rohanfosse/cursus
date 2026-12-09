@@ -268,10 +268,8 @@
   align-items: center;
   gap: 5px;
   padding: 6px 14px 4px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .04em;
   color: var(--text-muted);
 }
 .ch-online-count {

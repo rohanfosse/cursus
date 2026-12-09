@@ -173,8 +173,7 @@ function closeNotifs(): void {
 .apps-sheet-tile:hover,
 .apps-sheet-tile:active {
   background: color-mix(in srgb, var(--accent) 10%, var(--bg-modal, var(--bg-primary)));
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-  transform: translateY(-2px);
+  border-color: var(--border-hover);
 }
 .apps-sheet-tile:focus-visible {
   outline: var(--focus-ring);
@@ -204,10 +203,8 @@ function closeNotifs(): void {
   right: -32px;
   background: var(--color-danger);
   color: #fff;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .4px;
   padding: 2px 6px;
   border-radius: var(--radius-sm);
   line-height: 1.3;

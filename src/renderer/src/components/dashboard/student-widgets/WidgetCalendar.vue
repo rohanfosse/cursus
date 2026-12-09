@@ -100,11 +100,10 @@ const cells = computed<CalendarCell[]>(() => {
 }
 
 .wcal-head {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
   padding: 2px 0;
-  text-transform: uppercase;
 }
 
 .wcal-cell {

@@ -555,7 +555,6 @@ function submitAndSend() {
 }
 .ccl-btn-primary:hover:not(:disabled) {
   background: var(--cta-hover);
-  transform: translateY(-1px);
 }
 .ccl-btn-primary:disabled {
   opacity: .45;

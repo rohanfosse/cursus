@@ -43,8 +43,7 @@ const emit = defineEmits<{
 }
 .fdp--above { top: auto; bottom: calc(100% + 8px); }
 .fdp-date {
-  font-size: 10px; font-weight: 700; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .4px;
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
   padding: 2px 6px 6px; border-bottom: 1px solid var(--border);
 }
 .fdp-item {
@@ -56,7 +55,7 @@ const emit = defineEmits<{
 .fdp-item:hover { background: var(--bg-hover); }
 .fdp-item-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .fdp-item-type {
-  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  font-size: 11px; font-weight: 700;
   color: var(--text-muted); min-width: 60px;
 }
 .fdp-item-title {

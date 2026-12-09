@@ -112,8 +112,6 @@ function isExpired(deadline: string | null | undefined): boolean {
   gap: 6px;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   margin-bottom: 4px;
   width: 100%;
   border: none;

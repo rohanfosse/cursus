@@ -500,7 +500,7 @@ const largeurBarre = (p: number) => `calc((100% - 36px) * ${p})`
 .pvs-table-wrap { overflow-x: auto; }
 .pvs-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); color: var(--text-secondary); }
 .pvs-table th {
-  text-align: left; font-size: var(--text-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  text-align: left; font-size: var(--text-xs); font-weight: 700;
   color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border);
 }
 .pvs-table td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }

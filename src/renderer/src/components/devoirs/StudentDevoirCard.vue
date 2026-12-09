@@ -330,7 +330,7 @@ function openCardContextMenu(ev: MouseEvent) {
   box-shadow: 0 6px 20px rgba(0,0,0,.35);
 }
 .devoir-reminder-popover-title {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+  font-size: 11px; font-weight: 700;
   color: var(--text-muted); padding: 2px 8px 4px;
 }
 .devoir-reminder-option {
@@ -694,8 +694,6 @@ function openCardContextMenu(ev: MouseEvent) {
   border-bottom: 1px solid var(--border);
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
   color: var(--text-muted);
 }
 
@@ -730,20 +728,18 @@ function openCardContextMenu(ev: MouseEvent) {
 
 /* ── Badges de type ──────────────────────────────────────────────────────── */
 .devoir-type-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   padding: 2px 7px;
   border-radius: var(--radius-xs);
 }
 
-.type-livrable     { background: rgba(var(--accent-rgb),.2);   color: var(--accent); }
-.type-soutenance   { background: rgba(var(--color-warning-rgb),.2);   color: var(--color-warning); }
-.type-cctl         { background: rgba(var(--color-cctl-rgb),.2);  color: var(--color-cctl); }
-.type-etude_de_cas { background: rgba(var(--color-success-rgb),.2);    color: var(--color-success); }
-.type-memoire      { background: rgba(var(--color-danger-rgb),.2);    color: var(--color-danger); }
-.type-autre        { background: rgba(127,140,141,.2);  color: var(--color-autre); }
+.type-livrable     { background: var(--tag-bg);   color: var(--text-secondary); }
+.type-soutenance   { background: var(--tag-bg);   color: var(--text-secondary); }
+.type-cctl         { background: var(--tag-bg);  color: var(--text-secondary); }
+.type-etude_de_cas { background: var(--tag-bg);    color: var(--text-secondary); }
+.type-memoire      { background: var(--tag-bg);    color: var(--text-secondary); }
+.type-autre        { background: var(--tag-bg);  color: var(--text-secondary); }
 
 @media (max-width: 500px) {
   .devoir-card { padding: 12px 10px; }

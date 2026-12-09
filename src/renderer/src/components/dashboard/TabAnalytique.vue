@@ -143,7 +143,7 @@ function setRange(range: '7d' | '30d' | 'all') {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
 .analytics-stat-value { font-size: 26px; font-weight: 800; color: var(--text-primary); line-height: 1.1; font-variant-numeric: tabular-nums; }
-.analytics-stat-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+.analytics-stat-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
 .analytics-card {
   background: var(--bg-elevated);
   border: 1px solid var(--border);

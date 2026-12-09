@@ -966,9 +966,7 @@ onMounted(() => {
   background: var(--bg-main);
   font-weight: 700;
   color: var(--text-muted);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: .08em;
+  font-size: 11px;
 }
 .cm-invites-head-action { text-align: right; }
 .cm-invite:not(:last-child) { border-bottom: 1px solid var(--border); }
@@ -1041,8 +1039,6 @@ onMounted(() => {
   font-size: 11px;
   font-weight: 700;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: .08em;
 }
 .cm-label-hint {
   font-size: 11px;
@@ -1071,7 +1067,7 @@ onMounted(() => {
   align-items: center;
 }
 .cm-macros-hint code {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   padding: 1px 6px;
   background: color-mix(in srgb, var(--accent) 8%, transparent);

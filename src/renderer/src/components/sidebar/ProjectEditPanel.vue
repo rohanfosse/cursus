@@ -165,10 +165,8 @@ function save() {
 .pep-section { display: flex; flex-direction: column; gap: 3px; }
 
 .pep-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .04em;
   color: var(--text-muted);
   display: flex;
   align-items: center;

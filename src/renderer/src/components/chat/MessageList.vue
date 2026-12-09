@@ -438,7 +438,7 @@ const dateGroups = computed<DateGroup[]>(() => {
   );
 }
 .unread-divider-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--color-danger);
   white-space: nowrap;
@@ -446,8 +446,6 @@ const dateGroups = computed<DateGroup[]>(() => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--bg-main) 85%, transparent);
   border: 1px solid rgba(var(--color-danger-rgb), .3);
-  letter-spacing: .3px;
-  text-transform: uppercase;
   flex-shrink: 0;
 }
 
@@ -510,8 +508,7 @@ const dateGroups = computed<DateGroup[]>(() => {
 .scroll-to-bottom-btn:hover {
   background: var(--accent);
   color: white;
-  transform: translateX(-50%) translateY(-2px);
-  box-shadow: 0 6px 20px rgba(var(--accent-rgb),.35);
+  transform: translateX(-50%);
 }
 .scroll-to-bottom-btn.has-badge { width: auto; border-radius: 18px; padding: 0 10px; gap: 5px; }
 .scroll-badge {

@@ -21,7 +21,7 @@ import { useRouter } from 'vue-router'
 import { Beaker, ChevronDown, Check, PartyPopper, RotateCcw } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useDemoMode } from '@/composables/useDemoMode'
-import { useDemoMission, DEMO_MISSION_TARGET_ROUTES } from '@/composables/useDemoMission'
+import { useDemoMission, DEMO_MISSION_TARGET_ROUTES, trackDemoPath } from '@/composables/useDemoMission'
 import { STORAGE_KEYS } from '@/constants'
 import type { User } from '@/types'
 
@@ -37,6 +37,14 @@ const appStore = useAppStore()
 const router = useRouter()
 const { isDemo } = useDemoMode()
 const { actions, completedCount, totalCount, progress, allDone, resetMission } = useDemoMission()
+
+// Coche l'étape de la page affichée dès que la session démo est connue :
+// la première navigation (vers l'accueil) précède le chargement de la session.
+watch(
+  () => [isDemo.value, router.currentRoute.value.path] as const,
+  ([demo, path]) => { if (demo) trackDemoPath(path) },
+  { immediate: true },
+)
 
 const expanded = ref(false)
 function togglePanel() {
@@ -223,7 +231,7 @@ function createAccount() {
           aria-label="Mission découverte"
         >
           <div class="demo-mission-head">
-            <span class="demo-mission-title">{{ allDone ? 'Tour complet !' : 'Découvrez Cursus en 5 étapes' }}</span>
+            <span class="demo-mission-title">{{ allDone ? 'Tour complet !' : `Découvrez Cursus en ${totalCount} étapes` }}</span>
             <span class="demo-mission-sub" v-if="!allDone">Cliquez sur une étape pour y aller. Cochez au passage.</span>
             <span class="demo-mission-sub" v-else>Vous avez vu l'essentiel. Créez un compte pour garder vos données.</span>
           </div>
@@ -270,7 +278,7 @@ function createAccount() {
               v-if="allDone"
               type="button"
               class="demo-mission-replay"
-              :title="'Réinitialiser les 5 étapes pour refaire le tour'"
+              :title="`Réinitialiser les ${totalCount} étapes pour refaire le tour`"
               @click="replayTour"
             >
               <RotateCcw :size="11" aria-hidden="true" />
@@ -375,8 +383,7 @@ function createAccount() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-mono);
-  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
 }
 .demo-mission-label {
   font-family: inherit;
@@ -506,7 +513,7 @@ function createAccount() {
   font-size: 10px;
   font-weight: 800;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   transition: background var(--motion-fast) var(--ease-out),
               border-color var(--motion-fast) var(--ease-out),
               color var(--motion-fast) var(--ease-out);

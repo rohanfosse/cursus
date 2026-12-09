@@ -254,7 +254,7 @@ function submitInsert() {
 .cpoll-field { display: flex; flex-direction: column; gap: 6px; position: relative; }
 .cpoll-label {
   font-size: 11.5px; font-weight: 700;
-  color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em;
+  color: var(--text-secondary);
 }
 .cpoll-hint {
   align-self: flex-end; font-size: 10.5px; color: var(--text-muted);

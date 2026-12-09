@@ -74,7 +74,6 @@ function openDocuments() {
   background: var(--accent-subtle);
   border-color: var(--accent);
   color: var(--accent);
-  transform: translateY(-1px);
 }
 
 .wqc-btn:focus-visible {

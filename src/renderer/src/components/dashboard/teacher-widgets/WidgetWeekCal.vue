@@ -81,15 +81,13 @@ const weekDays = computed(() => {
   background: rgba(255, 255, 255, .03);
 }
 .wwc-day-label {
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .03em;
 }
 .wwc-day--today .wwc-day-label { color: var(--accent-light); }
 .wwc-day-date {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--text-secondary);

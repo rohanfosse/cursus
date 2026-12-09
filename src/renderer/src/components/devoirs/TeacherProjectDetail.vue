@@ -354,8 +354,6 @@ function iconForType(type: string) {
 .proj-summary-publish-btn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--color-success) 88%, black);
   border-color: color-mix(in srgb, var(--color-success) 88%, black);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .18);
 }
 .proj-summary-publish-btn:active:not(:disabled) { transform: translateY(0); }
 .proj-summary-publish-btn:disabled { opacity: .6; cursor: wait; }
@@ -563,8 +561,7 @@ function iconForType(type: string) {
 }
 .dc-ratt-orphans-label {
   display: flex; align-items: center; gap: 4px;
-  font-size: 10px; font-weight: 700; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .4px;
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
   padding-bottom: 2px;
 }
 
@@ -585,9 +582,7 @@ function iconForType(type: string) {
 }
 .dc-card:hover {
   background: var(--bg-hover);
-  border-color: var(--border-input);
-  box-shadow: var(--elevation-1);
-  transform: translateY(-1px);
+  border-color: var(--border-hover);
 }
 .dc-card:active { transform: translateY(0); }
 
@@ -696,10 +691,8 @@ function iconForType(type: string) {
   position: absolute;
   top: 6px;
   right: 6px;
-  font-size: 8.5px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .4px;
   padding: 2px 7px;
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
@@ -787,20 +780,18 @@ function iconForType(type: string) {
    BADGES DE TYPE (chip system aligne sur la home : radius 14, border semi-trans)
    ══════════════════════════════════════════════════════════════════════════ */
 .devoir-type-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .5px;
   padding: 3px 9px;
   border-radius: var(--radius-lg);
   border: 1px solid transparent;
 }
-.type-livrable     { background: rgba(var(--accent-rgb), .15);         color: var(--accent);         border-color: rgba(var(--accent-rgb), .3); }
-.type-soutenance   { background: rgba(var(--color-warning-rgb), .15);  color: var(--color-warning);  border-color: rgba(var(--color-warning-rgb), .3); }
-.type-cctl         { background: rgba(var(--color-cctl-rgb),.15);             color: var(--color-cctl);     border-color: rgba(var(--color-cctl-rgb),.3); }
-.type-etude_de_cas { background: rgba(var(--color-success-rgb), .15);  color: var(--color-success);  border-color: rgba(var(--color-success-rgb), .3); }
-.type-memoire      { background: rgba(var(--color-danger-rgb), .15);   color: var(--color-danger);   border-color: rgba(var(--color-danger-rgb), .3); }
-.type-autre        { background: rgba(127, 140, 141, .15);             color: var(--color-autre);    border-color: rgba(127, 140, 141, .3); }
+.type-livrable     { background: var(--tag-bg);         color: var(--text-secondary);         border-color: var(--border); }
+.type-soutenance   { background: var(--tag-bg);  color: var(--text-secondary);  border-color: var(--border); }
+.type-cctl         { background: var(--tag-bg);             color: var(--text-secondary);     border-color: var(--border); }
+.type-etude_de_cas { background: var(--tag-bg);  color: var(--text-secondary);  border-color: var(--border); }
+.type-memoire      { background: var(--tag-bg);   color: var(--text-secondary);   border-color: var(--border); }
+.type-autre        { background: var(--tag-bg);             color: var(--text-secondary);    border-color: var(--border); }
 
 /* ══════════════════════════════════════════════════════════════════════════
    EMPTY STATE (aucun devoir)
@@ -839,7 +830,7 @@ function iconForType(type: string) {
   box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
   transition: background var(--t-fast), transform var(--t-fast);
 }
-.dc-empty-btn:hover { background: color-mix(in srgb, var(--accent) 88%, black); transform: translateY(-1px); }
+.dc-empty-btn:hover { background: color-mix(in srgb, var(--accent) 88%, black); }
 
 /* ══════════════════════════════════════════════════════════════════════════
    KANBAN SECTION : palette via variables (color-info), surfaces unifiees
@@ -864,15 +855,13 @@ function iconForType(type: string) {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .3px;
   padding: 2px 8px;
   border-radius: var(--radius-lg);
   background: rgba(var(--color-info-rgb), .12);
   color: var(--color-info);
   border: 1px solid rgba(var(--color-info-rgb), .3);
-  text-transform: uppercase;
   cursor: help;
 }
 .kb-section-sub { font-size: 11px; color: var(--text-muted); }

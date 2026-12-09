@@ -372,11 +372,9 @@ function submitAndSend() {
 }
 .cmt-field { display: flex; flex-direction: column; gap: 6px; }
 .cmt-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .5px;
 }
 
 .cmt-tex {
@@ -534,7 +532,6 @@ function submitAndSend() {
 }
 .cmt-btn-primary:hover:not(:disabled) {
   background: var(--cta-hover);
-  transform: translateY(-1px);
 }
 .cmt-btn-primary:disabled {
   opacity: .45;

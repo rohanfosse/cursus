@@ -427,10 +427,8 @@ const nothingToDo = computed(() =>
   min-width: 0;
 }
 .dh-toolbar-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
   color: var(--text-muted);
   padding: 3px 8px;
   background: var(--bg-hover);
@@ -465,8 +463,7 @@ const nothingToDo = computed(() =>
 }
 .dh-chip:hover {
   background: var(--bg-hover);
-  border-color: var(--border-input);
-  transform: translateY(-1px);
+  border-color: var(--border-hover);
 }
 .dh-chip:active { transform: translateY(0); }
 
@@ -673,31 +670,17 @@ const nothingToDo = computed(() =>
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 14px 9px 18px;
+  padding: 9px 14px;
   cursor: pointer;
   border-bottom: 1px solid var(--border);
   transition: background var(--t-fast), padding var(--t-fast);
 }
 .dh-timeline-item:last-child { border-bottom: none; }
-.dh-timeline-item:hover { background: var(--bg-hover); padding-left: 22px; }
+.dh-timeline-item:hover { background: var(--bg-hover); }
 
-/* Barre latérale colorée selon le type — scan rapide du type a l'oeil */
-.dh-timeline-item::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 3px;
-  background: var(--border);
-  transition: background var(--t-fast);
-}
-.dh-timeline-item--exam::before       { background: var(--color-cctl); }
-.dh-timeline-item--livrable::before   { background: var(--accent); }
-.dh-timeline-item--soutenance::before { background: var(--color-warning); }
-
-.dh-timeline-icon { flex-shrink: 0; }
-.dh-timeline-icon--exam       { color: var(--color-cctl); }
-.dh-timeline-icon--livrable   { color: var(--accent); }
-.dh-timeline-icon--soutenance { color: var(--color-warning); }
+/* Le type se lit dans l'étiquette grise ; la couleur est réservée à l'état
+   (badge d'échéance). Plus de liseré ni d'icône colorés par type. */
+.dh-timeline-icon { flex-shrink: 0; color: var(--text-muted); }
 
 .dh-timeline-title {
   flex: 1;
@@ -720,9 +703,7 @@ const nothingToDo = computed(() =>
 }
 
 .dh-timeline-type {
-  font-size: 9.5px;
-  text-transform: uppercase;
-  letter-spacing: .5px;
+  font-size: 11px;
   color: var(--text-muted);
   font-weight: 700;
   padding: 2px 7px;
@@ -753,7 +734,7 @@ const nothingToDo = computed(() =>
 }
 .dh-timeline-item--draft .dh-timeline-title { color: var(--text-secondary); }
 .dh-timeline-draft-tag {
-  font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+  font-size: 11px; font-weight: 700;
   padding: 2px 8px; border-radius: var(--radius);
   background: var(--bg-main); color: var(--text-muted);
   border: 1px dashed var(--border-input);

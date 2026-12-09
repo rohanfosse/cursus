@@ -116,6 +116,8 @@ body.theme-transitioning *::after {
   /* Bordures - blanches translucides, neutres */
   --border:       rgba(255,255,255,.09);
   --border-input: rgba(255,255,255,.16);
+  --border-hover: rgba(255,255,255,.26);   /* survol : la bordure fonce */
+  --tag-bg:       rgba(255,255,255,.07);   /* étiquettes neutres (types de devoir) */
 
   /* Ligne 1px en bas de #app, separation visuelle avec la taskbar OS.
      v2.273.12 — fond app sombre + taskbar Win souvent sombre : ligne
@@ -361,6 +363,8 @@ body.light, body.cursus {
   /* Bordures pleines : plus nettes que des rgba sur deux fonds differents */
   --border:       #E3E6EB;
   --border-input: #D5DAE1;
+  --border-hover: #B4BCC7;
+  --tag-bg:       #EDEFF2;
 
   /* Ligne 1px en bas de #app — ressort sur taskbar Win 11 mode clair */
   --app-bottom-border: #D5DAE1;
@@ -487,6 +491,8 @@ body.sepia {
 
   --border:       rgba(100,70,30,.1);
   --border-input: rgba(100,70,30,.16);
+  --border-hover: rgba(100,70,30,.32);
+  --tag-bg:       rgba(100,70,30,.08);
 
   /* Ligne 1px en bas de #app — sepia */
   --app-bottom-border: rgba(80,50,10,.14);
@@ -546,6 +552,8 @@ body.night {
 
   --border:       rgba(240,246,252,.10);   /* GitHub border-default visible */
   --border-input: rgba(240,246,252,.18);
+  --border-hover: rgba(240,246,252,.28);
+  --tag-bg:       rgba(240,246,252,.08);
 
   /* Ligne 1px en bas de #app — night (presque noir) */
   --app-bottom-border: rgba(255,255,255,.10);
@@ -610,6 +618,8 @@ body.marine {
 
   --border:       rgba(80,140,200,.1);
   --border-input: rgba(80,140,200,.18);
+  --border-hover: rgba(80,140,200,.34);
+  --tag-bg:       rgba(80,140,200,.12);
 
   /* Ligne 1px en bas de #app — marine */
   --app-bottom-border: rgba(160,200,240,.14);

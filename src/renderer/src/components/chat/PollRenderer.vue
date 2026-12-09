@@ -148,7 +148,7 @@ const winner = computed(() => winnerIndex())
 .poll-head {
   display: flex; align-items: center; gap: 8px;
   font-size: 11.5px; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: .5px; font-weight: 700;
+  font-weight: 700;
   margin-bottom: 8px;
 }
 .poll-head-icon { color: var(--color-success); }
