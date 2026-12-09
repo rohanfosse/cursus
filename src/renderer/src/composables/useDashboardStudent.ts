@@ -1,9 +1,10 @@
 // ─── Composable : état et logique étudiant du Dashboard ──────────────────────
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useTravauxStore } from '@/stores/travaux'
 import { parseCategoryIcon } from '@/utils/categoryIcon'
 import { groupByCategory } from '@/utils/projectGrouping'
 import { useClockTimer } from '@/composables/useClockTimer'
+import { buildWeek } from '@/composables/useStudentHome'
 import type { Component } from 'vue'
 import type { Devoir }    from '@/types'
 
@@ -64,47 +65,9 @@ export function useDashboardStudent() {
       }))
   })
 
-  // ── Derniers feedbacks (3 max) ──────────────────────────────────────────────
-  const recentFeedback = computed(() => {
-    return travauxStore.devoirs
-      .filter(t => t.feedback != null && t.feedback.trim() !== '')
-      .sort((a, b) => (b.depot_id ?? 0) - (a.depot_id ?? 0))
-      .slice(0, 3)
-      .map(t => ({ title: t.title, feedback: t.feedback!, note: t.note ?? null, category: t.category }))
-  })
-
-  // ── Top 3 devoirs urgents ──────────────────────────────────────────────────
-  const urgentActions = computed(() => {
-    const now = studentNow.value
-    const pending = travauxStore.devoirs.filter(t => t.depot_id == null && needsSub(t) && t.deadline)
-    if (!pending.length) return []
-    const sorted = [...pending].sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
-    return sorted.slice(0, 5).map(t => {
-      const diffMs = new Date(t.deadline).getTime() - now
-      const diffDays = Math.ceil(diffMs / 86_400_000)
-      let urgency: string
-      if (diffMs < 0) urgency = `En retard de ${Math.abs(diffDays)} j`
-      else if (diffDays <= 1) urgency = "Aujourd'hui"
-      else if (diffDays <= 3) urgency = `Dans ${diffDays} j`
-      else if (diffDays <= 7) urgency = `Cette semaine`
-      else urgency = `Dans ${diffDays} j`
-      return { ...t, urgency, isOverdue: diffMs < 0 }
-    })
-  })
-
-  // ── Prochaines échéances (examens compris) ─────────────────────────────────
-  // urgentActions ne garde que les rendus à faire, et seulement 5 : les CCTL
-  // et soutenances n'y figurent jamais, et quelques retards suffisent à en
-  // chasser l'avenir. Les widgets "Échéances", compte à rebours et calendrier
-  // lisent donc cette liste-ci : tout ce qui arrive, sauf ce qui est déjà rendu.
-  const upcomingDeadlines = computed(() => {
-    const now = studentNow.value
-    return travauxStore.devoirs
-      .filter(t => t.deadline && new Date(t.deadline).getTime() > now)
-      .filter(t => !needsSub(t) || t.depot_id == null)
-      .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
-      .map(t => ({ ...t, urgency: '', isOverdue: false }))
-  })
+  // ── Les 7 prochains jours (accueil) ────────────────────────────────────────
+  const week = computed(() => buildWeek(travauxStore.devoirs, studentNow.value))
+  const lastGrade = computed(() => recentGrades.value[0] ?? null)
 
   // ── Projets étudiant ──────────────────────────────────────────────────────
   const studentProjectCards = computed((): StudentProjectCard[] => {
@@ -145,7 +108,8 @@ export function useDashboardStudent() {
 
   return {
     loadingStudent, studentNow,
-    studentStats, recentGrades, allGradedDevoirs, recentFeedback, urgentActions, upcomingDeadlines, studentProjectCards,
+    studentStats, recentGrades, allGradedDevoirs, studentProjectCards,
+    week, lastGrade,
     loadStudentData, cleanupTimers,
   }
 }

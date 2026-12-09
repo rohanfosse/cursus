@@ -842,7 +842,6 @@ const dayInitials = DAY_INITIALS_FR
 .bf-day-selected.bf-day-available {
   background: var(--accent);
   color: #fff;
-  box-shadow: 0 4px 16px rgba(29, 95, 209, 0.35);
 }
 .bf-day-selected.bf-day-available:hover {
   background: var(--accent-hover);

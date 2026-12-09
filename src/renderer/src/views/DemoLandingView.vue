@@ -15,7 +15,6 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
 import { useToast } from '@/composables/useToast'
-import { useBentoPrefs } from '@/composables/useBentoPrefs'
 import { STORAGE_KEYS } from '@/constants'
 import { GraduationCap, UserCog, ArrowRight, Info, ArrowLeft } from 'lucide-vue-next'
 import logoUrl from '@/assets/logo.png'
@@ -86,13 +85,6 @@ async function startDemo(role: 'student' | 'teacher') {
     // SESSION_BACKUP pour le restore au sortir.
     window.api.setToken?.(json.data.token)
     appStore.login(json.data.currentUser)
-
-    // Étudiant : preset de bento limité aux widgets dont le seed démo a les
-    // données (pas d'états vides qui feraient croire à une panne). L'accueil
-    // enseignant n'a plus de bento (v2.359).
-    try {
-      if (role !== 'teacher') useBentoPrefs().applyDemoPreset()
-    } catch { /* non bloquant */ }
 
     showToast('Démo démarrée. Bonne exploration !', 'success')
     router.replace('/dashboard')

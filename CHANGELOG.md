@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.360.0 (2026-12-09)
+
+### Accueil étudiant : « Les 7 prochains jours »
+
+- **Une liste par jour** (Aujourd'hui, Demain, Vendredi 11 décembre…) avec,
+  sur chaque ligne, ce qui est attendu : « Rendre », « Rendu », ou l'examen en
+  salle avec l'heure et la salle. Les rendus en retard apparaissent en tête.
+- Sous la salutation, une phrase résume la semaine : « 2 devoirs à rendre
+  cette semaine. »
+- La dernière note et les messages non lus tiennent sur une ligne chacun.
+- Le bandeau « Bienvenue sur Cursus », les cartes d'accueil et le tableau de
+  widgets personnalisable disparaissent.
+
+### Survol
+
+- Les cartes cliquables ne décollent plus au survol : seule la bordure fonce.
+  Les halos colorés des disponibilités et du jour choisi dans la prise de
+  rendez-vous disparaissent aussi.
+
 ## v2.359.0 (2026-12-09)
 
 ### Accueil enseignant : « À faire » d'abord

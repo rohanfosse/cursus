@@ -110,68 +110,18 @@ describe('useDashboardStudent', () => {
     expect(recentGrades.value[0].note).toBe('A')
   })
 
-  // ── urgentActions ─────────────────────────────────────────────────────
-  it('returns pending devoirs sorted by deadline', () => {
+  // ── week (accueil « Les 7 prochains jours ») ─────────────────────────
+  it('week garde les devoirs à venir et met à part les retards', () => {
+    const soon = new Date(Date.now() + 2 * 86_400_000).toISOString()
+    const late = new Date(Date.now() - 2 * 86_400_000).toISOString()
     travauxStore.devoirs = [
-      makeDevoir({ id: 1, depot_id: null, deadline: '2030-12-01' }),
-      makeDevoir({ id: 2, depot_id: null, deadline: '2030-06-01' }),
-      makeDevoir({ id: 3, depot_id: 10 }), // already submitted
+      makeDevoir({ id: 1, depot_id: null, deadline: soon }),
+      makeDevoir({ id: 2, depot_id: null, deadline: late }),
+      makeDevoir({ id: 3, depot_id: null, deadline: '2030-01-01' }), // trop loin
     ] as Devoir[]
-    const { urgentActions } = useDashboardStudent()
-    expect(urgentActions.value.length).toBe(2)
-    expect(urgentActions.value[0].id).toBe(2) // earlier deadline first
-  })
-
-  it('marks overdue devoirs', () => {
-    travauxStore.devoirs = [
-      makeDevoir({ id: 1, depot_id: null, deadline: '2020-01-01' }),
-    ] as Devoir[]
-    const { urgentActions } = useDashboardStudent()
-    expect(urgentActions.value[0].isOverdue).toBe(true)
-    expect(urgentActions.value[0].urgency).toMatch(/retard/i)
-  })
-
-  // ── upcomingDeadlines ─────────────────────────────────────────────────
-  it('upcomingDeadlines includes exams, which urgentActions leaves out', () => {
-    travauxStore.devoirs = [
-      makeDevoir({ id: 1, type: 'cctl', requires_submission: 0, deadline: '2030-03-01' }),
-      makeDevoir({ id: 2, type: 'livrable', deadline: '2030-02-01' }),
-      makeDevoir({ id: 3, type: 'livrable', deadline: '2030-01-01', depot_id: 7 }), // deja rendu
-      makeDevoir({ id: 4, type: 'livrable', deadline: '2020-01-01' }), // passe
-    ] as Devoir[]
-    const { upcomingDeadlines, urgentActions } = useDashboardStudent()
-    expect(upcomingDeadlines.value.map(d => d.id)).toEqual([2, 1])
-    expect(urgentActions.value.map(d => d.id)).not.toContain(1)
-  })
-
-  it('upcomingDeadlines is not cut off by overdue work', () => {
-    travauxStore.devoirs = [
-      ...Array.from({ length: 6 }, (_, i) => makeDevoir({ id: i + 1, deadline: `2020-0${i + 1}-01` })),
-      makeDevoir({ id: 99, deadline: '2030-01-01' }),
-    ] as Devoir[]
-    const { upcomingDeadlines, urgentActions } = useDashboardStudent()
-    expect(urgentActions.value.map(d => d.id)).not.toContain(99)
-    expect(upcomingDeadlines.value.map(d => d.id)).toEqual([99])
-  })
-
-  it('returns max 5 urgent actions', () => {
-    travauxStore.devoirs = Array.from({ length: 10 }, (_, i) =>
-      makeDevoir({ id: i + 1, depot_id: null, deadline: `2030-0${(i % 9) + 1}-01` }),
-    ) as Devoir[]
-    const { urgentActions } = useDashboardStudent()
-    expect(urgentActions.value.length).toBeLessThanOrEqual(5)
-  })
-
-  // ── recentFeedback ────────────────────────────────────────────────────
-  it('returns devoirs with non-empty feedback', () => {
-    travauxStore.devoirs = [
-      makeDevoir({ id: 1, depot_id: 10, feedback: 'Great work!' }),
-      makeDevoir({ id: 2, depot_id: 20, feedback: '' }),
-      makeDevoir({ id: 3, depot_id: 30, feedback: null }),
-      makeDevoir({ id: 4, depot_id: 40, feedback: 'Needs improvement' }),
-    ] as Devoir[]
-    const { recentFeedback } = useDashboardStudent()
-    expect(recentFeedback.value.length).toBe(2)
+    const { week } = useDashboardStudent()
+    expect(week.value.overdue.map(i => i.devoir.id)).toEqual([2])
+    expect(week.value.days.flatMap(d => d.items.map(i => i.devoir.id))).toEqual([1])
   })
 
   // ── studentProjectCards ───────────────────────────────────────────────
