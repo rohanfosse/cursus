@@ -1,6 +1,7 @@
 /**
  * icsGenerator.js — Generate iCalendar (.ics) files for booking events.
  */
+const { randomUUID } = require('crypto')
 
 /**
  * @param {Object} opts
@@ -17,7 +18,7 @@
  * @returns {string} ICS file content
  */
 function generateIcs({ title, startDatetime, endDatetime, description, location, organizerEmail, organizerName, attendees, uid, method }) {
-  const finalUid = uid || `booking-${Date.now()}-${Math.random().toString(36).slice(2)}@cursus.school`
+  const finalUid = uid || `booking-${randomUUID()}@cursus.school`
   const now = formatIcsDate(new Date())
   const dtStart = formatIcsDate(new Date(startDatetime))
   const dtEnd = formatIcsDate(new Date(endDatetime))

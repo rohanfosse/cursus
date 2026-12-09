@@ -38,15 +38,15 @@ describe('fetchWithTimeout', () => {
   })
 
   it('utilise le timeout par defaut (30s) si non fourni', async () => {
-    vi.useFakeTimers()
+    // AbortSignal.timeout n'est pas couvert par les faux timers de vitest 5 :
+    // on verifie le delai transmis plutot que d'attendre 30 s reelles.
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
     try {
-      fetchMock.mockImplementation((_url, init) => new Promise((_resolve, reject) => {
-        init.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
-      }))
-      const promise = fetchWithTimeout('https://a.fr/x')
-      vi.advanceTimersByTime(DEFAULT_FETCH_TIMEOUT_MS + 10)
-      await expect(promise).rejects.toThrow()
-    } finally { vi.useRealTimers() }
+      fetchMock.mockResolvedValue({ ok: true })
+      await fetchWithTimeout('https://a.fr/x')
+      expect(timeout).toHaveBeenCalledWith(DEFAULT_FETCH_TIMEOUT_MS)
+      expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal)
+    } finally { timeout.mockRestore() }
   })
 
   it('respecte un timeout custom court', async () => {

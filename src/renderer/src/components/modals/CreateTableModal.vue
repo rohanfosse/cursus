@@ -344,9 +344,10 @@ function alignMarker(a: Align): string {
   return ':---'
 }
 function escapePipe(s: string): string {
-  // Pipe litteral dans un tableau markdown doit etre echappe (\|). Idem \n
-  // qui casserait la ligne — remplace par un espace.
-  return s.replace(/\|/g, '\\|').replace(/\n/g, ' ').trim()
+  // Pipe litteral dans un tableau markdown doit etre echappe (\|), et donc
+  // l'antislash avant lui, sinon `a\|b` donnerait `a\\|b` (antislash echappe
+  // puis pipe nu, qui coupe la cellule). \n casserait la ligne : espace.
+  return s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ').trim()
 }
 function buildHeaderRow(): string {
   return `| ${headers.value.map(h => escapePipe(h) || ' ').join(' | ')} |`
