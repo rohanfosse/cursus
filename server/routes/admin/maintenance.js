@@ -31,7 +31,7 @@ router.post('/backup', (req, res) => {
     const { getDb } = require('../../db/connection')
     const { runBackup } = require('../../services/backup')
     const dest = runBackup(getDb(), getBackupDir())
-    if (!dest) return res.status(500).json({ ok: false, error: 'Backup failed. Voir les logs serveur.' })
+    if (!dest) return res.status(500).json({ ok: false, error: 'Échec de la sauvegarde. Voir les logs serveur.' })
     const size = fs.statSync(dest).size
     res.json({ ok: true, data: { filename: path.basename(dest), size } })
   } catch (err) {

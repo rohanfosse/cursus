@@ -132,10 +132,10 @@ onUnmounted(() => {
       <div class="pwa-banner-content">
         <strong class="pwa-banner-title">Installer Cursus</strong>
         <p v-if="platform === 'android'" class="pwa-banner-text">
-          Acces rapide depuis l'ecran d'accueil, fonctionne hors ligne.
+          Accès rapide depuis l'écran d'accueil, fonctionne hors ligne.
         </p>
         <p v-else class="pwa-banner-text">
-          Ajoutez Cursus a votre ecran d'accueil pour un acces rapide.
+          Ajoutez Cursus à votre écran d'accueil pour un accès rapide.
         </p>
       </div>
       <div class="pwa-banner-actions">
@@ -183,7 +183,7 @@ onUnmounted(() => {
             <Share :size="16" /> Touchez le bouton <strong>Partager</strong> dans Safari
           </li>
           <li>
-            <Plus :size="16" /> Choisissez <strong>Sur l'ecran d'accueil</strong>
+            <Plus :size="16" /> Choisissez <strong>Sur l'écran d'accueil</strong>
           </li>
           <li>Validez avec <strong>Ajouter</strong>.</li>
         </ol>

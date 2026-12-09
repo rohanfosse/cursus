@@ -9,7 +9,7 @@ import { useTravauxStore } from '@/stores/travaux'
 import { useModalsStore }  from '@/stores/modals'
 import { useConfirm }      from '@/composables/useConfirm'
 import { deadlineClass, deadlineLabel } from '@/utils/date'
-import { typeLabel, extractDuration } from '@/utils/devoir'
+import { typeLabel, typeLabelCount, extractDuration } from '@/utils/devoir'
 import type { GanttRow } from '@/types'
 import type { UnifiedFlatRow } from '@/composables/useDevoirsTeacher'
 import KanbanBoard from './KanbanBoard.vue'
@@ -153,7 +153,7 @@ function iconForType(type: string) {
 
       <div v-if="projectTypeCounts(appStore.activeProject!).length" class="proj-summary-pills">
         <span v-for="tl in projectTypeCounts(appStore.activeProject!)" :key="tl.type" class="proj-type-pill" :class="`type-${tl.type}`">
-          {{ tl.count }} {{ typeLabel(tl.type) }}
+          {{ typeLabelCount(tl.type, tl.count) }}
         </span>
       </div>
 
@@ -165,7 +165,7 @@ function iconForType(type: string) {
           <span class="proj-summary-pct">{{ currentProjectStats.pct }}%</span>
           <span class="proj-summary-pct-label">soumis</span>
         </div>
-        <span v-if="currentProjectStats.noted > 0" class="proj-summary-stat"><Award :size="11" /> {{ currentProjectStats.noted }} notés</span>
+        <span v-if="currentProjectStats.noted > 0" class="proj-summary-stat"><Award :size="11" /> {{ currentProjectStats.noted }} noté{{ currentProjectStats.noted > 1 ? 's' : '' }}</span>
         <span v-if="currentProjectStats.toGrade > 0" class="proj-summary-stat proj-stat-warn">{{ currentProjectStats.toGrade }} à noter</span>
         <span v-if="currentProjectStats.drafts > 0" class="proj-summary-stat proj-stat-draft">{{ currentProjectStats.drafts }} brouillon<template v-if="currentProjectStats.drafts > 1">s</template></span>
         <span v-if="projectNextDeadline(appStore.activeProject!)" class="proj-summary-stat proj-stat-next">
@@ -489,7 +489,6 @@ function iconForType(type: string) {
   font-weight: 700;
   color: var(--text-primary);
   margin: 0;
-  text-transform: capitalize;
   letter-spacing: -.005em;
 }
 .dc-section-count {

@@ -234,7 +234,7 @@ function goBack() { router.push('/dashboard') }
   >
     <!-- HEADER ─────────────────────────────────────────────────── -->
     <header class="tr-header">
-      <button class="tr-icon-btn" :aria-label="'Retour au dashboard'" @click.stop="goBack">
+      <button class="tr-icon-btn" :aria-label="'Retour au tableau de bord'" @click.stop="goBack">
         <ArrowLeft :size="18" />
       </button>
       <span class="tr-brand">TypeRace</span>
@@ -248,7 +248,7 @@ function goBack() { router.push('/dashboard') }
       >
         <component :is="soundEnabled ? Volume2 : VolumeX" :size="16" />
       </button>
-      <div v-if="currentRank" class="tr-rank-chip" :title="'Ton rang aujourd\'hui'">
+      <div v-if="currentRank" class="tr-rank-chip" :title="'Votre rang aujourd\'hui'">
         <Trophy :size="12" />
         <span>#{{ currentRank }}</span>
       </div>
@@ -285,7 +285,7 @@ function goBack() { router.push('/dashboard') }
           class="tr-phrase"
           :class="{ 'tr-shake': shakeKey > 0 }"
           role="text"
-          :aria-label="`Phrase a taper : ${phrase.text}`"
+          :aria-label="`Phrase à taper : ${phrase.text}`"
         >
           <span
             v-for="(c, i) in charStates"
@@ -352,7 +352,7 @@ function goBack() { router.push('/dashboard') }
         </div>
 
         <p v-else-if="state === 'idle'" class="tr-idle-hint">
-          Tape la phrase pour armer le chrono. <kbd>Esc</kbd> pour quitter.
+          Tapez la phrase pour armer le chrono. <kbd>Esc</kbd> pour quitter.
         </p>
       </section>
 
@@ -362,7 +362,7 @@ function goBack() { router.push('/dashboard') }
           <div :key="countdownValue" class="tr-countdown-value">
             {{ countdownValue > 0 ? countdownValue : 'GO !' }}
           </div>
-          <p class="tr-countdown-hint">Espace ou tape pour sauter</p>
+          <p class="tr-countdown-hint">Espace ou touchez l'écran pour passer</p>
         </div>
       </Transition>
 
@@ -383,7 +383,7 @@ function goBack() { router.push('/dashboard') }
         </div>
         <div v-else-if="previousResult" class="tr-pb-badge tr-pb-badge--retry">
           <Repeat :size="14" />
-          <span>Meme phrase</span>
+          <span>Même phrase</span>
         </div>
 
         <div class="tr-end-score" :class="{ 'tr-end-score--pb': isPersonalBest }">
@@ -409,7 +409,7 @@ function goBack() { router.push('/dashboard') }
             </span>
           </div>
           <div class="tr-end-metric">
-            <span class="tr-end-metric-label">Precision</span>
+            <span class="tr-end-metric-label">Précision</span>
             <span class="tr-end-metric-value">{{ Math.round(lastResult.accuracy * 100) }}%</span>
             <span v-if="replayDelta" class="tr-end-metric-delta" :class="{
               up: replayDelta.accuracy > 0,
@@ -442,7 +442,7 @@ function goBack() { router.push('/dashboard') }
             :y-min="30"
             :stroke="3"
           />
-          <span class="tr-end-chart-caption">Evolution de ton WPM sur la partie</span>
+          <span class="tr-end-chart-caption">Évolution de votre WPM sur la partie</span>
         </div>
 
         <div class="tr-end-actions">
@@ -452,13 +452,13 @@ function goBack() { router.push('/dashboard') }
           </button>
           <button class="tr-btn-secondary" :disabled="loading" @click.stop="onSamePhraseRetry">
             <Repeat :size="14" />
-            Rejouer la meme
+            Rejouer la même
           </button>
           <button class="tr-btn-ghost" @click.stop="goBack">Retour</button>
         </div>
 
         <p v-if="previousResult" class="tr-end-replay-note">
-          Mode entrainement : ce score n'est pas envoye au classement.
+          Mode entraînement : ce score n'est pas envoyé au classement.
         </p>
       </section>
 
@@ -489,7 +489,7 @@ function goBack() { router.push('/dashboard') }
             <span class="tr-lb-score">{{ entry.bestScore }}</span>
           </li>
         </ol>
-        <p v-else class="tr-lb-empty">Personne n'a encore joue aujourd'hui. A toi !</p>
+        <p v-else class="tr-lb-empty">Personne n'a encore joué aujourd'hui. À vous !</p>
       </aside>
     </main>
   </div>

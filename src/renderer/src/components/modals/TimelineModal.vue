@@ -2,6 +2,7 @@
   import { ref, computed, watch } from 'vue'
   import { Clock, BarChart2, CheckCircle2, Users } from 'lucide-vue-next'
   import { deadlineClass, deadlineLabel, formatDate } from '@/utils/date'
+  import { typeLabel } from '@/utils/devoir'
   import { useAppStore }     from '@/stores/app'
   import { useModalsStore }  from '@/stores/modals'
   import { useTravauxStore } from '@/stores/travaux'
@@ -70,7 +71,7 @@
 </script>
 
 <template>
-  <Modal :model-value="modelValue" title="Timeline des travaux" max-width="820px" @update:model-value="emit('update:modelValue', $event)">
+  <Modal :model-value="modelValue" title="Chronologie des travaux" max-width="820px" @update:model-value="emit('update:modelValue', $event)">
     <div class="tl-layout">
 
       <!-- Filtres de type -->
@@ -82,7 +83,7 @@
           :class="{ active: filterType === f, [`type-${f}`]: f !== 'all' }"
           @click="filterType = f"
         >
-          {{ f === 'all' ? 'Tous' : f === 'etude_de_cas' ? 'Étude de cas' : f.charAt(0).toUpperCase() + f.slice(1) }}
+          {{ f === 'all' ? 'Tous' : typeLabel(f) }}
           <span class="tl-filter-count">{{ typeCounts[f] }}</span>
         </button>
       </div>
@@ -160,7 +161,7 @@
                     </span>
                     <span v-if="t.students_total != null" class="tl-rendus-count">
                       <Users :size="10" />
-                      {{ t.depots_count }}/{{ t.students_total }}
+                      {{ t.depots_count }}/{{ t.students_total }} rendus
                     </span>
                     <span v-if="!t.is_published" class="tl-draft-badge">Brouillon</span>
                   </div>

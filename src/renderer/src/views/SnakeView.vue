@@ -190,7 +190,7 @@ function doTick() {
 
   const outcome = stepOnce(snake.value, direction.value, food.value, cfg)
   if (outcome.kind === 'wall') return gameOver('Mur')
-  if (outcome.kind === 'self') return gameOver('Toi-meme')
+  if (outcome.kind === 'self') return gameOver('Vous-même')
 
   snake.value = outcome.body
   if (outcome.ateFood) onEat()
@@ -538,12 +538,12 @@ const currentRank = computed(() => {
           <div v-if="game.state.value === 'idle' && countdownValue < 0" class="s-overlay">
             <h2>Snake</h2>
             <p>
-              Mange les pommes <span class="s-legend s-legend--apple">●</span>
-              Doree <span class="s-legend s-legend--gold">★</span> = ×{{ cfg.goldenMultiplier }}
+              Mangez les pommes <span class="s-legend s-legend--apple">●</span>
+              Dorée <span class="s-legend s-legend--gold">★</span> = ×{{ cfg.goldenMultiplier }}
               · Bleue <span class="s-legend s-legend--slow">◎</span> = slow-mo
             </p>
             <p class="s-hint-keys">
-              <kbd>↑↓←→</kbd> ou <kbd>ZQSD</kbd> · <kbd>Espace</kbd> demarrer/pause · <kbd>P</kbd> pause
+              <kbd>↑↓←→</kbd> ou <kbd>ZQSD</kbd> · <kbd>Espace</kbd> démarrer/pause · <kbd>P</kbd> pause
             </p>
             <button class="s-btn-primary" @click="startGame">
               <Play :size="16" /> Jouer <kbd>Espace</kbd>
@@ -597,7 +597,7 @@ const currentRank = computed(() => {
         </div>
 
         <p class="s-help">
-          <kbd>↑↓←→</kbd> / <kbd>ZQSD</kbd> · <kbd>Espace</kbd> demarrer/pause · <kbd>P</kbd> pause · <kbd>Esc</kbd> quitter
+          <kbd>↑↓←→</kbd> / <kbd>ZQSD</kbd> · <kbd>Espace</kbd> démarrer/pause · <kbd>P</kbd> pause · <kbd>Esc</kbd> quitter
         </p>
       </section>
 

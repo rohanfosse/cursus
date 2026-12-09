@@ -16,15 +16,15 @@ class NotFoundError extends AppError {
 }
 
 class ForbiddenError extends AppError {
-  constructor(message = 'Acces refuse') { super(message, 403) }
+  constructor(message = 'Accès refusé') { super(message, 403) }
 }
 
 class ConflictError extends AppError {
-  constructor(message = 'Conflit de donnees') { super(message, 409) }
+  constructor(message = 'Conflit de données') { super(message, 409) }
 }
 
 class ValidationError extends AppError {
-  constructor(message = 'Donnees invalides') { super(message, 422) }
+  constructor(message = 'Données invalides') { super(message, 422) }
 }
 
 module.exports = { AppError, NotFoundError, ForbiddenError, ConflictError, ValidationError }

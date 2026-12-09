@@ -847,9 +847,9 @@ const visibleNext = computed(() => queue.value.slice(0, 5))
           <!-- Idle overlay -->
           <div v-if="game.state.value === 'idle' && countdownValue < 0" class="t-overlay">
             <h2>Tetris</h2>
-            <p>Aligne 4 lignes d'un coup pour le <strong>Tetris</strong>.</p>
+            <p>Alignez 4 lignes d'un coup pour faire un <strong>Tetris</strong>.</p>
             <p class="t-hint-keys">
-              <kbd>←→</kbd> deplacer · <kbd>↓</kbd> soft drop · <kbd>Espace</kbd> hard drop
+              <kbd>←→</kbd> déplacer · <kbd>↓</kbd> soft drop · <kbd>Espace</kbd> hard drop
             </p>
             <p class="t-hint-keys">
               <kbd>↑</kbd> tourner · <kbd>Shift</kbd> hold · <kbd>P</kbd> pause
@@ -1144,7 +1144,7 @@ const visibleNext = computed(() => queue.value.slice(0, 5))
 .t-btn-primary {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 22px;
-  background: linear-gradient(90deg, #a855f7, #6366f1);
+  background: var(--accent);
   color: #fff;
   border: none; border-radius: var(--radius);
   font-size: 14px; font-weight: 700; font-family: var(--font);

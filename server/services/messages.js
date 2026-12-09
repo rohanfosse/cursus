@@ -24,7 +24,7 @@ function validateDm(payload, user) {
       const sender = getDb().prepare('SELECT promo_id FROM students WHERE id = ?').get(user.id)
       const recipient = getDb().prepare('SELECT promo_id FROM students WHERE id = ?').get(peerId)
       if (!sender || !recipient || sender.promo_id !== recipient.promo_id) {
-        throw new ForbiddenError('Vous ne pouvez contacter que les etudiants de votre promo.')
+        throw new ForbiddenError('Vous ne pouvez contacter que les étudiants de votre promo.')
       }
       // Normaliser la boite : dm_student_id = min, dmPeerId = max
       payload.dmStudentId = Math.min(user.id, peerId)
@@ -69,11 +69,11 @@ function validateChannel(payload, user) {
   }
 
   if (ch.archived) {
-    throw new ForbiddenError('Ce canal est archive. Vous ne pouvez plus y poster.')
+    throw new ForbiddenError('Ce canal est archivé. Vous ne pouvez plus y poster.')
   }
 
   if (user.type === 'student' && ch.type === 'annonce') {
-    throw new ForbiddenError('Les etudiants ne peuvent pas poster dans les canaux d\'annonce.')
+    throw new ForbiddenError('Les étudiants ne peuvent pas poster dans les canaux d\'annonce.')
   }
 }
 
@@ -146,7 +146,7 @@ function create(payload, user) {
   const result = queries.sendMessage(payload)
   const message = queries.getMessageById(Number(result.lastInsertRowid))
   if (!message) {
-    throw new AppError('Le message a ete insere mais n\'a pas pu etre relu.', 500)
+    throw new AppError('Le message a été inséré mais n\'a pas pu être relu.', 500)
   }
 
   // Mentions

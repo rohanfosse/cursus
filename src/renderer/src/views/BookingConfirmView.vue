@@ -89,8 +89,8 @@ onMounted(() => {
         <div class="bcv-icon bcv-icon--success">
           <Check :size="34" />
         </div>
-        <h1 class="bcv-title">{{ data.alreadyConfirmed ? 'Presence deja confirmee' : 'Presence confirmee' }}</h1>
-        <p class="bcv-sub">Merci, l'enseignant est informe que vous serez present.</p>
+        <h1 class="bcv-title">{{ data.alreadyConfirmed ? 'Présence déjà confirmée' : 'Présence confirmée' }}</h1>
+        <p class="bcv-sub">Merci, l'enseignant est informé que vous serez présent.</p>
 
         <div class="bcv-recap">
           <div class="bcv-recap-row">
@@ -108,7 +108,7 @@ onMounted(() => {
         </div>
 
         <p class="bcv-foot">
-          Si vous devez annuler ou reporter, utilisez le lien dans votre mail de confirmation.
+          Si vous devez annuler ou reporter, utilisez le lien dans votre e-mail de confirmation.
         </p>
       </template>
 
@@ -116,8 +116,8 @@ onMounted(() => {
         <div class="bcv-icon bcv-icon--warn">
           <X :size="34" />
         </div>
-        <h1 class="bcv-title">RDV annule</h1>
-        <p class="bcv-sub">Ce rendez-vous a ete annule. Inutile de confirmer la presence.</p>
+        <h1 class="bcv-title">RDV annulé</h1>
+        <p class="bcv-sub">Ce rendez-vous a été annulé. Inutile de confirmer la présence.</p>
       </template>
 
       <template v-else>
@@ -126,7 +126,7 @@ onMounted(() => {
         </div>
         <h1 class="bcv-title">Erreur</h1>
         <p class="bcv-sub">{{ error }}</p>
-        <button class="bcv-btn bcv-btn--primary" @click="confirmNow">Reessayer</button>
+        <button class="bcv-btn bcv-btn--primary" @click="confirmNow">Réessayer</button>
       </template>
     </div>
     <p class="bcv-brand">cursus.school</p>

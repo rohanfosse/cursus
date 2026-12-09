@@ -186,10 +186,10 @@ function createAccount() {
   <div v-if="isDemo" class="demo-banner" role="status" aria-live="polite">
     <Beaker :size="14" class="demo-banner-icon" aria-hidden="true" />
     <span class="demo-banner-text">
-      <strong>Mode demonstration</strong>
+      <strong>Mode démonstration</strong>
       <span class="demo-banner-sep">&middot;</span>
-      <template v-if="hasBackup">Ta vraie session t'attend</template>
-      <template v-else>Donnees fictives, reset 24h</template>
+      <template v-if="hasBackup">Votre vraie session vous attend</template>
+      <template v-else>Données fictives, réinitialisées toutes les 24 h</template>
     </span>
 
     <!-- Mission tracker : pill cliquable + panneau deplie -->
@@ -200,7 +200,7 @@ function createAccount() {
         :class="{ 'demo-mission-pill--done': allDone }"
         :aria-expanded="expanded"
         aria-controls="demo-mission-panel"
-        :title="allDone ? 'Tour complet ! Cree un compte pour garder ces donnees.' : 'Suivi des actions a decouvrir'"
+        :title="allDone ? 'Tour complet ! Créez un compte pour garder ces données.' : 'Suivi des actions à découvrir'"
         @click="togglePanel"
       >
         <span class="demo-mission-progress" aria-hidden="true">
@@ -209,7 +209,7 @@ function createAccount() {
         <span class="demo-mission-count">
           <PartyPopper v-if="allDone" :size="12" aria-hidden="true" />
           <span>{{ completedCount }}/{{ totalCount }}</span>
-          <span class="demo-mission-label">decouvertes</span>
+          <span class="demo-mission-label">découvertes</span>
         </span>
         <ChevronDown :size="12" :class="{ 'demo-mission-caret--open': expanded }" aria-hidden="true" />
       </button>
@@ -220,12 +220,12 @@ function createAccount() {
           id="demo-mission-panel"
           class="demo-mission-panel"
           role="dialog"
-          aria-label="Mission decouverte"
+          aria-label="Mission découverte"
         >
           <div class="demo-mission-head">
-            <span class="demo-mission-title">{{ allDone ? 'Tour complet !' : 'Decouvre Cursus en 5 etapes' }}</span>
-            <span class="demo-mission-sub" v-if="!allDone">Clique sur une etape pour y aller. Coche au passage.</span>
-            <span class="demo-mission-sub" v-else>Tu as vu l'essentiel. Cree un compte pour garder tes donnees.</span>
+            <span class="demo-mission-title">{{ allDone ? 'Tour complet !' : 'Découvrez Cursus en 5 étapes' }}</span>
+            <span class="demo-mission-sub" v-if="!allDone">Cliquez sur une étape pour y aller. Cochez au passage.</span>
+            <span class="demo-mission-sub" v-else>Vous avez vu l'essentiel. Créez un compte pour garder vos données.</span>
           </div>
           <ul class="demo-mission-list">
             <li
@@ -256,7 +256,7 @@ function createAccount() {
               class="demo-mission-create"
               @click="createAccount"
             >
-              Creer un compte gratuit
+              Créer un compte gratuit
             </button>
             <button
               v-else
@@ -264,13 +264,13 @@ function createAccount() {
               class="demo-mission-soft-cta"
               @click="createAccount"
             >
-              Sauvegarder en creant un compte
+              Sauvegarder en créant un compte
             </button>
             <button
               v-if="allDone"
               type="button"
               class="demo-mission-replay"
-              :title="'Reinitialiser les 5 etapes pour refaire le tour'"
+              :title="'Réinitialiser les 5 étapes pour refaire le tour'"
               @click="replayTour"
             >
               <RotateCcw :size="11" aria-hidden="true" />
@@ -284,10 +284,10 @@ function createAccount() {
     <button
       type="button"
       class="demo-banner-leave"
-      :title="hasBackup ? 'Revenir a ma session' : 'Quitter la demo'"
+      :title="hasBackup ? 'Revenir à ma session' : 'Quitter la démo'"
       @click="leaveDemo"
     >
-      {{ hasBackup ? 'Revenir a mon app' : 'Quitter la demo' }}
+      {{ hasBackup ? 'Revenir à mon app' : 'Quitter la démo' }}
     </button>
   </div>
 </template>

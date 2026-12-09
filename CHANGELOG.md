@@ -2,20 +2,51 @@
 
 ## v2.356.0 (2026-12-09)
 
-### Refonte visuelle, etape 1 : la palette « Clair studieux »
+### Refonte visuelle, étape 1 : la palette « Clair studieux »
 
-- **Theme clair par defaut** pour les nouveaux utilisateurs, et pour ceux
-  qui n'ont jamais ouvert les reglages (ils passent du sombre au clair a la
-  mise a jour). Quiconque a deja ouvert les reglages garde son theme.
-- **Nouvelle palette claire** : fond gris bleute, cartes blanches cernees
+- **Thème clair par défaut** pour les nouveaux utilisateurs, et pour ceux
+  qui n'ont jamais ouvert les réglages (ils passent du sombre au clair à la
+  mise à jour). Quiconque a déjà ouvert les réglages garde son thème.
+- **Nouvelle palette claire** : fond gris bleuté, cartes blanches cernées
   d'une bordure, un seul bleu pour agir (#1D5FD1), l'orange pour l'urgence,
-  le vert pour ce qui est valide. Contrastes AA verifies.
+  le vert pour ce qui est validé. Contrastes AA vérifiés.
+- **Plus d'indigo ni de violet** : le bleu-violet disparaît de tous les
+  thèmes, des pages de rendez-vous, des e-mails et de l'administration. Les
+  dégradés, halos et icônes « étincelles » s'en vont aussi, et les boutons
+  principaux ne se soulèvent plus au survol.
 - **Typographie** : Inter pour le texte, Manrope pour les titres (tous les
-  themes).
-- **Rayons resserres** 6 · 8 · 12 (« arrondi » et « net » restent proposes
-  dans les reglages).
-- Correctif : la migration de theme v2.272 faisait passer en sepia tout
-  nouvel utilisateur a sa premiere ouverture des reglages.
+  thèmes).
+- **Rayons resserrés** 6 · 8 · 12 (« arrondi » et « net » restent proposés
+  dans les réglages).
+- Correctifs : la migration de thème v2.272 faisait passer en sépia tout
+  nouvel utilisateur à sa première ouverture des réglages ; le thème clair
+  héritait de quelques ombres et fonds du thème sombre.
+
+## v2.355.5 (2026-12-09)
+
+### Une interface en français soigné
+
+- **Vouvoiement** : l'application et la démo vouvoient désormais ; le
+  tutoiement subsistait par endroits. Les e-mails restent à relire.
+- **Accents et typographie** : « Étudiant », « Échéances », « Général »… et
+  une espace avant les deux-points.
+- **Réglages** : la version affichée est la vraie (lue dans le paquet), et les
+  informations inventées disparaissent (« Dernière mise à jour : mars 2026 »,
+  liste d'intervenants factice, « Connecté depuis »).
+- **Publication programmée** : l'échéance s'écrit « mercredi 16 décembre à
+  23 h 59 » au lieu d'une date ISO.
+- **Page Devoirs** : la carte projet compte les mêmes rendus que l'en-tête
+  (39/80, plus 39/120) et les types s'accordent au pluriel (« 4 Livrables »).
+- **Démo** : textes relus, rappel du Projet Web cohérent avec le message épinglé.
+
+## v2.355.4 (2026-12-09)
+
+### Rendez-vous : le bon jour
+
+- **Calendrier des rendez-vous** : un clic sur un créneau envoyait la date de
+  la veille à la fenêtre de création (lundi devenait dimanche), et « aujourd'hui »
+  était surligné un jour trop tard. La date était calculée en UTC à partir d'un
+  minuit local ; elle l'est désormais en heure locale.
 
 ## v2.355.2 (2026-12-09)
 

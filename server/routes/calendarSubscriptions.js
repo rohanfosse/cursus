@@ -84,7 +84,7 @@ router.patch('/:id', requireRole('teacher'), validate(updateSchema), wrap((req) 
   const id = Number(req.params.id)
   const sub = subs.getById(id)
   if (!sub) throw new NotFoundError('Abonnement introuvable')
-  if (sub.teacher_id !== req.user.id) throw new ForbiddenError("Vous n'etes pas proprietaire de cet abonnement")
+  if (sub.teacher_id !== req.user.id) throw new ForbiddenError("Vous n'êtes pas propriétaire de cet abonnement")
   return subs.updateSubscription(id, {
     label: req.body.label,
     color: req.body.color,
@@ -96,7 +96,7 @@ router.delete('/:id', requireRole('teacher'), wrap((req) => {
   const id = Number(req.params.id)
   const sub = subs.getById(id)
   if (!sub) throw new NotFoundError('Abonnement introuvable')
-  if (sub.teacher_id !== req.user.id) throw new ForbiddenError("Vous n'etes pas proprietaire de cet abonnement")
+  if (sub.teacher_id !== req.user.id) throw new ForbiddenError("Vous n'êtes pas propriétaire de cet abonnement")
   subs.deleteSubscription(id)
   return { id }
 }))
@@ -105,7 +105,7 @@ router.post('/:id/refresh', requireRole('teacher'), wrap(async (req) => {
   const id = Number(req.params.id)
   const sub = subs.getById(id)
   if (!sub) throw new NotFoundError('Abonnement introuvable')
-  if (sub.teacher_id !== req.user.id) throw new ForbiddenError("Vous n'etes pas proprietaire de cet abonnement")
+  if (sub.teacher_id !== req.user.id) throw new ForbiddenError("Vous n'êtes pas propriétaire de cet abonnement")
   const result = await refreshSubscription(id)
   if (!result.ok) throw new ValidationError(`Refresh invalide : ${result.error}`)
   return subs.getById(id)
@@ -119,7 +119,7 @@ router.get('/promo/:promoId/events', wrap((req) => {
 
   // Etudiants : seulement leur propre promo
   if (req.user.type === 'student' && req.user.promo_id !== promoId) {
-    throw new ForbiddenError('Acces interdit a cette promo')
+    throw new ForbiddenError('Accès interdit à cette promo')
   }
 
   const from = typeof req.query.from === 'string' ? req.query.from : undefined

@@ -196,7 +196,7 @@ function smartReorganize() {
         />
         <AccueilStatTile
           v-else-if="w.id === 'stat-noter'"
-          label="a noter"
+          label="à noter"
           :value="aNoterCount"
           :icon="Edit3"
           :alert="aNoterCount > 0"
@@ -260,7 +260,7 @@ function smartReorganize() {
           <button v-if="editMode" class="bento-tile-remove" :aria-label="`Masquer ${w.label}`" @click="bento.toggleTile(w.id)"><X :size="14" /></button>
           <button class="action-btn action-btn--primary" @click="emit('openNewDevoir')">
             <PlusCircle :size="22" />
-            <span class="action-label">Creer un devoir</span>
+            <span class="action-label">Créer un devoir</span>
           </button>
           <button class="action-btn action-btn--secondary" @click="emit('openActiveDevoir')">
             <Bell :size="22" />
@@ -319,14 +319,14 @@ function smartReorganize() {
         @click="smartReorganize"
       >
         <LayoutGrid :size="16" />
-        <span>Reorganiser auto</span>
+        <span>Réorganiser auto</span>
       </button>
       <button
         class="bento-edit-btn bento-edit-btn--reset"
-        title="Revenir aux tuiles par defaut"
+        title="Revenir aux tuiles par défaut"
         @click="bento.resetTiles()"
       >
-        Reinitialiser
+        Réinitialiser
       </button>
     </div>
 
@@ -334,7 +334,7 @@ function smartReorganize() {
     <Transition name="bento-drawer">
       <div v-if="editMode && showTileDrawer && hiddenTileDefs.length" class="bento-drawer">
         <div class="bento-drawer-header">
-          <h4>Tuiles masquees</h4>
+          <h4>Tuiles masquées</h4>
           <button aria-label="Fermer" @click="showTileDrawer = false"><X :size="14" /></button>
         </div>
         <div class="bento-drawer-list">

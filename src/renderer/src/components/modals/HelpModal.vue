@@ -45,31 +45,31 @@ const shortcuts: ShortcutRow[] = [
   { keys: ['Ctrl', '3'], label: 'Ouvrir les devoirs' },
   { keys: ['Ctrl', '4'], label: 'Ouvrir les documents' },
   { keys: ['Ctrl', 'N'], label: 'Palette de commandes' },
-  { keys: ['Entree'], label: 'Envoyer le message' },
-  { keys: ['Maj', 'Entree'], label: 'Saut de ligne' },
-  { keys: ['Echap'], label: 'Fermer l\'autocompletion' },
+  { keys: ['Entrée'], label: 'Envoyer le message' },
+  { keys: ['Maj', 'Entrée'], label: 'Saut de ligne' },
+  { keys: ['Échap'], label: 'Fermer l\'autocomplétion' },
 ]
 
 interface MarkdownRow { syntax: string; label: string; example?: string }
 const markdownRows: MarkdownRow[] = [
   { syntax: '**gras**',          label: 'Texte en gras',         example: 'important' },
   { syntax: '*italique*',        label: 'Texte en italique',     example: 'emphase' },
-  { syntax: '~~barre~~',         label: 'Texte barre',           example: 'obsolete' },
+  { syntax: '~~barre~~',         label: 'Texte barré',           example: 'obsolète' },
   { syntax: '`code`',            label: 'Code inline',           example: 'npm install' },
-  { syntax: '```js\\n...\\n```', label: 'Bloc de code colore' },
+  { syntax: '```js\\n...\\n```', label: 'Bloc de code coloré' },
   { syntax: '> citation',        label: 'Citation' },
-  { syntax: '- liste',           label: 'Liste a puces' },
-  { syntax: '1. liste',          label: 'Liste numerotee' },
+  { syntax: '- liste',           label: 'Liste à puces' },
+  { syntax: '1. liste',          label: 'Liste numérotée' },
   { syntax: '[texte](url)',      label: 'Lien hypertexte' },
-  { syntax: '---',               label: 'Separateur horizontal' },
+  { syntax: '---',               label: 'Séparateur horizontal' },
 ]
 
 interface TriggerRow { key: string; icon: object; label: string }
 const triggers: TriggerRow[] = [
   { key: '@nom',    icon: AtSign,  label: 'Mentionner un utilisateur (notification)' },
-  { key: '#canal',  icon: Hash,    label: 'Referencer un canal' },
+  { key: '#canal',  icon: Hash,    label: 'Référencer un canal' },
   { key: '/cmd',    icon: Slash,   label: 'Ouvrir le menu des commandes' },
-  { key: '\\titre', icon: BookOpen, label: 'Referencer un devoir' },
+  { key: '\\titre', icon: BookOpen, label: 'Référencer un devoir' },
 ]
 
 function close() { emit('update:modelValue', false) }
@@ -107,7 +107,7 @@ function close() { emit('update:modelValue', false) }
 
             <!-- Declencheurs rapides -->
             <section class="help-section">
-              <h3 class="help-section-title"><Zap :size="13" /> Declencheurs rapides</h3>
+              <h3 class="help-section-title"><Zap :size="13" /> Déclencheurs rapides</h3>
               <ul class="help-list">
                 <li v-for="t in triggers" :key="t.key" class="help-row">
                   <span class="help-kbd help-kbd--trigger">
@@ -160,7 +160,7 @@ function close() { emit('update:modelValue', false) }
             </section>
 
             <p v-if="groupedCommands.length === 0 && search" class="help-empty">
-              Aucune commande ne correspond a "{{ search }}".
+              Aucune commande ne correspond à "{{ search }}".
             </p>
 
           </div>

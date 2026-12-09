@@ -42,9 +42,9 @@ function devoirsDemo(tenantId, promoId) {
 
 const GRADES = ['A', 'A', 'B', 'B', 'B', 'C', 'C', 'D']
 const FEEDBACKS = [
-  'Tres bon travail, code propre et tests complets.',
-  'Solide. Quelques points a creuser sur l\'efficacite.',
-  'Bon rendu, la doc reste a etoffer.',
+  'Très bon travail, code propre et tests complets.',
+  'Solide. Quelques points à creuser sur l\'efficacité.',
+  'Bon rendu, la doc reste à étoffer.',
   'Convenable, manque de tests.',
   'Fonctionne mais structure perfectible.',
 ]

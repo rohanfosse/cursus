@@ -87,7 +87,7 @@ const winner = computed(() => winnerIndex())
     <div class="poll-head">
       <BarChart3 :size="14" class="poll-head-icon" />
       <span class="poll-head-label">Sondage</span>
-      <span v-if="definition.multi" class="poll-badge" title="Choix multiple autorise">
+      <span v-if="definition.multi" class="poll-badge" title="Choix multiple autorisé">
         Plusieurs choix
       </span>
       <span v-if="definition.anon" class="poll-badge poll-badge--anon" title="Votes anonymes">

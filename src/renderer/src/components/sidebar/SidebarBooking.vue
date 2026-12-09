@@ -45,10 +45,10 @@ const smtpChipState = computed<'ok' | 'warn' | 'ko'>(() => {
 const smtpChipLabel = computed(() => {
   const s = smtp.status.value
   if (!s) return 'SMTP : statut inconnu'
-  if (!s.configured) return 'SMTP non configure'
+  if (!s.configured) return 'SMTP non configuré'
   if (!s.reachable) return 'SMTP injoignable'
-  if (!s.fromMatchesUser) return 'SMTP : From mismatch'
-  return 'SMTP operationnel'
+  if (!s.fromMatchesUser) return 'SMTP : expéditeur non conforme'
+  return 'SMTP opérationnel'
 })
 
 /**
@@ -224,7 +224,7 @@ onUnmounted(() => {
         type="button"
         class="sb-bk-profile-link-copy"
         :title="profileLink"
-        :aria-label="profileLinkCopied ? 'Lien copie' : 'Copier le lien public'"
+        :aria-label="profileLinkCopied ? 'Lien copié' : 'Copier le lien public'"
         @click="copyProfileLink"
       >
         <span class="sb-bk-profile-link-url">{{ profileLink.replace(/^https?:\/\//, '').replace(/\/#\//, '/') }}</span>
@@ -241,11 +241,11 @@ onUnmounted(() => {
         v-if="allServicesOk"
         type="button"
         class="sb-bk-service sb-bk-service--ok"
-        title="Microsoft + Email operationnels — cliquer pour gerer"
+        title="Microsoft + e-mail opérationnels — cliquer pour gérer"
         @click="openSettings"
       >
         <span class="sb-bk-service-dot" aria-hidden="true" />
-        <span class="sb-bk-service-label">Services connectes</span>
+        <span class="sb-bk-service-label">Services connectés</span>
         <Settings :size="11" class="sb-bk-service-gear" aria-hidden="true" />
       </button>
       <template v-else>
@@ -253,11 +253,11 @@ onUnmounted(() => {
           type="button"
           class="sb-bk-service"
           :class="msConnected ? 'sb-bk-service--ok' : 'sb-bk-service--ko'"
-          :title="msConnected ? 'Microsoft connecte (Teams + Outlook) — gerer dans Parametres' : 'Microsoft non connecte — cliquer pour configurer'"
+          :title="msConnected ? 'Microsoft connecté (Teams + Outlook) — gérer dans Paramètres' : 'Microsoft non connecté — cliquer pour configurer'"
           @click="openSettings"
         >
           <span class="sb-bk-service-dot" aria-hidden="true" />
-          <span class="sb-bk-service-label">{{ msConnected ? 'Microsoft' : 'MS non connecte' }}</span>
+          <span class="sb-bk-service-label">{{ msConnected ? 'Microsoft' : 'MS non connecté' }}</span>
           <Settings :size="11" class="sb-bk-service-gear" aria-hidden="true" />
         </button>
         <button
@@ -268,7 +268,7 @@ onUnmounted(() => {
           @click="showSmtpModal = true"
         >
           <span class="sb-bk-service-dot" aria-hidden="true" />
-          <span class="sb-bk-service-label">{{ smtp.status.value?.configured ? 'Email' : 'SMTP KO' }}</span>
+          <span class="sb-bk-service-label">{{ smtp.status.value?.configured ? 'E-mail' : 'SMTP KO' }}</span>
           <Settings :size="11" class="sb-bk-service-gear" aria-hidden="true" />
         </button>
       </template>
@@ -281,8 +281,8 @@ onUnmounted(() => {
         <span>Prochains RDV</span>
       </header>
       <div v-if="!upcomingBookings.length" class="sb-bk-empty">
-        Aucun RDV programme.
-        <button type="button" class="sb-bk-empty-cta" @click="openCreateModal">+ creer un RDV</button>
+        Aucun RDV programmé.
+        <button type="button" class="sb-bk-empty-cta" @click="openCreateModal">+ créer un RDV</button>
       </div>
       <ul v-else class="sb-bk-upcoming">
         <li v-for="bk in upcomingBookings" :key="bk.id" class="sb-bk-upcoming-item">

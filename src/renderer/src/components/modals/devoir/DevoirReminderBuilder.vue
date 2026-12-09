@@ -56,20 +56,20 @@
         if (m.session) line += ` (session ${m.session})`
         parts.push(line)
       } else {
-        parts.push(`a rendre avant le **${formatDate(t.deadline)}**`)
+        parts.push(`à rendre avant le **${formatDate(t.deadline)}**`)
       }
     }
 
-    if (opts.value.duree && m.duree) parts.push(`Duree : ${m.duree} min`)
+    if (opts.value.duree && m.duree) parts.push(`Durée : ${m.duree} min`)
     if (opts.value.salle && m.salle) parts.push(`Salle : **${m.salle}**`)
 
     if (opts.value.ressources && m.isEvent && m.ressources) {
-      const calc = m.calculatrice ? 'calculatrice autorisee' : 'calculatrice non autorisee'
-      parts.push(`${m.ressources === 'Aucune' ? 'Aucune ressource autorisee' : `Ressources : ${m.ressources}`}, ${calc}`)
+      const calc = m.calculatrice ? 'calculatrice autorisée' : 'calculatrice non autorisée'
+      parts.push(`${m.ressources === 'Aucune' ? 'Aucune ressource autorisée' : `Ressources : ${m.ressources}`}, ${calc}`)
     }
 
     if (opts.value.aavs && m.aavs) {
-      parts.push(`Competences evaluees : ${m.aavs.split('\n').filter(Boolean).join(', ')}`)
+      parts.push(`Compétences évaluées : ${m.aavs.split('\n').filter(Boolean).join(', ')}`)
     }
 
     if (opts.value.custom.trim()) parts.push(opts.value.custom.trim())
@@ -96,7 +96,7 @@
       <button class="reminder-close" @click="emit('close')">&times;</button>
     </div>
 
-    <p class="reminder-hint">Cochez les informations a inclure dans le message.</p>
+    <p class="reminder-hint">Cochez les informations à inclure dans le message.</p>
 
     <div class="reminder-options">
       <label class="reminder-opt">
@@ -109,7 +109,7 @@
       </label>
       <label v-if="meta.duree" class="reminder-opt">
         <input v-model="opts.duree" type="checkbox" />
-        Duree ({{ meta.duree }} min)
+        Durée ({{ meta.duree }} min)
       </label>
       <label v-if="meta.salle" class="reminder-opt">
         <input v-model="opts.salle" type="checkbox" />
@@ -117,11 +117,11 @@
       </label>
       <label v-if="meta.isEvent && meta.ressources" class="reminder-opt">
         <input v-model="opts.ressources" type="checkbox" />
-        Ressources autorisees
+        Ressources autorisées
       </label>
       <label v-if="meta.aavs" class="reminder-opt">
         <input v-model="opts.aavs" type="checkbox" />
-        Competences evaluees (AAVs)
+        Compétences évaluées (AAVs)
       </label>
     </div>
 
@@ -129,13 +129,13 @@
       <input
         v-model="opts.custom"
         type="text" class="form-input"
-        placeholder="Message personnalise (optionnel)"
+        placeholder="Message personnalisé (optionnel)"
         style="font-size:12px"
       />
     </div>
 
     <div class="reminder-preview">
-      <span class="reminder-preview-label">Apercu :</span>
+      <span class="reminder-preview-label">Aperçu :</span>
       <div class="reminder-preview-text">{{ preview }}</div>
     </div>
 

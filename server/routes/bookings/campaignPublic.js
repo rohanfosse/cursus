@@ -49,11 +49,11 @@ function loadInviteContext(req, res, next) {
     })
     return res.status(404).json({ ok: false, error: 'Lien introuvable.', code: 'not_found' })
   }
-  if (data.status === 'closed') return res.status(410).json({ ok: false, error: 'Campagne cloturee.', code: 'closed' })
+  if (data.status === 'closed') return res.status(410).json({ ok: false, error: 'Campagne clôturée.', code: 'closed' })
   // Fallback noms si LEFT JOIN a renvoye NULL (student supprime de la promo
   // entre l'envoi de l'invitation et le clic, prof retire). On affiche un
   // libelle generique cote frontend plutot qu'un crash ou un faux 404.
-  if (!data.student_name) data.student_name = 'Etudiant invite'
+  if (!data.student_name) data.student_name = 'Étudiant invité'
   if (!data.student_email) data.student_email = ''
   if (!data.teacher_name) data.teacher_name = 'Enseignant'
   // Une campagne en draft signifie que les mails ne sont pas encore envoyes ;
@@ -116,7 +116,7 @@ router.get('/public/campaign/:token/slots', publicBookingLimiter, perTokenLimite
     res.json({ ok: true, data: { slots } })
   } catch (err) {
     log.warn('campaign_slots_error', { error: err.message })
-    res.status(400).json({ ok: false, error: 'Erreur lors du chargement des creneaux.' })
+    res.status(400).json({ ok: false, error: 'Erreur lors du chargement des créneaux.' })
   }
 })
 
@@ -128,28 +128,28 @@ router.post('/public/campaign/:token/book', publicBookingLimiter, perTokenLimite
     if (c.booking_id) {
       const existing = queries.getBookingById(c.booking_id)
       if (existing && existing.status === 'confirmed') {
-        return res.status(409).json({ ok: false, error: 'Tu as deja reserve un creneau pour cette campagne.', code: 'already_booked' })
+        return res.status(409).json({ ok: false, error: 'Vous avez déjà réservé un créneau pour cette campagne.', code: 'already_booked' })
       }
     }
 
     const tutorName  = c.with_tutor ? sanitizePlainText(req.body.tutorName, 200) : null
     const tutorEmail = c.with_tutor ? req.body.tutorEmail : null
     if (c.with_tutor && (!tutorName || !tutorEmail)) {
-      return res.status(400).json({ ok: false, error: 'Nom et email du tuteur entreprise requis.' })
+      return res.status(400).json({ ok: false, error: 'Nom et e-mail du tuteur entreprise requis.' })
     }
     const studentEmail = req.body.studentEmail || c.student_email
     const { startDatetime } = req.body
 
     const startMs = new Date(startDatetime).getTime()
     if (startMs <= Date.now()) {
-      return res.status(400).json({ ok: false, error: 'Le creneau est dans le passe.' })
+      return res.status(400).json({ ok: false, error: 'Le créneau est dans le passé.' })
     }
     const endDatetime = new Date(startMs + c.duration_minutes * 60000).toISOString()
 
     // Verifier que le creneau est dans la fenetre + non bloque + pas deja pris
     const startDay = new Date(startDatetime).toISOString().slice(0, 10)
     if (startDay < c.start_date || startDay > c.end_date) {
-      return res.status(400).json({ ok: false, error: 'Creneau hors de la periode de la campagne.' })
+      return res.status(400).json({ ok: false, error: 'Créneau hors de la période de la campagne.' })
     }
 
     // Utilise l'event_type "fantome" cree avec la campagne (createCampaign).
@@ -169,7 +169,7 @@ router.post('/public/campaign/:token/book', publicBookingLimiter, perTokenLimite
       bufferMinutes: c.buffer_minutes || 0,
     })
     if (!booking) {
-      return res.status(409).json({ ok: false, error: 'Ce creneau vient d\'etre pris. Choisis-en un autre.' })
+      return res.status(409).json({ ok: false, error: 'Ce créneau vient d\'être pris. Choisissez-en un autre.' })
     }
 
     // Lier explicitement a la campagne pour que getCampaignBookings le trouve
@@ -259,7 +259,7 @@ router.post('/public/campaign/:token/book', publicBookingLimiter, perTokenLimite
     } })
   } catch (err) {
     log.warn('campaign_booking_error', { error: err.message })
-    res.status(400).json({ ok: false, error: 'Erreur lors de la reservation.' })
+    res.status(400).json({ ok: false, error: 'Erreur lors de la réservation.' })
   }
 })
 

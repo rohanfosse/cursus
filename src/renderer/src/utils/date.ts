@@ -11,6 +11,14 @@ export function formatDate(isoStr: string): string {
   })
 }
 
+/**
+ * Majuscule sur la première lettre seulement : "mercredi 9 décembre 2026"
+ * devient "Mercredi 9 décembre 2026" (mois et jours restent en minuscules).
+ */
+export function capitalizeFirst(s: string): string {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s
+}
+
 export function formatDateSeparator(isoStr: string): string {
   const d         = new Date(isoStr)
   const today     = new Date()
@@ -23,16 +31,24 @@ export function formatDateSeparator(isoStr: string): string {
   // < 7 jours → nom du jour (Lundi, Mardi, ...)
   const diffDays = Math.floor((today.getTime() - d.getTime()) / (24 * 3600 * 1000))
   if (diffDays < 7) {
-    return d.toLocaleDateString('fr-FR', { weekday: 'long' }).replace(/^\w/, c => c.toUpperCase())
+    return capitalizeFirst(d.toLocaleDateString('fr-FR', { weekday: 'long' }))
   }
 
-  return d.toLocaleDateString('fr-FR', {
+  return capitalizeFirst(d.toLocaleDateString('fr-FR', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-  })
+  }))
 }
 
 export function isoForDatetimeLocal(d: Date = new Date()): string {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
+/**
+ * Date locale au format AAAA-MM-JJ. `d.toISOString().slice(0, 10)` donne la
+ * date UTC : pour un minuit local en France (UTC+1 ou +2), c'est la veille.
+ */
+export function localIsoDate(d: Date = new Date()): string {
+  return isoForDatetimeLocal(d).slice(0, 10)
 }
 
 // ─── Deadlines ───────────────────────────────────────────────────────────────
@@ -62,8 +78,8 @@ export function deadlineLabel(deadlineStr: string): string {
     return `Le ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`
   }
   const h = diff / (3600 * 1000)
-  if (h < 1)   return "Moins d'1h !"
-  if (h < 24)  return `Dans ${Math.ceil(h)}h`
+  if (h < 1)   return "Moins d'1 h !"
+  if (h < 24)  return `Dans ${Math.ceil(h)} h`
   const d = Math.ceil(h / 24)
   if (d === 1) return 'Demain'
   if (d <= 7)  return `Dans ${d} jours`
@@ -79,10 +95,10 @@ export function relativeTime(input: number | string | Date): string {
   if (mins < 1) return "à l'instant"
   if (mins < 60) return `il y a ${mins} min`
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `il y a ${hours}h`
+  if (hours < 24) return `il y a ${hours} h`
   const days = Math.floor(hours / 24)
   if (days === 1) return 'Hier'
-  if (days < 7) return `il y a ${days}j`
+  if (days < 7) return `il y a ${days} j`
   return `il y a ${Math.floor(days / 7)} sem.`
 }
 
@@ -107,7 +123,7 @@ export function getISOWeekNumber(date: Date): number {
 /** Countdown lisible vers une date future ("2j 5h", "3h 20min", "45min"). */
 export function countdown(target: string | Date): string {
   const diff = new Date(target).getTime() - Date.now()
-  if (diff <= 0) return 'Passe'
+  if (diff <= 0) return 'Passé'
   const mins = Math.floor(diff / 60000)
   if (mins < 60) return `${mins}min`
   const hours = Math.floor(mins / 60)

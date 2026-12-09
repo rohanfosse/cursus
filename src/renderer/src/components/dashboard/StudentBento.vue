@@ -185,18 +185,18 @@ function onReset() {
       <div class="sb-onboarding-cards">
         <button type="button" class="sb-onboarding-card" @click="dismissOnboarding">
           <User :size="24" />
-          <span class="sb-onboarding-card-label">Complete ton profil</span>
-          <span class="sb-onboarding-card-desc">Photo, preferences et notifications</span>
+          <span class="sb-onboarding-card-label">Complétez votre profil</span>
+          <span class="sb-onboarding-card-desc">Photo, préférences et notifications</span>
         </button>
         <button type="button" class="sb-onboarding-card" @click="openPagevive('/'); dismissOnboarding()">
           <Lightbulb :size="24" />
-          <span class="sb-onboarding-card-label">Explore tes cours</span>
+          <span class="sb-onboarding-card-label">Explorez vos cours</span>
           <span class="sb-onboarding-card-desc">Chapitres et exercices sur Page vive</span>
         </button>
         <button type="button" class="sb-onboarding-card" @click="router.push('/devoirs'); dismissOnboarding()">
           <BookOpen :size="24" />
-          <span class="sb-onboarding-card-label">Decouvre tes devoirs</span>
-          <span class="sb-onboarding-card-desc">Deadlines, rendus et notes</span>
+          <span class="sb-onboarding-card-label">Découvrez vos devoirs</span>
+          <span class="sb-onboarding-card-desc">Échéances, rendus et notes</span>
         </button>
       </div>
       <button type="button" class="sb-onboarding-skip" @click="dismissOnboarding">
@@ -250,7 +250,7 @@ function onReset() {
     >
       <span class="sb-add-hint-plus" aria-hidden="true">+</span>
       <span class="sb-add-hint-text">Ajouter d'autres widgets</span>
-      <span class="sb-add-hint-count">{{ allWidgets.length - visibleWidgets.length }} disponibles</span>
+      <span class="sb-add-hint-count">{{ allWidgets.length - visibleWidgets.length }} disponible{{ allWidgets.length - visibleWidgets.length > 1 ? 's' : '' }}</span>
     </button>
 
     <!-- Widget picker panel -->

@@ -10,13 +10,13 @@ const { AppError, ForbiddenError } = require('../utils/errors')
 
 // ── Schémas de validation ─────────────────────────────────────────────────────
 const loginSchema = z.object({
-  email:    z.string().min(1, 'Email requis').email('Format d\'email invalide'),
+  email:    z.string().min(1, 'E-mail requis').email('Format d\'e-mail invalide'),
   password: z.string().min(1, 'Mot de passe requis'),
 })
 
 const registerSchema = z.object({
   name:      z.string().min(1, 'Nom requis').max(200),
-  email:     z.string().email('Format d\'email invalide'),
+  email:     z.string().email('Format d\'e-mail invalide'),
   password:  z.string().min(8, 'Le mot de passe doit contenir au moins 8 caractères'),
   promoId:   z.number().int().positive('Promotion invalide'),
   photoData: z.string().nullable().optional(),
@@ -85,7 +85,7 @@ router.post('/login', loginLimiter, validate(loginSchema), wrap(async (req) => {
   const user = queries.loginWithCredentials(email, password)
   if (!user) {
     logLoginAttempt(email, false, req)
-    throw new AppError('Email ou mot de passe incorrect', 401)
+    throw new AppError('E-mail ou mot de passe incorrect', 401)
   }
   logLoginAttempt(email, true, req)
   const secret = req.app.get('jwtSecret')
@@ -109,7 +109,7 @@ router.post('/login', loginLimiter, validate(loginSchema), wrap(async (req) => {
 router.post('/refresh', auth, (req, res) => {
   const fresh = queries.getActiveUserForRefresh(req.user?.id)
   if (!fresh) {
-    return res.status(401).json({ ok: false, error: 'Compte introuvable ou supprime.' })
+    return res.status(401).json({ ok: false, error: 'Compte introuvable ou supprimé.' })
   }
   try {
     const secret = req.app.get('jwtSecret')
@@ -182,7 +182,7 @@ router.get('/teachers', auth, wrap(() => {
 // l'intervention d'un admin (cf. routes/teachers.js DELETE /:id).
 router.delete('/account', auth, validate(deleteAccountSchema), wrap(async (req) => {
   if (req.user?.type !== 'student') {
-    throw new ForbiddenError('La suppression d\'un compte enseignant doit etre faite par un administrateur.')
+    throw new ForbiddenError('La suppression d\'un compte enseignant doit être faite par un administrateur.')
   }
   const studentId = Number(req.user.id)
   // Re-verifie le mot de passe pour bloquer une session detournee

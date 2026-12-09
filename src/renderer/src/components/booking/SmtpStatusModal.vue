@@ -39,9 +39,9 @@ const overallState = computed<'ok' | 'warn' | 'ko'>(() => {
 
 const overallTitle = computed(() => {
   switch (overallState.value) {
-    case 'ok':   return 'Envoi de mails operationnel'
-    case 'warn': return 'Envoi degrade'
-    default:     return 'Envoi non configure'
+    case 'ok':   return 'Envoi de mails opérationnel'
+    case 'warn': return 'Envoi dégradé'
+    default:     return 'Envoi non configuré'
   }
 })
 
@@ -49,9 +49,9 @@ const issues = computed<string[]>(() => {
   const s = status.value
   const out: string[] = []
   if (!s) return out
-  if (!s.configured) out.push("La variable d'environnement SMTP_HOST n'est pas definie sur le serveur. Configure-la dans le .env de ton VPS puis redemarre le service.")
+  if (!s.configured) out.push("La variable d'environnement SMTP_HOST n'est pas définie sur le serveur. Configurez-la dans le .env de votre VPS puis redémarrez le service.")
   if (s.configured && !s.reachable) out.push(`Connexion au serveur SMTP impossible : ${s.error || 'raison inconnue'}.`)
-  if (s.configured && !s.fromMatchesUser) out.push(`Le domaine de SMTP_FROM (${s.fromAddress}) ne correspond pas a celui de SMTP_USER (${s.userMasked}). Les mails risquent d'etre rejetes pour mismatch SPF/DMARC. Aligne SMTP_FROM sur le domaine de SMTP_USER.`)
+  if (s.configured && !s.fromMatchesUser) out.push(`Le domaine de SMTP_FROM (${s.fromAddress}) ne correspond pas à celui de SMTP_USER (${s.userMasked}). Les mails risquent d'être rejetés pour incohérence SPF/DMARC. Alignez SMTP_FROM sur le domaine de SMTP_USER.`)
   return out
 })
 
@@ -81,15 +81,15 @@ function close() { emit('update:modelValue', false) }
         />
         <div class="ssm-banner-text">
           <strong>{{ overallTitle }}</strong>
-          <span v-if="loading" class="ssm-banner-sub">verification en cours...</span>
+          <span v-if="loading" class="ssm-banner-sub">vérification en cours...</span>
           <span v-else-if="status?.configured && status.reachable" class="ssm-banner-sub">
-            Le serveur repond. Les invites de campagne seront envoyees.
+            Le serveur répond. Les invitations de campagne seront envoyées.
           </span>
           <span v-else-if="status?.configured" class="ssm-banner-sub">
-            La config est presente mais le serveur ne repond pas.
+            La config est présente mais le serveur ne répond pas.
           </span>
           <span v-else class="ssm-banner-sub">
-            Aucun mail ne partira tant que SMTP n'est pas configure.
+            Aucun mail ne partira tant que SMTP n'est pas configuré.
           </span>
         </div>
         <button
@@ -111,7 +111,7 @@ function close() { emit('update:modelValue', false) }
       <!-- Detail config -->
       <dl v-if="status" class="ssm-detail">
         <div class="ssm-detail-row">
-          <dt>Hote SMTP</dt>
+          <dt>Hôte SMTP</dt>
           <dd>{{ status.host || '—' }}</dd>
         </div>
         <div class="ssm-detail-row">
@@ -123,16 +123,16 @@ function close() { emit('update:modelValue', false) }
           <dd>{{ status.userMasked || '—' }}</dd>
         </div>
         <div class="ssm-detail-row">
-          <dt>Expediteur (From)</dt>
+          <dt>Expéditeur (From)</dt>
           <dd :class="{ 'ssm-detail-warn': status.configured && !status.fromMatchesUser }">
             {{ status.from || '—' }}
-            <span v-if="status.configured && !status.fromMatchesUser" class="ssm-mismatch-tag" title="Le domaine ne correspond pas a SMTP_USER">mismatch</span>
+            <span v-if="status.configured && !status.fromMatchesUser" class="ssm-mismatch-tag" title="Le domaine ne correspond pas à SMTP_USER">non conforme</span>
           </dd>
         </div>
         <div class="ssm-detail-row">
           <dt>Source de la config</dt>
           <dd>
-            <span :class="`ssm-source ssm-source--${status.sourceLabel}`">{{ status.sourceLabel === 'env' ? 'env vars' : 'default (non configure)' }}</span>
+            <span :class="`ssm-source ssm-source--${status.sourceLabel}`">{{ status.sourceLabel === 'env' ? 'env vars' : 'default (non configuré)' }}</span>
           </dd>
         </div>
       </dl>
@@ -140,7 +140,7 @@ function close() { emit('update:modelValue', false) }
       <!-- Test envoi -->
       <div class="ssm-test">
         <label for="ssm-test-email" class="ssm-test-label">
-          <Mail :size="12" /> Envoyer un mail de test a
+          <Mail :size="12" /> Envoyer un mail de test à
         </label>
         <div class="ssm-test-row">
           <input
@@ -148,7 +148,7 @@ function close() { emit('update:modelValue', false) }
             v-model="testEmail"
             type="email"
             class="ssm-input"
-            placeholder="ton-email@gmail.com"
+            placeholder="votre-email@gmail.com"
             :disabled="!status?.configured || sendingTest"
             @keydown.enter.prevent="onSendTest"
           />
@@ -164,7 +164,7 @@ function close() { emit('update:modelValue', false) }
           </UiButton>
         </div>
         <p class="ssm-test-hint">
-          Le mail s'envoie via la config serveur courante. Si tu ne le recois pas dans 1-2 min, verifie tes spams puis les logs serveur.
+          Le mail s'envoie via la config serveur courante. Si vous ne le recevez pas d'ici 1 à 2 min, vérifiez vos spams puis les logs serveur.
         </p>
       </div>
 

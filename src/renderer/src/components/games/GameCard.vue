@@ -97,7 +97,7 @@ function play() { router.push(props.game.route) }
         Nouveau
       </span>
       <span v-else-if="game.badge === 'beta'" class="gc-badge gc-badge--beta">
-        Beta
+        Bêta
       </span>
     </header>
 
@@ -128,19 +128,19 @@ function play() { router.push(props.game.route) }
             <span class="gc-score">{{ e.bestScore }}</span>
           </li>
         </ol>
-        <p v-else class="gc-empty">Sois le premier a jouer aujourd'hui.</p>
+        <p v-else class="gc-empty">Soyez le premier à jouer aujourd'hui.</p>
       </div>
 
       <!-- Footer : mon best + plays + CTA -->
       <div class="gc-footer">
         <div v-if="myBest > 0 || myPlays > 0" class="gc-mybest">
           <span class="gc-mybest-label">
-            Ton best semaine
+            Votre record de la semaine
             <span v-if="myPlays > 0" class="gc-mybest-plays">· {{ myPlays }} partie{{ myPlays > 1 ? 's' : '' }}</span>
           </span>
           <span class="gc-mybest-value">{{ myBest }} pts</span>
         </div>
-        <button class="gc-cta" :aria-label="`Jouer a ${game.label}`" @click.stop="play">
+        <button class="gc-cta" :aria-label="`Jouer à ${game.label}`" @click.stop="play">
           <Play :size="13" />
           Jouer
         </button>

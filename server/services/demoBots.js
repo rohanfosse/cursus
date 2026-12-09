@@ -59,7 +59,7 @@ function pickEmojiForContent(content) {
   if (/merci|thanks|cimer/.test(c))               return '🙏'
   if (/bug|broken|cassed?|plante|crash/.test(c))  return '🔥' // ironique
   if (/```|<code>|=>|function|=== /.test(c))      return '🔥'
-  if (/genial|top|super|cool|nickel/.test(c))     return '🎉'
+  if (/g[eé]nial|top|super|cool|nickel/.test(c))     return '🎉'
   if (/mdr|lol|haha|ptdr/.test(c))                return '😂'
   if (/^https?:\/\//m.test(c))                    return '💡'
   if (/^\?/.test(c) || /\?$/.test(c.trim()))      return '🤔'
@@ -79,16 +79,16 @@ const PERSONAS = {
   'Lucas Bernard': {
     style: 'pragmatique',
     favChannels: ['developpement-web', 'projets'],
-    short: ['ok', 'noted', 'top', 'ca marche', 'go', 'merci'],
+    short: ['ok', 'noted', 'top', 'ça marche', 'go', 'merci'],
     medium: [
-      'J\'ai update la branche main, pensez a faire un pull.',
+      'J\'ai update la branche main, pensez à faire un pull.',
       'Tests CI passent, je deploy la preview.',
-      'Le bug du form valide au 1er render est fixe.',
-      'PR pretes pour review, ca presse pas.',
+      'Le bug du form validé au 1er render est fixé.',
+      'PR prêtes pour review, ça presse pas.',
       'Push fait, attendez 30s pour le deploy.',
     ],
     long: [
-      'J\'ai refactore le module auth ce matin :\n```js\nconst session = await verify(token)\nreturn session?.user ?? null\n```\nC\'est plus lisible et evite la double-promise. Review bienvenue.',
+      'J\'ai refactoré le module auth ce matin :\n```js\nconst session = await verify(token)\nreturn session?.user ?? null\n```\nC\'est plus lisible et évite la double-promise. Review bienvenue.',
     ],
     questions: [
       'Quelqu\'un d\'autre a le bug du loader infini sur Safari ?',
@@ -98,43 +98,43 @@ const PERSONAS = {
   'Sara Bouhassoun': {
     style: 'curieuse',
     favChannels: ['algorithmique', 'developpement-web'],
-    short: ['ah ok', 'genial', 'jamais entendu', 'wow', 'curieuse'],
+    short: ['ah ok', 'génial', 'jamais entendu', 'wow', 'curieuse'],
     medium: [
-      'Je viens de tester, ca marche super bien.',
-      'Je vais relire la doc, je suis pas sure d\'avoir compris.',
-      'Du coup la rotation double c\'est juste 2 simples a la suite ?',
+      'Je viens de tester, ça marche super bien.',
+      'Je vais relire la doc, je suis pas sûre d\'avoir compris.',
+      'Du coup la rotation double c\'est juste 2 simples à la suite ?',
     ],
     long: [],
     questions: [
       'Quelqu\'un a compris la rotation double ? Je bloque sur le cas gauche-droite.',
-      'Pourquoi argon2 plutot que bcrypt ? Les deux sont pas surs ?',
-      'C\'est quoi la difference entre BFS et DFS deja ?',
-      'Vous prenez quoi comme editeur ? VS Code suffit ou y a mieux ?',
+      'Pourquoi argon2 plutôt que bcrypt ? Les deux sont pas sûrs ?',
+      'C\'est quoi la différence entre BFS et DFS déjà ?',
+      'Vous prenez quoi comme éditeur ? VS Code suffit ou y a mieux ?',
     ],
   },
   'Mehdi Chaouki': {
     style: 'serviable',
     favChannels: ['projets', 'algorithmique'],
-    short: ['je share', 'voila', 'check ca', 'utile ?'],
+    short: ['je share', 'voilà', 'check ça', 'utile ?'],
     medium: [
-      'Mon schema rotations AVL : github.com/mehdi-c/avl-cheatsheet — fork si besoin.',
-      'J\'ai trouve un visualiseur sympa pour les arbres : usfca.edu/galles.',
+      'Mon schéma rotations AVL : github.com/mehdi-c/avl-cheatsheet — fork si besoin.',
+      'J\'ai trouvé un visualiseur sympa pour les arbres : usfca.edu/galles.',
       'Pour les tests, regarde Vitest, c\'est plus rapide que Jest.',
     ],
     long: [
-      'Petit tip pour ceux qui galerent avec npm install :\n```bash\nrm -rf node_modules package-lock.json\nnpm install\n```\nResolu 80% des cas chez moi.',
+      'Petit tip pour ceux qui galèrent avec npm install :\n```bash\nrm -rf node_modules package-lock.json\nnpm install\n```\nRésolu 80% des cas chez moi.',
     ],
     questions: [],
   },
   'Alice Martin': {
     style: 'organisee',
     favChannels: ['general', 'projets'],
-    short: ['ok pour moi', 'note', 'ajoute au kanban'],
+    short: ['ok pour moi', 'noté', 'ajouté au kanban'],
     medium: [
-      'On se voit dans la salle B204 a 14h pour la review.',
-      'Reunion d\'equipe demain 10h, validez le creneau svp.',
-      'Le Kanban est a jour, j\'ai bouge les cartes en "En cours".',
-      'La maquette Figma est prete, je share ce soir.',
+      'On se voit dans la salle B204 à 14h pour la review.',
+      'Réunion d\'équipe demain 10h, validez le créneau svp.',
+      'Le Kanban est à jour, j\'ai bougé les cartes en "En cours".',
+      'La maquette Figma est prête, je share ce soir.',
     ],
     long: [],
     questions: [
@@ -144,11 +144,11 @@ const PERSONAS = {
   'Jean Durand': {
     style: 'senior',
     favChannels: ['algorithmique', 'developpement-web'],
-    short: ['exactement', 'bon point', 'piege classique'],
+    short: ['exactement', 'bon point', 'piège classique'],
     medium: [
-      'L\'invariant AVL garantit une profondeur en O(log n) — voila pourquoi l\'insertion reste log.',
-      'Pense a ajouter `npm audit` au workflow, ca break si une dep critique est detectee.',
-      'CORS, c\'est l\'origine exacte qui doit matcher cote serveur. Pas `*` avec credentials.',
+      'L\'invariant AVL garantit une profondeur en O(log n) — voilà pourquoi l\'insertion reste log.',
+      'Pense à ajouter `npm audit` au workflow, ça break si une dep critique est détectée.',
+      'CORS, c\'est l\'origine exacte qui doit matcher côté serveur. Pas `*` avec credentials.',
     ],
     long: [
       'Pour le `balanceFactor` :\n```python\ndef balance(node):\n    return height(node.left) - height(node.right)\n```\nSi > 1 et fils gauche < 0, rotation gauche-droite. Sinon, simple droite.',
@@ -160,7 +160,7 @@ const PERSONAS = {
     favChannels: ['general', 'algorithmique'],
     short: ['ok', 'merci', 'noté', 'compris', 'oki', '+1'],
     medium: [
-      'Je vais y reflechir.',
+      'Je vais y réfléchir.',
       'Je note pour vendredi.',
       'Je teste ce soir.',
     ],
@@ -172,8 +172,8 @@ const PERSONAS = {
     favChannels: ['general', 'projets'],
     short: ['ok', 'reçu', 'à demain'],
     medium: [
-      'Petit rappel : le formulaire d\'evaluation est ouvert jusqu\'a vendredi.',
-      'Je reste 5 min apres le cours pour les questions.',
+      'Petit rappel : le formulaire d\'évaluation est ouvert jusqu\'à vendredi.',
+      'Je reste 5 min après le cours pour les questions.',
     ],
     long: [],
     questions: [],
@@ -186,29 +186,29 @@ const PERSONAS = {
 const VISITOR_REPLIES = [
   // Salutations
   { match: /^(salut|hello|coucou|hi|yo|bonjour)/i,
-    replies: ['Salut {NAME} !', 'Hello {NAME}, ca va ?', '@{NAME} bonjour'] },
+    replies: ['Salut {NAME} !', 'Hello {NAME}, ça va ?', '@{NAME} bonjour'] },
   // Remerciements
   { match: /\b(merci|thanks|cimer)\b/i,
     replies: ['De rien {NAME} !', '@{NAME} avec plaisir', 'Pas de souci'] },
   // Questions sur le code
   { match: /(comment|pourquoi|c'est quoi|quoi)\s+.*(\?|$)/i,
     replies: [
-      '@{NAME} bonne question, j\'allais demander la meme chose',
+      '@{NAME} bonne question, j\'allais demander la même chose',
       'Je crois qu\'il y a la doc sur Page vive, regarde le chap 2',
-      'Hmm pas sur, mais regarde dans Documents > Cours',
-      '@{NAME} je crois c\'est explique dans le cours d\'hier',
+      'Hmm pas sûr, mais regarde dans Documents > Cours',
+      '@{NAME} je crois c\'est expliqué dans le cours d\'hier',
     ] },
   // Help / blocked
   { match: /\b(aide|help|bloque|galere|comprend pas|comprends pas)\b/i,
     replies: [
       '@{NAME} je peux t\'aider, raconte ?',
       'Tu peux poster un screen ?',
-      'On en parle apres le cours si tu veux',
+      'On en parle après le cours si tu veux',
     ] },
   // Code / techie
   { match: /```|`[^`]+`|=>|=== |function|const \w+ =/i,
     replies: [
-      '@{NAME} ah c\'est propre ca',
+      '@{NAME} ah c\'est propre ça',
       'Tu peux pousser sur le repo qu\'on regarde ?',
       'Marche chez moi, weird',
     ] },
@@ -217,7 +217,7 @@ const VISITOR_REPLIES = [
     replies: [
       '@{NAME} laisse-moi 5 min je regarde',
       'Bonne question, qui sait ?',
-      'Hmm je crois que oui mais a verifier',
+      'Hmm je crois que oui mais à vérifier',
       '@{NAME} je dirais oui, mais Jean confirmera',
     ] },
   // Default / catch-all
@@ -225,7 +225,7 @@ const VISITOR_REPLIES = [
     replies: [
       '@{NAME} ok',
       '@{NAME} +1',
-      '@{NAME} carrement',
+      '@{NAME} carrément',
       '@{NAME} bien vu',
       'Vu',
       '+1',
@@ -239,14 +239,14 @@ const EDIT_PATTERNS = [
   { from: /\bvraimt\b/gi,    to: 'vraiment' },
   { from: /\btres\b(?! [a-z])/gi, to: 'tres' },
   { from: /\bdu cou\b/gi,    to: 'du coup' },
-  { from: /\bptetre\b/gi,    to: 'peut-etre' },
+  { from: /\bptetre\b/gi,    to: 'peut-être' },
   // Espace insecable FR avant ponctuation forte
   { from: / ?\?$/,           to: ' ?' },
   { from: / ?!$/,            to: ' !' },
   { from: / ?:(\s|$)/,       to: ' :$1' },
   // Extension : remplace point final par ", ..."
   { from: /\.$/,             to: ', du coup je teste.' },
-  { from: /\.$/,             to: ' (a confirmer).' },
+  { from: /\.$/,             to: ' (à confirmer).' },
   // Ajout d'un emoji discret
   { from: /(\bok\b)$/i,      to: 'ok 👍' },
 ]
@@ -754,11 +754,11 @@ function cascadeReactions(db, session, visitorName) {
 //  setTimeout(15s).
 // ────────────────────────────────────────────────────────────────────
 const WELCOME_DM_LINES = [
-  'Hey ! Tu viens d\'arriver ? Si tu galeres avec quelque chose, hesite pas a demander.',
+  'Hey ! Tu viens d\'arriver ? Si tu galères avec quelque chose, hésite pas à demander.',
   'Salut ! T\'es nouveau/nouvelle ici ? On bosse sur le projet web cette semaine, dis-moi si tu veux qu\'on coordonne.',
   'Yo ! J\'ai vu que tu venais d\'ouvrir Cursus, bienvenue. Si t\'as des questions sur les TPs en cours, je suis dispo.',
-  'Coucou ! Pret(e) pour le TP4 sur les AVL ? J\'ai commence hier, je peux te filer un coup de main si besoin.',
-  'Hello ! Tu as vu le quiz AVL sur Page vive ? Je l\'ai fait hier, il est pas mal pour reviser.',
+  'Coucou ! Prêt(e) pour le TP4 sur les AVL ? J\'ai commencé hier, je peux te filer un coup de main si besoin.',
+  'Hello ! Tu as vu le quiz AVL sur Page vive ? Je l\'ai fait hier, il est pas mal pour réviser.',
 ]
 function sendWelcomeDm(db, tenantId, visitorId) {
   // Le bot DM est choisi par affinite envers le visiteur : si Emma joue
@@ -806,9 +806,9 @@ function sendWelcomeDm(db, tenantId, visitorId) {
 //  ne participe pas.
 // ────────────────────────────────────────────────────────────────────
 const BOT_REPLIES = [
-  'ah ok', 'bon a savoir', '+1', 'noted', 'je vais regarder', 'pareil',
+  'ah ok', 'bon à savoir', '+1', 'noted', 'je vais regarder', 'pareil',
   'merci pour l\'info', 'top', 'bien vu', 'je t\'envoie un MP',
-  'on en parle demain', 'ca me va', 'je tente ce soir',
+  'on en parle demain', 'ça me va', 'je tente ce soir',
 ]
 function replyToBot(db, session, visitorName) {
   // Cible : message bot des 3 dernieres minutes, dans un canal, qui n'a

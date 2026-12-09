@@ -61,7 +61,7 @@ function register() {
   ipcMain.handle('exam:enterKiosk', async (event /* , travailId */) => {
     try {
       const win = BrowserWindow.fromWebContents(event.sender)
-      if (!win) throw new Error('Fenetre Electron introuvable.')
+      if (!win) throw new Error('Fenêtre Electron introuvable.')
       const wcId = win.webContents.id
 
       prevStateByWc.set(wcId, {

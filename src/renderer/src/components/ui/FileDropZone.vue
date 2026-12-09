@@ -46,9 +46,9 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   label: 'Glisser un fichier ou cliquer pour choisir',
   hint: '',
-  dragOverLabel: 'Relacher pour deposer',
+  dragOverLabel: 'Relâcher pour déposer',
   processingLabel: 'Traitement en cours...',
-  successLabel: 'Depot recu',
+  successLabel: 'Dépôt reçu',
   variant: 'default',
   multiple: false,
   disabled: false,
@@ -75,7 +75,7 @@ const currentLabel = computed(() => {
     case 'drag-over':  return props.dragOverLabel
     case 'processing': return props.processingLabel
     case 'success':    return props.successLabel
-    case 'error':      return 'Echec du depot'
+    case 'error':      return 'Échec du dépôt'
     default:           return props.label
   }
 })

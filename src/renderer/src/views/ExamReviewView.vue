@@ -53,7 +53,7 @@ async function load() {
       window.api.exam?.getSummary?.(travailId.value),
     ])
     if (!tRes?.ok || !tRes.data) { errMsg.value = 'Devoir introuvable.'; return }
-    if (!(tRes.data as Travail).exam_mode) { errMsg.value = "Ce devoir n'est pas un examen surveille."; return }
+    if (!(tRes.data as Travail).exam_mode) { errMsg.value = "Ce devoir n'est pas un examen surveillé."; return }
     travail.value = tRes.data as Travail
     depots.value  = (dRes?.ok ? dRes.data : []) as Depot[]
     const sumRows = (sRes?.ok ? sRes.data : []) as SummaryRow[]
@@ -139,9 +139,9 @@ async function saveGrade(depot: Depot) {
     depot.note     = noteInput.value.trim() || null
     depot.feedback = feedbackInput.value.trim() || null
     editingDepotId.value = null
-    showToast('Note enregistree.', 'success')
+    showToast('Note enregistrée.', 'success')
   } catch (e) {
-    showToast(e instanceof Error ? e.message : 'Echec enregistrement.', 'error')
+    showToast(e instanceof Error ? e.message : 'Échec de l\'enregistrement.', 'error')
   } finally {
     saving.value = false
   }
@@ -181,7 +181,7 @@ onMounted(load)
   <div class="exam-review">
     <header class="exam-review-header">
       <button class="btn-ghost" @click="router.back()"><ArrowLeft :size="14" /> Retour</button>
-      <h1>Resultats - {{ travail?.title ?? 'Examen' }}</h1>
+      <h1>Résultats - {{ travail?.title ?? 'Examen' }}</h1>
     </header>
 
     <div v-if="loading" class="exam-review-state">Chargement…</div>
@@ -201,13 +201,13 @@ onMounted(load)
           <span class="student-name">{{ depot.student_name }}</span>
           <span class="badges">
             <span v-if="summary[depot.student_id]?.timed_out_at" class="badge badge--timeout">
-              <Clock :size="11" /> Temps ecoule
+              <Clock :size="11" /> Temps écoulé
             </span>
             <span v-if="summary[depot.student_id]?.focus_loss_count" class="badge badge--focus">
-              <EyeOff :size="11" /> {{ summary[depot.student_id].focus_loss_count }} sortie(s)
+              <EyeOff :size="11" /> {{ summary[depot.student_id].focus_loss_count }} sortie{{ summary[depot.student_id].focus_loss_count > 1 ? 's' : '' }}
             </span>
             <span v-if="summary[depot.student_id]?.paste_blocked_count" class="badge badge--paste">
-              <ClipboardX :size="11" /> {{ summary[depot.student_id].paste_blocked_count }} paste(s)
+              <ClipboardX :size="11" /> {{ summary[depot.student_id].paste_blocked_count }} collage{{ summary[depot.student_id].paste_blocked_count > 1 ? 's' : '' }}
             </span>
             <span v-if="depot.note" class="badge badge--graded">Note : {{ depot.note }}</span>
           </span>
@@ -227,7 +227,7 @@ onMounted(load)
 
           <!-- Timeline + notation -->
           <section class="exam-review-side">
-            <h3>Evenements</h3>
+            <h3>Événements</h3>
             <ul v-if="eventsByStudent[depot.student_id]?.length" class="exam-review-timeline">
               <li
                 v-for="ev in eventsByStudent[depot.student_id]" :key="ev.id"
@@ -238,7 +238,7 @@ onMounted(load)
                 <span v-if="eventDuration(ev.payload)" class="event-dur">{{ eventDuration(ev.payload) }}</span>
               </li>
             </ul>
-            <p v-else class="exam-review-empty">Aucun event suspect.</p>
+            <p v-else class="exam-review-empty">Aucun événement suspect.</p>
 
             <h3 style="margin-top:18px">Notation</h3>
             <div v-if="editingDepotId === depot.id" class="exam-review-grade-edit">
@@ -252,7 +252,7 @@ onMounted(load)
               </div>
             </div>
             <div v-else class="exam-review-grade-view">
-              <p><strong>Note :</strong> {{ depot.note ?? 'Non notee' }}</p>
+              <p><strong>Note :</strong> {{ depot.note ?? 'Non noté' }}</p>
               <p v-if="depot.feedback"><strong>Feedback :</strong> {{ depot.feedback }}</p>
               <button class="btn-ghost" @click="startEdit(depot)">{{ depot.note ? 'Modifier' : 'Noter' }}</button>
             </div>

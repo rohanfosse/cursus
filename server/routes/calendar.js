@@ -28,7 +28,7 @@ router.get('/feed.ics', (req, res) => {
     res.send(ical)
   } catch (err) {
     log.error('calendar_feed_error', { error: err.message })
-    res.status(500).json({ ok: false, error: 'Erreur generation calendrier' })
+    res.status(500).json({ ok: false, error: 'Erreur de génération du calendrier' })
   }
 })
 
@@ -69,7 +69,7 @@ router.post('/feed-token', (req, res) => {
     res.json({ ok: true, data: { token: row.token, url: buildFeedUrl(req, row.token), createdAt: row.created_at } })
   } catch (err) {
     log.error('calendar_feed_token_rotate_error', { error: err.message })
-    res.status(500).json({ ok: false, error: 'Erreur generation token' })
+    res.status(500).json({ ok: false, error: 'Erreur de génération du token' })
   }
 })
 
@@ -80,7 +80,7 @@ router.delete('/feed-token', (req, res) => {
     res.json({ ok: true, data: { revoked: true } })
   } catch (err) {
     log.error('calendar_feed_token_delete_error', { error: err.message })
-    res.status(500).json({ ok: false, error: 'Erreur revocation' })
+    res.status(500).json({ ok: false, error: 'Erreur de révocation' })
   }
 })
 
@@ -116,7 +116,7 @@ router.post('/outlook/events', requireRole('teacher'), async (req, res) => {
       return res.status(400).json({ ok: false, error: 'subject/startDateTime/endDateTime requis' })
     }
     if (typeof subject !== 'string' || subject.length > 500) {
-      return res.status(400).json({ ok: false, error: 'subject invalide (max 500 caracteres)' })
+      return res.status(400).json({ ok: false, error: 'subject invalide (max 500 caractères)' })
     }
     const startMs = Date.parse(startDateTime)
     const endMs   = Date.parse(endDateTime)
@@ -124,14 +124,14 @@ router.post('/outlook/events', requireRole('teacher'), async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Dates invalides (ISO 8601 attendu)' })
     }
     if (endMs <= startMs) {
-      return res.status(400).json({ ok: false, error: 'endDateTime doit etre strictement apres startDateTime' })
+      return res.status(400).json({ ok: false, error: 'endDateTime doit être strictement après startDateTime' })
     }
     if (attendees && !Array.isArray(attendees)) {
-      return res.status(400).json({ ok: false, error: 'attendees doit etre un tableau' })
+      return res.status(400).json({ ok: false, error: 'attendees doit être un tableau' })
     }
 
     const token = await getValidMsToken(req.user.id)
-    if (!token) return res.status(503).json({ ok: false, error: 'Microsoft non connecte' })
+    if (!token) return res.status(503).json({ ok: false, error: 'Microsoft non connecté' })
 
     const result = await graph.createEventWithTeams(token, {
       subject, startDateTime, endDateTime,
@@ -142,7 +142,7 @@ router.post('/outlook/events', requireRole('teacher'), async (req, res) => {
     res.json({ ok: true, data: { ...result, createTeams: !!createTeams } })
   } catch (err) {
     log.warn('outlook_create_error', { error: err.message })
-    res.status(500).json({ ok: false, error: 'Erreur creation Outlook' })
+    res.status(500).json({ ok: false, error: 'Erreur de création Outlook' })
   }
 })
 
@@ -150,7 +150,7 @@ router.post('/outlook/events', requireRole('teacher'), async (req, res) => {
 router.delete('/outlook/events/:id', requireRole('teacher'), async (req, res) => {
   try {
     const token = await getValidMsToken(req.user.id)
-    if (!token) return res.status(503).json({ ok: false, error: 'Microsoft non connecte' })
+    if (!token) return res.status(503).json({ ok: false, error: 'Microsoft non connecté' })
     await graph.deleteEvent(token, req.params.id)
     res.json({ ok: true, data: null })
   } catch (err) {

@@ -185,7 +185,7 @@ router.get('/public/:token/slots', publicBookingLimiter, publicBookingPerTokenLi
     res.json({ ok: true, data: { slots, weekStart: startOfWeek.toISOString().slice(0, 10) } })
   } catch (err) {
     log.warn('slots_error', { error: err.message })
-    res.status(400).json({ ok: false, error: 'Erreur lors du chargement des creneaux.' })
+    res.status(400).json({ ok: false, error: 'Erreur lors du chargement des créneaux.' })
   }
 })
 
@@ -201,9 +201,9 @@ router.post('/public/:token/book', publicBookingLimiter, publicBookingPerTokenLi
 
     const startMs = new Date(startDatetime).getTime()
     const now = Date.now()
-    if (startMs < now) return res.status(400).json({ ok: false, error: 'Le creneau est dans le passe.' })
+    if (startMs < now) return res.status(400).json({ ok: false, error: 'Le créneau est dans le passé.' })
     if (startMs > now + MAX_BOOKING_HORIZON_DAYS * 24 * 3600000) {
-      return res.status(400).json({ ok: false, error: 'Le creneau est trop eloigne.' })
+      return res.status(400).json({ ok: false, error: 'Le créneau est trop éloigné.' })
     }
 
     const endDatetime = new Date(startMs + data.duration_minutes * 60000).toISOString()
@@ -217,7 +217,7 @@ router.post('/public/:token/book', publicBookingLimiter, publicBookingPerTokenLi
       bufferMinutes: data.buffer_minutes || 0,
     })
     if (!booking) {
-      return res.status(409).json({ ok: false, error: 'Ce creneau vient d\'etre reserve. Veuillez en choisir un autre.' })
+      return res.status(409).json({ ok: false, error: 'Ce créneau vient d\'être réservé. Veuillez en choisir un autre.' })
     }
 
     // Visio : 3 modes par ordre de priorite
@@ -243,7 +243,7 @@ router.post('/public/:token/book', publicBookingLimiter, publicBookingPerTokenLi
               { email: tutorEmail, name: tutorName },
               { email: data.student_email, name: data.student_name },
             ],
-            body: `<p>Rendez-vous ${escHtml(data.event_title)}</p><p>Etudiant : ${escHtml(data.student_name)}</p><p>Tuteur entreprise : ${escHtml(tutorName)}</p>`,
+            body: `<p>Rendez-vous ${escHtml(data.event_title)}</p><p>Étudiant : ${escHtml(data.student_name)}</p><p>Tuteur entreprise : ${escHtml(tutorName)}</p>`,
           }), GRAPH_TIMEOUT_MS, 'createEventWithTeams')
           teamsJoinUrl = result.teamsJoinUrl || teamsJoinUrl
           outlookEventId = result.eventId
@@ -298,7 +298,7 @@ router.post('/public/:token/book', publicBookingLimiter, publicBookingPerTokenLi
     })
   } catch (err) {
     log.warn('booking_error', { error: err.message })
-    res.status(400).json({ ok: false, error: 'Erreur lors de la reservation.' })
+    res.status(400).json({ ok: false, error: 'Erreur lors de la réservation.' })
   }
 })
 
@@ -330,7 +330,7 @@ router.post('/public/:token/book-recurring', publicBookingLimiter, publicBooking
         `).all(data.teacher_id, winEnd, winStart)
 
         if (conflicts.length > 0) {
-          throw Object.assign(new Error(`Conflit semaine ${w + 1} : creneau deja pris`), { statusCode: 409 })
+          throw Object.assign(new Error(`Conflit semaine ${w + 1} : créneau déjà pris`), { statusCode: 409 })
         }
 
         const cancelToken = secureToken()
@@ -373,7 +373,7 @@ router.post('/public/:token/book-recurring', publicBookingLimiter, publicBooking
   } catch (err) {
     log.warn('recurring_booking_error', { error: err.message })
     const status = err.statusCode || (err.message?.includes('Conflit') ? 409 : 400)
-    res.status(status).json({ ok: false, error: err.message || 'Erreur lors de la reservation recurrente.' })
+    res.status(status).json({ ok: false, error: err.message || 'Erreur lors de la réservation récurrente.' })
   }
 })
 
@@ -392,10 +392,10 @@ function requirePublicEventType(req, res, next) {
   // Distingue "lien jamais active publiquement" et "page momentanement fermee"
   // pour permettre a l'etudiant de comprendre l'etat reel.
   if (!data.is_public) {
-    return res.status(410).json({ ok: false, error: 'Ce prof n\'accepte plus de reservations via ce lien pour l\'instant.', code: 'closed' })
+    return res.status(410).json({ ok: false, error: 'Cet enseignant n\'accepte plus de réservations via ce lien pour l\'instant.', code: 'closed' })
   }
   if (!data.event_type_active) {
-    return res.status(410).json({ ok: false, error: 'Ce type de rendez-vous est temporairement desactive.', code: 'inactive' })
+    return res.status(410).json({ ok: false, error: 'Ce type de rendez-vous est temporairement désactivé.', code: 'inactive' })
   }
   req.bookingData = data
   next()
@@ -513,7 +513,7 @@ router.get('/public/event/:slug/slots', publicBookingLimiter, publicEventPerSlug
     res.json({ ok: true, data: { slots, weekStart: startOfWeek.toISOString().slice(0, 10) } })
   } catch (err) {
     log.warn('public_slots_error', { error: err.message })
-    res.status(400).json({ ok: false, error: 'Erreur lors du chargement des creneaux.' })
+    res.status(400).json({ ok: false, error: 'Erreur lors du chargement des créneaux.' })
   }
 })
 
@@ -532,16 +532,16 @@ router.post('/public/event/:slug/book', publicBookingLimiter, publicEventPerSlug
     if (!captchaOk) {
       return res.status(400).json({
         ok: false,
-        error: 'Verification anti-spam echouee. Recharge la page et reessaie.',
+        error: 'Vérification anti-spam échouée. Rechargez la page et réessayez.',
         code: 'captcha_failed',
       })
     }
 
     const startMs = new Date(startDatetime).getTime()
     const now = Date.now()
-    if (startMs < now) return res.status(400).json({ ok: false, error: 'Le creneau est dans le passe.' })
+    if (startMs < now) return res.status(400).json({ ok: false, error: 'Le créneau est dans le passé.' })
     if (startMs > now + MAX_BOOKING_HORIZON_DAYS * 24 * 3600000) {
-      return res.status(400).json({ ok: false, error: 'Le creneau est trop eloigne.' })
+      return res.status(400).json({ ok: false, error: 'Le créneau est trop éloigné.' })
     }
 
     const endDatetime = new Date(startMs + data.duration_minutes * 60000).toISOString()
@@ -556,7 +556,7 @@ router.post('/public/event/:slug/book', publicBookingLimiter, publicEventPerSlug
       bufferMinutes: data.buffer_minutes || 0,
     })
     if (!booking) {
-      return res.status(409).json({ ok: false, error: 'Ce creneau vient d\'etre reserve. Veuillez en choisir un autre.' })
+      return res.status(409).json({ ok: false, error: 'Ce créneau vient d\'être réservé. Veuillez en choisir un autre.' })
     }
 
     // Visio : meme priorite que la route token nominatif (Jitsi > Teams > fallback URL).
@@ -636,7 +636,7 @@ router.post('/public/event/:slug/book', publicBookingLimiter, publicEventPerSlug
     })
   } catch (err) {
     log.warn('public_booking_error', { error: err.message })
-    res.status(400).json({ ok: false, error: 'Erreur lors de la reservation.' })
+    res.status(400).json({ ok: false, error: 'Erreur lors de la réservation.' })
   }
 })
 
@@ -648,7 +648,7 @@ router.get('/public/event/:slug/booking/:bookingId/ics', publicBookingLimiter, p
     const bookingId = Number(req.params.bookingId)
     const booking = queries.getBookingById(bookingId)
     if (!booking || booking.event_type_id !== req.bookingData.event_type_id) {
-      return res.status(404).json({ ok: false, error: 'Reservation introuvable' })
+      return res.status(404).json({ ok: false, error: 'Réservation introuvable' })
     }
     const { generateIcs } = require('../../utils/icsGenerator')
     const ics = generateIcs({
@@ -663,7 +663,7 @@ router.get('/public/event/:slug/booking/:bookingId/ics', publicBookingLimiter, p
     res.send(ics)
   } catch (err) {
     log.warn('public_ics_error', { error: err.message })
-    res.status(400).json({ ok: false, error: 'Erreur lors de la generation du fichier calendrier.' })
+    res.status(400).json({ ok: false, error: 'Erreur lors de la génération du fichier calendrier.' })
   }
 })
 

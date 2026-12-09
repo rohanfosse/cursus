@@ -3,7 +3,7 @@
  * prev/next/today. Toutes les grilles sont custom — on pilote selectedDate.
  */
 import { ref, computed } from 'vue'
-import { startOfISOWeek } from '@/utils/date'
+import { startOfISOWeek, capitalizeFirst } from '@/utils/date'
 
 export type AgendaView = 'month' | 'week' | 'day'
 
@@ -34,10 +34,10 @@ export function useAgendaViewNav(initialDate?: string) {
     const d = new Date(`${selectedDate.value}T00:00:00`)
     if (isNaN(d.getTime())) return ''
     if (activeView.value === 'month') {
-      return d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+      return capitalizeFirst(d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))
     }
     if (activeView.value === 'day') {
-      return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+      return capitalizeFirst(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))
     }
     const [start, end] = getWeekBounds(selectedDate.value)
     const sameMonth = start.getMonth() === end.getMonth()

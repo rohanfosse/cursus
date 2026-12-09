@@ -126,7 +126,7 @@
               class="ech-row"
               role="button"
               tabindex="0"
-              :aria-label="`Noter le rendu de ${r.student_name} - ${r.travail_title}`"
+              :aria-label="`Noter le rendu de ${r.student_name} – ${r.travail_title}`"
               @click="openTravail(r.travail_id)"
               @keydown.enter="openTravail(r.travail_id)"
               @keydown.space.prevent="openTravail(r.travail_id)"
@@ -181,7 +181,7 @@
                 </span>
               </div>
               <div class="ech-rendus-count">
-                {{ r.depots_count }}/{{ r.students_total }}
+                {{ r.depots_count }}/{{ r.students_total }} rendus
               </div>
             </div>
           </div>

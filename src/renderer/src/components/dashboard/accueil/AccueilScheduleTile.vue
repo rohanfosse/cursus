@@ -24,7 +24,7 @@ defineEmits<{ (e: 'remove'): void }>()
     </button>
     <h3 class="tile-title"><Clock :size="14" /> Aujourd'hui</h3>
     <div v-if="!events.length" class="schedule-empty">
-      Aucun evenement prevu aujourd'hui
+      Aucun événement prévu aujourd'hui
     </div>
     <div v-else class="schedule-list">
       <div

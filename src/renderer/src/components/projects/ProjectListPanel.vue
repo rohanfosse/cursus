@@ -115,7 +115,7 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
         :disabled="!newName.trim()"
         @click="handleCreate"
       >
-        Creer
+        Créer
       </button>
     </div>
 
@@ -135,7 +135,7 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
       </div>
       <div class="project-meta">
         <span v-if="project.deadline">
-          Deadline : {{ formatDate(project.deadline) }}
+          Échéance : {{ formatDate(project.deadline) }}
         </span>
       </div>
       <button

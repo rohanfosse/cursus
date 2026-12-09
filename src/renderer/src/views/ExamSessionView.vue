@@ -95,7 +95,7 @@ function mountEditor(initialContent: string) {
         paste: (e) => {
           e.preventDefault()
           const size = e.clipboardData?.getData('text')?.length ?? 0
-          showToast('Copier-coller bloque pendant l\'examen.', 'error')
+          showToast('Copier-coller bloqué pendant l\'examen.', 'error')
           // Log de l'event (no-op si endpoint absent, branche au commit 5)
           try {
             void window.api?.exam?.logEvent?.({
@@ -166,7 +166,7 @@ async function loadTravail() {
     }
     const t = res.data as Travail
     if (!t.exam_mode) {
-      phase.value = 'error'; errMsg.value = "Ce devoir n'est pas un examen surveille."
+      phase.value = 'error'; errMsg.value = "Ce devoir n'est pas un examen surveillé."
       return
     }
     travail.value = t
@@ -215,7 +215,7 @@ async function submitExam(reason: 'manual' | 'timeout' = 'manual') {
       content:    code.value,
       file_name:  travail.value.title,
     })
-    if (!res?.ok) throw new Error(res?.error ?? 'Echec de la soumission.')
+    if (!res?.ok) throw new Error(res?.error ?? 'Échec de la soumission.')
     try {
       await window.api?.exam?.logEvent?.({
         travailId: travail.value.id,
@@ -227,9 +227,9 @@ async function submitExam(reason: 'manual' | 'timeout' = 'manual') {
     phase.value = reason === 'timeout' ? 'timeout' : 'submitted'
     clearLocalState()
     try { await window.api?.exam?.exitKiosk?.() } catch { /* */ }
-    showToast(reason === 'timeout' ? 'Temps ecoule — code soumis automatiquement.' : 'Examen soumis.', 'success')
+    showToast(reason === 'timeout' ? 'Temps écoulé — code soumis automatiquement.' : 'Examen soumis.', 'success')
   } catch (e) {
-    showToast((e instanceof Error ? e.message : 'Echec de la soumission.'), 'error')
+    showToast((e instanceof Error ? e.message : 'Échec de la soumission.'), 'error')
     // On reactive le timer de sauvegarde si la submission rate (l'etudiant peut retenter).
     saveTimer = setInterval(saveLocalDraft, 10_000)
   }
@@ -343,15 +343,15 @@ onBeforeUnmount(() => {
       <div class="exam-brief-rules">
         <p><strong>Avant de commencer :</strong></p>
         <ul>
-          <li>Une fois demarre, l'app passe en plein ecran verrouille.</li>
-          <li>Le copier-coller depuis une autre application est bloque.</li>
-          <li>Toute sortie du focus (Alt+Tab, autre fenetre) sera enregistree.</li>
-          <li>Le code est sauvegarde localement toutes les 10s : si l'app crashe, tu pourras reprendre.</li>
-          <li>A la fin du chrono, le code est soumis automatiquement.</li>
+          <li>Une fois l'examen démarré, l'app passe en plein écran verrouillé.</li>
+          <li>Le copier-coller depuis une autre application est bloqué.</li>
+          <li>Toute sortie du focus (Alt+Tab, autre fenêtre) sera enregistrée.</li>
+          <li>Le code est sauvegardé localement toutes les 10 s : si l'app plante, vous pourrez reprendre.</li>
+          <li>À la fin du chrono, le code est soumis automatiquement.</li>
         </ul>
       </div>
       <button class="btn-primary exam-brief-start" @click="startExam">
-        Demarrer l'examen
+        Démarrer l'examen
       </button>
     </div>
 
@@ -378,8 +378,8 @@ onBeforeUnmount(() => {
 
     <!-- ── Submitted / Timeout ───────────────────────────────────────── -->
     <div v-else class="exam-state exam-state--ok">
-      <p v-if="phase === 'timeout'">⏱ Temps ecoule. Ton code a ete soumis automatiquement.</p>
-      <p v-else>✓ Examen soumis. Ton enseignant pourra le consulter.</p>
+      <p v-if="phase === 'timeout'">⏱ Temps écoulé. Votre code a été soumis automatiquement.</p>
+      <p v-else>✓ Examen soumis. Votre enseignant pourra le consulter.</p>
       <button class="btn-primary" @click="leaveExam">Retour aux devoirs</button>
     </div>
   </div>

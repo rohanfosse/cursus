@@ -101,7 +101,7 @@
     const payload = { ...travail.value, [field]: value, id: travail.value.id, _update: true }
     const result = await api(() => window.api.createTravail(payload))
     if (result !== null) {
-      showToast('Modifie.', 'success')
+      showToast('Modifié.', 'success')
       await travauxStore.openTravail(travail.value.id)
     }
   }
@@ -131,7 +131,7 @@
     const newVal = travail.value.requires_submission === 0 ? 1 : 0
     const result = await api(() => window.api.updateTravail(travail.value!.id, { requires_submission: newVal }))
     if (result !== null) {
-      showToast(newVal ? 'Depot de fichiers ouvert.' : 'Depot de fichiers ferme.', 'success')
+      showToast(newVal ? 'Dépôt de fichiers ouvert.' : 'Dépôt de fichiers fermé.', 'success')
       await travauxStore.openTravail(travail.value.id)
     }
   }
@@ -142,7 +142,7 @@
     const newVal = !travail.value.is_published
     const result = await api(() => window.api.updateTravailPublished({ travailId: travail.value!.id, published: newVal }))
     if (result !== null) {
-      showToast(newVal ? 'Devoir publie.' : 'Devoir mis en brouillon.', 'success')
+      showToast(newVal ? 'Devoir publié.' : 'Devoir mis en brouillon.', 'success')
       await travauxStore.openTravail(travail.value.id)
     }
   }
@@ -152,7 +152,7 @@
     if (!travail.value) return
     const result = await api(() => window.api.updateTravailScheduled({ travailId: travail.value!.id, scheduledAt: null }))
     if (result !== null) {
-      showToast('Programmation annulee.', 'success')
+      showToast('Programmation annulée.', 'success')
       await travauxStore.openTravail(travail.value.id)
     }
   }
@@ -162,7 +162,7 @@
     if (!travail.value) return
     await api(() => window.api.updateTravailScheduled({ travailId: travail.value!.id, scheduledAt: null }))
     await api(() => window.api.updateTravailPublished({ travailId: travail.value!.id, published: true }))
-    showToast('Devoir publie immediatement.', 'success')
+    showToast('Devoir publié immédiatement.', 'success')
     await travauxStore.openTravail(travail.value.id)
   }
 
@@ -171,11 +171,11 @@
     if (!travail.value) return
     const warnings: string[] = []
     if (!travail.value.description?.trim()) warnings.push('La description est vide.')
-    if (new Date(travail.value.deadline).getTime() < Date.now()) warnings.push('La deadline est deja passee.')
+    if (new Date(travail.value.deadline).getTime() < Date.now()) warnings.push('L\'échéance est déjà passée.')
     const studentCount = depotsCounts.value.total
     const confirmLines = [
       `Publier \u00ab ${travail.value.title} \u00bb ?`,
-      studentCount > 0 ? `Ce devoir sera visible par ${studentCount} etudiant${studentCount > 1 ? 's' : ''}.` : '',
+      studentCount > 0 ? `Ce devoir sera visible par ${studentCount} étudiant${studentCount > 1 ? 's' : ''}.` : '',
       ...warnings.map(w => `\u26A0 ${w}`),
     ].filter(Boolean)
     if (!(await confirmDialog(confirmLines.join('\n'), 'warning', 'Publier'))) return
@@ -185,13 +185,13 @@
       if (channelId) {
         await window.api.sendMessage({
           channelId,
-          authorName: appStore.currentUser?.name ?? 'Systeme',
+          authorName: appStore.currentUser?.name ?? 'Système',
           authorType: appStore.currentUser?.type ?? 'teacher',
           promoId: appStore.activePromoId ?? undefined,
-          content: `@everyone Bonjour,\n\n\\[${travail.value.title}](devoir:${travail.value.id}) - ${devoirMeta.value.isEvent ? `le **${formatDate(travail.value.deadline)}**` : `a rendre avant le **${formatDate(travail.value.deadline)}**`}${devoirMeta.value.salle ? ` - Salle : **${devoirMeta.value.salle}**` : ''}`,
+          content: `@everyone Bonjour,\n\n\\[${travail.value.title}](devoir:${travail.value.id}) – ${devoirMeta.value.isEvent ? `le **${formatDate(travail.value.deadline)}**` : `à rendre avant le **${formatDate(travail.value.deadline)}**`}${devoirMeta.value.salle ? ` – Salle : **${devoirMeta.value.salle}**` : ''}`,
         })
       }
-      showToast('Publie et notifie.', 'success')
+      showToast('Publié et notifié.', 'success')
       await travauxStore.openTravail(travail.value.id)
     } catch { showToast('Erreur.', 'error') }
   }
@@ -202,7 +202,7 @@
     if (!(await confirmDialog(`Supprimer "${travail.value.title}" ?\nLes soumissions et notes seront perdues.`, 'danger', 'Supprimer'))) return
     try {
       await window.api.deleteTravail(travail.value.id)
-      showToast('Devoir supprime.', 'success')
+      showToast('Devoir supprimé.', 'success')
       emit('update:modelValue', false)
     } catch { showToast('Erreur.', 'error') }
   }
@@ -210,7 +210,7 @@
   // ── Description save (from child component) ──────────────────────────────
   function handleSaveDescription(value: string) {
     saveField('description', value)
-    showToast('Description mise a jour.', 'success')
+    showToast('Description mise à jour.', 'success')
   }
 
   // ── Devoir meta (for reminder) ────────────────────────────────────────────
@@ -233,15 +233,15 @@
   async function handleSendReminder(message: string) {
     if (!travail.value) return
     const channelId = travail.value.channel_id
-    if (!channelId) { showToast('Aucun canal associe.', 'error'); return }
+    if (!channelId) { showToast('Aucun canal associé.', 'error'); return }
     try {
       await window.api.sendMessage({
         channelId,
-        authorName: appStore.currentUser?.name ?? 'Systeme',
+        authorName: appStore.currentUser?.name ?? 'Système',
         authorType: appStore.currentUser?.type ?? 'teacher',
         content: message,
       })
-      showToast('Rappel envoye dans le canal.', 'success')
+      showToast('Rappel envoyé dans le canal.', 'success')
       showReminder.value = false
     } catch { showToast('Erreur lors de l\'envoi.', 'error') }
   }
@@ -279,7 +279,7 @@
 <template>
   <Modal
     :model-value="modelValue"
-    :title="travail?.title ?? 'Detail du devoir'"
+    :title="travail?.title ?? 'Détail du devoir'"
     max-width="760px"
     @update:model-value="emit('update:modelValue', $event)"
   >
@@ -327,7 +327,7 @@
           :to="{ name: 'exam-review', params: { travailId: travail.id } }"
           class="gd-exam-review-link"
         >
-          🔒 Voir le post-mortem de l'examen (timeline, focus loss, paste)
+          🔒 Voir le post-mortem de l'examen (chronologie, pertes de focus, collages)
         </router-link>
 
         <!-- Separator -->
@@ -359,12 +359,12 @@
           <summary class="gd-rubrique-summary">
             <Star :size="13" />
             Rubrique de notation
-            <span v-if="rubric?.criteria?.length" class="gd-rubrique-count">{{ rubric.criteria.length }} critere{{ rubric.criteria.length > 1 ? 's' : '' }}</span>
+            <span v-if="rubric?.criteria?.length" class="gd-rubrique-count">{{ rubric.criteria.length }} critère{{ rubric.criteria.length > 1 ? 's' : '' }}</span>
           </summary>
           <div class="gd-rubrique-content">
             <template v-if="rubric && rubric.criteria?.length">
               <table class="gd-rubric-table">
-                <thead><tr><th>Critere</th><th>Points max</th><th>Poids</th></tr></thead>
+                <thead><tr><th>Critère</th><th>Points max</th><th>Poids</th></tr></thead>
                 <tbody>
                   <tr v-for="c in rubric.criteria" :key="c.id">
                     <td>{{ c.label }}</td>
@@ -378,8 +378,8 @@
               </button>
             </template>
             <div v-else class="gd-rubric-empty">
-              <p>Aucune rubrique definie.</p>
-              <button class="btn-cta" style="font-size:12px;margin-top:6px" @click="openRubricModal">Creer une rubrique</button>
+              <p>Aucune rubrique définie.</p>
+              <button class="btn-cta" style="font-size:12px;margin-top:6px" @click="openRubricModal">Créer une rubrique</button>
             </div>
           </div>
         </details>
@@ -402,7 +402,7 @@
             </button>
           </template>
           <template v-else-if="!travail.is_published">
-            <button class="gd-btn gd-btn--primary" title="Publie et envoie un message dans le canal associe" @click="publishAndNotify">
+            <button class="gd-btn gd-btn--primary" title="Publie et envoie un message dans le canal associé" @click="publishAndNotify">
               <Eye :size="14" /> Publier et notifier
             </button>
             <button class="gd-btn gd-btn--secondary" title="Publie sans envoyer de message" @click="togglePublish">

@@ -25,7 +25,7 @@ const setSchema = z.object({
     if (Number.isNaN(t)) return false
     const now = Date.now()
     return t > now && t - now <= MAX_EXPIRY_MS
-  }, { message: 'expiresAt doit etre dans le futur (max 30 jours)' }),
+  }, { message: 'expiresAt doit être dans le futur (max 30 jours)' }),
 }).refine(d => (d.emoji && d.emoji.trim()) || (d.text && d.text.trim()) || d.emoji === null || d.text === null, {
   message: 'emoji ou text requis (ou null pour effacer)',
 })

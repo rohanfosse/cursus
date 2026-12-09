@@ -64,6 +64,5 @@ onUnmounted(() => {
 .wc-date {
   font-size: var(--text-sm);
   color: var(--text-muted);
-  text-transform: capitalize;
 }
 </style>

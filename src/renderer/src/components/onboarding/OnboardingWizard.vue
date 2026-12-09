@@ -59,22 +59,22 @@ const features = [
   {
     icon: MessageCircle,
     title: 'Chat',
-    description: 'Discute avec ta promo en temps reel',
+    description: 'Discutez avec votre promo en temps réel',
   },
   {
     icon: FileText,
     title: 'Devoirs',
-    description: 'Retrouve tes devoirs et soumets en un clic',
+    description: 'Retrouvez vos devoirs et rendez-les en un clic',
   },
   {
     icon: FolderOpen,
     title: 'Ressources',
-    description: 'Tous tes supports de cours au meme endroit',
+    description: 'Tous vos supports de cours au même endroit',
   },
   {
     icon: LayoutDashboard,
-    title: 'Dashboard',
-    description: 'Ton tableau de bord pour savoir ou tu en es',
+    title: 'Tableau de bord',
+    description: 'Votre tableau de bord pour savoir où vous en êtes',
   },
 ] as const
 
@@ -131,7 +131,7 @@ async function savePhoto() {
             :key="s"
             class="ob-dot"
             :class="{ active: s === step, done: s < step }"
-            :aria-label="`Etape ${s} sur ${totalSteps}`"
+            :aria-label="`Étape ${s} sur ${totalSteps}`"
             :disabled="true"
           />
         </div>
@@ -146,7 +146,7 @@ async function savePhoto() {
                 <MessageCircle :size="48" />
               </div>
               <h2 class="ob-heading">Bienvenue sur Cursus</h2>
-              <p class="ob-tagline">Tout ton cursus. Une seule app.</p>
+              <p class="ob-tagline">Tout votre cursus. Une seule app.</p>
               <p v-if="user.promo_name" class="ob-promo-badge">
                 {{ user.promo_name }}
               </p>
@@ -158,9 +158,9 @@ async function savePhoto() {
 
             <!-- Step 2: Photo de profil -->
             <div v-else-if="step === 2" key="step2" class="ob-step">
-              <h2 class="ob-heading">Ta photo de profil</h2>
+              <h2 class="ob-heading">Votre photo de profil</h2>
               <p class="ob-description">
-                Ajoute une photo pour que tes camarades te reconnaissent facilement.
+                Ajoutez une photo pour que vos camarades vous reconnaissent facilement.
               </p>
 
               <div class="ob-avatar-section">
@@ -200,9 +200,9 @@ async function savePhoto() {
 
             <!-- Step 3: Tes espaces -->
             <div v-else-if="step === 3" key="step3" class="ob-step">
-              <h2 class="ob-heading">Decouvre tes espaces</h2>
+              <h2 class="ob-heading">Découvrez vos espaces</h2>
               <p class="ob-description">
-                Voici les canaux disponibles dans ta promotion.
+                Voici les canaux disponibles dans votre promotion.
               </p>
 
               <div class="ob-channels-list">
@@ -236,7 +236,7 @@ async function savePhoto() {
               </div>
 
               <p class="ob-hint">
-                Tu pourras personnaliser tes notifications plus tard.
+                Vous pourrez personnaliser vos notifications plus tard.
               </p>
 
               <div class="ob-nav-row">
@@ -255,7 +255,7 @@ async function savePhoto() {
             <div v-else-if="step === 4" key="step4" class="ob-step">
               <h2 class="ob-heading">Les essentiels</h2>
               <p class="ob-description">
-                Tout ce dont tu as besoin, au meme endroit.
+                Tout ce dont vous avez besoin, au même endroit.
               </p>
 
               <div class="ob-features-grid">
@@ -290,7 +290,7 @@ async function savePhoto() {
                 <Rocket :size="48" />
               </div>
               <h2 class="ob-heading">C'est parti !</h2>
-              <p class="ob-tagline">Ton espace est pret. Bonne rentree !</p>
+              <p class="ob-tagline">Votre espace est prêt. Bonne rentrée !</p>
 
               <button class="ob-btn-primary ob-btn-finish" @click="finish">
                 <span>Entrer dans Cursus</span>

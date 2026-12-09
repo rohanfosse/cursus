@@ -162,7 +162,7 @@ const emit = defineEmits<{
 
     <!-- Prochaines 48h -->
     <div v-if="next48h.length" class="db-widget">
-      <h4 class="db-section-title"><CalendarClock :size="14" /> Prochaines 48h</h4>
+      <h4 class="db-section-title"><CalendarClock :size="14" /> Prochaines 48 h</h4>
       <div class="db-widget-list">
         <button
           v-for="item in next48h"
@@ -196,7 +196,7 @@ const emit = defineEmits<{
           <div class="db-widget-body">
             <span class="db-widget-title">{{ t.title }}</span>
             <span class="db-widget-sub">
-              Deadline {{ deadlineLabel(t.deadline) }}
+              Échéance {{ deadlineLabel(t.deadline) }}
               <span v-if="new Date(t.deadline).getTime() - Date.now() < 2 * 86_400_000" class="db-draft-urgent">urgent</span>
             </span>
           </div>

@@ -16,7 +16,7 @@ const { generateIcal, collectEvents } = require('../services/ical')
 router.get('/:token.ics', (req, res) => {
   try {
     const user = queries.findUserByCalendarFeedToken(req.params.token)
-    if (!user) return res.status(404).json({ ok: false, error: 'Token invalide ou revoque' })
+    if (!user) return res.status(404).json({ ok: false, error: 'Token invalide ou révoqué' })
 
     const events = collectEvents(user)
     const ical = generateIcal(events, `Cursus - ${user.name || 'Calendrier'}`)
@@ -35,7 +35,7 @@ router.get('/:token.ics', (req, res) => {
     res.send(ical)
   } catch (err) {
     log.error('public_ical_error', { error: err.message })
-    res.status(500).json({ ok: false, error: 'Erreur generation calendrier' })
+    res.status(500).json({ ok: false, error: 'Erreur de génération du calendrier' })
   }
 })
 

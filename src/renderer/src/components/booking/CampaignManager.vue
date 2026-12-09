@@ -61,7 +61,7 @@ const inThreeWeeks = new Date(Date.now() + 21 * 24 * 3600 * 1000).toISOString().
 const COLOR_PALETTE = [
   { value: '#1D5FD1', label: 'Bleu' },
   { value: '#0E7490', label: 'Sarcelle' },
-  { value: '#059669', label: 'Emeraude' },
+  { value: '#059669', label: 'Émeraude' },
   { value: '#F59E0B', label: 'Ambre' },
   { value: '#0EA5E9', label: 'Ciel' },
   { value: '#EF4444', label: 'Rouge' },
@@ -148,9 +148,9 @@ const validationErrors = computed(() => {
   const errs: string[] = []
   if (!form.value.title.trim()) errs.push('titre')
   if (!form.value.promoId)      errs.push('promo')
-  if (form.value.startDate > form.value.endDate) errs.push('periode')
+  if (form.value.startDate > form.value.endDate) errs.push('période')
   if (!form.value.hebdoRules.length) errs.push('plage hebdomadaire')
-  if (form.value.hebdoRules.some(r => r.startTime >= r.endTime)) errs.push('plage coherente')
+  if (form.value.hebdoRules.some(r => r.startTime >= r.endTime)) errs.push('plage cohérente')
   return errs
 })
 const canSubmit = computed(() => validationErrors.value.length === 0)
@@ -191,7 +191,7 @@ function statusTone(s: Campaign['status']): StatusTone {
   return s === 'draft' ? 'warning' : s === 'active' ? 'success' : 'muted'
 }
 function statusLabel(s: Campaign['status']): string {
-  return s === 'draft' ? 'Brouillon' : s === 'active' ? 'Active' : 'Cloturee'
+  return s === 'draft' ? 'Brouillon' : s === 'active' ? 'Active' : 'Clôturée'
 }
 
 function fmtDate(iso: string) {
@@ -200,7 +200,7 @@ function fmtDate(iso: string) {
 function fmtDatetime(iso: string) {
   const d = new Date(iso)
   return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) +
-    ' a ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 }
 function bookedRatio(c: Campaign) {
   const total = c.invite_count ?? 0
@@ -237,7 +237,7 @@ const totalsBookedPct = computed(() => {
 
 async function onLaunch(c: Campaign) {
   const ok = await confirm({
-    message: `Envoyer ${c.invite_count ?? 0} mails d'invitation maintenant ? Les etudiants recevront leur lien personnel.`,
+    message: `Envoyer ${c.invite_count ?? 0} mail${(c.invite_count ?? 0) > 1 ? 's' : ''} d'invitation maintenant ? Les étudiants recevront leur lien personnel.`,
     confirmLabel: 'Envoyer les mails',
     variant: 'info',
   })
@@ -249,8 +249,8 @@ async function onRemind(c: Campaign) {
 }
 async function onClose(c: Campaign) {
   const ok = await confirm({
-    message: 'Cloturer la campagne ? Les liens etudiants ne seront plus accessibles.',
-    confirmLabel: 'Cloturer',
+    message: 'Clôturer la campagne ? Les liens étudiants ne seront plus accessibles.',
+    confirmLabel: 'Clôturer',
     variant: 'warning',
   })
   if (!ok) return
@@ -262,7 +262,7 @@ async function onDelete(c: Campaign) {
 
 function copyInviteLink(token: string) {
   const url = `${window.location.origin}/#/book/c/${token}`
-  navigator.clipboard.writeText(url).then(() => showToast('Lien copie', 'success'))
+  navigator.clipboard.writeText(url).then(() => showToast('Lien copié', 'success'))
 }
 
 function toggleExpand(id: number) {
@@ -286,9 +286,9 @@ function openPreview(c: Campaign) {
     description: c.description,
     durationMinutes: c.duration_minutes,
     color: c.color,
-    hostName: 'Toi (apercu)',
+    hostName: 'Vous (aperçu)',
     timezone: c.timezone,
-    attendeeName: 'Etudiant invite',
+    attendeeName: 'Étudiant invité',
     attendeeEmail: 'etudiant@exemple.fr',
     withTutor: c.with_tutor === 1,
   }
@@ -309,10 +309,10 @@ onMounted(() => {
     <header class="cm-header">
       <div class="cm-title-block">
         <p class="cm-subtitle">
-          Visites tripartites planifiees sur une periode donnee.
+          Visites tripartites planifiées sur une période donnée.
           <span v-if="campaigns.length" class="cm-subtitle-meta">
             <span aria-hidden="true">·</span>
-            {{ totalsStats.bookedTotal }}/{{ totalsStats.invitedTotal }} RDV reserves
+            {{ totalsStats.bookedTotal }}/{{ totalsStats.invitedTotal }} RDV réservé{{ totalsStats.bookedTotal > 1 ? 's' : '' }}
             <span v-if="totalsStats.invitedTotal" class="cm-subtitle-pct">({{ totalsBookedPct }}%)</span>
           </span>
         </p>
@@ -333,7 +333,7 @@ onMounted(() => {
          sidebar dediee : les utilisateurs comprennent deja le contexte, un
          gros bloc d'onboarding faisait doublon avec le header + sidebar. -->
     <p v-else-if="!campaigns.length" class="cm-placeholder">
-      Aucune campagne. Utilise <strong>Nouvelle campagne</strong> ci-dessus pour planifier
+      Aucune campagne. Utilisez <strong>Nouvelle campagne</strong> ci-dessus pour planifier
       des visites tripartites.
     </p>
 
@@ -359,7 +359,7 @@ onMounted(() => {
               <Clock :size="12" aria-hidden="true" />
               <span>{{ fmtDate(c.start_date) }} – {{ fmtDate(c.end_date) }}</span>
             </span>
-            <div class="cm-row-progress" :title="`${progressPct(c)}% reserves`">
+            <div class="cm-row-progress" :title="`${progressPct(c)}% réservés`">
               <span class="cm-row-progress-label">
                 <Users :size="12" aria-hidden="true" />
                 {{ bookedRatio(c).label }}
@@ -393,26 +393,26 @@ onMounted(() => {
                 <Video :size="12" /> Jitsi auto
               </span>
               <span v-if="c.excluded_dates.length" class="cm-meta-item">
-                <CalendarOff :size="12" /> {{ c.excluded_dates.length }} jour(s) exclu(s)
+                <CalendarOff :size="12" /> {{ c.excluded_dates.length }} jour{{ c.excluded_dates.length > 1 ? 's' : '' }} exclu{{ c.excluded_dates.length > 1 ? 's' : '' }}
               </span>
             </div>
 
             <div class="cm-actions">
               <UiButton variant="ghost" size="sm" @click="openPreview(c)">
                 <template #leading><Eye :size="12" /></template>
-                Apercu invitation
+                Aperçu de l'invitation
               </UiButton>
               <UiButton v-if="c.status === 'draft'" variant="cta" size="sm" @click="onLaunch(c)">
                 <template #leading><Send :size="12" /></template>
-                Lancer ({{ c.invite_count ?? 0 }} mails)
+                Lancer ({{ c.invite_count ?? 0 }} mail{{ (c.invite_count ?? 0) > 1 ? 's' : '' }})
               </UiButton>
               <UiButton v-if="c.status === 'active'" variant="ghost" size="sm" @click="onRemind(c)">
                 <template #leading><BellRing :size="12" /></template>
-                Relancer les non-reserves
+                Relancer les non-réservés
               </UiButton>
               <UiButton v-if="c.status === 'active'" variant="ghost" size="sm" @click="onClose(c)">
                 <template #leading><X :size="12" /></template>
-                Cloturer
+                Clôturer
               </UiButton>
               <UiButton v-if="c.status !== 'active'" variant="danger" size="sm" @click="onDelete(c)">
                 <template #leading><Trash2 :size="12" /></template>
@@ -422,9 +422,9 @@ onMounted(() => {
 
             <div v-if="c.invites && c.invites.length" class="cm-invites">
               <div class="cm-invites-head">
-                <span>Etudiant</span>
+                <span>Étudiant</span>
                 <span>Statut</span>
-                <span>Creneau</span>
+                <span>Créneau</span>
                 <span class="cm-invites-head-action">Action</span>
               </div>
               <div
@@ -436,14 +436,14 @@ onMounted(() => {
                 <span class="cm-invite-name">{{ inv.student_name }}</span>
                 <UiPill v-if="inv.booking_id" tone="success" size="xs">
                   <template #leading><Check :size="10" /></template>
-                  Reserve
+                  Réservé
                 </UiPill>
                 <UiPill v-else-if="inv.invited_at" tone="info" size="xs">
                   <template #leading><MailCheck :size="10" /></template>
-                  Invite
+                  Invité
                 </UiPill>
                 <UiPill v-else tone="muted" size="xs">
-                  A inviter
+                  À inviter
                 </UiPill>
                 <span class="cm-invite-slot">
                   <template v-if="inv.start_datetime">{{ fmtDatetime(inv.start_datetime) }}</template>
@@ -462,7 +462,7 @@ onMounted(() => {
               </div>
             </div>
             <p v-else class="cm-empty-small">
-              Aucun etudiant pre-invite — verifie que la promo cible contient bien des etudiants.
+              Aucun étudiant pré-invité — vérifiez que la promo cible contient bien des étudiants.
             </p>
           </div>
         </UiCard>
@@ -489,14 +489,14 @@ onMounted(() => {
           <div class="cm-field cm-field--full">
             <label class="cm-label" for="cm-desc">
               Description
-              <span class="cm-label-hint">Apparaitra dans le mail aux etudiants</span>
+              <span class="cm-label-hint">Apparaîtra dans le mail aux étudiants</span>
             </label>
             <textarea
               id="cm-desc"
               v-model="form.description"
               class="form-textarea"
               rows="2"
-              placeholder="ex. Bonjour {{prenom_etudiant}}, on fait le point sur ton stage."
+              placeholder="ex. Bonjour {{prenom_etudiant}}, on fait le point sur votre stage."
               maxlength="500"
             />
             <p class="cm-macros-hint">
@@ -514,7 +514,7 @@ onMounted(() => {
           </div>
 
           <div class="cm-field">
-            <label class="cm-label" for="cm-duration">Duree d'un RDV</label>
+            <label class="cm-label" for="cm-duration">Durée d'un RDV</label>
             <select id="cm-duration" v-model.number="form.durationMinutes" class="form-select">
               <option :value="15">15 min</option>
               <option :value="30">30 min</option>
@@ -559,7 +559,7 @@ onMounted(() => {
           <div class="cm-field cm-field--full">
             <label class="cm-label">
               Plages hebdomadaires
-              <span class="cm-label-hint">Les jours et heures ou tu es disponible</span>
+              <span class="cm-label-hint">Les jours et heures où vous êtes disponible</span>
             </label>
             <div v-for="(rule, i) in form.hebdoRules" :key="i" class="cm-rule">
               <div class="cm-rule-days" role="radiogroup" :aria-label="`Jour de la plage ${i + 1}`">
@@ -579,7 +579,7 @@ onMounted(() => {
                 </button>
               </div>
               <div class="cm-rule-times">
-                <input v-model="rule.startTime" type="time" class="form-input cm-time-input" :aria-label="`Debut plage ${i + 1}`" />
+                <input v-model="rule.startTime" type="time" class="form-input cm-time-input" :aria-label="`Début plage ${i + 1}`" />
                 <span class="cm-rule-dash" aria-hidden="true">–</span>
                 <input v-model="rule.endTime" type="time" class="form-input cm-time-input" :aria-label="`Fin plage ${i + 1}`" />
               </div>
@@ -598,7 +598,7 @@ onMounted(() => {
               Ajouter une plage
             </UiButton>
             <p class="cm-hint">
-              Cursus genere des creneaux de {{ form.durationMinutes }} min sur ces plages, pendant la periode.
+              Cursus génère des créneaux de {{ form.durationMinutes }} min sur ces plages, pendant la période.
             </p>
           </div>
 
@@ -606,7 +606,7 @@ onMounted(() => {
           <div class="cm-field cm-field--full">
             <label class="cm-label" for="cm-exclude">
               Dates exclues
-              <span class="cm-label-hint">Vacances, jours feries, deplacements</span>
+              <span class="cm-label-hint">Vacances, jours fériés, déplacements</span>
             </label>
             <div class="cm-exclusion-row">
               <input
@@ -640,8 +640,8 @@ onMounted(() => {
                Tous optionnels, affiches dans la confirmation envoyee aux 3 parties. -->
           <div class="cm-field cm-field--full">
             <label class="cm-label" for="cm-location">
-              Lieu (si presentiel)
-              <span class="cm-label-hint">Optionnel — affiche dans le mail confirmation</span>
+              Lieu (si présentiel)
+              <span class="cm-label-hint">Optionnel — affiché dans le mail de confirmation</span>
             </label>
             <input
               id="cm-location"
@@ -655,21 +655,21 @@ onMounted(() => {
           <div class="cm-field cm-field--full">
             <label class="cm-label" for="cm-agenda">
               Ordre du jour
-              <span class="cm-label-hint">Optionnel — variables prenom_etudiant, date_rdv, etc. acceptees</span>
+              <span class="cm-label-hint">Optionnel — variables prenom_etudiant, date_rdv, etc. acceptées</span>
             </label>
             <textarea
               id="cm-agenda"
               v-model="form.agenda"
               class="form-textarea"
               rows="3"
-              placeholder="ex.\n1. Retour sur les missions du semestre\n2. Difficultes rencontrees\n3. Objectifs de fin d'annee"
+              placeholder="ex.\n1. Retour sur les missions du semestre\n2. Difficultés rencontrées\n3. Objectifs de fin d'année"
               maxlength="2000"
             />
           </div>
 
           <div class="cm-field cm-field--full">
             <label class="cm-label" for="cm-documents">
-              Documents a apporter
+              Documents à apporter
               <span class="cm-label-hint">Optionnel</span>
             </label>
             <textarea
@@ -677,7 +677,7 @@ onMounted(() => {
               v-model="form.documents"
               class="form-textarea"
               rows="2"
-              placeholder="ex. Convention de stage, derniere fiche d'evaluation, CV a jour"
+              placeholder="ex. Convention de stage, dernière fiche d'évaluation, CV à jour"
               maxlength="2000"
             />
           </div>
@@ -691,7 +691,7 @@ onMounted(() => {
                   <span class="cm-toggle-title">
                     <Briefcase :size="13" /> Visite tripartite
                   </span>
-                  <span class="cm-toggle-desc">L'etudiant saisit aussi le nom + email de son tuteur entreprise.</span>
+                  <span class="cm-toggle-desc">L'étudiant saisit aussi le nom + l'e-mail de son tuteur entreprise.</span>
                 </div>
               </label>
               <label class="cm-toggle">
@@ -700,7 +700,7 @@ onMounted(() => {
                   <span class="cm-toggle-title">
                     <Video :size="13" /> Lien Jitsi auto
                   </span>
-                  <span class="cm-toggle-desc">Generer un lien Jitsi Meet unique par RDV.</span>
+                  <span class="cm-toggle-desc">Générer un lien Jitsi Meet unique par RDV.</span>
                 </div>
               </label>
             </div>
@@ -709,7 +709,7 @@ onMounted(() => {
           <!-- Email notif -->
           <div class="cm-field cm-field--full">
             <label class="cm-label" for="cm-notify">
-              Email pour les invitations calendrier
+              E-mail pour les invitations calendrier
               <span class="cm-label-hint">Adresse pro ou perso (optionnel)</span>
             </label>
             <input
@@ -725,7 +725,7 @@ onMounted(() => {
         <div v-if="!canSubmit" class="cm-form-validation">
           <AlertCircle :size="13" />
           <span>
-            Renseigne&nbsp;: <strong>{{ validationErrors.join(', ') }}</strong>.
+            Renseignez&nbsp;: <strong>{{ validationErrors.join(', ') }}</strong>.
           </span>
         </div>
       </div>
@@ -738,7 +738,7 @@ onMounted(() => {
           :loading="submitting"
           @click="onSubmit"
         >
-          Creer la campagne
+          Créer la campagne
         </UiButton>
       </footer>
     </Modal>

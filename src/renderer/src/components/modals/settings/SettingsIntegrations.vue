@@ -73,7 +73,7 @@ onMounted(() => {
   <section class="stg-section">
     <div class="stg-section-header">
       <Plug :size="18" />
-      <h3 class="stg-section-title">Integrations</h3>
+      <h3 class="stg-section-title">Intégrations</h3>
     </div>
 
     <!-- ══════════════ iCal — tous les utilisateurs ══════════════ -->
@@ -85,10 +85,10 @@ onMounted(() => {
         <div class="stg-integration-meta">
           <h4 class="stg-integration-title">Abonnement calendrier (iCal)</h4>
           <p class="stg-integration-desc">
-            Genere une URL privee pour abonner Google Agenda, Outlook, Apple
-            Calendar ou Thunderbird a tes echeances et rappels Cursus. Les
-            nouveaux evenements apparaissent automatiquement (rafraichissement
-            cote client toutes les 15 minutes a 1 heure selon l'app).
+            Générez une URL privée pour abonner Google Agenda, Outlook, Apple
+            Calendar ou Thunderbird à vos échéances et rappels Cursus. Les
+            nouveaux événements apparaissent automatiquement (rafraîchissement
+            côté client toutes les 15 minutes à 1 heure selon l'app).
           </p>
         </div>
         <span
@@ -109,7 +109,7 @@ onMounted(() => {
           @click="feed.rotate()"
         >
           <Calendar :size="14" />
-          {{ feed.loading.value ? 'Generation...' : 'Generer mon lien d\'abonnement' }}
+          {{ feed.loading.value ? 'Génération...' : 'Générer mon lien d\'abonnement' }}
         </button>
       </div>
 
@@ -134,7 +134,7 @@ onMounted(() => {
 
         <div v-if="feedCreatedText" class="stg-integration-info">
           <Info :size="12" />
-          <span>Genere le {{ feedCreatedText }}</span>
+          <span>Généré le {{ feedCreatedText }}</span>
         </div>
 
         <div class="stg-integration-actions">
@@ -144,7 +144,7 @@ onMounted(() => {
             @click="feed.rotate()"
           >
             <RotateCw :size="14" />
-            Regenerer
+            Régénérer
           </button>
           <button
             class="stg-btn stg-btn-danger"
@@ -152,15 +152,15 @@ onMounted(() => {
             @click="feed.revoke()"
           >
             <X :size="14" />
-            Revoquer
+            Révoquer
           </button>
         </div>
 
         <div class="stg-feed-warning">
           <AlertCircle :size="12" />
           <span>
-            Cette URL contient un secret. Ne la partage pas — regenere-la si
-            tu penses qu'elle a fuite.
+            Cette URL contient un secret. Ne la partagez pas — régénérez-la si
+            vous pensez qu'elle a fuité.
           </span>
         </div>
       </template>
@@ -173,19 +173,19 @@ onMounted(() => {
         <div class="stg-feed-steps">
           <div class="stg-feed-step">
             <strong>Google Agenda</strong>
-            <p>Agenda -> Autres agendas -> "+" -> Depuis une URL -> colle l'URL.</p>
+            <p>Agenda -> Autres agendas -> "+" -> Depuis une URL -> collez l'URL.</p>
           </div>
           <div class="stg-feed-step">
             <strong>Outlook (Web/Desktop)</strong>
-            <p>Calendrier -> Ajouter un calendrier -> S'abonner depuis le Web -> colle l'URL.</p>
+            <p>Calendrier -> Ajouter un calendrier -> S'abonner depuis le Web -> collez l'URL.</p>
           </div>
           <div class="stg-feed-step">
             <strong>Apple Calendar (macOS / iOS)</strong>
-            <p>Fichier -> Nouvel abonnement a un calendrier -> colle l'URL. Sur iOS : Reglages -> Calendrier -> Comptes -> Ajouter -> Autre.</p>
+            <p>Fichier -> Nouvel abonnement à un calendrier -> collez l'URL. Sur iOS : Réglages -> Calendrier -> Comptes -> Ajouter -> Autre.</p>
           </div>
           <div class="stg-feed-step">
             <strong>Thunderbird</strong>
-            <p>Calendrier -> Nouveau calendrier -> Sur le reseau -> iCalendar (ICS) -> colle l'URL.</p>
+            <p>Calendrier -> Nouveau calendrier -> Sur le réseau -> iCalendar (ICS) -> collez l'URL.</p>
           </div>
         </div>
       </details>
@@ -202,9 +202,9 @@ onMounted(() => {
           <div class="stg-integration-meta">
             <h4 class="stg-integration-title">Page vive</h4>
             <p class="stg-integration-desc">
-              Relie tes promos à leur espace Page vive : tes élèves l'ouvriront
-              depuis Cursus. Crée la clé dans Page vive (Réglages, Enseignement,
-              Cursus), puis colle-la ici.
+              Reliez vos promos à leur espace Page vive : vos élèves l'ouvriront
+              depuis Cursus. Créez la clé dans Page vive (Réglages, Enseignement,
+              Cursus), puis collez-la ici.
             </p>
           </div>
           <span class="stg-integration-status" :class="pv.cle.value ? 'ok' : 'ko'">
@@ -259,8 +259,8 @@ onMounted(() => {
         <div class="stg-feed-warning">
           <AlertCircle :size="12" />
           <span>
-            Cette clé ouvre tes promos Page vive : ne la partage pas. Si elle a
-            fuité, révoque-la dans Page vive puis retire-la ici.
+            Cette clé ouvre vos promos Page vive : ne la partagez pas. Si elle a
+            fuité, révoquez-la dans Page vive puis retirez-la ici.
           </span>
         </div>
       </div>
@@ -278,21 +278,21 @@ onMounted(() => {
           <div class="stg-integration-meta">
             <h4 class="stg-integration-title">Microsoft Outlook</h4>
             <p class="stg-integration-desc">
-              Synchroniser ton calendrier Outlook avec l'agenda Cursus. Les
-              evenements Outlook apparaissent dans la vue agenda et peuvent
-              etre filtres independamment.
+              Synchroniser votre calendrier Outlook avec l'agenda Cursus. Les
+              événements Outlook apparaissent dans la vue agenda et peuvent
+              être filtrés indépendamment.
             </p>
           </div>
           <span class="stg-integration-status" :class="ms.connected.value ? 'ok' : 'ko'">
             <Check v-if="ms.connected.value" :size="12" />
             <X v-else :size="12" />
-            {{ ms.connected.value ? 'Connecte' : 'Non connecte' }}
+            {{ ms.connected.value ? 'Connecté' : 'Non connecté' }}
           </span>
         </div>
 
         <div v-if="ms.connected.value && expiresText" class="stg-integration-info">
           <Info :size="12" />
-          <span>Token valide jusqu'au {{ expiresText }} (refresh automatique)</span>
+          <span>Jeton valide jusqu'au {{ expiresText }} (renouvellement automatique)</span>
         </div>
 
         <div class="stg-integration-actions">
@@ -312,26 +312,26 @@ onMounted(() => {
             @click="ms.disconnect()"
           >
             <X :size="14" />
-            Deconnecter
+            Déconnecter
           </button>
         </div>
 
         <details class="stg-integration-help">
           <summary>
             <ExternalLink :size="12" />
-            Comment ca marche ?
+            Comment ça marche ?
           </summary>
           <ol class="stg-integration-steps">
-            <li>Clique sur "Connecter Microsoft" — ton navigateur s'ouvre.</li>
-            <li>Connecte-toi avec ton compte Microsoft (pro ou perso).</li>
-            <li>Accepte les permissions demandees (Calendrier).</li>
-            <li>Revenir dans Cursus — l'integration s'active automatiquement.</li>
+            <li>Cliquez sur "Connecter Microsoft" — votre navigateur s'ouvre.</li>
+            <li>Connectez-vous avec votre compte Microsoft (pro ou perso).</li>
+            <li>Acceptez les permissions demandées (Calendrier).</li>
+            <li>Revenez dans Cursus — l'intégration s'active automatiquement.</li>
           </ol>
           <p class="stg-integration-note">
-            Les donnees restent entre toi et Microsoft. Cursus stocke
-            uniquement les tokens chiffres localement pour pouvoir relire ton
-            calendrier. Tu peux te deconnecter a tout moment, ca revoque
-            immediatement l'acces.
+            Les données restent entre vous et Microsoft. Cursus stocke
+            uniquement les jetons chiffrés localement pour pouvoir relire votre
+            calendrier. Vous pouvez vous déconnecter à tout moment, ce qui révoque
+            immédiatement l'accès.
           </p>
         </details>
       </div>

@@ -37,7 +37,7 @@ export function useDepotActions() {
   async function markAllD() {
     if (!appStore.currentTravailId) return
     await travauxStore.markNonSubmittedAsD(appStore.currentTravailId)
-    showToast('Rendus manquants marques D', 'success')
+    showToast('Rendus manquants marqués D', 'success')
   }
 
   async function exportCsv() {

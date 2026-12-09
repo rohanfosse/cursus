@@ -650,11 +650,11 @@ contextBridge.exposeInMainWorld('api', {
               resolve({ ok: false, error: json.error ?? `HTTP ${xhr.status}` })
             }
           } catch {
-            resolve({ ok: false, error: `HTTP ${xhr.status} — reponse invalide` })
+            resolve({ ok: false, error: `HTTP ${xhr.status} — réponse invalide` })
           }
         }
-        xhr.onerror = () => resolve({ ok: false, error: 'Erreur reseau pendant l\'upload' })
-        xhr.onabort = () => resolve({ ok: false, error: 'Upload annule' })
+        xhr.onerror = () => resolve({ ok: false, error: 'Erreur réseau pendant l\'envoi' })
+        xhr.onabort = () => resolve({ ok: false, error: 'Envoi annulé' })
         xhr.send(formData)
       } catch (err) {
         resolve({ ok: false, error: String(err) })

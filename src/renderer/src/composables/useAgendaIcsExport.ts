@@ -82,13 +82,13 @@ export function foldLine(line: string): string {
 function statusLabel(s?: string): string {
   if (s === 'submitted') return 'Rendu'
   if (s === 'late') return 'En retard'
-  if (s === 'pending') return 'A rendre'
+  if (s === 'pending') return 'À rendre'
   return ''
 }
 
 function eventTypeLabel(t: string): string {
-  if (t === 'deadline') return 'Echeance'
-  if (t === 'start_date') return 'Demarrage'
+  if (t === 'deadline') return 'Échéance'
+  if (t === 'start_date') return 'Démarrage'
   if (t === 'outlook') return 'Outlook'
   if (t === 'booking') return 'Rendez-vous'
   if (t === 'external') return 'Cours'
@@ -217,7 +217,7 @@ export function useAgendaIcsExport() {
 
   function exportIcs(events: AgendaEventItem[]): void {
     if (events.length === 0) {
-      showToast('Aucun evenement a exporter.', 'error')
+      showToast('Aucun événement à exporter.', 'error')
       return
     }
 
@@ -226,11 +226,11 @@ export function useAgendaIcsExport() {
       const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
       triggerDownload(blob, `cursus-agenda-${new Date().toISOString().slice(0, 10)}.ics`)
       showToast(
-        `${events.length} evenement${events.length > 1 ? 's' : ''} exporte${events.length > 1 ? 's' : ''} en ICS.`,
+        `${events.length} événement${events.length > 1 ? 's' : ''} exporté${events.length > 1 ? 's' : ''} en ICS.`,
         'success',
       )
     } catch {
-      showToast('Impossible de generer le fichier ICS.', 'error')
+      showToast('Impossible de générer le fichier ICS.', 'error')
     }
   }
 

@@ -89,11 +89,11 @@ router.get('/booking/campaigns',      (_req, res) => res.json({ ok: true, data: 
 const DEMO_DOCUMENTS = (channelId, promoId) => {
   const day = (n) => new Date(Date.now() - n * 86400_000).toISOString()
   return [
-    { id: 1001, channel_id: channelId, promo_id: promoId, category: 'Cours',     type: 'pdf',      name: 'Cours - Tri rapide.pdf',     path_or_url: 'https://example.com/cours-tri.pdf',     content: 'https://example.com/cours-tri.pdf',     description: '12 pages - complexite et implementations',    file_size: 2_413_120, travail_id: null, travail_title: null, created_at: day(20) },
-    { id: 1002, channel_id: channelId, promo_id: promoId, category: 'Cours',     type: 'pdf',      name: 'Cours - Arbres AVL.pdf',      path_or_url: 'https://example.com/cours-avl.pdf',     content: 'https://example.com/cours-avl.pdf',     description: '8 pages - rotations et invariant equilibre',  file_size: 1_184_320, travail_id: null, travail_title: null, created_at: day(15) },
+    { id: 1001, channel_id: channelId, promo_id: promoId, category: 'Cours',     type: 'pdf',      name: 'Cours - Tri rapide.pdf',     path_or_url: 'https://example.com/cours-tri.pdf',     content: 'https://example.com/cours-tri.pdf',     description: '12 pages - complexité et implémentations',    file_size: 2_413_120, travail_id: null, travail_title: null, created_at: day(20) },
+    { id: 1002, channel_id: channelId, promo_id: promoId, category: 'Cours',     type: 'pdf',      name: 'Cours - Arbres AVL.pdf',      path_or_url: 'https://example.com/cours-avl.pdf',     content: 'https://example.com/cours-avl.pdf',     description: '8 pages - rotations et invariant d\'équilibre',  file_size: 1_184_320, travail_id: null, travail_title: null, created_at: day(15) },
     { id: 1003, channel_id: channelId, promo_id: promoId, category: 'TP',        type: 'docx',     name: 'Sujet TP - Routage.docx',     path_or_url: 'https://example.com/tp-routage.docx',  content: 'https://example.com/tp-routage.docx',  description: 'Sujet du TP4 - 3 pages',                       file_size:   181_248, travail_id: null, travail_title: null, created_at: day(10) },
-    { id: 1004, channel_id: channelId, promo_id: promoId, category: 'TP',        type: 'xlsx',     name: 'Notes - Algo S1.xlsx',        path_or_url: 'https://example.com/notes-s1.xlsx',    content: 'https://example.com/notes-s1.xlsx',    description: 'Releve des notes du semestre 1',              file_size:    96_768, travail_id: null, travail_title: null, created_at: day(8) },
-    { id: 1005, channel_id: channelId, promo_id: promoId, category: 'Externe',   type: 'link',     name: 'GitHub - Projet Web E4',       path_or_url: 'https://github.com/cursus-demo/projet-web-e4', content: 'https://github.com/cursus-demo/projet-web-e4', description: 'Repo template avec CI deja configuree',       file_size: null,      travail_id: null, travail_title: null, created_at: day(5) },
+    { id: 1004, channel_id: channelId, promo_id: promoId, category: 'TP',        type: 'xlsx',     name: 'Notes - Algo S1.xlsx',        path_or_url: 'https://example.com/notes-s1.xlsx',    content: 'https://example.com/notes-s1.xlsx',    description: 'Relevé des notes du semestre 1',              file_size:    96_768, travail_id: null, travail_title: null, created_at: day(8) },
+    { id: 1005, channel_id: channelId, promo_id: promoId, category: 'Externe',   type: 'link',     name: 'GitHub - Projet Web E4',       path_or_url: 'https://github.com/cursus-demo/projet-web-e4', content: 'https://github.com/cursus-demo/projet-web-e4', description: 'Repo template avec CI déjà configurée',       file_size: null,      travail_id: null, travail_title: null, created_at: day(5) },
     { id: 1006, channel_id: channelId, promo_id: promoId, category: 'Externe',   type: 'link',     name: 'Visualiseur AVL interactif',   path_or_url: 'https://www.cs.usfca.edu/~galles/visualization/AVLtree.html', content: 'https://www.cs.usfca.edu/~galles/visualization/AVLtree.html', description: 'Outil web pour voir les rotations en direct', file_size: null, travail_id: null, travail_title: null, created_at: day(4) },
     { id: 1007, channel_id: channelId, promo_id: promoId, category: 'Ressource', type: 'notebook', name: 'main_test.ipynb',              path_or_url: 'https://example.com/notebook.ipynb',   content: 'https://example.com/notebook.ipynb',   description: 'Tests interactifs Python pour le tri',        file_size:    62_464, travail_id: null, travail_title: null, created_at: day(2) },
   ]
@@ -132,32 +132,32 @@ function genDmConversation(otherId, otherName) {
   if (otherId < 0) {
     // DM avec prof Lemaire : suivi pedagogique
     return [
-      { id: 4001, channel_id: null, dm_partner_id: otherId, author_id: otherId,  author_name: otherName,        is_self: 0, content: 'Salut Emma, ou tu en es sur le module d\'auth du Projet Web ?', is_pinned: 0, created_at: minAgo(620) },
-      { id: 4002, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Toi',           is_self: 1, content: 'Le JWT est en place, je termine le refresh token ce soir.',     is_pinned: 0, created_at: minAgo(615) },
+      { id: 4001, channel_id: null, dm_partner_id: otherId, author_id: otherId,  author_name: otherName,        is_self: 0, content: 'Salut Emma, où tu en es sur le module d\'auth du Projet Web ?', is_pinned: 0, created_at: minAgo(620) },
+      { id: 4002, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Vous',           is_self: 1, content: 'Le JWT est en place, je termine le refresh token ce soir.',     is_pinned: 0, created_at: minAgo(615) },
       { id: 4003, channel_id: null, dm_partner_id: otherId, author_id: otherId,  author_name: otherName,        is_self: 0, content: 'Top. Push sur feat/auth-module quand tu peux, je review demain matin.', is_pinned: 0, created_at: minAgo(610) },
-      { id: 4004, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Toi',           is_self: 1, content: 'Ca marche, merci !',                                              is_pinned: 0, created_at: minAgo(608) },
-      { id: 4005, channel_id: null, dm_partner_id: otherId, author_id: otherId,  author_name: otherName,        is_self: 0, content: 'Au passage, ton TP3 etait excellent. A. Continue comme ca.',     is_pinned: 0, created_at: minAgo(120) },
+      { id: 4004, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Vous',           is_self: 1, content: 'Ça marche, merci !',                                              is_pinned: 0, created_at: minAgo(608) },
+      { id: 4005, channel_id: null, dm_partner_id: otherId, author_id: otherId,  author_name: otherName,        is_self: 0, content: 'Au passage, ton TP3 était excellent. A. Continue comme ça.',     is_pinned: 0, created_at: minAgo(120) },
     ]
   }
   if (otherId === 1 || otherId === 2) {
     // DM avec un binome / camarade : entraide TP
     return [
-      { id: 4101 + otherId * 10, channel_id: null, dm_partner_id: otherId, author_id: otherId, author_name: otherName, is_self: 0, content: 'Tu as commence le TP4 AVL ?',                          is_pinned: 0, created_at: minAgo(180) },
-      { id: 4102 + otherId * 10, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Toi',     is_self: 1, content: 'Oui, je bloque sur la rotation double. Tu veux qu\'on regarde ensemble ?', is_pinned: 0, created_at: minAgo(175) },
-      { id: 4103 + otherId * 10, channel_id: null, dm_partner_id: otherId, author_id: otherId, author_name: otherName, is_self: 0, content: 'Carrement. On se voit a 16h en bibli ?',                is_pinned: 0, created_at: minAgo(170) },
-      { id: 4104 + otherId * 10, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Toi',     is_self: 1, content: 'Deal.',                                                 is_pinned: 0, created_at: minAgo(168) },
+      { id: 4101 + otherId * 10, channel_id: null, dm_partner_id: otherId, author_id: otherId, author_name: otherName, is_self: 0, content: 'Tu as commencé le TP4 AVL ?',                          is_pinned: 0, created_at: minAgo(180) },
+      { id: 4102 + otherId * 10, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Vous',     is_self: 1, content: 'Oui, je bloque sur la rotation double. Tu veux qu\'on regarde ensemble ?', is_pinned: 0, created_at: minAgo(175) },
+      { id: 4103 + otherId * 10, channel_id: null, dm_partner_id: otherId, author_id: otherId, author_name: otherName, is_self: 0, content: 'Carrément. On se voit à 16h en bibli ?',                is_pinned: 0, created_at: minAgo(170) },
+      { id: 4104 + otherId * 10, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Vous',     is_self: 1, content: 'Deal.',                                                 is_pinned: 0, created_at: minAgo(168) },
     ]
   }
   // DM par defaut : echange court
   return [
-    { id: 4200 + otherId, channel_id: null, dm_partner_id: otherId, author_id: otherId, author_name: otherName, is_self: 0, content: 'Tu sais ou trouver le sujet du TP ?',           is_pinned: 0, created_at: minAgo(60) },
-    { id: 4201 + otherId, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Toi',     is_self: 1, content: 'Dans #annonces, l\'epingle avec le PDF.',       is_pinned: 0, created_at: minAgo(55) },
+    { id: 4200 + otherId, channel_id: null, dm_partner_id: otherId, author_id: otherId, author_name: otherName, is_self: 0, content: 'Tu sais où trouver le sujet du TP ?',           is_pinned: 0, created_at: minAgo(60) },
+    { id: 4201 + otherId, channel_id: null, dm_partner_id: otherId, author_id: 0,        author_name: 'Vous',     is_self: 1, content: 'Dans #annonces, l\'épinglé avec le PDF.',       is_pinned: 0, created_at: minAgo(55) },
     { id: 4202 + otherId, channel_id: null, dm_partner_id: otherId, author_id: otherId, author_name: otherName, is_self: 0, content: 'Trouve, merci !',                                is_pinned: 0, created_at: minAgo(50) },
   ]
 }
 router.get('/messages/dm/:studentId/page', (req, res) => {
   const sid = Number(req.params.studentId)
-  let name = `Etudiant ${sid}`
+  let name = `Étudiant ${sid}`
   try {
     const row = getDemoDb().prepare(
       `SELECT name FROM demo_students WHERE id = ? AND tenant_id = ?`
@@ -198,7 +198,7 @@ router.get('/messages/dm/:studentId/page', (req, res) => {
           channel_id: null,
           dm_partner_id: sid,
           author_id: r.author_id,
-          author_name: isSelf ? 'Toi' : r.author_name,
+          author_name: isSelf ? 'Vous' : r.author_name,
           is_self: isSelf ? 1 : 0,
           content: r.content,
           is_pinned: r.is_pinned ? 1 : 0,
@@ -298,9 +298,9 @@ router.get('/kanban/travaux/:travailId/groups/:groupId', (req, res) => {
       { id: 1, travail_id: tid, group_id: gid, title: 'Setup repo + CI',         description: 'Init Vite + GitHub Actions. Premier deploy Render.',     status: 'done',  position: 0, assignee_id: 2, assignee_name: 'Jean Dupont',   assignee_initials: 'JD', due_date: null, created_at: new Date(Date.now() - 14 * 86400_000).toISOString() },
       { id: 2, travail_id: tid, group_id: gid, title: 'Maquette Figma',          description: 'Login + dashboard + page projet. Mobile first.',         status: 'done',  position: 1, assignee_id: 4, assignee_name: 'Thomas Martin', assignee_initials: 'TM', due_date: null, created_at: new Date(Date.now() - 12 * 86400_000).toISOString() },
       { id: 3, travail_id: tid, group_id: gid, title: 'Auth JWT + bcrypt',       description: 'Endpoints /login + /me, middleware verify, hash bcrypt.', status: 'doing', position: 0, assignee_id: 2, assignee_name: 'Jean Dupont',   assignee_initials: 'JD', due_date: new Date(Date.now() + 2 * 86400_000).toISOString(), created_at: new Date(Date.now() - 7 * 86400_000).toISOString() },
-      { id: 4, travail_id: tid, group_id: gid, title: 'CRUD utilisateurs',       description: 'API REST + UI admin. Validation cote serveur.',          status: 'doing', position: 1, assignee_id: 4, assignee_name: 'Thomas Martin', assignee_initials: 'TM', due_date: new Date(Date.now() + 3 * 86400_000).toISOString(), created_at: new Date(Date.now() - 5 * 86400_000).toISOString() },
+      { id: 4, travail_id: tid, group_id: gid, title: 'CRUD utilisateurs',       description: 'API REST + UI admin. Validation côté serveur.',          status: 'doing', position: 1, assignee_id: 4, assignee_name: 'Thomas Martin', assignee_initials: 'TM', due_date: new Date(Date.now() + 3 * 86400_000).toISOString(), created_at: new Date(Date.now() - 5 * 86400_000).toISOString() },
       { id: 5, travail_id: tid, group_id: gid, title: 'Tests E2E Playwright',    description: 'Couvrir login + parcours utilisateur principal.',         status: 'todo',  position: 0, assignee_id: 4, assignee_name: 'Thomas Martin', assignee_initials: 'TM', due_date: new Date(Date.now() + 5 * 86400_000).toISOString(), created_at: new Date(Date.now() - 2 * 86400_000).toISOString() },
-      { id: 6, travail_id: tid, group_id: gid, title: 'Deploiement prod',        description: 'Render + custom domain + HTTPS Let\'s Encrypt.',         status: 'todo',  position: 1, assignee_id: 2, assignee_name: 'Jean Dupont',   assignee_initials: 'JD', due_date: new Date(Date.now() + 6 * 86400_000).toISOString(), created_at: new Date(Date.now() - 1 * 86400_000).toISOString() },
+      { id: 6, travail_id: tid, group_id: gid, title: 'Déploiement prod',        description: 'Render + custom domain + HTTPS Let\'s Encrypt.',         status: 'todo',  position: 1, assignee_id: 2, assignee_name: 'Jean Dupont',   assignee_initials: 'JD', due_date: new Date(Date.now() + 6 * 86400_000).toISOString(), created_at: new Date(Date.now() - 1 * 86400_000).toISOString() },
     ],
   })
 })
@@ -317,11 +317,11 @@ const day = (n) => new Date(Date.now() + n * 86400_000).toISOString().slice(0, 1
 router.get('/admin/rappels', (_req, res) => res.json({
   ok: true,
   data: [
-    { id: 1, promo_tag: 'L3 INFO',  date: day(-3), title: 'Corriger TP3 Tri rapide',         description: 'Reste 8 rendus a noter. Bareme : 30/30 algo + 20/20 tests.', bloc: 'Algorithmique', done: 1 },
-    { id: 2, promo_tag: 'L3 INFO',  date: day(0),  title: 'Recap quiz Spark complexite',     description: 'Faire un point en cours sur les questions <50% de bonnes reponses.', bloc: 'Algorithmique', done: 0 },
+    { id: 1, promo_tag: 'L3 INFO',  date: day(-3), title: 'Corriger TP3 Tri rapide',         description: 'Reste 8 rendus à noter. Barème : 30/30 algo + 20/20 tests.', bloc: 'Algorithmique', done: 1 },
+    { id: 2, promo_tag: 'L3 INFO',  date: day(0),  title: 'Récap quiz Spark complexité',     description: 'Faire un point en cours sur les questions <50% de bonnes réponses.', bloc: 'Algorithmique', done: 0 },
     { id: 3, promo_tag: 'L3 INFO',  date: day(2),  title: 'Lancer la campagne soutenances',  description: 'Ouvrir le lien de booking pour les soutenances Projet Web E4.',     bloc: 'Projet Web', done: 0 },
-    { id: 4, promo_tag: 'L3 INFO',  date: day(5),  title: 'Preparer le sujet TP4 AVL',       description: 'Finaliser le sujet, generer les tests automatises CI.',              bloc: 'Algorithmique', done: 0 },
-    { id: 5, promo_tag: 'L2 INFO',  date: day(7),  title: 'Reunion responsable promo L2',    description: 'Bilan mi-semestre + ajustement planning.',                          bloc: null, done: 0 },
+    { id: 4, promo_tag: 'L3 INFO',  date: day(5),  title: 'Préparer le sujet TP4 AVL',       description: 'Finaliser le sujet, générer les tests automatises CI.',              bloc: 'Algorithmique', done: 0 },
+    { id: 5, promo_tag: 'L2 INFO',  date: day(7),  title: 'Réunion responsable promo L2',    description: 'Bilan mi-semestre + ajustement planning.',                          bloc: null, done: 0 },
     { id: 6, promo_tag: 'L3 INFO',  date: day(14), title: 'Jury Soutenances Projet Web',     description: 'Inviter les 2 intervenants externes (M. Durand, Mme Lopez).',       bloc: 'Projet Web', done: 0 },
   ],
 }))
@@ -334,20 +334,20 @@ router.get('/teacher-notes/student/:id', (req, res) => {
   // Genere 2-3 notes pseudo-deterministes selon student id
   const notes = []
   if (sid % 3 !== 0) {
-    notes.push({ id: sid * 10 + 1, student_id: sid, author_name: 'Prof. Lemaire', content: 'Eleve serieux et regulier. Bonne participation en TD.',                  created_at: new Date(Date.now() - 30 * 86400_000).toISOString() })
-    notes.push({ id: sid * 10 + 2, student_id: sid, author_name: 'Prof. Lemaire', content: 'A renforce sa rigueur sur les tests unitaires depuis le TP2.',          created_at: new Date(Date.now() - 14 * 86400_000).toISOString() })
+    notes.push({ id: sid * 10 + 1, student_id: sid, author_name: 'Prof. Lemaire', content: 'Élève sérieux et régulier. Bonne participation en TD.',                  created_at: new Date(Date.now() - 30 * 86400_000).toISOString() })
+    notes.push({ id: sid * 10 + 2, student_id: sid, author_name: 'Prof. Lemaire', content: 'A renforcé sa rigueur sur les tests unitaires depuis le TP2.',          created_at: new Date(Date.now() - 14 * 86400_000).toISOString() })
   }
   if (sid % 2 === 0) {
-    notes.push({ id: sid * 10 + 3, student_id: sid, author_name: 'Prof. Martin',  content: 'A pris du retard sur le rendu du Projet Web - relance envoyee.',       created_at: new Date(Date.now() -  3 * 86400_000).toISOString() })
+    notes.push({ id: sid * 10 + 3, student_id: sid, author_name: 'Prof. Martin',  content: 'A pris du retard sur le rendu du Projet Web - relance envoyée.',       created_at: new Date(Date.now() -  3 * 86400_000).toISOString() })
   }
   res.json({ ok: true, data: notes })
 })
 router.get('/teacher-notes/promo/:id', (_req, res) => res.json({
   ok: true,
   data: [
-    { id: 11, student_id: 1, student_name: 'Emma Lefevre',     author_name: 'Prof. Lemaire', content: 'Excellente review du code de son binome. Niveau Lead Dev.', created_at: new Date(Date.now() - 5 * 86400_000).toISOString() },
-    { id: 12, student_id: 2, student_name: 'Jean Dupont',      author_name: 'Prof. Lemaire', content: 'Tres a l\'aise sur les structures de donnees. Bon esprit critique.', created_at: new Date(Date.now() - 10 * 86400_000).toISOString() },
-    { id: 13, student_id: 3, student_name: 'Sara Bouhassoun',  author_name: 'Prof. Martin',  content: 'Bloque sur les bases de l\'OO. Prevoir un point individuel.', created_at: new Date(Date.now() - 2 * 86400_000).toISOString() },
+    { id: 11, student_id: 1, student_name: 'Emma Lefevre',     author_name: 'Prof. Lemaire', content: 'Excellente review du code de son binôme. Niveau Lead Dev.', created_at: new Date(Date.now() - 5 * 86400_000).toISOString() },
+    { id: 12, student_id: 2, student_name: 'Jean Dupont',      author_name: 'Prof. Lemaire', content: 'Très à l\'aise sur les structures de données. Bon esprit critique.', created_at: new Date(Date.now() - 10 * 86400_000).toISOString() },
+    { id: 13, student_id: 3, student_name: 'Sara Bouhassoun',  author_name: 'Prof. Martin',  content: 'Bloqué sur les bases de l\'OO. Prévoir un point individuel.', created_at: new Date(Date.now() - 2 * 86400_000).toISOString() },
   ],
 }))
 router.get('/teacher-notes/promo/:id/summary', (_req, res) => res.json({
@@ -423,9 +423,9 @@ router.get('/assignments/teacher-schedule', (req, res) => {
 
 // ── Groupes (equipes pour les projets en binome / trinome) ───────────
 const DEMO_GROUPS = [
-  { id: 1, name: 'Equipe A',  travail_id: null, promo_id: 1, color: '#1D5FD1', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
-  { id: 2, name: 'Equipe B',  travail_id: null, promo_id: 1, color: '#059669', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
-  { id: 3, name: 'Equipe C',  travail_id: null, promo_id: 1, color: '#F59E0B', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
+  { id: 1, name: 'Équipe A',  travail_id: null, promo_id: 1, color: '#1D5FD1', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
+  { id: 2, name: 'Équipe B',  travail_id: null, promo_id: 1, color: '#059669', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
+  { id: 3, name: 'Équipe C',  travail_id: null, promo_id: 1, color: '#F59E0B', created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
 ]
 const DEMO_GROUP_MEMBERS = {
   1: [
@@ -504,7 +504,7 @@ router.use((req, res) => {
   if (DEMO_STRICT()) {
     return res.status(501).json({
       ok: false,
-      error: `Route demo non implementee : ${req.method} ${req.path}. Ajouter un mock dans server/routes/demo/mocks.js.`,
+      error: `Route démo non implémentée : ${req.method} ${req.path}. Ajouter un mock dans server/routes/demo/mocks.js.`,
       _demoFallback: true,
     })
   }
@@ -512,7 +512,7 @@ router.use((req, res) => {
   if (isWrite) {
     return res.status(403).json({
       ok: false,
-      error: 'Cette action n\'est pas disponible en mode demo. Cree un compte pour la debloquer.',
+      error: 'Cette action n\'est pas disponible en mode démo. Créez un compte pour la débloquer.',
       _demoFallback: true,
     })
   }

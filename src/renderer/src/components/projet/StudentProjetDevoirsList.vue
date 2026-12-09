@@ -112,7 +112,7 @@ function onFormKeydown(e: KeyboardEvent, t: Devoir): void {
       @keydown.enter.space.prevent="toggleSection('pending')"
     >
       <component :is="collapsedSections.pending ? ChevronRight : ChevronDown" :size="12" />
-      <Clock :size="12" /> A rendre
+      <Clock :size="12" /> À rendre
       <span class="spf-section-count">{{ devoirsPending.length }}</span>
     </div>
     <div v-show="!collapsedSections.pending" class="spf-devoir-list">

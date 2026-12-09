@@ -153,7 +153,7 @@ onUnmounted(() => {
         <div class="onb-actions">
           <button v-if="!tour.isFirstStep.value" class="onb-btn onb-btn-ghost" type="button" @click="tour.prev()">
             <ChevronLeft :size="14" />
-            Precedent
+            Précédent
           </button>
           <button class="onb-btn onb-btn-ghost" type="button" @click="tour.finish()">Passer</button>
           <button class="onb-btn onb-btn-primary" type="button" @click="tour.next()">

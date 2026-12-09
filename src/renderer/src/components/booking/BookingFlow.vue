@@ -196,7 +196,7 @@ function loadTurnstileScript(): Promise<void> {
 
 async function mountCaptcha() {
   if (!captchaEnabled.value || !captchaRef.value) return
-  try { await loadTurnstileScript() } catch { captchaError.value = 'Verification anti-spam indisponible.'; return }
+  try { await loadTurnstileScript() } catch { captchaError.value = 'Vérification anti-spam indisponible.'; return }
   if (!window.turnstile || !captchaRef.value) return
   if (captchaWidgetId) {
     try { window.turnstile.remove(captchaWidgetId) } catch { /* ignore */ }
@@ -205,7 +205,7 @@ async function mountCaptcha() {
   captchaWidgetId = window.turnstile.render(captchaRef.value, {
     sitekey: props.captchaSiteKey,
     callback: (token: string) => { captchaToken.value = token; captchaError.value = '' },
-    'error-callback': () => { captchaToken.value = ''; captchaError.value = 'Verification echouee, recommence.' },
+    'error-callback': () => { captchaToken.value = ''; captchaError.value = 'Vérification échouée, recommencez.' },
     'expired-callback': () => { captchaToken.value = '' },
     theme: 'auto',
   })
@@ -237,7 +237,7 @@ const canSubmit = computed(() => {
 function onSubmit() {
   if (!canSubmit.value) {
     if (captchaEnabled.value && !captchaToken.value) {
-      captchaError.value = 'Coche la verification anti-spam.'
+      captchaError.value = 'Cochez la vérification anti-spam.'
     }
     return
   }
@@ -274,7 +274,7 @@ const dayInitials = DAY_INITIALS_FR
       <h1>{{ errorTitle }}</h1>
       <p>{{ error }}</p>
       <p v-if="errorCode === 'closed'" class="bf-error-hint">
-        Si tu attendais une reponse de cet enseignant, contacte-le directement.
+        Si vous attendiez une réponse de cet enseignant, contactez-le directement.
       </p>
     </div>
 
@@ -287,7 +287,7 @@ const dayInitials = DAY_INITIALS_FR
     <!-- Confirmation pleine largeur -->
     <div v-else-if="step === 'confirmation' && result && info" class="bf-confirmation" role="status" aria-live="polite">
       <div class="bf-success-icon" aria-hidden="true"><Check :size="36" /></div>
-      <h1 class="bf-conf-title">Confirme</h1>
+      <h1 class="bf-conf-title">Confirmé</h1>
       <p class="bf-conf-subtitle">{{ info.title }}</p>
 
       <div class="bf-conf-card">
@@ -323,9 +323,9 @@ const dayInitials = DAY_INITIALS_FR
       </div>
 
       <p class="bf-conf-info">
-        Une invitation calendrier a ete envoyee
-        <span v-if="info.withTutor">a toi, ton tuteur entreprise et l'enseignant.</span>
-        <span v-else>par email.</span>
+        Une invitation calendrier a été envoyée
+        <span v-if="info.withTutor">à vous, à votre tuteur entreprise et à l'enseignant.</span>
+        <span v-else>par e-mail.</span>
       </p>
     </div>
 
@@ -345,7 +345,7 @@ const dayInitials = DAY_INITIALS_FR
           </div>
           <div class="bf-meta-row">
             <Video :size="15" />
-            <span>Visioconference</span>
+            <span>Visioconférence</span>
           </div>
           <div class="bf-meta-row">
             <Globe :size="15" />
@@ -376,13 +376,13 @@ const dayInitials = DAY_INITIALS_FR
 
         <!-- Step calendar -->
         <div v-if="step === 'calendar'" class="bf-pick">
-          <h2 class="bf-pick-title">Choisis un horaire</h2>
+          <h2 class="bf-pick-title">Choisissez un horaire</h2>
 
           <div class="bf-pick-body">
             <!-- Calendrier mensuel -->
             <div class="bf-month">
               <div class="bf-month-nav">
-                <button type="button" class="bf-icon-btn" :disabled="!canGoPrev" aria-label="Mois precedent" @click="prevMonth">
+                <button type="button" class="bf-icon-btn" :disabled="!canGoPrev" aria-label="Mois précédent" @click="prevMonth">
                   <ChevronLeft :size="16" aria-hidden="true" />
                 </button>
                 <span class="bf-month-label" aria-live="polite">{{ monthLabel }}</span>
@@ -407,7 +407,7 @@ const dayInitials = DAY_INITIALS_FR
                     'bf-day-selected': cell.iso === selectedDate,
                   }"
                   :disabled="!cell.inMonth || cell.isPast || !cell.hasSlots"
-                  :aria-label="cell.inMonth ? fmtDateLong(cell.iso + 'T00:00:00') + (cell.hasSlots ? ' (creneaux disponibles)' : '') : undefined"
+                  :aria-label="cell.inMonth ? fmtDateLong(cell.iso + 'T00:00:00') + (cell.hasSlots ? ' (créneaux disponibles)' : '') : undefined"
                   :aria-pressed="cell.iso === selectedDate"
                   @click="pickDate(cell)"
                 >
@@ -420,7 +420,7 @@ const dayInitials = DAY_INITIALS_FR
             <div class="bf-times">
               <div class="bf-times-header" aria-live="polite">
                 <span v-if="selectedDate">{{ fmtDateLong(selectedDate + 'T00:00:00') }}</span>
-                <span v-else class="bf-times-empty">Selectionne une date</span>
+                <span v-else class="bf-times-empty">Sélectionnez une date</span>
               </div>
               <div class="bf-times-list" role="list">
                 <button
@@ -429,13 +429,13 @@ const dayInitials = DAY_INITIALS_FR
                   type="button"
                   class="bf-time-btn"
                   role="listitem"
-                  :aria-label="`Reserver ${s.time}`"
+                  :aria-label="`Réserver ${s.time}`"
                   @click="emit('select-slot', s)"
                 >
                   {{ s.time }}
                 </button>
                 <p v-if="selectedDate && !slotsForSelectedDate.length" class="bf-times-empty">
-                  Aucun creneau ce jour-la.
+                  Aucun créneau ce jour-là.
                 </p>
               </div>
             </div>
@@ -444,7 +444,7 @@ const dayInitials = DAY_INITIALS_FR
 
         <!-- Step details -->
         <div v-else-if="step === 'details' && selectedSlot" class="bf-form-wrap">
-          <h2 class="bf-pick-title">Tes coordonnees</h2>
+          <h2 class="bf-pick-title">Vos coordonnées</h2>
 
           <form class="bf-form" novalidate @submit.prevent="onSubmit">
             <div class="bf-field">
@@ -455,14 +455,14 @@ const dayInitials = DAY_INITIALS_FR
                 autocomplete="name"
                 :readonly="attendeeIdentified"
                 :class="{ 'bf-input-readonly': attendeeIdentified }"
-                placeholder="Prenom Nom"
+                placeholder="Prénom Nom"
                 maxlength="200"
                 required
                 aria-required="true"
               />
             </div>
             <div class="bf-field">
-              <label for="bf-email">Email *</label>
+              <label for="bf-email">E-mail *</label>
               <input
                 id="bf-email"
                 v-model="formEmail"
@@ -483,14 +483,14 @@ const dayInitials = DAY_INITIALS_FR
                 <input
                   id="bf-tutor-name"
                   v-model="formTutorName"
-                  placeholder="Prenom Nom"
+                  placeholder="Prénom Nom"
                   maxlength="200"
                   required
                   aria-required="true"
                 />
               </div>
               <div class="bf-field">
-                <label for="bf-tutor-email">Email du tuteur *</label>
+                <label for="bf-tutor-email">E-mail du tuteur *</label>
                 <input
                   id="bf-tutor-email"
                   v-model="formTutorEmail"
@@ -863,10 +863,10 @@ const dayInitials = DAY_INITIALS_FR
   font-size: 13px;
   font-weight: 600;
   color: var(--bf-text);
-  text-transform: capitalize;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--bf-border);
 }
+.bf-times-header::first-letter { text-transform: uppercase; }
 .bf-times-empty { color: var(--bf-text-faint); font-style: italic; font-weight: 400; }
 .bf-times-list {
   display: flex;
@@ -1087,7 +1087,8 @@ const dayInitials = DAY_INITIALS_FR
   color: var(--bf-text);
 }
 .bf-conf-row svg { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
-.bf-conf-date { font-weight: 700; text-transform: capitalize; }
+.bf-conf-date { font-weight: 700; }
+.bf-conf-date::first-letter { text-transform: uppercase; }
 .bf-conf-time { font-size: 13px; color: var(--bf-text-muted); margin-top: 2px; }
 .bf-conf-tz { color: var(--bf-text-faint); }
 .bf-conf-link {

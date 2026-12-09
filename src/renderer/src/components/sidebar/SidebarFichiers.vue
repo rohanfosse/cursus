@@ -182,7 +182,7 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
         v-model="filter"
         type="text"
         class="sb-fich-search-input"
-        placeholder="Rechercher un etudiant..."
+        placeholder="Rechercher un étudiant..."
       />
       <button v-if="filter" type="button" class="sb-fich-search-clear" @click="filter = ''">
         <X :size="11" />
@@ -197,7 +197,7 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
       @click="emit('select-student', null)"
     >
       <Users :size="12" />
-      Tous les etudiants
+      Tous les étudiants
     </button>
 
     <!-- Student list -->
@@ -206,7 +206,7 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
     </div>
     <div v-else-if="filteredStudents.length === 0" class="sb-fich-empty">
       <Paperclip :size="20" style="opacity: 0.3" />
-      <span>{{ filter ? 'Aucun etudiant pour "' + filter + '"' : 'Aucun fichier partage' }}</span>
+      <span>{{ filter ? 'Aucun étudiant pour "' + filter + '"' : 'Aucun fichier partagé' }}</span>
     </div>
     <div v-else class="sb-fich-list">
       <button

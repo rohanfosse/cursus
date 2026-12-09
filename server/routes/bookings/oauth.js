@@ -27,11 +27,11 @@ function validateOAuthState(nonce) {
 
 router.get('/oauth/start', requireRole('teacher'), async (req, res) => {
   if (!graph.isConfigured()) {
-    return res.status(503).json({ ok: false, error: 'Azure AD non configure. Contactez l\'administrateur.' })
+    return res.status(503).json({ ok: false, error: 'Azure AD non configuré. Contactez l\'administrateur.' })
   }
   const state = generateOAuthState(req.user.id)
   const url = await graph.getAuthUrl(state)
-  if (!url) return res.status(500).json({ ok: false, error: 'Impossible de generer l\'URL OAuth' })
+  if (!url) return res.status(500).json({ ok: false, error: 'Impossible de générer l\'URL OAuth' })
   res.json({ ok: true, data: { url } })
 })
 
@@ -40,7 +40,7 @@ router.get('/oauth/callback', async (req, res) => {
     const { code, state } = req.query
     if (!code) throw new Error('Code manquant')
     const teacherId = validateOAuthState(String(state || ''))
-    if (!teacherId) throw new Error('State OAuth invalide ou expire')
+    if (!teacherId) throw new Error('State OAuth invalide ou expiré')
     const result = await graph.acquireTokenByCode(String(code))
     queries.saveMicrosoftToken(teacherId, {
       accessTokenEnc: encrypt(result.accessToken),

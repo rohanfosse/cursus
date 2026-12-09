@@ -18,7 +18,7 @@ import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
   <div class="games-layout">
     <UiPageHeader
       title="Jeux"
-      subtitle="Mini-jeux Cursus avec leaderboard quotidien"
+      subtitle="Mini-jeux Cursus avec classement quotidien"
     >
       <template #leading>
         <MobileMenuButton />
@@ -28,8 +28,8 @@ import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
 
     <main class="games-body">
       <p class="games-intro">
-        Tape le plus vite possible, bats tes collegues, fais partie du podium.
-        Chaque jeu garde son classement a zero a minuit.
+        Tapez le plus vite possible, battez vos collègues, montez sur le podium.
+        Le classement de chaque jeu est remis à zéro à minuit.
       </p>
 
       <section class="games-grid" :aria-label="`${GAMES.length} mini-jeux disponibles`">
@@ -38,9 +38,9 @@ import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
 
       <footer class="games-footer">
         <p>
-          D'autres jeux arrivent. Tu as une idee ?
+          D'autres jeux arrivent. Vous avez une idée ?
           <a href="mailto:rohan.fosse@gmail.com?subject=Suggestion%20jeu%20Cursus" class="games-link">
-            Envoie-la
+            Envoyez-la
           </a>.
         </p>
       </footer>

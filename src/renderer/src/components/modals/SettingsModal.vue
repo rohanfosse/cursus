@@ -52,17 +52,17 @@
 
   const navItems = computed<{ key: Section; label: string; icon: typeof Settings }[]>(() => {
     const items: { key: Section; label: string; icon: typeof Settings }[] = [
-      { key: 'general',       label: 'General',       icon: Home },
+      { key: 'general',       label: 'Général',       icon: Home },
       { key: 'apparence',     label: 'Apparence',     icon: Palette },
       { key: 'notifications', label: 'Notifications', icon: BellRing },
-      { key: 'preferences',   label: 'Preferences',   icon: Settings },
+      { key: 'preferences',   label: 'Préférences',   icon: Settings },
       { key: 'raccourcis',    label: 'Raccourcis',    icon: Keyboard },
       { key: 'compte',        label: 'Mon compte',    icon: User },
     ]
     if (appStore.isTeacher) {
-      items.push({ key: 'integrations', label: 'Integrations', icon: Plug })
+      items.push({ key: 'integrations', label: 'Intégrations', icon: Plug })
     }
-    items.push({ key: 'apropos', label: 'A propos', icon: Info })
+    items.push({ key: 'apropos', label: 'À propos', icon: Info })
     return items
   })
 
@@ -109,7 +109,7 @@
 
         <button class="stg-nav-item stg-nav-danger" @click="handleLogout">
           <LogOut :size="15" class="stg-nav-icon" />
-          Se deconnecter
+          Se déconnecter
         </button>
       </nav>
 

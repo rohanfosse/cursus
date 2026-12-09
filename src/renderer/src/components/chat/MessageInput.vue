@@ -73,8 +73,8 @@ function autoResize() {
 
 // ── Placeholder ───────────────────────────────────────────────────────────
 const placeholder = computed(() => {
-  if (appStore.activeChannelArchived) return 'Canal archive - lecture seule'
-  if (appStore.isReadonly) return 'Canal d\'annonces - lecture seule'
+  if (appStore.activeChannelArchived) return 'Canal archivé – lecture seule'
+  if (appStore.isReadonly) return 'Canal d\'annonces – lecture seule'
   if (appStore.activeDmStudentId) return `Message à ${appStore.activeChannelName}`
   if (appStore.activeChannelName) return `Message dans #${appStore.activeChannelName}`
   return 'Écrivez un message…'
@@ -272,7 +272,7 @@ function onKeydown(e: KeyboardEvent) {
         <button
           v-if="scheduledHereCount > 0"
           class="mi-scheduled-banner"
-          :aria-label="`${scheduledHereCount} message(s) programme(s) ici`"
+          :aria-label="`${scheduledHereCount} message${scheduledHereCount > 1 ? 's' : ''} programmé${scheduledHereCount > 1 ? 's' : ''} ici`"
           @click="showScheduledListModal = true"
         >
           <Clock :size="13" />
@@ -291,7 +291,7 @@ function onKeydown(e: KeyboardEvent) {
         </span>
         <Transition name="saved-fade">
           <span v-if="justSaved && !messagesStore.typingText" class="mi-saved-indicator" role="status">
-            Brouillon enregistre
+            Brouillon enregistré
           </span>
         </Transition>
       </div>
@@ -529,13 +529,13 @@ function onKeydown(e: KeyboardEvent) {
         </p>
         <button v-if="showSignatureToggle" class="mi-sig-link" :class="{ active: requestSignature }" @click="requestSignature = !requestSignature">
           <Pen :size="10" />
-          {{ requestSignature ? 'Signature demandee ✓' : 'Demander une signature' }}
+          {{ requestSignature ? 'Signature demandée ✓' : 'Demander une signature' }}
         </button>
       </div>
 
     </template>
 
-    <p v-else class="readonly-notice">Canal d'annonces - seuls les responsables peuvent publier ici.</p>
+    <p v-else class="readonly-notice">Canal d'annonces : seuls les responsables peuvent publier ici.</p>
 
     <!-- Modal de composition de sondage (declenche par /sondage) -->
     <CreatePollModal

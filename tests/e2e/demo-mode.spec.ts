@@ -12,7 +12,7 @@ test.describe('Mode demo', () => {
     await page.click('a[href$="/demo"]')
     await expect(page).toHaveURL(/\/demo/, { timeout: 5_000 })
     // Les 2 cartes "role" doivent etre visibles
-    await expect(page.locator('button:has-text("Etudiant")')).toBeVisible()
+    await expect(page.locator('button:has-text("Étudiant")')).toBeVisible()
     await expect(page.locator('button:has-text("Enseignant")')).toBeVisible()
   })
 
@@ -20,13 +20,13 @@ test.describe('Mode demo', () => {
     await page.goto('/#/demo')
     // Attente du bouton avant le clic (bundle peut etre lent en CI a charger
     // tous les chunks lazy-loadees)
-    await page.waitForSelector('button:has-text("Etudiant")', { timeout: 20_000 })
+    await page.waitForSelector('button:has-text("Étudiant")', { timeout: 20_000 })
     // Click + attente explicite de la reponse POST /api/demo/start. Sans ca,
     // le test pouvait flake en CI quand le bundle prenait plus de temps que
     // prevu a hydrater le composant et a binder le handler @click.
     const [startRes] = await Promise.all([
       page.waitForResponse((r) => r.url().includes('/api/demo/start') && r.request().method() === 'POST', { timeout: 20_000 }),
-      page.click('button:has-text("Etudiant")'),
+      page.click('button:has-text("Étudiant")'),
     ])
     expect(startRes.ok()).toBe(true)
     // Apres start, on est redirige vers /dashboard

@@ -158,7 +158,7 @@ async function fetchAndParseIcs(url, { timeoutMs = 15000 } = {}) {
     const events = parseIcs(text)
     return { ok: true, events }
   } catch (err) {
-    const msg = err && err.name === 'AbortError' ? 'Timeout (15s)' : (err?.message || 'Erreur reseau')
+    const msg = err && err.name === 'AbortError' ? 'Timeout (15 s)' : (err?.message || 'Erreur réseau')
     return { ok: false, error: msg, events: [] }
   } finally {
     clearTimeout(timer)

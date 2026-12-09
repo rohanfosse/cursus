@@ -290,7 +290,7 @@
       if (addType.value === 'file' && addFile.value) {
         // Ressource du devoir : lisible par la promo du devoir.
         const uploadRes = await window.api.uploadFile(addFile.value, undefined, { kind: 'document', travailId: selectedTravailId.value })
-        if (!uploadRes?.ok || !uploadRes.data) { showToast('Erreur lors de l\'upload.', 'error'); return }
+        if (!uploadRes?.ok || !uploadRes.data) { showToast('Erreur lors de l\'envoi.', 'error'); return }
         pathOrUrl = uploadRes.data.url
       }
       const res = await window.api.addRessource({
@@ -537,7 +537,7 @@
                 @drop="onFileZoneDrop"
               >
                 <Upload :size="16" />
-                <span>{{ isFileDragOver ? 'Relacher pour deposer' : 'Glisser un fichier ou cliquer' }}</span>
+                <span>{{ isFileDragOver ? 'Relâcher pour déposer' : 'Glisser un fichier ou cliquer' }}</span>
               </div>
             </template>
           </div>

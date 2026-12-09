@@ -17,8 +17,8 @@ function computeDevoirStatus(
 ) {
   if (!travail.is_published) return { label: 'Brouillon', cls: 'status-draft' }
   if (counts.total > 0 && counts.submitted >= counts.total) return { label: 'Complet', cls: 'status-complete' }
-  if (new Date(travail.deadline).getTime() < Date.now()) return { label: 'Expire', cls: 'status-expired' }
-  return { label: 'Publie', cls: 'status-published' }
+  if (new Date(travail.deadline).getTime() < Date.now()) return { label: 'Expiré', cls: 'status-expired' }
+  return { label: 'Publié', cls: 'status-published' }
 }
 
 function computeGradeDistribution(depots: Pick<Depot, 'note'>[]) {
@@ -46,11 +46,11 @@ function parseDevoirDescription(desc: string | null) {
   const sessionMatch = desc.match(/\*\*Session\s+(\w+)\*\*/)
   if (sessionMatch) fields.push({ label: 'Session', value: sessionMatch[1], iconKey: 'calendar' })
   const dureeMatch = desc.match(/Durée\s*:\s*(\d+)\s*min/i)
-  if (dureeMatch) fields.push({ label: 'Duree', value: dureeMatch[1] + ' min', iconKey: 'clock' })
+  if (dureeMatch) fields.push({ label: 'Durée', value: dureeMatch[1] + ' min', iconKey: 'clock' })
   const formatMatch = desc.match(/Format\s*:\s*(.+)/i)
   if (formatMatch) fields.push({ label: 'Format', value: formatMatch[1].trim(), iconKey: 'filetext' })
-  if (/Calculatrice autorisée/i.test(desc)) fields.push({ label: 'Calculatrice', value: 'Autorisee', iconKey: 'calculator' })
-  else if (/Calculatrice non/i.test(desc)) fields.push({ label: 'Calculatrice', value: 'Non autorisee', iconKey: 'calculator' })
+  if (/Calculatrice autorisée/i.test(desc)) fields.push({ label: 'Calculatrice', value: 'Autorisée', iconKey: 'calculator' })
+  else if (/Calculatrice non/i.test(desc)) fields.push({ label: 'Calculatrice', value: 'Non autorisée', iconKey: 'calculator' })
   const resMatch = desc.match(/(?:Aucune ressource|Ressources?\s*:\s*(.+))/i)
   if (resMatch) fields.push({ label: 'Ressources', value: resMatch[1] || 'Aucune', iconKey: 'bookopen' })
   const salleMatch = desc.match(/Salle\s*:\s*(.+)/i)
@@ -95,23 +95,23 @@ describe('computeDevoirStatus', () => {
     expect(result).toEqual({ label: 'Complet', cls: 'status-complete' })
   })
 
-  it('returns Expire when deadline passed', () => {
+  it('returns Expiré when deadline passed', () => {
     const result = computeDevoirStatus(
       { is_published: true, deadline: '2026-03-28T23:59:00Z' },
       { submitted: 5, total: 10 },
     )
-    expect(result).toEqual({ label: 'Expire', cls: 'status-expired' })
+    expect(result).toEqual({ label: 'Expiré', cls: 'status-expired' })
   })
 
-  it('returns Publie when active and incomplete', () => {
+  it('returns Publié when active and incomplete', () => {
     const result = computeDevoirStatus(
       { is_published: true, deadline: '2026-04-15T23:59:00Z' },
       { submitted: 5, total: 10 },
     )
-    expect(result).toEqual({ label: 'Publie', cls: 'status-published' })
+    expect(result).toEqual({ label: 'Publié', cls: 'status-published' })
   })
 
-  it('Complet takes priority over Expire', () => {
+  it('Complet takes priority over Expiré', () => {
     const result = computeDevoirStatus(
       { is_published: true, deadline: '2026-03-28T23:59:00Z' },
       { submitted: 10, total: 10 },
@@ -179,9 +179,9 @@ describe('parseDevoirDescription', () => {
     const result = parseDevoirDescription(desc)!
     expect(result).toHaveLength(6)
     expect(result[0]).toEqual({ label: 'Session', value: 'Initiale', iconKey: 'calendar' })
-    expect(result[1]).toEqual({ label: 'Duree', value: '30 min', iconKey: 'clock' })
+    expect(result[1]).toEqual({ label: 'Durée', value: '30 min', iconKey: 'clock' })
     expect(result[2]).toEqual({ label: 'Format', value: 'QCM', iconKey: 'filetext' })
-    expect(result[3]).toEqual({ label: 'Calculatrice', value: 'Autorisee', iconKey: 'calculator' })
+    expect(result[3]).toEqual({ label: 'Calculatrice', value: 'Autorisée', iconKey: 'calculator' })
     expect(result[4]).toEqual({ label: 'Ressources', value: 'Aucune', iconKey: 'bookopen' })
     expect(result[5]).toEqual({ label: 'Salle', value: 'B204', iconKey: 'mappin' })
   })
@@ -205,7 +205,7 @@ describe('parseDevoirDescription', () => {
   it('detects non-authorized calculator', () => {
     const result = parseDevoirDescription('Calculatrice non autorisée')!
     expect(result).toHaveLength(1)
-    expect(result[0].value).toBe('Non autorisee')
+    expect(result[0].value).toBe('Non autorisée')
   })
 })
 

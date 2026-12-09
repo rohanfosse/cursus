@@ -12,7 +12,7 @@ export const CI_ICON: Record<CiState, string> = {
 }
 
 export const CI_TITLE: Record<CiState, string> = {
-  success: 'CI : succes', failure: 'CI : echec', pending: 'CI : en cours', unknown: 'CI : statut inconnu',
+  success: 'CI : succès', failure: 'CI : échec', pending: 'CI : en cours', unknown: 'CI : statut inconnu',
 }
 
 function parseGithubRepo(url: string): { owner: string; repo: string } | null {

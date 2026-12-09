@@ -119,12 +119,12 @@ watch(() => props.modelValue, async (open) => {
           v-model="text"
           maxlength="100"
           class="usp-input usp-text-input"
-          placeholder="Qu'est-ce que tu fais ?"
+          placeholder="Que faites-vous ?"
           @keydown.enter="submit"
         />
       </div>
 
-      <label class="usp-label">Presets</label>
+      <label class="usp-label">Statuts prédéfinis</label>
       <div class="usp-presets">
         <button
           v-for="p in PRESETS"

@@ -7,6 +7,7 @@
 import { ref, computed } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { bookingHasRealTutor } from '@/utils/bookingHelpers'
+import { localIsoDate } from '@/utils/date'
 import type { Booking, EventType } from '@/composables/useBooking'
 
 const props = defineProps<{
@@ -73,7 +74,7 @@ const days = computed(() => {
     result.push({
       date: d,
       label: d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }),
-      iso: d.toISOString().slice(0, 10),
+      iso: localIsoDate(d),
     })
   }
   return result
@@ -84,7 +85,7 @@ const weekLabel = computed(() => {
   const end = days.value[6]?.date
   if (!start || !end) return ''
   const opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }
-  return `${start.toLocaleDateString('fr-FR', opts)} - ${end.toLocaleDateString('fr-FR', opts)}`
+  return `${start.toLocaleDateString('fr-FR', opts)} – ${end.toLocaleDateString('fr-FR', opts)}`
 })
 
 const isThisWeek = computed(() => weekOffset.value === 0)
@@ -142,14 +143,14 @@ const nowPosition = computed(() => {
   return (min / totalMin) * 100
 })
 
-const todayIso = new Date().toISOString().slice(0, 10)
+const todayIso = localIsoDate()
 </script>
 
 <template>
   <div class="bcv">
     <!-- Week nav -->
     <div class="bcv-nav">
-      <button class="bcv-nav-btn" aria-label="Semaine precedente" @click="weekOffset--">
+      <button class="bcv-nav-btn" aria-label="Semaine précédente" @click="weekOffset--">
         <ChevronLeft :size="14" />
       </button>
       <span class="bcv-week-label">{{ weekLabel }}</span>
@@ -177,7 +178,7 @@ const todayIso = new Date().toISOString().slice(0, 10)
           class="bcv-day-body"
           role="button"
           tabindex="0"
-          :title="`Cliquer pour creer un RDV — ${d.label}`"
+          :title="`Cliquer pour créer un RDV — ${d.label}`"
           @click="onDayBodyClick($event, d)"
         >
           <!-- Lignes horaires : alignees sur HOUR_START + HOUR_RANGE. -->
@@ -197,7 +198,7 @@ const todayIso = new Date().toISOString().slice(0, 10)
             tabindex="0"
             :style="blockStyle(bk)"
             :title="`${(bk.start_time || '').slice(0, 5)}–${(bk.end_time || '').slice(0, 5)} · ${bk.event_type_title || 'RDV'}${bk.student_name ? ' · ' + bk.student_name : ''}${bookingHasRealTutor(bk) ? ' (+ ' + bk.tutor_name + ')' : ''}`"
-            :aria-label="`${bk.event_type_title || 'Rendez-vous'} le ${bk.date} de ${(bk.start_time || '').slice(0, 5)} a ${(bk.end_time || '').slice(0, 5)}`"
+            :aria-label="`${bk.event_type_title || 'Rendez-vous'} le ${bk.date} de ${(bk.start_time || '').slice(0, 5)} à ${(bk.end_time || '').slice(0, 5)}`"
             @click.stop="emit('booking-click', bk)"
             @keydown.enter.prevent="emit('booking-click', bk)"
             @keydown.space.prevent="emit('booking-click', bk)"

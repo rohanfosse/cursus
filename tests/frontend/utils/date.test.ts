@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { deadlineClass, deadlineLabel, formatDateSeparator, relativeTime, isoForDatetimeLocal } from '@/utils/date'
+import { deadlineClass, deadlineLabel, formatDateSeparator, relativeTime, isoForDatetimeLocal, capitalizeFirst, localIsoDate } from '@/utils/date'
 
 describe('deadlineClass', () => {
   beforeEach(() => {
@@ -48,12 +48,12 @@ describe('deadlineLabel', () => {
   })
 
   it('shows "Moins d\'1h" for < 1 hour', () => {
-    expect(deadlineLabel('2026-03-19T12:30:00Z')).toBe("Moins d'1h !")
+    expect(deadlineLabel('2026-03-19T12:30:00Z')).toBe("Moins d'1 h !")
   })
 
   it('shows hours for < 24h', () => {
     const label = deadlineLabel('2026-03-20T06:00:00Z')
-    expect(label).toMatch(/Dans \d+h/)
+    expect(label).toMatch(/Dans \d+ h/)
   })
 
   it('shows "Demain" for ~1 day ahead', () => {
@@ -106,6 +106,11 @@ describe('formatDateSeparator', () => {
     expect(result).toMatch(/\d+/)
   })
 
+  it('capitalise seulement la premiere lettre de la date complete', () => {
+    // "Mardi 10 mars 2026" : jour en majuscule initiale, mois en minuscules
+    expect(formatDateSeparator('2026-03-10T12:00:00Z')).toBe('Mardi 10 mars 2026')
+  })
+
   it('returns weekday name for < 7 days ago', () => {
     // 3 days ago = 2026-03-16
     const result = formatDateSeparator('2026-03-16T12:00:00Z')
@@ -132,7 +137,7 @@ describe('relativeTime', () => {
 
   it('returns hours for < 24h', () => {
     const threeHoursAgo = Date.now() - 3 * 3600_000
-    expect(relativeTime(threeHoursAgo)).toBe('il y a 3h')
+    expect(relativeTime(threeHoursAgo)).toBe('il y a 3 h')
   })
 
   it('returns "Hier" for 1 day ago', () => {
@@ -142,7 +147,7 @@ describe('relativeTime', () => {
 
   it('returns days for < 7 days', () => {
     const threeDaysAgo = Date.now() - 3 * 24 * 3600_000
-    expect(relativeTime(threeDaysAgo)).toBe('il y a 3j')
+    expect(relativeTime(threeDaysAgo)).toBe('il y a 3 j')
   })
 
   it('returns weeks for >= 7 days', () => {
@@ -173,5 +178,28 @@ describe('isoForDatetimeLocal', () => {
   it('returns a 16-char string', () => {
     const result = isoForDatetimeLocal(new Date())
     expect(result.length).toBe(16)
+  })
+})
+
+describe('capitalizeFirst', () => {
+  it('met une majuscule a la premiere lettre uniquement', () => {
+    expect(capitalizeFirst('mercredi 9 décembre 2026')).toBe('Mercredi 9 décembre 2026')
+    expect(capitalizeFirst('écrire')).toBe('Écrire')
+  })
+
+  it('laisse la chaine vide intacte', () => {
+    expect(capitalizeFirst('')).toBe('')
+  })
+})
+
+describe('localIsoDate', () => {
+  it('donne la date locale d\'un minuit local, pas la veille en UTC', () => {
+    // Minuit local : en France, toISOString() tombe la veille à 23 h UTC.
+    const lundi = new Date(2026, 11, 7, 0, 0, 0, 0)
+    expect(localIsoDate(lundi)).toBe('2026-12-07')
+  })
+
+  it('donne la date locale juste avant minuit', () => {
+    expect(localIsoDate(new Date(2026, 11, 7, 23, 59))).toBe('2026-12-07')
   })
 })

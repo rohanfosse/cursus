@@ -123,7 +123,7 @@ const styleInfobulle = computed(() => {
 
 const resumeCourbe = computed(() => {
   const r = resume.value
-  return `Réussite par séance, ${chrono.value.length} séances. Moyenne ${pourcent(r.reussiteMoyenne)}, dernière ${pourcent(r.derniere?.taux)}. Le détail est dans le tableau des séances.`
+  return `Réussite par séance, ${chrono.value.length} séance${chrono.value.length > 1 ? 's' : ''}. Moyenne ${pourcent(r.reussiteMoyenne)}, dernière ${pourcent(r.derniere?.taux)}. Le détail est dans le tableau des séances.`
 })
 
 // ── Tableau ────────────────────────────────────────────────────────────────
@@ -164,7 +164,7 @@ const largeurBarre = (p: number) => `calc((100% - 36px) * ${p})`
       v-else-if="etat === 'sans-promo'"
       :icon="Library"
       tone="muted"
-      title="Choisis une promo"
+      title="Choisissez une promo"
       subtitle="Le suivi affiché est celui de la promo active."
     />
 
@@ -183,7 +183,7 @@ const largeurBarre = (p: number) => `calc((100% - 36px) * ${p})`
       :icon="Link2Off"
       tone="muted"
       title="Cette promo n'est pas reliée à Page vive"
-      subtitle="Relie-la dans l'onglet Promotions avec ta clé Page vive (Réglages, Intégrations) : ses séances de quiz et ses points de la semaine apparaîtront ici."
+      subtitle="Reliez-la dans l'onglet Promotions avec votre clé Page vive (Réglages, Intégrations) : ses séances de quiz et ses points de la semaine apparaîtront ici."
     />
 
     <div v-else class="pvs-content" :class="{ 'pvs-content--maj': actualisation }">
@@ -289,7 +289,7 @@ const largeurBarre = (p: number) => `calc((100% - 36px) * ${p})`
             </strong>
             <span class="pvs-tooltip-title">{{ pointActif.seance.titre }}</span>
             <span class="pvs-tooltip-meta">{{ dateLongue(pointActif.seance.date) }}</span>
-            <span class="pvs-tooltip-meta">{{ pointActif.seance.participants }} participants</span>
+            <span class="pvs-tooltip-meta">{{ pointActif.seance.participants }} participant{{ pointActif.seance.participants > 1 ? 's' : '' }}</span>
           </div>
         </div>
       </section>

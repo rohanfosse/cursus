@@ -172,7 +172,7 @@ export function useSimpleFileDrop(opts: UseSimpleFileDropOptions): UseSimpleFile
     if (allowedExtensions && allowedExtensions.length) {
       const ext = extensionOf(file.name)
       if (!allowedExtensions.includes(ext)) {
-        return { ok: false, reason: `"${file.name}" : format non supporte (accepte : ${allowedExtensions.join(', ')}).` }
+        return { ok: false, reason: `"${file.name}" : format non supporté (acceptés : ${allowedExtensions.join(', ')}).` }
       }
     }
     if (accept && file.type && !matchesAccept(file.type, accept)) {
@@ -247,7 +247,7 @@ export function useSimpleFileDrop(opts: UseSimpleFileDropOptions): UseSimpleFile
       status.value = 'success'
       scheduleReset()
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erreur inconnue lors du depot.'
+      const msg = err instanceof Error ? err.message : 'Erreur inconnue lors du dépôt.'
       showToast(msg, 'error')
       status.value = 'error'
       scheduleReset()

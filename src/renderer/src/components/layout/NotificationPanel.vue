@@ -141,7 +141,7 @@ function removeNotif(id: string) {
 function formatTime(ts: number): string {
   void tick.value // trigger reactivity
   const diff = Date.now() - ts
-  if (diff < 60_000)     return "A l'instant"
+  if (diff < 60_000)     return "À l'instant"
   if (diff < 3_600_000)  return `${Math.floor(diff / 60_000)} min`
   if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} h`
   return new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
@@ -180,7 +180,7 @@ function notifCategory(n: typeof appStore.notificationHistory[number]): string {
       <button :class="{ active: filter === 'all' }" @click="filter = 'all'">Tout</button>
       <button :class="{ active: filter === 'messages' }" @click="filter = 'messages'">Messages</button>
       <button :class="{ active: filter === 'grades' }" @click="filter = 'grades'">Notes</button>
-      <button :class="{ active: filter === 'deadlines' }" @click="filter = 'deadlines'">Deadlines</button>
+      <button :class="{ active: filter === 'deadlines' }" @click="filter = 'deadlines'">Échéances</button>
       <button :class="{ active: filter === 'spark' }" @click="filter = 'spark'">Live</button>
       <button :class="{ active: filter === 'other' }" @click="filter = 'other'">Autre</button>
     </div>
@@ -189,13 +189,13 @@ function notifCategory(n: typeof appStore.notificationHistory[number]): string {
     <div v-if="!hasAny" class="notif-empty">
       <Bell :size="28" class="notif-empty-icon" />
       <p class="notif-empty-title">Tout est calme</p>
-      <p class="notif-empty-desc">Les messages, notes et invitations Live apparaitront ici</p>
+      <p class="notif-empty-desc">Les messages, notes et invitations Live apparaîtront ici</p>
     </div>
 
     <!-- Toutes lues -->
     <div v-else-if="!filtered.length" class="notif-empty" style="padding: 16px 12px;">
       <CheckCircle2 :size="22" style="color: var(--color-success); opacity: .6;" />
-      <p>Rien dans cette categorie</p>
+      <p>Rien dans cette catégorie</p>
     </div>
 
     <!-- Groupes par jour -->

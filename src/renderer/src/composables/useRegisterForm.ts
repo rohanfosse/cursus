@@ -76,7 +76,7 @@ export function useRegisterForm() {
     emailErr.value = ''
     if (!promoId.value) return { ok: false }
     if (!pwdValid.value) {
-      emailErr.value = 'Le mot de passe doit contenir au moins 8 caracteres, 1 majuscule, 1 chiffre et 1 caractere special.'
+      emailErr.value = 'Le mot de passe doit contenir au moins 8 caractères, 1 majuscule, 1 chiffre et 1 caractère spécial.'
       return { ok: false }
     }
     submitting.value = true
@@ -90,12 +90,12 @@ export function useRegisterForm() {
         password: password.value,
       })
       if (!res?.ok) {
-        emailErr.value = res?.error ?? 'Erreur lors de la creation du compte.'
+        emailErr.value = res?.error ?? 'Erreur lors de la création du compte.'
         return { ok: false }
       }
       const loginRes = await window.api.loginWithCredentials(email.value.trim().toLowerCase(), password.value)
       if (!loginRes?.ok || !loginRes.data) {
-        emailErr.value = 'Compte cree mais connexion impossible. Essayez de vous connecter.'
+        emailErr.value = 'Compte créé mais connexion impossible. Essayez de vous connecter.'
         return { ok: false, loginFailed: true }
       }
       const u = loginRes.data as LoginResponse

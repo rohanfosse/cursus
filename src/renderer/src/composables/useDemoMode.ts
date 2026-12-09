@@ -30,7 +30,7 @@ export function useDemoMode() {
   function restrictAction(label = 'Cette action'): boolean {
     if (!isDemo.value) return false
     showToast(
-      `${label} n'est pas disponible en demo. Cree un compte pour debloquer.`,
+      `${label} n'est pas disponible en démo. Créez un compte pour la débloquer.`,
       'info',
     )
     return true

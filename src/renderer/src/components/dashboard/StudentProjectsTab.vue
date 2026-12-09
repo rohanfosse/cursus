@@ -31,7 +31,7 @@ function openProjectCtx(ev: MouseEvent, p: StudentProjectCard) {
     { label: 'Ouvrir le projet', icon: ExternalLink, action: () => emit('goToProject', p.key) },
     { label: 'Copier le nom',    icon: Copy,         action: async () => {
       await navigator.clipboard.writeText(p.label)
-      showToast('Nom copie', 'success')
+      showToast('Nom copié', 'success')
     } },
   ]
   if (p.nextDeadline) {

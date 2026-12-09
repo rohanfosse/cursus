@@ -57,17 +57,17 @@
       <button class="mi-fmt-btn" title="Bloc de code" aria-label="Bloc de code" @mousedown.prevent="emit('fmtInsertBlock')">
         <SquareCode :size="14" />
       </button>
-      <button class="mi-fmt-btn" title="Barre" aria-label="Barre" @mousedown.prevent="emit('fmtWrap', '~~', '~~')">
+      <button class="mi-fmt-btn" title="Barré" aria-label="Barré" @mousedown.prevent="emit('fmtWrap', '~~', '~~')">
         <Strikethrough :size="14" />
       </button>
       <div class="mi-fmt-divider" />
       <button class="mi-fmt-btn" title="Citation" aria-label="Citation" @mousedown.prevent="emit('fmtLinePrefix', '> ')">
         <Quote :size="14" />
       </button>
-      <button class="mi-fmt-btn" title="Liste a puces" aria-label="Liste a puces" @mousedown.prevent="emit('fmtLinePrefix', '- ')">
+      <button class="mi-fmt-btn" title="Liste à puces" aria-label="Liste à puces" @mousedown.prevent="emit('fmtLinePrefix', '- ')">
         <List :size="14" />
       </button>
-      <button class="mi-fmt-btn" title="Liste numerotee" aria-label="Liste numerotee" @mousedown.prevent="emit('fmtLinePrefix', '1. ')">
+      <button class="mi-fmt-btn" title="Liste numérotée" aria-label="Liste numérotée" @mousedown.prevent="emit('fmtLinePrefix', '1. ')">
         <ListOrdered :size="14" />
       </button>
       <div class="mi-fmt-divider" />
@@ -92,8 +92,8 @@
       <button
         class="mi-icon-btn"
         :class="{ active: showPreview }"
-        :title="showPreview ? 'Modifier' : 'Apercu'"
-        aria-label="Apercu"
+        :title="showPreview ? 'Modifier' : 'Aperçu'"
+        aria-label="Aperçu"
         @click="emit('update:showPreview', !showPreview)"
       >
         <EyeOff v-if="showPreview" :size="15" />

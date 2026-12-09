@@ -1941,7 +1941,7 @@ function runMigrations(db) {
           description TEXT,
           duration_minutes INTEGER NOT NULL DEFAULT 30,
           buffer_minutes INTEGER NOT NULL DEFAULT 0,
-          color TEXT NOT NULL DEFAULT '#6366f1',
+          color TEXT NOT NULL DEFAULT '#1D5FD1',
           start_date TEXT NOT NULL,
           end_date TEXT NOT NULL,
           hebdo_rules TEXT NOT NULL DEFAULT '[]',

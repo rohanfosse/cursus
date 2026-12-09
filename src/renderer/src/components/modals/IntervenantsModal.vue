@@ -78,7 +78,7 @@ watch(() => props.modelValue, (open) => { if (open) load() })
 // ── Création ─────────────────────────────────────────────────────────────────
 async function create() {
   if (!newName.value.trim() || !newEmail.value.trim()) {
-    showToast('Nom et email requis.', 'error'); return
+    showToast('Nom et e-mail requis.', 'error'); return
   }
   creating.value = true
   try {
@@ -155,9 +155,9 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
   if (!ta) return []
   return [
     { label: expandedTaId.value === ta.id ? 'Fermer les canaux' : 'Gérer les canaux', icon: Settings2, action: () => toggleExpand(ta.id) },
-    { label: 'Copier l\'email', icon: Copy, action: async () => {
+    { label: 'Copier l\'e-mail', icon: Copy, action: async () => {
       await navigator.clipboard.writeText(ta.email)
-      showToast('Email copié.', 'success')
+      showToast('E-mail copié.', 'success')
     } },
     { label: 'Copier le nom', icon: Copy, action: async () => {
       await navigator.clipboard.writeText(ta.name)
@@ -201,7 +201,7 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
               <input v-model="newName"  class="form-input" placeholder="Jean Dupont" @keydown.enter="create" />
             </div>
             <div class="iv-field">
-              <label class="form-label">Email</label>
+              <label class="form-label">E-mail</label>
               <input v-model="newEmail" class="form-input" type="email" placeholder="j.dupont@cesi.fr" @keydown.enter="create" />
             </div>
             <div class="iv-field iv-field-pwd">

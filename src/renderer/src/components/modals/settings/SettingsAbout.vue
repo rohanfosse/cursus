@@ -81,7 +81,7 @@ async function checkUpdate() {
     const res = await window.api.checkForUpdates?.()
     if (!res?.ok) {
       updateStatus.value = 'error'
-      updateError.value = res?.error ?? 'Impossible de verifier les mises a jour.'
+      updateError.value = res?.error ?? 'Impossible de vérifier les mises à jour.'
       return
     }
     if (res.data?.disabled) {
@@ -120,7 +120,7 @@ const systemLanguage = navigator.language
   <section class="stg-section">
     <div class="stg-section-header">
       <Info :size="18" />
-      <h3 class="stg-section-title">A propos</h3>
+      <h3 class="stg-section-title">À propos</h3>
     </div>
 
     <div class="stg-about-hero">
@@ -136,7 +136,7 @@ const systemLanguage = navigator.language
     <div class="stg-group">
       <div class="stg-group-header">
         <Download :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">Mise a jour</h4>
+        <h4 class="stg-group-title">Mise à jour</h4>
       </div>
       <div class="stg-update-section">
         <!-- Message distant (annonce serveur, maintenance, etc.) -->
@@ -148,7 +148,7 @@ const systemLanguage = navigator.language
         <div v-if="updateStatus === 'disabled'" class="stg-update-state">
           <div class="stg-update-spinner-row">
             <AlertCircle :size="16" class="stg-update-error-icon" />
-            <span class="stg-update-text">Les mises a jour sont temporairement desactivees.</span>
+            <span class="stg-update-text">Les mises à jour sont temporairement désactivées.</span>
           </div>
           <p class="stg-update-hint">Version actuelle : <strong>v{{ version }}</strong></p>
         </div>
@@ -157,7 +157,7 @@ const systemLanguage = navigator.language
         <div v-else-if="updateStatus === 'idle'" class="stg-update-state">
           <p class="stg-update-text">Version actuelle : <strong>v{{ version }}</strong></p>
           <button class="stg-update-btn" @click="checkUpdate">
-            <RefreshCw :size="14" /> Chercher une mise a jour
+            <RefreshCw :size="14" /> Chercher une mise à jour
           </button>
         </div>
 
@@ -173,13 +173,13 @@ const systemLanguage = navigator.language
         <div v-else-if="updateStatus === 'available' || updateStatus === 'downloading'" class="stg-update-state">
           <div class="stg-update-download-header">
             <Download :size="14" class="stg-update-dl-icon" />
-            <span class="stg-update-text stg-update-available">Telechargement de v{{ updateVersion }}</span>
+            <span class="stg-update-text stg-update-available">Téléchargement de v{{ updateVersion }}</span>
             <span class="stg-update-percent">{{ Math.round(downloadPercent) }}%</span>
           </div>
           <div class="stg-progress-bar">
             <div class="stg-progress-fill" :style="{ width: downloadPercent + '%' }" />
           </div>
-          <p class="stg-update-hint">Ne fermez pas l'application pendant le telechargement.</p>
+          <p class="stg-update-hint">Ne fermez pas l'application pendant le téléchargement.</p>
         </div>
 
         <!-- Downloaded / Ready -->
@@ -187,16 +187,16 @@ const systemLanguage = navigator.language
           <div class="stg-update-ready-header">
             <CheckCircle :size="18" class="stg-update-ready-icon" />
             <div>
-              <p class="stg-update-text stg-update-ready">Mise a jour v{{ updateVersion }} prete</p>
-              <p class="stg-update-hint">Redemarrez pour appliquer la mise a jour.</p>
+              <p class="stg-update-text stg-update-ready">Mise à jour v{{ updateVersion }} prête</p>
+              <p class="stg-update-hint">Redémarrez pour appliquer la mise à jour.</p>
             </div>
           </div>
           <details v-if="releaseNotes" class="stg-release-notes">
-            <summary>Voir les nouveautes</summary>
+            <summary>Voir les nouveautés</summary>
             <pre class="stg-release-notes-body">{{ releaseNotes }}</pre>
           </details>
           <button class="stg-update-btn stg-update-btn--install" @click="installUpdate">
-            <RotateCw :size="14" /> Redemarrer maintenant
+            <RotateCw :size="14" /> Redémarrer maintenant
           </button>
         </div>
 
@@ -204,10 +204,10 @@ const systemLanguage = navigator.language
         <div v-else-if="updateStatus === 'up-to-date'" class="stg-update-state">
           <div class="stg-update-spinner-row">
             <CheckCircle :size="16" class="stg-update-ok-icon" />
-            <span class="stg-update-text stg-update-ok">Vous etes a jour (v{{ version }})</span>
+            <span class="stg-update-text stg-update-ok">Vous êtes à jour (v{{ version }})</span>
           </div>
           <button class="stg-update-btn stg-update-btn--small" @click="checkUpdate">
-            Reverifier
+            Revérifier
           </button>
         </div>
 
@@ -218,17 +218,17 @@ const systemLanguage = navigator.language
             <span class="stg-update-text stg-update-error">{{ updateError }}</span>
           </div>
           <button class="stg-update-btn stg-update-btn--small" @click="checkUpdate">
-            Reessayer
+            Réessayer
           </button>
         </div>
 
         <!-- Canal beta (opt-in) -->
-        <label class="stg-beta-row" :title="'Recevez les nouveautes avant tout le monde (versions pre-release).'">
+        <label class="stg-beta-row" :title="'Recevez les nouveautés avant tout le monde (préversions).'">
           <input type="checkbox" :checked="betaOptIn" @change="toggleBeta(($event.target as HTMLInputElement).checked)" />
           <span class="stg-beta-label">
-            <FlaskConical :size="13" /> Recevoir les versions beta
+            <FlaskConical :size="13" /> Recevoir les versions bêta
           </span>
-          <span v-if="betaRestartNeeded" class="stg-beta-hint">Effet au prochain redemarrage</span>
+          <span v-if="betaRestartNeeded" class="stg-beta-hint">Effet au prochain redémarrage</span>
         </label>
       </div>
     </div>
@@ -253,7 +253,7 @@ const systemLanguage = navigator.language
           <span class="stg-info-value"><Github :size="10" /> rohanfosse/cursus <ExternalLink :size="10" /></span>
         </a>
         <a href="https://github.com/rohanfosse/cursus/blob/main/SECURITY.md" target="_blank" rel="noopener" class="stg-info-cell stg-info-link">
-          <span class="stg-info-label">Politique de securite</span>
+          <span class="stg-info-label">Politique de sécurité</span>
           <span class="stg-info-value"><Shield :size="10" /> SECURITY.md <ExternalLink :size="10" /></span>
         </a>
         <a href="https://github.com/rohanfosse/cursus/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" class="stg-info-cell stg-info-link">
@@ -279,11 +279,11 @@ const systemLanguage = navigator.language
           <span class="stg-info-value">Electron + Vue 3</span>
         </div>
         <div class="stg-info-cell">
-          <span class="stg-info-label">Base de donnees</span>
+          <span class="stg-info-label">Base de données</span>
           <span class="stg-info-value">SQLite (local)</span>
         </div>
         <div class="stg-info-cell">
-          <span class="stg-info-label">Temps reel</span>
+          <span class="stg-info-label">Temps réel</span>
           <span class="stg-info-value">Socket.io</span>
         </div>
         <div class="stg-info-cell">
@@ -291,7 +291,7 @@ const systemLanguage = navigator.language
           <span class="stg-info-value">AGPL v3</span>
         </div>
         <div class="stg-info-cell">
-          <span class="stg-info-label">Systeme</span>
+          <span class="stg-info-label">Système</span>
           <span class="stg-info-value">{{ systemPlatform }}</span>
         </div>
         <div class="stg-info-cell">
@@ -305,7 +305,7 @@ const systemLanguage = navigator.language
     <div class="stg-group">
       <div class="stg-group-header">
         <Heart :size="13" class="stg-group-icon" />
-        <h4 class="stg-group-title">Cree par</h4>
+        <h4 class="stg-group-title">Créé par</h4>
       </div>
       <div class="stg-author-card">
         <div class="stg-author-avatar">RF</div>

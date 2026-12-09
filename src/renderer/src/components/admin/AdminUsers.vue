@@ -110,9 +110,9 @@ async function bulkResetPassword() {
   const picks = selectedUsers.value
   if (!picks.length) return
   const ok = await confirm({
-    message: `Reinitialiser le mot de passe de ${picks.length} utilisateur(s) ? Chacun recevra un mot de passe temporaire affiche a l'ecran.`,
+    message: `Réinitialiser le mot de passe de ${picks.length} utilisateur${picks.length > 1 ? 's' : ''} ? Chacun recevra un mot de passe temporaire affiché à l'écran.`,
     variant: 'warning',
-    confirmLabel: 'Reinitialiser',
+    confirmLabel: 'Réinitialiser',
   })
   if (!ok) return
 
@@ -125,9 +125,9 @@ async function bulkResetPassword() {
   })
   if (results.length) {
     const preview = results.slice(0, 3).map(r => `${r.name}: ${r.pwd}`).join(' · ')
-    showToast(`${results.length} mot(s) de passe reinitialise(s). ${preview}${results.length > 3 ? '...' : ''}`, 'success')
+    showToast(`${results.length} mot${results.length > 1 ? 's' : ''} de passe réinitialisé${results.length > 1 ? 's' : ''}. ${preview}${results.length > 3 ? '...' : ''}`, 'success')
   }
-  if (errors) showToast(`${errors} erreur(s) sur la reinitialisation`, 'error')
+  if (errors) showToast(`${errors} erreur${errors > 1 ? 's' : ''} sur la réinitialisation`, 'error')
   selectedIds.value = new Set()
 }
 
@@ -135,11 +135,11 @@ async function bulkDelete() {
   const picks = selectedUsers.value
   if (!picks.length) return
   if (!canDelete.value) {
-    showToast('Impossible de supprimer un Responsable Pedagogique (teacher).', 'error')
+    showToast('Impossible de supprimer un Responsable Pédagogique.', 'error')
     return
   }
   const ok = await confirm({
-    message: `Supprimer ${picks.length} utilisateur(s) ? Leurs donnees seront retirees (messages, depots, sessions).`,
+    message: `Supprimer ${picks.length} utilisateur${picks.length > 1 ? 's' : ''} ? Leurs données seront retirées (messages, dépôts, sessions).`,
     variant: 'danger',
     confirmLabel: 'Supprimer',
   })
@@ -148,7 +148,7 @@ async function bulkDelete() {
   const responses = await runBatched(picks, 5, u => window.api.adminDeleteUser(u.id))
   const done = responses.filter(r => r?.ok).length
   const errors = responses.length - done
-  showToast(`${done} utilisateur(s) supprime(s)${errors ? ` (${errors} erreur(s))` : ''}`, errors ? 'error' : 'success')
+  showToast(`${done} utilisateur${done > 1 ? 's' : ''} supprimé${done > 1 ? 's' : ''}${errors ? ` (${errors} erreur${errors > 1 ? 's' : ''})` : ''}`, errors ? 'error' : 'success')
   selectedIds.value = new Set()
   await loadUsers()
 }
@@ -157,20 +157,20 @@ const bulkPromoTarget = ref<number | null>(null)
 
 async function bulkChangePromo() {
   const picks = selectedUsers.value.filter(u => u.type === 'student')
-  if (!picks.length) { showToast('Seuls les etudiants peuvent changer de promo.', 'info'); return }
-  if (!bulkPromoTarget.value) { showToast('Choisis une promo cible.', 'info'); return }
+  if (!picks.length) { showToast('Seuls les étudiants peuvent changer de promo.', 'info'); return }
+  if (!bulkPromoTarget.value) { showToast('Choisissez une promo cible.', 'info'); return }
   const target = promos.value.find(p => p.id === bulkPromoTarget.value)
   const ok = await confirm({
-    message: `Deplacer ${picks.length} etudiant(s) vers la promo ${target?.name ?? '#' + bulkPromoTarget.value} ?`,
+    message: `Déplacer ${picks.length} étudiant${picks.length > 1 ? 's' : ''} vers la promo ${target?.name ?? '#' + bulkPromoTarget.value} ?`,
     variant: 'warning',
-    confirmLabel: 'Deplacer',
+    confirmLabel: 'Déplacer',
   })
   if (!ok) return
 
   const responses = await runBatched(picks, 5, u => window.api.adminUpdateUser(u.id, { promo_id: bulkPromoTarget.value }))
   const done = responses.filter(r => r?.ok).length
   const errors = responses.length - done
-  showToast(`${done} etudiant(s) deplace(s)${errors ? ` (${errors} erreur(s))` : ''}`, errors ? 'error' : 'success')
+  showToast(`${done} étudiant${done > 1 ? 's' : ''} déplacé${done > 1 ? 's' : ''}${errors ? ` (${errors} erreur${errors > 1 ? 's' : ''})` : ''}`, errors ? 'error' : 'success')
   selectedIds.value = new Set()
   bulkPromoTarget.value = null
   await loadUsers()
@@ -186,13 +186,13 @@ async function bulkChangePromo() {
         <input
           v-model="search"
           type="search"
-          placeholder="Rechercher par nom ou email..."
+          placeholder="Rechercher par nom ou e-mail..."
           aria-label="Rechercher un utilisateur"
         />
       </div>
       <select v-model="filterType" aria-label="Filtrer par type">
         <option value="">Tous les types</option>
-        <option value="student">Etudiants</option>
+        <option value="student">Étudiants</option>
         <option value="teacher">Enseignants</option>
         <option value="ta">Intervenants</option>
       </select>
@@ -200,19 +200,19 @@ async function bulkChangePromo() {
         <option :value="null">Toutes les promos</option>
         <option v-for="p in promos" :key="p.id" :value="p.id">{{ p.name }}</option>
       </select>
-      <button class="adm-refresh" :disabled="loading" title="Rafraichir" @click="loadUsers">
+      <button class="adm-refresh" :disabled="loading" title="Rafraîchir" @click="loadUsers">
         <RefreshCw :size="14" :class="{ 'is-spinning': loading }" />
       </button>
     </div>
 
-    <div v-if="selectedIds.size > 0" class="adm-bulk-bar" role="region" aria-label="Actions groupees">
+    <div v-if="selectedIds.size > 0" class="adm-bulk-bar" role="region" aria-label="Actions groupées">
       <span class="adm-bulk-count">
         <CheckSquare :size="14" />
-        {{ selectedIds.size }} selectionne(s)
+        {{ selectedIds.size }} sélectionné{{ selectedIds.size > 1 ? 's' : '' }}
       </span>
       <div class="adm-bulk-actions">
-        <button class="adm-bulk-btn" title="Reinitialiser les mots de passe" @click="bulkResetPassword">
-          <KeyRound :size="13" /> Reset mots de passe
+        <button class="adm-bulk-btn" title="Réinitialiser les mots de passe" @click="bulkResetPassword">
+          <KeyRound :size="13" /> Réinitialiser les mots de passe
         </button>
         <div class="adm-bulk-group">
           <select v-model="bulkPromoTarget" aria-label="Promo cible">
@@ -220,26 +220,26 @@ async function bulkChangePromo() {
             <option v-for="p in promos" :key="p.id" :value="p.id">{{ p.name }}</option>
           </select>
           <button class="adm-bulk-btn" :disabled="!bulkPromoTarget" @click="bulkChangePromo">
-            <ArrowRightLeft :size="13" /> Deplacer
+            <ArrowRightLeft :size="13" /> Déplacer
           </button>
         </div>
         <button
           class="adm-bulk-btn adm-bulk-btn--danger"
           :disabled="!canDelete"
-          :title="canDelete ? 'Supprimer' : 'Impossible : un Responsable Pedagogique est selectionne'"
+          :title="canDelete ? 'Supprimer' : 'Impossible : un Responsable Pédagogique est sélectionné'"
           @click="bulkDelete"
         >
           <UserX :size="13" /> Supprimer
         </button>
         <button class="adm-bulk-btn adm-bulk-btn--ghost" @click="selectedIds = new Set()">
-          Annuler selection
+          Annuler la sélection
         </button>
       </div>
     </div>
 
     <div v-if="!canDelete && selectedIds.size > 0" class="adm-warn">
       <AlertTriangle :size="13" />
-      La selection contient un Responsable Pedagogique : suppression desactivee.
+      La sélection contient un Responsable Pédagogique : suppression désactivée.
     </div>
 
     <div class="adm-table-wrap">
@@ -247,14 +247,14 @@ async function bulkChangePromo() {
         <thead>
           <tr>
             <th style="width:32px">
-              <button class="adm-check" :aria-label="selectedIds.size === users.length ? 'Tout deselectionner' : 'Tout selectionner'" @click="selectAll">
+              <button class="adm-check" :aria-label="selectedIds.size === users.length ? 'Tout désélectionner' : 'Tout sélectionner'" @click="selectAll">
                 <component :is="selectedIds.size === users.length && users.length > 0 ? CheckSquare : Square" :size="14" />
               </button>
             </th>
             <th>Utilisateur</th>
             <th>Type</th>
             <th>Promo</th>
-            <th>Email</th>
+            <th>E-mail</th>
             <th style="width:80px">Actions</th>
           </tr>
         </thead>
@@ -263,7 +263,7 @@ async function bulkChangePromo() {
             <td colspan="6" class="adm-empty">Chargement...</td>
           </tr>
           <tr v-else-if="!users.length">
-            <td colspan="6" class="adm-empty">Aucun utilisateur trouve.</td>
+            <td colspan="6" class="adm-empty">Aucun utilisateur trouvé.</td>
           </tr>
           <tr
             v-for="u in users"
@@ -273,7 +273,7 @@ async function bulkChangePromo() {
             @click="detailUserId = u.id"
           >
             <td @click.stop>
-              <button class="adm-check" :aria-label="selectedIds.has(u.id) ? 'Deselectionner' : 'Selectionner'" @click="toggleSelect(u.id)">
+              <button class="adm-check" :aria-label="selectedIds.has(u.id) ? 'Désélectionner' : 'Sélectionner'" @click="toggleSelect(u.id)">
                 <component :is="selectedIds.has(u.id) ? CheckSquare : Square" :size="14" />
               </button>
             </td>
@@ -286,7 +286,7 @@ async function bulkChangePromo() {
             </td>
             <td>
               <UiRoleBadge v-if="u.type !== 'student'" :role="u.type" size="xs" />
-              <span v-else class="adm-role-student">Etudiant</span>
+              <span v-else class="adm-role-student">Étudiant</span>
             </td>
             <td>
               <span v-if="u.promo_name" class="adm-promo-chip" :style="{ borderColor: u.promo_color ?? 'var(--border)' }">
@@ -296,8 +296,8 @@ async function bulkChangePromo() {
             </td>
             <td class="adm-email">{{ u.email || '-' }}</td>
             <td @click.stop>
-              <button class="adm-open-btn" title="Voir le detail" @click="detailUserId = u.id">
-                Detail
+              <button class="adm-open-btn" title="Voir le détail" @click="detailUserId = u.id">
+                Détail
               </button>
             </td>
           </tr>
@@ -306,7 +306,7 @@ async function bulkChangePromo() {
     </div>
 
     <div class="adm-footer">
-      <span>{{ users.length }} / {{ total }} utilisateur(s)</span>
+      <span>{{ users.length }} / {{ total }} utilisateur{{ total > 1 ? 's' : '' }}</span>
     </div>
 
     <AdminUserDetail

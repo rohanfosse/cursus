@@ -170,7 +170,7 @@ function openPreview(et: EventType) {
     description: et.description ?? null,
     durationMinutes: et.duration_minutes,
     color: et.color,
-    hostName: 'Toi (apercu)',
+    hostName: 'Vous (aperçu)',
     timezone: et.timezone,
     attendeeName: null,
     attendeeEmail: null,
@@ -194,7 +194,7 @@ onUnmounted(() => {
     <!-- Toolbar discret : compteur + filtre. Pas de titre repete (deja
          affiche par la tab "Types" du parent). -->
     <div class="col-toolbar">
-      <span class="col-count" :title="`${booking.eventTypes.value.length} type(s) configure(s)`">
+      <span class="col-count" :title="`${booking.eventTypes.value.length} type${booking.eventTypes.value.length > 1 ? 's' : ''} configuré${booking.eventTypes.value.length > 1 ? 's' : ''}`">
         <template v-if="booking.eventTypes.value.length">
           {{ booking.eventTypes.value.length }} type<template v-if="booking.eventTypes.value.length > 1">s</template>
         </template>
@@ -228,7 +228,7 @@ onUnmounted(() => {
       tone="accent"
       size="sm"
       title="Aucun type de RDV"
-      subtitle="Cree ton premier type pour commencer a recevoir des reservations."
+      subtitle="Créez votre premier type pour commencer à recevoir des réservations."
     />
 
     <div v-else class="type-list">
@@ -251,7 +251,7 @@ onUnmounted(() => {
             class="toggle-active"
             :class="{ active: et.is_active }"
             :title="et.is_active ? 'Actif' : 'Inactif'"
-            :aria-label="et.is_active ? 'Desactiver' : 'Activer'"
+            :aria-label="et.is_active ? 'Désactiver' : 'Activer'"
             :aria-pressed="!!et.is_active"
             @click.stop="booking.toggleActive(et)"
           >
@@ -261,8 +261,8 @@ onUnmounted(() => {
           <button
             type="button"
             class="btn-icon btn-preview"
-            title="Apercu : voir ce que verra un etudiant"
-            :aria-label="`Apercu visiteur de ${et.title}`"
+            title="Aperçu : voir ce que verra un étudiant"
+            :aria-label="`Aperçu visiteur de ${et.title}`"
             @click.stop="openPreview(et)"
           >
             <Eye :size="12" />
@@ -288,8 +288,8 @@ onUnmounted(() => {
                 type="button"
                 class="toggle-active toggle-public"
                 :class="{ active: et.use_jitsi }"
-                :title="et.use_jitsi ? 'Jitsi actif — cliquer pour desactiver' : 'Activer la generation auto d\'un lien Jitsi par RDV'"
-                :aria-label="et.use_jitsi ? 'Desactiver Jitsi' : 'Activer Jitsi'"
+                :title="et.use_jitsi ? 'Jitsi actif — cliquer pour désactiver' : 'Activer la génération auto d\'un lien Jitsi par RDV'"
+                :aria-label="et.use_jitsi ? 'Désactiver Jitsi' : 'Activer Jitsi'"
                 :aria-pressed="!!et.use_jitsi"
                 @click.stop="booking.toggleJitsi(et)"
               >
@@ -298,7 +298,7 @@ onUnmounted(() => {
               </button>
             </div>
             <p class="public-help">
-              Si actif, Cursus genere un lien Jitsi Meet unique pour chaque reservation
+              Si actif, Cursus génère un lien Jitsi Meet unique pour chaque réservation
               (libre, gratuit, sans inscription).
             </p>
           </div>
@@ -312,8 +312,8 @@ onUnmounted(() => {
                 type="button"
                 class="toggle-active toggle-public"
                 :class="{ active: et.is_public }"
-                :title="et.is_public ? 'Lien public actif — cliquer pour desactiver' : 'Activer le lien public'"
-                :aria-label="et.is_public ? 'Desactiver le lien public' : 'Activer le lien public'"
+                :title="et.is_public ? 'Lien public actif — cliquer pour désactiver' : 'Activer le lien public'"
+                :aria-label="et.is_public ? 'Désactiver le lien public' : 'Activer le lien public'"
                 :aria-pressed="!!et.is_public"
                 @click.stop="booking.togglePublic(et)"
               >
@@ -322,7 +322,7 @@ onUnmounted(() => {
               </button>
             </div>
             <p class="public-help">
-              N'importe qui ouvrant ce lien peut reserver un creneau (saisit son nom + email lui-meme).
+              N'importe qui ouvrant ce lien peut réserver un créneau (en saisissant lui-même son nom et son e-mail).
               Aucun compte Cursus requis.
             </p>
             <div v-if="et.is_public" class="link-result">
@@ -336,7 +336,7 @@ onUnmounted(() => {
               <button type="button" class="btn-sm btn-primary" @click="copyPublicUrl(et)">
                 <Copy v-if="publicCopiedId !== et.id" :size="12" />
                 <Check v-else :size="12" />
-                {{ publicCopiedId === et.id ? 'Copie' : 'Copier' }}
+                {{ publicCopiedId === et.id ? 'Copié' : 'Copier' }}
               </button>
               <QrCode :value="booking.getPublicUrl(et)" :size="80" />
             </div>
@@ -345,7 +345,7 @@ onUnmounted(() => {
           <!-- Lien nominatif -->
           <div class="link-gen">
             <label class="field-label" :for="`bk-link-student-${et.id}`">
-              Generer un lien pour un etudiant
+              Générer un lien pour un étudiant
             </label>
             <div class="link-row">
               <select
@@ -353,7 +353,7 @@ onUnmounted(() => {
                 v-model="linkStudentId"
                 class="input-field select-sm"
               >
-                <option :value="null" disabled>— Choisir un etudiant —</option>
+                <option :value="null" disabled>— Choisir un étudiant —</option>
                 <option v-for="s in allStudents" :key="s.id" :value="s.id">{{ s.name }}</option>
               </select>
               <button
@@ -362,7 +362,7 @@ onUnmounted(() => {
                 :disabled="!linkStudentId"
                 @click="onGenerateLink(et.id)"
               >
-                <Link :size="12" /> Generer
+                <Link :size="12" /> Générer
               </button>
             </div>
             <div v-if="generatedUrl && linkEventTypeId === et.id" class="link-result">
@@ -370,7 +370,7 @@ onUnmounted(() => {
               <button type="button" class="btn-sm btn-primary" @click="copyUrl">
                 <Copy v-if="!copySuccess" :size="12" />
                 <Check v-else :size="12" />
-                {{ copySuccess ? 'Copie' : 'Copier' }}
+                {{ copySuccess ? 'Copié' : 'Copier' }}
               </button>
               <QrCode :value="generatedUrl" :size="80" />
             </div>
@@ -378,7 +378,7 @@ onUnmounted(() => {
             <!-- Bulk -->
             <div class="bulk-gen">
               <label class="field-label" :for="`bk-bulk-promo-${et.id}`">
-                Generer pour toute une promo
+                Générer pour toute une promo
               </label>
               <div class="link-row">
                 <select :id="`bk-bulk-promo-${et.id}`" v-model="bulkPromoId" class="input-field select-sm">
@@ -390,12 +390,12 @@ onUnmounted(() => {
                   :disabled="!bulkPromoId"
                   @click="onBulkGenerate(et.id)"
                 >
-                  Generer tout
+                  Générer tout
                 </button>
               </div>
               <div v-if="bulkResults && linkEventTypeId === et.id" class="bulk-results">
                 <div class="bulk-header">
-                  <span class="field-label">{{ bulkResults.length }} liens</span>
+                  <span class="field-label">{{ bulkResults.length }} lien{{ bulkResults.length > 1 ? 's' : '' }}</span>
                   <button type="button" class="btn-sm" @click="copyAllBulkLinks">Copier tout</button>
                 </div>
                 <div v-for="r in bulkResults" :key="r.studentName" class="bulk-row">
@@ -408,7 +408,7 @@ onUnmounted(() => {
         </div>
       </div>
       <p v-if="filterQuery && !filteredTypes.length" class="filter-no-result">
-        Aucun type ne correspond a "{{ filterQuery }}".
+        Aucun type ne correspond à "{{ filterQuery }}".
       </p>
     </div>
 
@@ -438,7 +438,7 @@ onUnmounted(() => {
           <input id="bk-new-slug" v-model="newType.slug" class="input-field" placeholder="suivi-individuel" />
         </div>
         <div class="form-field">
-          <label class="field-label" for="bk-new-duration">Duree</label>
+          <label class="field-label" for="bk-new-duration">Durée</label>
           <select id="bk-new-duration" v-model="newType.duration_minutes" class="input-field">
             <option v-for="d in DURATION_OPTIONS" :key="d.value" :value="d.value">{{ d.label }}</option>
           </select>
@@ -473,7 +473,7 @@ onUnmounted(() => {
             v-model="newType.description"
             class="input-field textarea-sm"
             rows="2"
-            placeholder="Description du creneau..."
+            placeholder="Description du créneau..."
           />
         </div>
       </div>
@@ -485,7 +485,7 @@ onUnmounted(() => {
           :disabled="!newType.title.trim()"
           @click="onCreateEventType"
         >
-          <Check :size="12" /> Creer
+          <Check :size="12" /> Créer
         </button>
       </div>
     </div>

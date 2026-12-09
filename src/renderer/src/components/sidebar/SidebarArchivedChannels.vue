@@ -38,11 +38,11 @@ function toggle() { emit('update:collapsed', !props.collapsed) }
   >
     <ChevronDown :size="12" class="sidebar-category-chevron" :class="{ rotated: collapsed }" />
     <Archive :size="12" style="opacity:.5" />
-    <span>Canaux archives</span>
+    <span>Canaux archivés</span>
     <span class="sidebar-section-count">{{ channels.length }}</span>
   </div>
 
-  <nav v-show="!collapsed" aria-label="Canaux archives" class="sidebar-scroll-list">
+  <nav v-show="!collapsed" aria-label="Canaux archivés" class="sidebar-scroll-list">
     <div
       v-for="ch in channels"
       :key="'arch-' + ch.id"
@@ -50,7 +50,7 @@ function toggle() { emit('update:collapsed', !props.collapsed) }
       :class="{ active: appStore.activeChannelId === ch.id }"
       role="button"
       tabindex="0"
-      :aria-label="'Canal archive ' + ch.name"
+      :aria-label="'Canal archivé ' + ch.name"
       @click="emit('select', ch)"
       @keydown.enter="emit('select', ch)"
       @keydown.space.prevent="emit('select', ch)"

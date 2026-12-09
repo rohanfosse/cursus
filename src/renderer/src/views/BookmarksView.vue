@@ -117,7 +117,7 @@ function goToMessage(b: BookmarkItem) {
       <EmptyState
         :icon="Bookmark"
         title="Aucun signet pour l'instant"
-        subtitle="Dans un message, clique sur l'icône signet pour le retrouver ici et y revenir plus tard."
+        subtitle="Dans un message, cliquez sur l'icône signet pour le retrouver ici et y revenir plus tard."
         size="lg"
         tone="accent"
       />
@@ -127,7 +127,7 @@ function goToMessage(b: BookmarkItem) {
       <EmptyState
         :icon="Bookmark"
         title="Aucun signet dans cette catégorie"
-        subtitle="Change de filtre pour voir tes autres signets."
+        subtitle="Changez de filtre pour voir vos autres signets."
         size="md"
         tone="muted"
       />
