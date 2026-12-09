@@ -11,6 +11,7 @@ import {
 } from 'lucide-vue-next'
 import type { Promotion } from '@/types'
 import type { GanttRow } from '@/composables/useDashboardTeacher'
+import { version } from '../../../../../package.json'
 
 defineProps<{
   promos: Promotion[]
@@ -41,7 +42,6 @@ const emit = defineEmits<{
         <div class="tr-card-body">
           <h4 class="tr-card-title">Intervenants et accès</h4>
           <p class="tr-card-desc">Gérez les intervenants, leurs accès aux canaux et promotions.</p>
-          <div class="tr-card-stat">{{ allStudents.length > 0 ? Math.max(1, Math.floor(allStudents.length / 10)) : 0 }} intervenant(s) actif(s)</div>
         </div>
         <div class="tr-card-footer">
           <button class="tr-btn" @click="emit('openIntervenants')">
@@ -129,14 +129,11 @@ const emit = defineEmits<{
           <h4 class="tr-card-title">À propos</h4>
           <p class="tr-card-desc">Informations sur la plateforme et statistiques.</p>
           <div class="tr-about-stats">
-            <span>Version Cursus v0.1.0-beta</span>
+            <span>Cursus v{{ version }}</span>
             <span>{{ promos.length }} promotion{{ promos.length > 1 ? 's' : '' }}</span>
             <span>{{ allStudents.length }} étudiant{{ allStudents.length > 1 ? 's' : '' }}</span>
             <span>{{ ganttAll.length }} devoir{{ ganttAll.length > 1 ? 's' : '' }}</span>
           </div>
-        </div>
-        <div class="tr-card-footer">
-          <span class="tr-card-update">Dernière mise à jour : mars 2026</span>
         </div>
       </div>
     </div>
@@ -196,10 +193,6 @@ const emit = defineEmits<{
   display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
   padding-top: 4px; border-top: 1px solid var(--border);
 }
-.tr-card-update {
-  font-size: 11px; color: var(--text-muted); font-style: italic;
-}
-
 /* ── Button ── */
 .tr-btn {
   display: inline-flex; align-items: center; gap: 5px;

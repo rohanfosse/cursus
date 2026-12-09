@@ -1,13 +1,14 @@
 /** SettingsGeneral — section General du modal Settings. */
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Home, User, Mail, Globe, Shield, Wifi, WifiOff, Clock } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { ROLE_LABELS } from '@/constants'
 
 const appStore = useAppStore()
 
-const connectionStatus = appStore.socketConnected ? 'Connecté' : 'Déconnecté'
-const loginTime = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+// computed : l'etat suit la connexion pendant que les reglages sont ouverts.
+const connectionStatus = computed(() => appStore.socketConnected ? 'Connecté' : 'Déconnecté')
 
 const roleLabels = ROLE_LABELS
 
@@ -90,13 +91,9 @@ const roleBadgeClass: Record<string, string> = {
         <div class="stg-info-cell">
           <span class="stg-info-label">Statut</span>
           <span class="stg-info-value">
-            <component :is="appStore.socketConnected ? Wifi : WifiOff" :size="12" :style="{ color: appStore.socketConnected ? '#22c55e' : '#ef4444' }" />
+            <component :is="appStore.socketConnected ? Wifi : WifiOff" :size="12" :style="{ color: appStore.socketConnected ? 'var(--color-success)' : 'var(--color-danger)' }" />
             {{ connectionStatus }}
           </span>
-        </div>
-        <div class="stg-info-cell">
-          <span class="stg-info-label">Connecté depuis</span>
-          <span class="stg-info-value">{{ loginTime }}</span>
         </div>
       </div>
     </div>
