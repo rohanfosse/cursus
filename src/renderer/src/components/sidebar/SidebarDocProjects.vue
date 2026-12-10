@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** SidebarDocProjects — vue Documents, redesign style Lumen v2.114. */
+/** SidebarDocProjects — vue Documents (refonte v2.114). */
 import { ref, computed } from 'vue'
 import { FolderOpen, Search, X, FileText, ChevronRight } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'

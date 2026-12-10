@@ -162,14 +162,14 @@ function makeMessages(channelIds, students, teacher) {
     // ────────────────────────────────────────────────────────────────────
     // #algorithmique — entraide entre etudiants, plus dense en code
     // ────────────────────────────────────────────────────────────────────
-    { channel_id: chAlgo, author: teacher, content: 'Rappel : la correction du TP3 est en ligne (Documents > Algo). Le prochain **quiz Spark** portera sur les arbres AVL — pensez à réviser les rotations.', created_at: day(2), is_pinned: 1 },
+    { channel_id: chAlgo, author: teacher, content: 'Rappel : la correction du TP3 est en ligne (Documents > Algo). Le prochain **quiz Page vive** portera sur les arbres AVL — pensez à réviser les rotations.', created_at: day(2), is_pinned: 1 },
     { channel_id: chAlgo, author: sara,    content: 'Quelqu\'un a compris la rotation double ? Je bloque sur le cas gauche-droite.', created_at: day(1) },
     { channel_id: chAlgo, author: jean,    content: 'Regarde le `balanceFactor`. Si > 1 et fils gauche < 0 -> rotation gauche-droite (= rotation gauche du fils, puis rotation droite du noeud).\n\n```python\ndef rotate_lr(node):\n    node.left = rotate_left(node.left)\n    return rotate_right(node)\n```\n\nL\'astuce : tu fais 2 rotations simples plutôt que de coder 4 cas.', created_at: day(1), reactions: rx({ '🙏': [sara.id, mehdi.id, emma.id], '💡': [hugo.id, lea.id] }) },
     { channel_id: chAlgo, author: sara,    content: '@jean génie, ça s\'éclaire merci ! Je teste sur mon arbre dès que possible.', created_at: day(1) },
     { channel_id: chAlgo, author: mehdi,   content: 'J\'ai fait un schéma clair sur GitHub avec les 4 cas (LL, RR, LR, RL). Lien dans #projets.', created_at: hr(10), reactions: rx({ '📎': [sara.id, emma.id, jean.id] }) },
     { channel_id: chAlgo, author: hugo,    content: 'Quelqu\'un peut me confirmer la complexité de l\'insertion AVL ? `O(log n)` worst case ?', created_at: hr(8) },
     { channel_id: chAlgo, author: jean,    content: 'Oui : descente `O(log n)` + au plus 2 rotations (chacune `O(1)`). Donc bien `O(log n)` worst case, contrairement à un BST classique qui peut dégénérer en `O(n)`.', created_at: hr(7), reactions: rx({ '✅': [hugo.id, sara.id, lea.id] }) },
-    { channel_id: chAlgo, author: lea,     content: 'Le quiz Spark, c\'est en classe ou async ?', created_at: hr(2) },
+    { channel_id: chAlgo, author: lea,     content: 'Le quiz Page vive, c\'est en classe ou async ?', created_at: hr(2) },
     { channel_id: chAlgo, author: teacher, content: 'En classe demain 10h, 20 min chrono. Notation participation, pas dans la moyenne.', created_at: hr(1) },
 
     // ────────────────────────────────────────────────────────────────────
@@ -227,12 +227,12 @@ function makeAssignments(channelIds) {
     // ── Passes (ranges chronologiquement) : notes + feedback synthetises
     //    cote endpoint a partir de l'id (cf. real.js, /students/:id/assignments).
     { channel_id: chAlgo,    title: 'TP3 Tri rapide',          description: 'Implémentation d\'un quicksort optimisé et benchmark vs tri fusion.', type: 'livrable',   deadline: days(-32) },
-    { channel_id: chAlgo,    title: 'Quiz Spark 1',            description: 'Quiz de 10 questions sur la complexité asymptotique.',                  type: 'cctl',       deadline: days(-21, '10:00') },
+    { channel_id: chAlgo,    title: 'Quiz 1 : complexité',      description: 'Quiz de 10 questions sur la complexité asymptotique.',                  type: 'cctl',       deadline: days(-21, '10:00') },
     { channel_id: chWeb,     title: 'TP HTML/CSS Layout',      description: 'Reproduction d\'une maquette Figma en flexbox + grid responsive.',     type: 'livrable',   deadline: days(-16) },
     { channel_id: chProjets, title: 'Soutenance projet S1',    description: 'Présentation du projet de groupe semestre 1 (10 min + Q/R).',           type: 'soutenance', deadline: days(-9, '14:00') },
 
     // ── A venir : 3 deja prevus + 1 soutenance pour avoir les 3 types couverts
-    { channel_id: chAlgo,    title: 'Quiz Spark 2',            description: 'Quiz de 10 questions sur les arbres équilibrés (en classe).',          type: 'cctl',       deadline: days(2, '10:00') },
+    { channel_id: chAlgo,    title: 'Quiz 2 : arbres AVL',      description: 'Quiz de 10 questions sur les arbres équilibrés (en classe).',          type: 'cctl',       deadline: days(2, '10:00') },
     { channel_id: chAlgo,    title: 'TP4 Arbres AVL',          description: 'Implémentation d\'un AVL avec rotations simples et doubles.',          type: 'livrable',   deadline: days(3)   },
     { channel_id: chWeb,     title: 'Projet Web E4',           description: 'Application web responsive avec auth + CRUD. Équipes de 2-3.',         type: 'livrable',   deadline: days(PROJET_WEB_JOURS, PROJET_WEB_HEURE) },
     { channel_id: chProjets, title: 'Soutenance Projet Web',   description: 'Présentation du Projet Web E4 devant le jury (15 min + Q/R).',         type: 'soutenance', deadline: days(14, '14:00') },

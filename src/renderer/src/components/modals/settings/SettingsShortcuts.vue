@@ -34,23 +34,6 @@ const groups: ShortcutGroup[] = [
       { keys: ['Ctrl', 'Shift', '>'], label: 'Citation' },
     ],
   },
-  {
-    title: 'Live (Sessions interactives)',
-    shortcuts: [
-      { keys: ['Espace'], label: 'Fermer l\'activité en cours / suivante' },
-      { keys: ['Entrée'], label: 'Lancer l\'activité suivante' },
-      { keys: ['Échap'], label: 'Annuler / fermer le classement' },
-    ],
-  },
-  {
-    title: 'Pulse (Mode présentation)',
-    shortcuts: [
-      { keys: ['\u2192'], label: 'Activité suivante' },
-      { keys: ['\u2190'], label: 'Activité précédente' },
-      { keys: ['Espace'], label: 'Avancer' },
-      { keys: ['Échap'], label: 'Quitter la présentation' },
-    ],
-  },
 ]
 </script>
 

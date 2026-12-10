@@ -3,18 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- 'wasm-unsafe-eval' + jsdelivr + blob: requis pour Pyodide (runner .ipynb dans Lumen) :
-         pyodide.js est chargé depuis le CDN, ses packages Python (numpy, matplotlib...) sont
-         fetched via connect-src, et le WASM est instancié via wasm-unsafe-eval. Le runner est
-         opt-in (bouton Exécuter sur un chapitre .ipynb) — pas de chargement passif. -->
+    <!-- worker-src blob: et connect-src blob: data: : le lecteur PDF (pdf.js) a son worker
+         et lit les PDF depuis des URL blob:. -->
     <meta
       http-equiv="Content-Security-Policy"
       content="
         default-src 'self';
-        script-src  'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net;
+        script-src  'self';
         style-src   'self' 'unsafe-inline';
         worker-src  'self' blob:;
-        connect-src 'self' blob: data: https://cdn.jsdelivr.net https://app.cursus.school wss://app.cursus.school https://cursus.devrohan.cloud wss://cursus.devrohan.cloud http://localhost:3001 ws://localhost:3001;
+        connect-src 'self' blob: data: https://app.cursus.school wss://app.cursus.school https://cursus.devrohan.cloud wss://cursus.devrohan.cloud http://localhost:3001 ws://localhost:3001;
         img-src     'self' data: blob: https://app.cursus.school https://cursus.devrohan.cloud http://localhost:3001;
         media-src   'self' data: blob: https://app.cursus.school http://localhost:3001;
         font-src    'self' data:;

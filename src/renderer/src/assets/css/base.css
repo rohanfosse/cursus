@@ -135,20 +135,6 @@ body.theme-transitioning *::after {
   --color-info-rgb:    76,139,240;
   --color-cctl-rgb:    251,146,60;
 
-  /* Live : couleurs par categorie (Spark, Pulse, Code, Board) */
-  --live-spark:        #F59E0B;  /* Ambre : quiz gamifie */
-  --live-spark-soft:   rgba(245,158,11,.12);
-  --live-spark-border: rgba(245,158,11,.35);
-  --live-pulse:        #10B981;  /* Emeraude : feedback anonyme */
-  --live-pulse-soft:   rgba(16,185,129,.12);
-  --live-pulse-border: rgba(16,185,129,.35);
-  --live-code:         #3B82F6;  /* Bleu : live coding */
-  --live-code-soft:    rgba(59,130,246,.12);
-  --live-code-border:  rgba(59,130,246,.35);
-  --live-board:        #F43F5E;  /* Rose : brainstorming */
-  --live-board-soft:   rgba(244,63,94,.12);
-  --live-board-border: rgba(244,63,94,.35);
-
   /* Deadlines */
   --deadline-ok-bg:     rgba(46, 204, 113, .16);
   --deadline-ok-text:   #6FCF97;
@@ -264,16 +250,14 @@ body.theme-transitioning *::after {
   /* Couleurs par feature - alignees sur la landing (variantes claires
      pour theme sombre). Cf. src/landing/style.css [data-theme="dark"].
      v2.290 — refonte palette sectorielle :
-       - docs : jaune dupplique avec lumen → bleu acier (distinct)
-       - live : rouge anxiogene → orange (active mais pas alerte)
-       - lumen : jaune satur → amber (moins criard)
-       - dashboard : violet redondant avec accent → suit l'accent */
+       - docs : jaune → bleu acier (distinct)
+       - dashboard : violet redondant avec accent → suit l'accent
+     rex sert aux rendez-vous ; live et lumen sont partis avec leurs
+     modules, que Page vive remplace. */
   --color-chat:      var(--accent);
   --color-devoirs:   #34D399;
   --color-docs:      #60A5FA;
-  --color-live:      #FB923C;
   --color-rex:       #38BDF8;
-  --color-lumen:     #F59E0B;
   --color-dashboard: var(--accent);
 
   /* Dimensions de layout */
@@ -404,9 +388,7 @@ body.light, body.cursus {
   --color-chat:      #1D5FD1;
   --color-devoirs:   #0F7B4F;
   --color-docs:      #2F6FB3;
-  --color-live:      #C2410C;
   --color-rex:       #0E7490;
-  --color-lumen:     #A16207;
   --color-dashboard: var(--accent);
 
   /* Types de devoirs : livrable bleu, examen orange, soutenance vert */
@@ -575,14 +557,11 @@ body.night {
   --color-success-rgb: 52,211,153;
 
   /* Sectorielles (heritage explicite) — refonte v2.290.
-     docs (jaune→bleu acier), live (rouge→orange), lumen (jaune→amber),
-     dashboard (violet→accent). Cf. :root pour la rationale complete. */
+     docs (jaune→bleu acier), dashboard (violet→accent). Cf. :root pour la rationale complete. */
   --color-chat:      var(--accent);
   --color-devoirs:   #34D399;
   --color-docs:      #60A5FA;
-  --color-live:      #FB923C;
   --color-rex:       #38BDF8;
-  --color-lumen:     #F59E0B;
   --color-dashboard: var(--accent);
 }
 
@@ -642,13 +621,11 @@ body.marine {
 
   /* Sectorielles - decalees vers les bleus + refonte v2.290.
      En theme marine on garde docs et chat dans la famille bleue mais
-     decales pour ne pas etre identiques. Lumen amber, live orange. */
+     decales pour ne pas etre identiques. */
   --color-chat:      #5AABF0;
   --color-devoirs:   #34D399;
   --color-docs:      #93C5FD;
-  --color-live:      #FB923C;
   --color-rex:       #38BDF8;
-  --color-lumen:     #F59E0B;
   --color-dashboard: var(--accent);
 }
 

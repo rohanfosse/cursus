@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import {
-  CheckCheck, X, CheckCircle2, Bell, Trash2, Zap, HeartPulse,
+  CheckCheck, X, CheckCircle2, Bell, Trash2,
   MessageSquare, AtSign, Mail, Award, Clock, Pen, FileText, ClipboardList, AlertTriangle,
 } from 'lucide-vue-next'
 import { useAppStore }    from '@/stores/app'
@@ -14,20 +14,18 @@ const appStore      = useAppStore()
 const messagesStore = useMessagesStore()
 const router        = useRouter()
 
-type FilterType = 'all' | 'messages' | 'grades' | 'deadlines' | 'spark' | 'other'
+type FilterType = 'all' | 'messages' | 'grades' | 'deadlines' | 'other'
 const filter = ref<FilterType>('all')
 
 const CATEGORY_ICONS: Record<string, object> = {
   message: MessageSquare, mention: AtSign, dm: Mail,
   grade: Award, deadline: Clock, signature: Pen,
   document: FileText, assignment: ClipboardList,
-  spark: Zap, pulse: HeartPulse,
 }
 const CATEGORY_COLORS: Record<string, string> = {
   message: 'var(--text-muted)', mention: 'var(--accent)', dm: 'var(--accent)',
   grade: '#f59e0b', deadline: '#ef4444', signature: '#0e7490',
   document: '#059669', assignment: '#3b82f6',
-  spark: '#eab308', pulse: '#14b8a6',
 }
 
 const filtered = computed(() => {
@@ -36,7 +34,6 @@ const filtered = computed(() => {
   if (filter.value === 'messages') return list.filter(n => ['message', 'mention', 'dm'].includes(n.category ?? ''))
   if (filter.value === 'grades') return list.filter(n => n.category === 'grade')
   if (filter.value === 'deadlines') return list.filter(n => n.category === 'deadline')
-  if (filter.value === 'spark') return list.filter(n => ['spark', 'pulse'].includes(n.category ?? ''))
   return list.filter(n => ['signature', 'document', 'assignment'].includes(n.category ?? ''))
 })
 
@@ -181,7 +178,6 @@ function notifCategory(n: typeof appStore.notificationHistory[number]): string {
       <button :class="{ active: filter === 'messages' }" @click="filter = 'messages'">Messages</button>
       <button :class="{ active: filter === 'grades' }" @click="filter = 'grades'">Notes</button>
       <button :class="{ active: filter === 'deadlines' }" @click="filter = 'deadlines'">Échéances</button>
-      <button :class="{ active: filter === 'spark' }" @click="filter = 'spark'">Live</button>
       <button :class="{ active: filter === 'other' }" @click="filter = 'other'">Autre</button>
     </div>
 
@@ -189,7 +185,7 @@ function notifCategory(n: typeof appStore.notificationHistory[number]): string {
     <div v-if="!hasAny" class="notif-empty">
       <Bell :size="28" class="notif-empty-icon" />
       <p class="notif-empty-title">Tout est calme</p>
-      <p class="notif-empty-desc">Les messages, notes et invitations Live apparaîtront ici</p>
+      <p class="notif-empty-desc">Les messages, notes et échéances apparaîtront ici</p>
     </div>
 
     <!-- Toutes lues -->

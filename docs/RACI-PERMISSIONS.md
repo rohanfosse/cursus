@@ -23,7 +23,7 @@ Chaque role herite des permissions des roles inferieurs.
 | **Supprimer une promo** | ✗ | ✓ |
 | **Supprimer un intervenant** | ✗ (peut ajouter/desassigner) | ✓ |
 | **Supprimer une categorie** | ✗ | ✓ |
-| Sessions live (CRUD, status, activites) | ✓ ses propres sessions | ✓ toutes |
+| Liaison Page vive d'une promo | ✓ ses propres promos | ✓ toutes |
 | Devoirs (modifier, supprimer, mark-missing) | ✓ ses propres promos | ✓ toutes |
 | Projets (modifier, supprimer, lier) | ✓ ses propres projets | ✓ tous |
 | Groupes (supprimer, membres) | ✓ ses propres promos | ✓ tous |
@@ -197,28 +197,24 @@ Chaque role herite des permissions des roles inferieurs.
 
 ---
 
-## Live Quiz (`/api/live`)
+## Page vive (`/api/pagevive`)
+
+Le contenu pedagogique vit dans Page vive ; ces routes relient une promo a son
+espace et relaient des agregats (aucune donnee individuelle d'eleve).
 
 | Methode | Route | Student | TA | Teacher | Admin | Condition |
 |---------|-------|---------|-----|---------|-------|-----------|
-| GET | `/sessions/:id` | ✓* | ✓ | ✓ | ✓ | Meme promo |
-| GET | `/sessions/code/:code` | ✓ | ✓ | ✓ | ✓ | Public |
-| GET | `/sessions/promo/:promoId` | ✓* | ✓ | ✓ | ✓ | Meme promo |
-| GET | `/sessions/promo/:promoId/active` | ✓* | ✓ | ✓ | ✓ | Meme promo |
-| GET | `/sessions/promo/:promoId/history` | ✓* | ✓ | ✓ | ✓ | Meme promo |
-| GET | `/sessions/promo/:promoId/stats` | ✓* | ✓ | ✓ | ✓ | Meme promo |
-| GET | `/sessions/:id/leaderboard` | ✓* | ✓ | ✓ | ✓ | Meme promo |
-| GET | `/activities/:id/results` | ✓* | ✓ | ✓ | ✓ | Meme promo |
-| POST | `/activities/:id/respond` | ✓* | ✓ | ✓ | ✓ | Meme promo |
-| POST | `/sessions` | ✗ | ✗ | ✓ | ✓ | — |
-| POST | `/sessions/:id/clone` | ✗ | ✗ | ✓ | ✓ | — |
-| POST | `/sessions/:id/activities` | ✗ | ✗ | ✓* | ✓ | Propre session (`requireSessionOwner`) |
-| PATCH | `/sessions/:id/status` | ✗ | ✗ | ✓* | ✓ | Propre session (`requireSessionOwner`) |
-| PATCH | `/sessions/:id/activities/reorder` | ✗ | ✗ | ✓* | ✓ | Propre session (`requireSessionOwner`) |
-| PATCH | `/activities/:id` | ✗ | ✗ | ✓* | ✓ | Propre activite (`requireActivityOwner`) |
-| PATCH | `/activities/:id/status` | ✗ | ✗ | ✓* | ✓ | Propre activite (`requireActivityOwner`) |
-| DELETE | `/sessions/:id` | ✗ | ✗ | ✓* | ✓ | Propre session (`requireSessionOwner`) |
-| DELETE | `/activities/:id` | ✗ | ✗ | ✓* | ✓ | Propre activite (`requireActivityOwner`) |
+| POST | `/laissez-passer` | ✓* | ✓* | ✓* | ✓ | Membre de la promo (l'etudiant : sa promo en base) |
+| GET | `/partie` | ✓* | ✓* | ✓* | ✓ | Membre de la promo |
+| GET | `/suivi/:promoId` | ✗ | ✓* | ✓* | ✓ | Equipe de la promo (`requirePromoMember`) |
+| GET | `/cle` | ✗ | ✗ | ✓ | ✓ | Sa propre cle (debut et date, jamais la cle) |
+| PUT | `/cle` | ✗ | ✗ | ✓ | ✓ | Sa propre cle, verifiee aupres de Page vive |
+| DELETE | `/cle` | ✗ | ✗ | ✓ | ✓ | Sa propre cle ; retire les liaisons qu'elle portait |
+| GET | `/promos` | ✗ | ✗ | ✓ | ✓ | Promos et espaces lus avec sa cle |
+| GET | `/recherche` | ✗ | ✗ | ✓ | ✓ | — |
+| GET | `/liaisons/:promoId` | ✗ | ✗ | ✓* | ✓ | Propres promos (`requirePromoAdmin`) |
+| PUT | `/liaisons/:promoId` | ✗ | ✗ | ✓* | ✓ | Propres promos (`requirePromoAdmin`) |
+| DELETE | `/liaisons/:promoId` | ✗ | ✗ | ✓* | ✓ | Propres promos (`requirePromoAdmin`) |
 
 ---
 
@@ -386,11 +382,10 @@ Chaque role herite des permissions des roles inferieurs.
 | `requireRole('ta')` | ta | Intervenants + enseignants + admin |
 | `requirePromo(fn)` | student+ | Isole l'etudiant a sa promo |
 | `requirePromoAdmin(fn)` | teacher | Verifie l'affectation enseignant-promo |
+| `requirePromoMember(fn)` | student+ | Membre de la promo : etudiant inscrit, enseignant affecte, intervenant d'un projet de la promo |
 | `requireProject(fn)` | ta | Verifie l'affectation TA-projet |
 | `requireMessageOwner` | student+ | Auteur du message uniquement |
 | `requireDmParticipant` | student+ | Participant du DM (boite partagee / TA scope) |
-| `requireSessionOwner(table)` | teacher | Createur de la session live |
-| `requireActivityOwner(actTable, sessTable)` | teacher | Createur de l'activite (via session) |
 | `requireTravailOwner` | teacher | Devoir dans une promo geree par l'enseignant |
 | `requireProjectOwner` | teacher | Createur du projet (`created_by`) |
 | `requireGroupOwner` | teacher | Groupe dans une promo geree par l'enseignant |

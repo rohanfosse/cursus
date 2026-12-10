@@ -47,10 +47,9 @@ Voir d'un coup d'oeil ou on en est. Vue personnalisee avec les priorites du jour
 
 Ces fonctionnalites enrichissent l'experience mais ne sont pas le coeur. Elles peuvent etre desactivees ou reportees.
 
-- **Quiz live** : QCM, sondages, nuages de mots en temps reel
+- **Page vive** : l'espace de cours de la promo et ses quiz en direct, affiches dans Cursus (le contenu vit sur pagevive.fr)
 - **Kanban projet** : suivi visuel des projets par colonnes
 - **Timeline** : frise chronologique des devoirs
-- **REX** : retours d'experience interactifs
 - **Signature PDF** : circuit de signature pour les conventions
 - **Mode hors-ligne** : consultation des donnees sans connexion
 

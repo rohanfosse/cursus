@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.363.2 (2026-12-10)
+
+### Ménage après le passage à Page vive
+
+- Le centre de notifications perd son filtre « Live », et les réglages leurs
+  raccourcis Live et Pulse ainsi que la mention des invitations Live : ces
+  modules n'existent plus.
+- La démo parle des quiz Page vive au lieu des quiz Spark et de l'onglet Live.
+- **Sécurité :** la politique de contenu (CSP) n'autorise plus le code évalué
+  à la volée (`unsafe-eval`, WebAssembly) ni les scripts du CDN jsdelivr, qui
+  ne servaient qu'aux notebooks Python de Lumen.
+- **Documentation :** le README, les permissions et la charte décrivent Page
+  vive à la place de Lumen et de Live ; `docs/LUMEN.md` est retiré.
+
 ## v2.363.1 (2026-12-10)
 
 ### Import d'étudiants : seulement dans vos promotions

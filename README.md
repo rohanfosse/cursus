@@ -57,8 +57,8 @@ Un seul endroit, plus de charge mentale.
 
 ### Un seul endroit
 
-Chat, devoirs, documents, dashboard, quiz live, RDV. Plus besoin de jongler
-entre 5 onglets ouverts.
+Chat, devoirs, documents, dashboard, RDV, et les cours et quiz de Page vive
+dans le même panneau. Plus besoin de jongler entre 5 onglets ouverts.
 
 </td>
 <td width="33%" valign="top">
@@ -154,36 +154,20 @@ notes, progression, calendrier. Vues dédiées enseignant / étudiant.
 <tr>
 <td valign="top">
 
-**Lumen**<br /><sub>Liseuse de cours</sub>
+**Page vive**<br /><sub>cours et quiz en direct</sub>
 
 </td>
 <td>
 
-Cours markdown adossés à GitHub (1 promo = 1 organisation, 1 cours = 1 repo).
-Détection auto des chapitres, scaffold « Nouveau cours » en 1 clic,
-**recherche FTS5**, KaTeX + Mermaid + admonitions, édition inline, notes
-privées, tracking de lecture, **PDF intégré** (pdf.js), **runner notebooks
-.ipynb** (Pyodide).
-
-</td>
-</tr>
-
-<tr>
-<td valign="top">
-
-**Live**<br /><sub>4 modes interactifs</sub>
-
-</td>
-<td>
-
-Module unifié avec 4 catégories :<br />
-&middot; **Spark** &mdash; quiz QCM, vrai/faux, association, estimation,
-réponse courte, scoring + podium<br />
-&middot; **Pulse** &mdash; feedback anonyme : nuage de mots, échelle,
-humeur, sondage, matrice, priorité<br />
-&middot; **Code** &mdash; éditeur live avec coloration syntaxique<br />
-&middot; **Board** &mdash; brainstorming collaboratif, post-its, votes,
-drag &amp; drop, export Markdown
+Cours, exercices et quiz vivent sur [Page vive](https://pagevive.fr) ; une
+promo Cursus s'y relie par la **clé de liaison** de son enseignant.<br />
+&middot; l'**espace de la promo** s'ouvre dans Cursus, sans autre compte<br />
+&middot; un bandeau **« Quiz en cours »** lance la partie dans Cursus, le
+pseudo prérempli avec le prénom<br />
+&middot; l'onglet **Page vive** du tableau de bord montre les séances, la
+réussite et le point de la semaine : des totaux, rien sur un élève<br />
+&middot; les **devoirs** renvoient aux chapitres et exercices, et les liens
+pagevive.fr s'affichent en aperçu dans les messages
 
 </td>
 </tr>
@@ -380,7 +364,7 @@ flowchart LR
     subgraph External[Services externes]
         MS[Microsoft Graph<br/>Outlook + Teams]
         SMTP[SMTP<br/>e-mails RDV]
-        GH[GitHub API<br/>Lumen courses]
+        PV[Page vive<br/>espaces, quiz, suivi]
     end
 
     D -->|IPC + HTTP| Server
@@ -393,7 +377,7 @@ flowchart LR
 
     Server -->|OAuth2| MS
     Server --> SMTP
-    Server -->|REST| GH
+    Server -->|REST + clé de liaison| PV
 ```
 
 <br />
@@ -498,6 +482,7 @@ NODE_ENV=production PORT=3001 JWT_SECRET=<secret-32-chars> node server/index.js
 | `AZURE_CLIENT_SECRET`  | Azure AD client secret (booking)           | -                       |
 | `SMTP_HOST`            | Serveur SMTP (e-mails RDV)                 | -                       |
 | `SMTP_USER`            | Utilisateur SMTP                           | -                       |
+| `PAGEVIVE_URL`         | Adresse de Page vive (pont)                | `https://pagevive.fr`   |
 | `SMTP_PASS`            | Mot de passe SMTP                          | -                       |
 
 </details>

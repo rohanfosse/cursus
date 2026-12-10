@@ -1,6 +1,6 @@
 /** SettingsNotifications — section Notifications du modal Settings. */
 <script setup lang="ts">
-import { BellRing, AtSign, MessageSquare, BookOpen, Megaphone, MoonStar, Clock, Zap, HeartPulse, Volume2 } from 'lucide-vue-next'
+import { BellRing, AtSign, MessageSquare, BookOpen, Megaphone, MoonStar, Clock, Volume2 } from 'lucide-vue-next'
 import { useSettingsPreferences } from '@/composables/useSettingsPreferences'
 
 const {
@@ -99,10 +99,6 @@ function previewSound() {
           <div class="stg-switch-thumb" />
         </div>
       </label>
-      <div class="stg-info-row">
-        <Zap :size="12" style="color:#eab308;flex-shrink:0" />
-        <span class="stg-toggle-desc">Les invitations Live sont toujours notifiées pour ne pas manquer une session en direct.</span>
-      </div>
     </div>
 
     <!-- Mode Ne Pas Deranger -->
@@ -195,11 +191,4 @@ function previewSound() {
   color: var(--text-muted); cursor: pointer; transition: all .15s;
 }
 .stg-sound-preview:hover { background: var(--bg-hover); color: var(--text-primary); }
-.stg-info-row {
-  display: flex; align-items: flex-start; gap: 8px;
-  padding: 8px 12px; margin-top: 4px;
-  background: rgba(234,179,8,.04);
-  border: 1px solid rgba(234,179,8,.1);
-  border-radius: var(--radius-sm);
-}
 </style>

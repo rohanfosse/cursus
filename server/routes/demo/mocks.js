@@ -411,7 +411,7 @@ router.get('/admin/rappels', (_req, res) => res.json({
   ok: true,
   data: [
     { id: 1, promo_tag: 'L3 INFO',  date: day(-3), title: 'Corriger TP3 Tri rapide',         description: 'Reste 8 rendus à noter. Barème : 30/30 algo + 20/20 tests.', bloc: 'Algorithmique', done: 1 },
-    { id: 2, promo_tag: 'L3 INFO',  date: day(0),  title: 'Récap quiz Spark complexité',     description: 'Faire un point en cours sur les questions <50% de bonnes réponses.', bloc: 'Algorithmique', done: 0 },
+    { id: 2, promo_tag: 'L3 INFO',  date: day(0),  title: 'Récap quiz complexité',     description: 'Faire un point en cours sur les questions <50% de bonnes réponses.', bloc: 'Algorithmique', done: 0 },
     { id: 3, promo_tag: 'L3 INFO',  date: day(2),  title: 'Lancer la campagne soutenances',  description: 'Ouvrir le lien de booking pour les soutenances Projet Web E4.',     bloc: 'Projet Web', done: 0 },
     { id: 4, promo_tag: 'L3 INFO',  date: day(5),  title: 'Préparer le sujet TP4 AVL',       description: 'Finaliser le sujet, générer les tests automatises CI.',              bloc: 'Algorithmique', done: 0 },
     { id: 5, promo_tag: 'L2 INFO',  date: day(7),  title: 'Réunion responsable promo L2',    description: 'Bilan mi-semestre + ajustement planning.',                          bloc: null, done: 0 },
