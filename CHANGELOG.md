@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.364.0 (2026-12-10)
+
+### Première connexion : une seule fenêtre
+
+- La confidentialité, le mot de passe imposé et l'assistant de bienvenue
+  s'enchaînaient en trois fenêtres. Ils tiennent maintenant dans une seule,
+  en trois étapes au plus : mot de passe, photo, salons. Seules les étapes
+  utiles s'affichent (un enseignant n'a que le mot de passe).
+- La confidentialité devient une mention sous la première étape, avec un
+  lien vers la politique complète. Plus de « J'ai compris » à cliquer avant
+  de commencer. La fenêtre complète reste accessible depuis les Paramètres.
+- Le champ « Mot de passe actuel » s'appelle « Mot de passe temporaire » à
+  la première connexion, et les critères du mot de passe sont visibles dès
+  le départ.
+- En simulation d'un étudiant, l'enseignant ne voit plus l'assistant de
+  bienvenue de cet étudiant.
+
 ## v2.363.1 (2026-12-10)
 
 ### Import d'étudiants : seulement dans vos promotions

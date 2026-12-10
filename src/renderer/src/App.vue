@@ -40,9 +40,9 @@
   import SidebarWrapper from '@/components/sidebar/SidebarWrapper.vue'
   import LoginOverlay        from '@/components/auth/LoginOverlay.vue'
   // Modales frequentes gardees synchrones : ConfirmModal (hot via useConfirm),
-  // CmdPalette (Ctrl+K instant), ChangePasswordModal (force a la 1re connexion).
+  // CmdPalette (Ctrl+K instant), FirstLoginFlow (des la 1re connexion).
   import CmdPalette           from '@/components/modals/CmdPalette.vue'
-  import ChangePasswordModal from '@/components/modals/ChangePasswordModal.vue'
+  import FirstLoginFlow       from '@/components/onboarding/FirstLoginFlow.vue'
 
   // Modales rares => async : chunk separe, charge au 1er usage seulement.
   // Economise ~400-800 Ko de JS au boot du renderer.
@@ -64,7 +64,6 @@
   const ClasseModal          = defineAsyncComponent(() => import('@/components/modals/ClasseModal.vue'))
   const CreatePromoModal     = defineAsyncComponent(() => import('@/components/modals/CreatePromoModal.vue'))
   const SignatureModal       = defineAsyncComponent(() => import('@/components/modals/SignatureModal.vue'))
-  const OnboardingWizard     = defineAsyncComponent(() => import('@/components/onboarding/OnboardingWizard.vue'))
 
   const appStore = useAppStore()
   const modals   = useModalsStore()
@@ -145,21 +144,24 @@
   const sidebarEl = ref<HTMLElement | null>(null)
   useFocusTrap(sidebarEl, sidebarOpen)
 
-  // ── Changement de mot de passe forcé (première connexion) ─────────────────
-  const showForcedPasswordChange = computed(() =>
-    !!appStore.currentUser && appStore.currentUser.must_change_password === 1,
+  // ── Première connexion : une seule fenêtre (FirstLoginFlow) ───────────────
+  // Mot de passe temporaire à remplacer, puis, pour un étudiant, photo et
+  // salons. La mention de confidentialité y remplace la fenêtre RGPD.
+  // Jamais pendant une simulation : l'enseignant n'a pas a faire l'accueil
+  // a la place de l'etudiant (la simulation ne porte pas onboarding_done).
+  const needsPasswordChange = computed(() =>
+    !!appStore.currentUser && !appStore.isSimulating && appStore.currentUser.must_change_password === 1,
   )
-
-  // ── Onboarding wizard (étudiants, première connexion) ──────────────────────
-  const showOnboarding = computed(() =>
+  const needsOnboarding = computed(() =>
     !!appStore.currentUser
+    && !appStore.isSimulating
     && appStore.currentUser.type === 'student'
-    && appStore.currentUser.onboarding_done !== 1
-    && appStore.currentUser.must_change_password !== 1,
+    && appStore.currentUser.onboarding_done !== 1,
   )
+  const showFirstLogin = computed(() => needsPasswordChange.value || needsOnboarding.value)
   const onboardingChannels = ref<Array<{ id: number; name: string; type: string; description?: string | null }>>([])
 
-  watch(showOnboarding, async (show) => {
+  watch(needsOnboarding, async (show) => {
     if (show && appStore.currentUser?.promo_id) {
       try {
         const res = await window.api.getChannels(appStore.currentUser.promo_id)
@@ -169,7 +171,7 @@
   }, { immediate: true })
 
   async function onOnboardingComplete() {
-    if (appStore.currentUser) {
+    if (appStore.currentUser && needsOnboarding.value) {
       try {
         await window.api.completeOnboarding(appStore.currentUser.id)
       } catch { /* ignore */ }
@@ -188,9 +190,10 @@
   function openPrivacy() { showPrivacy.value = true }
   ;(window as Window & { __cursusShowPrivacy?: () => void }).__cursusShowPrivacy = openPrivacy
 
-  // Afficher uniquement la premiere fois (revoir via Settings)
+  // Afficher uniquement la premiere fois (revoir via Settings). A la premiere
+  // connexion, FirstLoginFlow porte la mention a la place de cette fenetre.
   watch(() => appStore.currentUser, (user) => {
-    if (user && !localStorage.getItem(PRIVACY_KEY)) {
+    if (user && !showFirstLogin.value && !localStorage.getItem(PRIVACY_KEY)) {
       showPrivacy.value = true
     }
     // Charger l'etat des modules enrichissement des que l'utilisateur est connecte
@@ -242,7 +245,7 @@
   // exister derriere la modale, sinon la zone principale reste vide une fois
   // le mot de passe defini (comptes importes : must_change_password = 1).
   router.beforeEach((_to, from, next) => {
-    if (from.matched.length && (showForcedPasswordChange.value || showOnboarding.value)) {
+    if (from.matched.length && showFirstLogin.value) {
       next(false)
       return
     }
@@ -575,18 +578,12 @@
       @next-request="openNextPendingSignature"
     />
 
-    <!-- Changement de mot de passe forcé (première connexion) -->
-    <ChangePasswordModal
-      :model-value="showForcedPasswordChange"
-      :forced="true"
-      @update:model-value="() => {}"
-      @changed="() => {}"
-    />
-
-    <!-- Wizard d'onboarding (étudiants, après changement de mot de passe) -->
-    <OnboardingWizard
-      v-if="showOnboarding"
+    <!-- Première connexion : mot de passe, photo, salons, en une fenêtre -->
+    <FirstLoginFlow
+      v-if="showFirstLogin"
       :user="appStore.currentUser!"
+      :needs-password="needsPasswordChange"
+      :needs-onboarding="needsOnboarding"
       :channels="onboardingChannels"
       @complete="onOnboardingComplete"
     />
