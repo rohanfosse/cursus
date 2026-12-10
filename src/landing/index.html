@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Cursus : messagerie temps réel, gestion de devoirs, liseuse de cours depuis GitHub, quiz et sondages live, prise de rendez-vous. Open source et gratuit pour promotions post-bac." />
+  <meta name="description" content="Cursus : messagerie temps réel, gestion de devoirs, documents, prise de rendez-vous, et tes cours et quiz en direct via Page vive. Open source et gratuit pour promotions post-bac." />
   <meta name="theme-color" content="#f9fafb" />
   <title>Cursus - Messagerie, devoirs, quiz et rendez-vous pour promotions post-bac</title>
 
   <!-- SEO : Open Graph -->
   <meta property="og:title" content="Cursus - Messagerie, devoirs et quiz pour promotions post-bac" />
-  <meta property="og:description" content="Messagerie, devoirs, liseuse de cours depuis GitHub, quiz et sondages live, RDV. Open source et gratuit pour promotions post-bac." />
+  <meta property="og:description" content="Messagerie, devoirs, RDV, cours et quiz en direct via Page vive. Open source et gratuit pour promotions post-bac." />
   <meta property="og:image" content="https://cursus.school/assets/icon-512.png" />
   <meta property="og:url" content="https://cursus.school/" />
   <meta property="og:type" content="website" />
@@ -19,7 +19,7 @@
   <!-- SEO : Twitter Card -->
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Cursus - Messagerie, devoirs et quiz pour promotions post-bac" />
-  <meta name="twitter:description" content="Messagerie, devoirs, liseuse de cours depuis GitHub, quiz et sondages live, RDV. Open source et gratuit pour promotions post-bac." />
+  <meta name="twitter:description" content="Messagerie, devoirs, RDV, cours et quiz en direct via Page vive. Open source et gratuit pour promotions post-bac." />
   <meta name="twitter:image" content="https://cursus.school/assets/icon-512.png" />
   <meta name="author" content="Rohan Fosse">
 
@@ -33,7 +33,7 @@
     "@type": "WebApplication",
     "name": "Cursus",
     "url": "https://cursus.school",
-    "description": "Plateforme pédagogique tout-en-un pour les promotions post-bac. Chat, devoirs, documents, quiz, feedback et prise de rendez-vous.",
+    "description": "Plateforme pédagogique pour les promotions post-bac. Chat, devoirs, documents, agenda et prise de rendez-vous. Cours et quiz en direct via Page vive.",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Windows, macOS, Web",
     "inLanguage": "fr",
@@ -99,7 +99,7 @@
     .fade-up { opacity: 0; transform: translateY(24px) scale(0.98); transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1); }
     .fade-up.visible { opacity: 1; transform: translateY(0) scale(1); }
   </style>
-  <link rel="stylesheet" href="style.css?v=284" />
+  <link rel="stylesheet" href="style.css?v=285" />
 </head>
 <body>
 
@@ -158,7 +158,7 @@
       <div class="hero-intro fade-up">
         <span class="hero-badge"><span class="hero-badge-mono" id="pill-version">v2.256</span> <span class="sep">&middot;</span> Open source</span>
         <h1 class="hero-headline">Pilote ta promo : chat, devoirs, cours,<br>quiz et RDV en un seul endroit.</h1>
-        <p class="hero-subhead">Conçu pour les enseignants et les étudiants du post-bac. Open source, prêt à l'emploi.</p>
+        <p class="hero-subhead">Conçu pour les enseignants et les étudiants du post-bac. Cours et quiz branchés sur Page vive. Open source, prêt à l'emploi.</p>
       </div>
 
       <!-- Bento Grid: 6 cartes interactives. Pas de fade-up parent : le
@@ -210,12 +210,12 @@
           </div>
         </a>
 
-        <!-- Card 4: Live (Spark + Pulse + Code + Board) -->
-        <a href="#feat-spark" class="bento-card" data-color="live" aria-label="Découvrir Live">
+        <!-- Card 4: Quiz en direct (lancé depuis Page vive, joué dans Cursus) -->
+        <a href="#feat-quiz" class="bento-card" data-color="live" aria-label="Découvrir les quiz en direct">
           <div class="bento-header">
             <div class="bento-icon-circle" style="--ic: var(--color-live)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="bs-g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F59E0B"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#EF4444"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="url(#bs-g)" opacity=".08"/><path d="M36 4L14 34 28 34 24 60 50 26 34 26Z" fill="url(#bs-g)" opacity=".15" stroke="url(#bs-g)" stroke-width="2.5" stroke-linejoin="round"/><path d="M34.5 10L18 34 29 34 26 54 46 28 34 28Z" fill="none" stroke="url(#bs-g)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="18" r="1.8" fill="#FCD34D" opacity=".7"/><circle cx="52" cy="14" r="1.4" fill="#F97316" opacity=".6"/></svg></div>
-            <div class="bento-titles"><span class="bento-title">Live</span><span class="bento-subtitle">Quiz · Feedback · Code · Board</span></div>
-            <span class="bento-live-badge" aria-label="Session en direct"><span class="bento-live-badge-dot"></span>LIVE</span>
+            <div class="bento-titles"><span class="bento-title">Quiz en direct</span><span class="bento-subtitle">Avec Page vive</span></div>
+            <span class="bento-live-badge" aria-label="Quiz en cours"><span class="bento-live-badge-dot"></span>LIVE</span>
           </div>
           <div class="bento-demo bento-live-demo">
             <div class="bento-live-q">Quelle complexité ?</div>
@@ -246,18 +246,18 @@
           </div>
         </a>
 
-        <!-- Card 6: Lumen -->
-        <a href="#feat-lumen" class="bento-card" data-color="lumen" aria-label="Découvrir les cours">
+        <!-- Card 6: Cours (contenu sur Page vive, espace de la promo dans Cursus) -->
+        <a href="#feat-pagevive" class="bento-card" data-color="lumen" aria-label="Découvrir les cours sur Page vive">
           <div class="bento-header">
-            <div class="bento-icon-circle" style="--ic: var(--color-lumen)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="bl-g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FCD34D"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="url(#bl-g)" opacity=".08"/><path d="M32 8C24 8 18 14 18 22c0 6 3 10 7 14v6c0 2 2 4 4 4h6c2 0 4-2 4-4v-6c4-4 7-8 7-14 0-8-6-14-14-14Z" fill="url(#bl-g)" opacity=".18" stroke="url(#bl-g)" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 56h8M30 50h4" stroke="url(#bl-g)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
-            <div class="bento-titles"><span class="bento-title">Cours</span><span class="bento-subtitle">Markdown depuis GitHub</span></div>
+            <div class="bento-icon-circle" style="--ic: var(--color-lumen)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+            <div class="bento-titles"><span class="bento-title">Cours</span><span class="bento-subtitle">Sur Page vive</span></div>
             <span class="bento-stat-pill" aria-label="3 chapitres">3 ch.</span>
           </div>
           <div class="bento-demo bento-lumen-demo">
-            <div class="bento-lumen-line bento-lumen-h1"># Tri rapide</div>
+            <div class="bento-lumen-line bento-lumen-h1">Ch. 1 · Tri rapide</div>
             <div class="bento-lumen-line bento-lumen-text">Complexité : <span class="bento-lumen-tex">O(n·log n)</span></div>
             <div class="bento-lumen-line bento-lumen-code">function quicksort(arr)</div>
-            <div class="bento-progress-track" aria-hidden="true"><div class="bento-progress-fill bento-progress-fill--lumen" style="--w: 42%"></div></div>
+            <div class="bento-live-meta"><span>pagevive.fr</span><span class="bento-live-meta-sep">·</span><span>lié au TP Algo</span></div>
           </div>
         </a>
       </div>
@@ -510,47 +510,36 @@
       </div>
     </section>
 
-    <!-- Feature 4: Spark / Live -->
-    <section id="feat-spark" class="feature-section fade-up" data-color="live">
+    <!-- Feature 4: Quiz en direct (lancé dans Page vive, joué dans Cursus) -->
+    <section id="feat-quiz" class="feature-section fade-up" data-color="live">
       <div class="container feature-row reverse">
         <div class="feature-text">
           <div class="feature-icon" style="--fc: var(--color-live)"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="fs-g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F59E0B"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#EF4444"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="url(#fs-g)" opacity=".08"/><path d="M36 4L14 34 28 34 24 60 50 26 34 26Z" fill="url(#fs-g)" opacity=".15" stroke="url(#fs-g)" stroke-width="2.5" stroke-linejoin="round"/><path d="M34.5 10L18 34 29 34 26 54 46 28 34 28Z" fill="none" stroke="url(#fs-g)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="18" r="1.8" fill="#FCD34D" opacity=".7"/><circle cx="52" cy="14" r="1.4" fill="#F97316" opacity=".6"/><circle cx="54" cy="44" r="1.8" fill="#FCD34D" opacity=".5"/></svg></div>
-          <h2>Live : 4 modes interactifs en temps réel</h2>
-          <p class="feature-desc">Un module unifié avec 4 catégories. Quiz, sondages anonymes, code partagé en direct et tableau collaboratif.</p>
+          <h2>Quiz en direct : lancé dans Page vive, joué dans Cursus</h2>
+          <p class="feature-desc">Tu lances un quiz Page vive pour ta promo. Dans Cursus, un bandeau « Quiz en cours » s'affiche et tes étudiants jouent sans quitter l'app.</p>
           <ul class="feature-list">
-            <li>Quiz : 5 formats avec scoring et podium</li>
-            <li>Sondage : questions anonymes, nuage de mots, échelle</li>
-            <li>Code : éditeur en direct avec coloration syntaxique</li>
-            <li>Board : post-its collaboratifs avec votes et drag & drop</li>
+            <li>Bandeau « Quiz en cours » pour toute la promo</li>
+            <li>On joue dans Cursus, sans changer d'onglet</li>
+            <li>Pseudo prérempli avec le prénom, modifiable</li>
+            <li>Réussite et questions à revoir dans ton suivi</li>
           </ul>
         </div>
         <div class="mini-demo mini-demo-left" id="demo-live">
           <div class="demo-window">
-            <div class="demo-titlebar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="demo-title" id="live-mode-title">Quiz</span><span class="live-rec"><span class="live-rec-dot"></span>LIVE</span></div>
+            <div class="demo-titlebar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="demo-title">Cursus · L3 Info 25-26</span><span class="live-rec"><span class="live-rec-dot"></span>LIVE</span></div>
 
-            <!-- Selecteur de mode (auto-rotation + clic manuel) -->
-            <div class="live-tabs" role="tablist" aria-label="Mode Live">
-              <button class="live-tab live-tab--active" data-live-mode="spark" role="tab" aria-selected="true">
-                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                Quiz
-              </button>
-              <button class="live-tab" data-live-mode="pulse" role="tab" aria-selected="false">
-                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                Sondage
-              </button>
-              <button class="live-tab" data-live-mode="code" role="tab" aria-selected="false">
-                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                Code
-              </button>
-              <button class="live-tab" data-live-mode="board" role="tab" aria-selected="false">
-                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18M3 9h18"/></svg>
-                Board
-              </button>
-              <span class="live-rotate-hint" aria-hidden="true">auto</span>
+            <!-- Bandeau affiché dans Cursus quand l'enseignant lance un quiz Page vive -->
+            <div class="live-banner" role="status">
+              <span class="live-banner-ic" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+              <span class="live-banner-text"><b>Quiz en cours</b> · lancé depuis Page vive</span>
+              <span class="live-banner-pseudo" aria-label="Pseudo : Emma, modifiable" title="Pseudo prérempli avec ton prénom, modifiable">
+                <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>
+                Emma
+              </span>
             </div>
 
-            <!-- Mode Spark : quiz interactif (existant) -->
-            <div class="demo-live-body live-pane live-pane--active" id="live-quiz-demo" data-live-pane="spark">
+            <!-- Quiz interactif (questions, votes de la salle, résultats) -->
+            <div class="demo-live-body" id="live-quiz-demo">
               <div class="live-question">
                 <span class="live-q-badge" id="live-q-badge">Question 1/3</span>
                 <span class="live-q-text" id="live-q-text"></span>
@@ -561,79 +550,12 @@
                 <span class="live-timer" id="live-q-timer"></span>
               </div>
             </div>
-
-            <!-- Mode Pulse : sondage anonyme + nuage de mots -->
-            <div class="demo-live-body live-pane" data-live-pane="pulse" aria-hidden="true">
-              <div class="live-pulse-header">
-                <div class="live-pulse-q-label">Question ouverte</div>
-                <div class="live-pulse-q">Comment vous sentez-vous sur le projet&nbsp;?</div>
-              </div>
-              <div class="live-pulse-cloud" id="live-pulse-cloud"></div>
-              <div class="live-pulse-top" id="live-pulse-top" aria-label="Top des ressentis"></div>
-              <form class="live-pulse-form" id="live-pulse-form" autocomplete="off">
-                <span class="live-pulse-input-icon" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-                </span>
-                <input type="text" class="live-pulse-input" id="live-pulse-input" maxlength="20" placeholder="Ajoute ton mot anonymement…" aria-label="Ton ressenti en un mot" />
-                <button type="submit" class="live-pulse-add" aria-label="Envoyer ton mot">
-                  <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                </button>
-              </form>
-              <div class="live-footer">
-                <span class="live-participants" id="live-pulse-count">22 réponses anonymes</span>
-                <span class="live-timer">Live · anonyme</span>
-              </div>
-            </div>
-
-            <!-- Mode Code : editeur partage avec curseurs collaboratifs -->
-            <div class="demo-live-body live-pane" data-live-pane="code" aria-hidden="true">
-              <div class="live-code-tabs" id="live-code-tabs" role="tablist" aria-label="Fichiers ouverts">
-                <button type="button" class="live-code-tab live-code-tab--active" data-live-code-file="binary_search.py" role="tab" aria-selected="true">
-                  <span class="live-code-tab-ext live-code-tab-ext--py">PY</span>binary_search.py
-                </button>
-                <button type="button" class="live-code-tab" data-live-code-file="tests.py" role="tab" aria-selected="false">
-                  <span class="live-code-tab-ext live-code-tab-ext--py">PY</span>tests.py
-                </button>
-                <button type="button" class="live-code-tab" data-live-code-file="data.json" role="tab" aria-selected="false">
-                  <span class="live-code-tab-ext live-code-tab-ext--json">JSON</span>data.json
-                </button>
-                <button type="button" class="live-code-tab" data-live-code-file="README.md" role="tab" aria-selected="false">
-                  <span class="live-code-tab-ext live-code-tab-ext--md">MD</span>README.md
-                </button>
-                <span class="live-code-cursors">
-                  <span class="live-code-cur" style="--c:#6366F1" title="Prof. Martin">MR</span>
-                  <span class="live-code-cur" style="--c:#059669" title="Emma L.">EL</span>
-                  <span class="live-code-cur" style="--c:#D97706" title="Jean D.">JD</span>
-                </span>
-              </div>
-              <pre class="live-code-pre" id="live-code-pre"></pre>
-              <div class="live-footer">
-                <span class="live-participants">3 co-éditeurs</span>
-                <span class="live-timer live-timer--saved">Sauvegardé il y a 2s</span>
-              </div>
-            </div>
-
-            <!-- Mode Board : post-its collaboratifs avec votes -->
-            <div class="demo-live-body live-pane" data-live-pane="board" aria-hidden="true">
-              <div class="live-board-q">Brainstorming&nbsp;: que retenir du sprint&nbsp;?</div>
-              <div class="live-board">
-                <div class="live-stickie" style="--c:#FCD34D;--r:-1.4deg"><span class="live-stickie-text">Pair programming top</span><span class="live-stickie-votes"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>5</span></div>
-                <div class="live-stickie" style="--c:#A7F3D0;--r:1.2deg"><span class="live-stickie-text">CI trop lente</span><span class="live-stickie-votes"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>3</span></div>
-                <div class="live-stickie live-stickie--top" style="--c:#FECACA;--r:-0.6deg"><span class="live-stickie-text">Daily 15 min max</span><span class="live-stickie-votes"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>8</span></div>
-                <div class="live-stickie" style="--c:#BFDBFE;--r:0.9deg"><span class="live-stickie-text">Refacto bento OK</span><span class="live-stickie-votes"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>2</span></div>
-                <div class="live-stickie" style="--c:#DDD6FE;--r:-1.7deg"><span class="live-stickie-text">Doc API à finir</span><span class="live-stickie-votes"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>4</span></div>
-              </div>
-              <div class="live-footer">
-                <span class="live-participants">14 contributeurs</span>
-                <span class="live-timer">Top voté: Daily 15min</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Feature 6: Pulse -->
+    <!-- Feature 5: Rendez-vous -->
     <section id="feat-rdv" class="feature-section fade-up" data-color="rex">
       <div class="container feature-row">
         <div class="feature-text">
@@ -672,47 +594,58 @@
       </div>
     </section>
 
-    <!-- Feature 7: Lumen -->
-    <section id="feat-lumen" class="feature-section fade-up" data-color="lumen">
+    <!-- Feature 7: Page vive (espace de la promo, devoirs, suivi agrégé) -->
+    <section id="feat-pagevive" class="feature-section fade-up" data-color="lumen">
       <div class="container feature-row reverse">
         <div class="feature-text">
-          <div class="feature-icon" style="--fc: var(--color-lumen)"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="fl-g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FCD34D"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="url(#fl-g)" opacity=".10"/><path d="M32 8C24 8 18 14 18 22c0 6 3 10 7 14v6c0 2 2 4 4 4h6c2 0 4-2 4-4v-6c4-4 7-8 7-14 0-8-6-14-14-14Z" fill="url(#fl-g)" opacity=".18" stroke="url(#fl-g)" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 56h8M30 50h4" stroke="url(#fl-g)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
-          <h2>Cours : tes repos GitHub dans une liseuse intégrée</h2>
-          <p class="feature-desc">Tes repos de cours GitHub deviennent un manuel interactif. Markdown, PDF et LaTeX rendus dans une interface de lecture pensée pour les étudiants.</p>
+          <div class="feature-icon" style="--fc: var(--color-lumen)"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+          <h2>Tes cours sur Page vive, l'espace de ta promo dans Cursus</h2>
+          <p class="feature-desc">Chapitres, exercices et quiz vivent sur Page vive. Tu relies ta promo une fois avec une clé de liaison, et Cursus ouvre son espace là où tes étudiants sont déjà.</p>
           <ul class="feature-list">
-            <li>Détection automatique des chapitres depuis GitHub</li>
-            <li>KaTeX, Mermaid, coloration syntaxique, PDF intégré</li>
-            <li>Recherche plein texte et liens vers les devoirs</li>
+            <li>Entrée « Page vive » dans le menu, sans compte en plus</li>
+            <li>Chapitres et exercices joints aux devoirs, à faire sur pagevive.fr</li>
+            <li>Aperçu des liens Page vive dans les messages</li>
+            <li>Onglet de suivi pour toi : chiffres de promo, rien d'individuel</li>
           </ul>
         </div>
-        <div class="mini-demo mini-demo-left" id="demo-lumen">
+        <div class="mini-demo mini-demo-left" id="demo-pagevive">
           <div class="demo-window">
-            <div class="demo-titlebar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="demo-title" id="lumen-title">Cours · Algorithmique</span></div>
-            <div class="demo-lumen-wrap">
-              <aside class="demo-lumen-sidebar" role="tablist" aria-label="Chapitres">
-                <!-- Selecteur de repo : cliquable, ouvre un menu deroulant -->
-                <button type="button" class="demo-lumen-repo" id="lumen-repo-toggle" aria-haspopup="true" aria-expanded="false">
-                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-                  <span class="demo-lumen-repo-name" id="lumen-repo-name">algorithmique-l1</span>
-                  <svg class="demo-lumen-repo-chev" aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div class="demo-lumen-repo-menu" id="lumen-repo-menu" hidden role="menu"></div>
-                <div class="demo-lumen-chaps" id="lumen-chaps" role="tablist" aria-label="Chapitres"></div>
-              </aside>
-              <div class="demo-lumen-main" id="lumen-main" role="tabpanel"></div>
+            <div class="demo-titlebar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="demo-title">Tableau de bord · L3 Info 25-26</span></div>
+            <!-- Onglet "Page vive" du tableau de bord enseignant : agrégats de la promo uniquement -->
+            <div class="pv-tabs">
+              <span class="pv-tab">Vue d'ensemble</span>
+              <span class="pv-tab">Devoirs</span>
+              <span class="pv-tab pv-tab--active">Page vive</span>
             </div>
-            <!-- Barre de progression de lecture (anime sur la longueur du chapitre) -->
-            <div class="demo-lumen-progress" aria-hidden="true">
-              <div class="demo-lumen-progress-fill" id="lumen-progress-fill" style="--p: 42%"></div>
+            <div class="pv-body">
+              <div class="pv-stats">
+                <div class="pv-stat"><span class="pv-stat-num">12</span><span class="pv-stat-lbl">sessions</span></div>
+                <div class="pv-stat"><span class="pv-stat-num pv-stat-num--accent">74&nbsp;%</span><span class="pv-stat-lbl">réussite</span></div>
+                <div class="pv-stat"><span class="pv-stat-num">2</span><span class="pv-stat-lbl">à revoir</span></div>
+              </div>
+              <div class="pv-card">
+                <div class="pv-card-head"><span>Réussite par semaine</span><span class="pv-card-meta">S6 → S12</span></div>
+                <svg class="pv-curve" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0 34.8 L33.3 28.2 L66.7 31.5 L100 21.6 L133.3 16.1 L166.7 18.3 L200 10.6 L200 48 L0 48 Z" fill="currentColor" opacity="0.10"/>
+                  <path d="M0 34.8 L33.3 28.2 L66.7 31.5 L100 21.6 L133.3 16.1 L166.7 18.3 L200 10.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                </svg>
+              </div>
+              <div class="pv-row">
+                <div class="pv-card">
+                  <div class="pv-card-head"><span>Questions à revoir</span></div>
+                  <div class="pv-review"><span class="pv-review-q">Rotation double AVL</span><span class="pv-review-pct">41&nbsp;%</span></div>
+                  <div class="pv-review"><span class="pv-review-q">Complexité du tri fusion</span><span class="pv-review-pct">48&nbsp;%</span></div>
+                </div>
+                <div class="pv-card">
+                  <div class="pv-card-head"><span>Point de la semaine</span><span class="pv-card-meta">S12</span></div>
+                  <div class="pv-mood" aria-label="Humeur moyenne 3,8 sur 5"><span class="pv-mood-track"><span class="pv-mood-fill" style="--w: 76%"></span></span><span class="pv-mood-val">3,8/5</span></div>
+                  <div class="pv-cloud"><span style="--s: 1.3">motivé</span><span style="--s: 1">curieux</span><span style="--s: .9">fatigué</span><span style="--s: .8">serein</span></div>
+                </div>
+              </div>
             </div>
-            <div class="demo-lumen-footer">
-              <span class="demo-lumen-progress-label" id="lumen-progress-label">42% lu</span>
-              <span class="demo-lumen-sep">·</span>
-              <span class="demo-lumen-link-chips" id="lumen-links" aria-label="Devoirs liés"></span>
-              <span class="demo-lumen-sync" title="Dernière synchro avec le repo GitHub">
-                <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                il y a 5 min
-              </span>
+            <div class="pv-footer">
+              <span class="pv-footer-note"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Chiffres de promo, rien d'individuel</span>
+              <span class="pv-footer-link">pagevive.fr <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></span>
             </div>
           </div>
         </div>
@@ -743,14 +676,14 @@
             </div>
           </div>
           <ol class="usecase-steps">
-            <li><span class="usecase-step-time">8h55</span><span class="usecase-step-text">Annonce dans <b>#algo-l3</b> avec les chapitres du jour.</span></li>
-            <li><span class="usecase-step-time">9h30</span><span class="usecase-step-text">Cours markdown ouvert depuis le repo GitHub partagé à l'écran.</span></li>
-            <li><span class="usecase-step-time">10h15</span><span class="usecase-step-text">Quiz live « complexité du tri rapide » : 28 réponses en 30 s.</span></li>
-            <li><span class="usecase-step-time">10h50</span><span class="usecase-step-text">TP posé en devoir, échéance vendredi 17h. Notification automatique.</span></li>
+            <li><span class="usecase-step-time">8h55</span><span class="usecase-step-text">Annonce dans <b>#algo-l3</b> avec le lien du chapitre Page vive, aperçu compris.</span></li>
+            <li><span class="usecase-step-time">9h30</span><span class="usecase-step-text">Chapitre du jour sur Page vive, ouvert depuis l'espace de la promo.</span></li>
+            <li><span class="usecase-step-time">10h15</span><span class="usecase-step-text">Quiz Page vive « complexité du tri rapide » : la promo joue depuis Cursus.</span></li>
+            <li><span class="usecase-step-time">10h50</span><span class="usecase-step-text">TP posé en devoir avec deux exercices Page vive joints, échéance vendredi 17h.</span></li>
           </ol>
           <div class="usecase-foot">
             <span class="usecase-foot-label">Outils remplacés</span>
-            <span class="usecase-foot-val">Slides + Kahoot + Moodle + Mail</span>
+            <span class="usecase-foot-val">Kahoot + Moodle + Mail</span>
           </div>
         </article>
 
@@ -768,7 +701,7 @@
           <ol class="usecase-steps">
             <li><span class="usecase-step-time">J0</span><span class="usecase-step-text">Création de 6 équipes, sujet livrable + grille critériée.</span></li>
             <li><span class="usecase-step-time">J+5</span><span class="usecase-step-text">DM groupé pour chaque équipe, fil de discussion privé.</span></li>
-            <li><span class="usecase-step-time">J+15</span><span class="usecase-step-text">Point d'avancement : sondage anonyme « ça avance ? ».</span></li>
+            <li><span class="usecase-step-time">J+15</span><span class="usecase-step-text">Point d'avancement : chaque équipe réserve un créneau de 15 min.</span></li>
             <li><span class="usecase-step-time">J+30</span><span class="usecase-step-text">Soumission, notation rubrique par rubrique, retour individuel.</span></li>
           </ol>
           <div class="usecase-foot">
@@ -836,7 +769,7 @@
             <ul class="audience-features">
               <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Devoirs, grilles de notation, suivi des rendus</li>
               <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Documents centralisés liés aux devoirs</li>
-              <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Quiz, sondages anonymes, code partagé en cours</li>
+              <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Quiz Page vive joués dans Cursus, suivi de promo agrégé</li>
               <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>RDV synchronisés Outlook + Teams ou Jitsi</li>
             </ul>
             <a class="audience-cta" href="https://app.cursus.school/#/demo?role=teacher">
@@ -849,7 +782,7 @@
             <div class="audience-preview-label">Une matinée type</div>
             <div class="audience-timeline">
               <div class="audience-tl-row" style="--d:0ms"><span class="audience-tl-time">09:00</span><span class="audience-tl-tag" style="--tc:#0EA5E9">RDV</span><span class="audience-tl-text">Suivi Emma L.</span></div>
-              <div class="audience-tl-row" style="--d:80ms"><span class="audience-tl-time">10:30</span><span class="audience-tl-tag" style="--tc:#EF4444">Live</span><span class="audience-tl-text">Quiz live complexité</span></div>
+              <div class="audience-tl-row" style="--d:80ms"><span class="audience-tl-time">10:30</span><span class="audience-tl-tag" style="--tc:#EF4444">Quiz</span><span class="audience-tl-text">Complexité, sur Page vive</span></div>
               <div class="audience-tl-row" style="--d:160ms"><span class="audience-tl-time">11:15</span><span class="audience-tl-tag" style="--tc:#F59E0B">Devoir</span><span class="audience-tl-text">Note Projet Web E4</span></div>
               <div class="audience-tl-row" style="--d:240ms"><span class="audience-tl-time">13:30</span><span class="audience-tl-tag" style="--tc:#059669">Annonce</span><span class="audience-tl-text">TP reporté à jeudi</span></div>
               <div class="audience-tl-row" style="--d:320ms"><span class="audience-tl-time">14:00</span><span class="audience-tl-tag" style="--tc:#0EA5E9">RDV</span><span class="audience-tl-text">Suivi Jean D.</span></div>
@@ -870,11 +803,11 @@
               Côté étudiant
             </div>
             <h3 class="audience-pane-h">Tout ce qui te concerne,<br>en un coup d'œil.</h3>
-            <p class="audience-pane-p">Deadlines, notes, conversations de promo, cours markdown en liseuse. Plus jamais 5 onglets pour savoir ce qu'il y a à faire ce soir.</p>
+            <p class="audience-pane-p">Deadlines, notes, conversations de promo, l'espace Page vive de ta promo. Plus jamais 5 onglets pour savoir ce qu'il y a à faire ce soir.</p>
             <ul class="audience-features">
               <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Deadlines et notes au même endroit</li>
               <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Discute avec la promo et tes profs en un clic</li>
-              <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Cours markdown rendus comme un manuel (KaTeX, code, PDF)</li>
+              <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Espace Page vive sans compte en plus, quiz joués dans Cursus</li>
               <li><span class="audience-feat-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Mode hors-ligne PWA pour bosser dans le train</li>
             </ul>
             <a class="audience-cta" href="https://app.cursus.school/#/demo?role=student">
@@ -919,7 +852,7 @@
             <div class="audience-stat-row">
               <div class="audience-stat"><span class="audience-stat-num">14,2</span><span class="audience-stat-lbl">moyenne S1</span></div>
               <div class="audience-stat"><span class="audience-stat-num">2j</span><span class="audience-stat-lbl">prochaine deadline</span></div>
-              <div class="audience-stat"><span class="audience-stat-num">42%</span><span class="audience-stat-lbl">cours lu</span></div>
+              <div class="audience-stat"><span class="audience-stat-num">2</span><span class="audience-stat-lbl">chapitres liés</span></div>
             </div>
           </div>
         </article>
@@ -975,17 +908,17 @@
               <td class="compare-td"><span class="compare-mark compare-mark--no" aria-hidden="true">−</span></td>
             </tr>
             <tr>
-              <th scope="row">Quiz et sondages live en cours</th>
-              <td class="compare-td compare-td--cursus"><span class="compare-mark compare-mark--yes" aria-hidden="true">+</span><span class="compare-note">5 formats + podium</span></td>
+              <th scope="row">Quiz en direct en cours</th>
+              <td class="compare-td compare-td--cursus"><span class="compare-mark compare-mark--yes" aria-hidden="true">+</span><span class="compare-note">avec Page vive, joué dans Cursus</span></td>
               <td class="compare-td"><span class="compare-mark compare-mark--partial" aria-hidden="true">~</span><span class="compare-note">async uniquement</span></td>
               <td class="compare-td"><span class="compare-mark compare-mark--partial" aria-hidden="true">~</span><span class="compare-note">via Forms</span></td>
               <td class="compare-td"><span class="compare-mark compare-mark--no" aria-hidden="true">−</span></td>
             </tr>
             <tr>
-              <th scope="row">Cours markdown depuis GitHub</th>
-              <td class="compare-td compare-td--cursus"><span class="compare-mark compare-mark--yes" aria-hidden="true">+</span><span class="compare-note">KaTeX, code, PDF</span></td>
-              <td class="compare-td"><span class="compare-mark compare-mark--no" aria-hidden="true">−</span></td>
-              <td class="compare-td"><span class="compare-mark compare-mark--no" aria-hidden="true">−</span></td>
+              <th scope="row">Cours et exercices en ligne</th>
+              <td class="compare-td compare-td--cursus"><span class="compare-mark compare-mark--partial" aria-hidden="true">~</span><span class="compare-note">sur Page vive, liés aux devoirs</span></td>
+              <td class="compare-td"><span class="compare-mark compare-mark--yes" aria-hidden="true">+</span></td>
+              <td class="compare-td"><span class="compare-mark compare-mark--partial" aria-hidden="true">~</span><span class="compare-note">fichiers partagés</span></td>
               <td class="compare-td"><span class="compare-mark compare-mark--no" aria-hidden="true">−</span></td>
             </tr>
             <tr>
@@ -1086,7 +1019,12 @@
 
       <details class="faq-item">
         <summary>Ça remplace Moodle / Teams&nbsp;?</summary>
-        <p>Pour le quotidien d'une promotion, oui. Cursus couvre la messagerie, les devoirs, les documents, les cours, les quiz live et les RDV : l'essentiel de ce qu'on fait sur Moodle + Teams + Outlook combinés. Pour les fonctions spécifiques (grands amphis distanciels, intégration SI école), Cursus est complémentaire et peut cohabiter, l'export ICS et la sync Outlook permettent de garder tes outils habituels.</p>
+        <p>Pour le quotidien d'une promotion, oui. Cursus couvre la messagerie, les devoirs, les documents, l'agenda et les RDV. Les cours, les exercices et les quiz passent par Page vive, branché sur Cursus. À deux, ils couvrent l'essentiel de ce qu'on fait sur Moodle + Teams + Outlook combinés. Pour les fonctions spécifiques (grands amphis distanciels, intégration SI école), Cursus est complémentaire et peut cohabiter, l'export ICS et la sync Outlook permettent de garder tes outils habituels.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>C'est quoi Page vive&nbsp;?</summary>
+        <p><a href="https://pagevive.fr" target="_blank" rel="noopener">Page vive</a> est un outil à part, fait pour le contenu pédagogique&nbsp;: chapitres, exercices et quiz. Cursus s'y branche&nbsp;: tu crées une clé de liaison dans Page vive, tu la colles dans Cursus, et chaque promo est reliée à son espace. Cursus affiche alors l'espace de la promo, les quiz en direct et un suivi agrégé (réussite, questions à revoir, point de la semaine). Les chapitres et les exercices se lisent et se font sur pagevive.fr. Aucune donnée personnelle d'étudiant ne remonte de Page vive vers Cursus&nbsp;: seulement des chiffres de promo.</p>
       </details>
 
       <details class="faq-item">
@@ -1126,9 +1064,13 @@
           <div class="roadmap-col-head">
             <span class="roadmap-col-dot"></span>
             <span class="roadmap-col-title">Récent</span>
-            <span class="roadmap-col-meta">avril 2026</span>
+            <span class="roadmap-col-meta">avril-déc. 2026</span>
           </div>
           <ul class="roadmap-list">
+            <li>
+              <span class="roadmap-tag">Page vive</span>
+              <span class="roadmap-text">Pont avec Page vive : espace de la promo, quiz en direct, suivi de la promo</span>
+            </li>
             <li>
               <span class="roadmap-tag">Search</span>
               <span class="roadmap-text">Recherche FTS5 + BM25 sur les messages, tolérance aux accents</span>
@@ -1140,10 +1082,6 @@
             <li>
               <span class="roadmap-tag">RDV</span>
               <span class="roadmap-text">Algorithme « anti-gruyère » qui propose les créneaux contigus</span>
-            </li>
-            <li>
-              <span class="roadmap-tag">UI</span>
-              <span class="roadmap-text">Refonte du nommage : Lumen → Cours, libellés visiteur clarifiés</span>
             </li>
           </ul>
           <a href="https://github.com/rohanfosse/cursus/releases" class="roadmap-link" target="_blank" rel="noopener">
@@ -1193,7 +1131,7 @@
             </li>
             <li>
               <span class="roadmap-tag">PWA</span>
-              <span class="roadmap-text">Mode hors-ligne complet pour devoirs et cours en lecture</span>
+              <span class="roadmap-text">Mode hors-ligne complet pour les devoirs</span>
             </li>
             <li>
               <span class="roadmap-tag">Plugins</span>
@@ -1282,8 +1220,8 @@
     </div>
   </footer>
 
-  <script src="grammar.js?v=284"></script>
-  <script src="app.js?v=284"></script>
+  <script src="grammar.js?v=285"></script>
+  <script src="app.js?v=285"></script>
   <!-- Analytics: insert GA4 gtag.js snippet here when ready -->
 </body>
 </html>

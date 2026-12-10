@@ -1,4 +1,4 @@
-<!-- Generated: 2026-04-24 | Cursus v2.241.0 | Token estimate: ~260 -->
+<!-- Generated: 2026-12-10 | Cursus v2.363.2 | Token estimate: ~260 -->
 
 # Cursus — Architecture Overview
 
@@ -18,7 +18,8 @@
 | SQLite + better-sqlite3 | Fast, embedded, no daemon, full-text search ready |
 | AES-256-GCM for DM content | End-to-end encryption (future, groundwork in DB) |
 | JWT + Bearer token auth | Stateless, scalable, token-per-session audit |
-| Socket.io for realtime | Presence, typing, live quizzes, messaging |
+| Socket.io for realtime | Presence, typing, messaging, "quiz en cours" banner (Page vive) |
+| Pedagogical content in Page vive | Courses, exercises and quizzes live in a separate product (pagevive.fr); Cursus displays and links to it. Replaces Lumen, Live and cahiers (removed in v95-v97) |
 | Pinia (not Vuex) | Composition API friendly, simpler patterns |
 | Express.js (not Fastify) | Ecosystem, middleware maturity, better-sqlite3 support |
 | Zod validation | Runtime schema validation, type inference |
@@ -28,7 +29,7 @@
 - Electron: ^29.1.0
 - Express: ^4.22.1
 - Vue 3: ^3.5.30
-- SQLite: v82 (schema version), better-sqlite3: ^12.8.0
+- SQLite: v101 (schema version), better-sqlite3: ^12.8.0
 - TypeScript: ^5.9.3
 
 ## Project Structure
@@ -38,16 +39,16 @@
 │   ├── main/              # Electron main process (IPC bridge)
 │   ├── preload/           # IPC security context
 │   ├── renderer/          # Vue 3 frontend
-│   │   ├── src/views/     # 16 main routes (Dashboard, Messages, Devoirs, Documents, Lumen, Live, Agenda, Admin, Bookmarks, Files, 4x Games, 2x public Booking)
-│   │   ├── src/stores/    # 14 Pinia stores
-│   │   └── src/composables/ # 140 reusable hooks
+│   │   ├── src/views/     # 24 views (Dashboard, Messages, Devoirs, 2x Exam, Documents, Agenda, Pagevive, Admin, Bookmarks, Files, 5x Games, Booking + 6x public Booking, Demo)
+│   │   ├── src/stores/    # 12 Pinia stores
+│   │   └── src/composables/ # 119 reusable hooks
 │   └── landing/           # Marketing landing page
 ├── server/
 │   ├── index.js           # Express bootstrap + middleware chain
-│   ├── routes/            # 36 route files + admin/ + bookings/ sub-folders (~500 endpoints total)
+│   ├── routes/            # 34 route files + admin/, bookings/, demo/ sub-folders (~400 endpoints total)
 │   ├── middleware/        # auth, validate, authorize
 │   ├── db/                # SQLite models, schema, queries
-│   ├── services/          # scheduler, socket handler
+│   ├── services/          # scheduler, socket handler, Page vive client (pagevive.js, pagevivePartie.js)
 │   ├── utils/             # logger, error handling, wrap()
 │   └── public/            # admin monitoring UI
 ├── config/                # nginx (app, admin, landing)
@@ -62,6 +63,7 @@
 - **Admin routes**: `/api/admin/*` (require admin role)
 - **Static files**: `/uploads` (require JWT), `/admin-monitor` (read-only)
 - **Webhook**: `/webhook/deploy` (validates DEPLOY_SECRET)
+- **Embedded Page vive**: CSP `frame-src` allows only `'self'` + the Page vive origin (web iframe); in Electron the only `<webview>` is limited to the Page vive origin, in its own `persist:pagevive` session (`src/main/pagevive.ts`)
 
 ## Middleware Chain
 1. CORS header setup + security headers (CSP, HSTS, X-*)
@@ -78,16 +80,20 @@
 
 ## Database
 - **File**: `server/data.db` (single SQLite file)
-- **Migrations**: v0→v82 via PRAGMA user_version
-- **Tables**: 60+ (see data.md for schema) + `users` VIEW (v70, UNION teachers + students)
-- **Encryption**: AES-256-GCM for Lumen GitHub tokens + Microsoft Graph tokens (Booking) via `server/utils/crypto.js`
+- **Migrations**: v0→v101 via PRAGMA user_version
+- **Tables**: 56 (see data.md for schema) + `users` VIEW (v70, UNION teachers + students)
+- **Encryption**: AES-256-GCM for Page vive link keys (`pagevive_cles`) + Microsoft Graph tokens (Booking) via `server/utils/crypto.js`
 
 ## Realtime Features
 - **Socket.io**: User presence, typing indicators, live messages, user statuses (emoji)
-- **Live unifie (v61)**: Fusion Spark (QCM) + Pulse (sondages) + Code (exos) + Board (message wall) — sessions teacher-led + self-paced + replay async
-- **Cahier collaboratif (v60)**: Editeur Yjs CRDT + TipTap, sync binaire, autosave debounce 5s
+- **Quiz en cours (Page vive)**: the server polls Page vive every 15 s (`server/services/pagevivePartie.js`) and emits `pagevive:partie` to room `promo:<id>` when a promo's quiz starts or ends; students get a banner and play inside the Page vive panel
 - **Kanban**: Project task tracking (group collaboration)
 - **Booking (v62-v65)**: Mini-Calendly RDV visio tuteurs entreprise — Microsoft Graph OAuth, buffers, reminders, reschedule, recurrence
+
+## Page vive Bridge
+- **Server**: `server/routes/pagevive.js` mounted at `/api/pagevive` (teacher link key, promo links, one-time pass to the promo's space, quiz in progress, weekly follow-up, content search); `server/services/pagevive.js` HTTP client (env `PAGEVIVE_URL`, default `https://pagevive.fr`), server to server only; `server/db/models/pagevive.js` (tables `pagevive_cles`, `pagevive_liaisons`, v100)
+- **Front**: `PageviveView.vue` (`/pagevive`, `<webview>` in Electron, `<iframe>` on the web), `TabPagevive.vue` (teacher dashboard tab), `usePageviveCle` / `usePageviveEspace` / `usePagevivePartie`, `src/main/pagevive.ts`, `src/renderer/src/utils/pagevive.ts`
+- **Privacy**: no individual student data comes back from Page vive, only aggregates; the student's first name only goes out to prefill the quiz pseudo, in the URL fragment (`#pseudo=`), so it never reaches Page vive's server
 
 ## Deployment
 - **Development**: `npm run dev` (Electron), `npm run dev:web` (Vite)

@@ -535,7 +535,7 @@ nav[aria-label="Messages directs"] {
 }
 
 /* ── En-tête canal ───────────────────────────────────────────────────────── */
-/* Base unifie pour tous les headers de section (canaux, devoirs, agenda, lumen, admin).
+/* Base unifie pour tous les headers de section (canaux, devoirs, agenda, admin).
    Les classes specifiques (.channel-header, .devoirs-header, .agenda-header, etc.)
    sont des alias pour compatibilite — memes metriques, meme poids visuel. */
 .page-header,

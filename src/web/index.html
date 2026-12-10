@@ -10,24 +10,14 @@
     <meta name="apple-mobile-web-app-title" content="Cursus" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="application-name" content="Cursus" />
-    <!-- CSP : taille minimale necessaire pour faire tourner Pyodide (runner
-         .ipynb dans Lumen). Decomposition :
-          * 'wasm-unsafe-eval' : compile() le binaire WebAssembly de Pyodide
-          * 'unsafe-eval'      : Pyodide cree des fonctions JS dynamiquement
-            (`new Function(...)`) pour boot Python. Sans ca, le kernel ne
-            demarre pas. Pas evitable sans isoler Pyodide dans un iframe
-            sandbox dedie (TODO si surface d'attaque inacceptable).
-          * blob:              : workers Pyodide
-          * cdn.jsdelivr.net   : Pyodide est servi depuis ce CDN, pas bundle
-          * sha256-…           : hashes des `<script>` inline injectes par
-            Pyodide au bootstrap. Stables tant qu'on ne bump pas la version
-            (cf. PYODIDE_VERSION dans usePyodide.ts) — a regenerer si la
-            console reaffiche des violations apres update. -->
+    <!-- CSP : plus d'eval ni de CDN depuis le retrait de Pyodide (Lumen).
+          * worker-src blob: : worker du lecteur PDF (pdf.js)
+          * frame-src pagevive.fr : panneau Page vive (views/PageviveView.vue) -->
     <meta
       http-equiv="Content-Security-Policy"
       content="
         default-src 'self';
-        script-src  'self' 'wasm-unsafe-eval' 'unsafe-eval' blob: https://cdn.jsdelivr.net 'sha256-ieoeWczDHkReVBsRBqaal5AFMlBtNjMzgwKvLqi/tSU=' 'sha256-JxyrKzp5Kh5pc2Lw/HjAs0nLS7UzPNYGDMEHKAhbG04=' 'sha256-TmLb6a1AwewHOfJqzGNbSl9+hSWUiawC5uGKQvy1d38=';
+        script-src  'self';
         style-src   'self';
         worker-src  'self' blob:;
         img-src     'self' data: blob: https: http:;

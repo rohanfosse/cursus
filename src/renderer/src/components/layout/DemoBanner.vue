@@ -8,7 +8,7 @@
  * visiteur arrive sur le dashboard et ne sait pas par ou commencer.
  *
  * Detection automatique des actions via `useDemoMission` (router.afterEach
- * coche au passage sur /lumen, /devoirs, etc.). Pas de hooks a poser dans
+ * coche au passage sur /messages, /devoirs, etc.). Pas de hooks a poser dans
  * 20 composants, pas de modale qui bloque.
  *
  * Session reelle (backup/restore) : si l'utilisateur etait connecte avec

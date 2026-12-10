@@ -1,7 +1,7 @@
 /**
  * En-tete de la vue Devoirs : breadcrumb projet, hamburger mobile, bouton "Nouveau".
  * Utilise UiPageHeader pour partager la base visuelle avec les autres sections
- * (Messages, Lumen, Agenda, Documents). Cf. design-system/cursus/MASTER.md §7.
+ * (Messages, Agenda, Documents). Cf. design-system/cursus/MASTER.md §7.
  */
 <script setup lang="ts">
 import { computed, ref } from 'vue'

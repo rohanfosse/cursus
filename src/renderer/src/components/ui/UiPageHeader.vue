@@ -1,6 +1,6 @@
 <script setup lang="ts">
   // En-tete de section unifie. Remplace .channel-header / .devoirs-header /
-  // .agenda-header / .lumen-topbar / .docs-header (cf. MASTER.md §7-8).
+  // .agenda-header / .docs-header (cf. MASTER.md §7-8).
   //
   // Layout :
   //   [#leading] [titre + sous-titre] [#actions / slot par defaut a droite]
@@ -10,9 +10,9 @@
   //   - wrap (defaut false)  : flex-wrap pour les pages avec filtres (Agenda, Documents)
 
   // Section : controle l'accent (border-bottom, optional badge tint).
-  // Mappe sur les tokens --color-{chat,devoirs,docs,lumen,live,rex,dashboard}
+  // Mappe sur les tokens --color-{chat,devoirs,docs,rex,dashboard}
   // herites de la landing (cf. base.css). Defaut 'none' = couleur accent generique.
-  type Section = 'chat' | 'devoirs' | 'docs' | 'lumen' | 'live' | 'rex' | 'dashboard' | 'none'
+  type Section = 'chat' | 'devoirs' | 'docs' | 'rex' | 'dashboard' | 'none'
 
   withDefaults(defineProps<{
     title?: string
@@ -66,8 +66,7 @@
 
 /* Accent par feature (alignement landing) — barre fine en bas teintee.
    v2.284 : passe de 2px plein a 1px + opacity 0.55 — la barre 2px etait
-   visuellement trop forte (notamment sur la section Lumen avec le
-   --color-lumen jaune/or saturated). Cf. base.css §Couleurs sectorielles.
+   visuellement trop forte. Cf. base.css §Couleurs sectorielles.
 */
 .ui-page-header[data-section]::after {
   content: '';
@@ -80,8 +79,6 @@
 .ui-page-header[data-section="chat"]::after      { background: var(--color-chat); }
 .ui-page-header[data-section="devoirs"]::after   { background: var(--color-devoirs); }
 .ui-page-header[data-section="docs"]::after      { background: var(--color-docs); }
-.ui-page-header[data-section="lumen"]::after     { background: var(--color-lumen); }
-.ui-page-header[data-section="live"]::after      { background: var(--color-live); }
 .ui-page-header[data-section="rex"]::after       { background: var(--color-rex); }
 .ui-page-header[data-section="dashboard"]::after { background: var(--color-dashboard); }
 .ui-page-header--sticky {

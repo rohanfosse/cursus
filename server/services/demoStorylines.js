@@ -55,8 +55,8 @@ const STORY_AVL = [
   { at: 215, channel: 'algorithmique',     author: 'Mehdi Chaouki',    type: 'post',     content: 'Mon schéma des 4 cas (LL, RR, LR, RL) est sur mon github : github.com/mehdi-c/avl-cheatsheet. Fork-le si ça aide.' },
   { at: 245, target: { channel: 'algorithmique', author: 'Mehdi Chaouki', contains: 'avl-cheatsheet' }, type: 'react', emoji: '🔥', reactor: 'Emma Lefevre' },
   { at: 250, target: { channel: 'algorithmique', author: 'Mehdi Chaouki', contains: 'avl-cheatsheet' }, type: 'react', emoji: '🔥', reactor: 'Lucas Bernard' },
-  { at: 280, channel: 'general',           author: 'Prof. Lemaire',    type: 'post',     content: 'Le Live AVL démarre dans 30 min, code AVL-2026 dispo sur l\'onglet Live.' },
-  { at: 320, channel: 'algorithmique',     author: 'Alice Martin',     type: 'typing-then-post', content: 'On se voit en B204 à 10h pour la review collective avant le live ?' },
+  { at: 280, channel: 'general',           author: 'Prof. Lemaire',    type: 'post',     content: 'Le quiz AVL démarre dans 30 min : il s\'ouvrira ici, dans Cursus, avec la bannière « Quiz en cours ».' },
+  { at: 320, channel: 'algorithmique',     author: 'Alice Martin',     type: 'typing-then-post', content: 'On se voit en B204 à 10h pour la review collective avant le quiz ?' },
 ]
 
 /**

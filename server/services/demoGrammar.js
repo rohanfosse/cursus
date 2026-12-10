@@ -37,7 +37,7 @@ const VOCAB = {
   ARTIFACT: [
     'le projet web E4', 'le TP4 AVL', 'la PR auth', 'le rapport de stage',
     'le sujet du TP', 'la maquette Figma', 'le repo GitHub', 'le devis sprint',
-    'le livrable final', 'la doc technique', 'le memoire', 'le quiz Spark',
+    'le livrable final', 'la doc technique', 'le memoire', 'le quiz Page vive',
   ],
   ARTIFACT_TECH: [
     'la branche main', 'la PR auth', 'la pipeline CI', 'le module de routing',

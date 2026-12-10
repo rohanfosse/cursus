@@ -123,7 +123,7 @@ scripts/          Scripts utilitaires (postinstall, seed)
 ## Workflow Pull Request
 
 1. **Branche** : creez une branche depuis `main` avec un nom descriptif
-   (`feat/live-quiz`, `fix/upload-timeout`, `docs/security-policy`).
+   (`feat/apercus-liens`, `fix/upload-timeout`, `docs/security-policy`).
 2. **Commits** : prefixe conventionnel (`feat:`, `fix:`, `docs:`, `chore:`,
    `refactor:`, `test:`). Messages en francais ou anglais.
 3. **Tests** : verifiez que `npm test` et `npx vue-tsc --noEmit` passent.

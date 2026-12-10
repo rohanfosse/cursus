@@ -68,9 +68,7 @@ Reactives au theme (chaque theme override les valeurs).
 | `--color-chat` | `#818CF8` | `#6366F1` | Messages |
 | `--color-devoirs` | `#34D399` | `#059669` | Devoirs |
 | `--color-docs` | `#FBBF24` | `#F59E0B` | Documents |
-| `--color-live` | `#F87171` | `#EF4444` | Live |
-| `--color-rex` | `#38BDF8` | `#0EA5E9` | Retours d'expérience |
-| `--color-lumen` | `#FBBF24` | `#D97706` | Cours (Lumen) |
+| `--color-rex` | `#38BDF8` | `#0EA5E9` | Rendez-vous |
 | `--color-dashboard` | `#A78BFA` | `#8B5CF6` | Tableau de bord |
 
 Utilisation principale : icônes du `NavRail` quand l'onglet est actif. Etendre

@@ -1,14 +1,14 @@
-<!-- Generated: 2026-04-24 | Cursus v2.241.0 | Token estimate: ~620 -->
+<!-- Generated: 2026-12-10 | Cursus v2.363.2 | Token estimate: ~620 -->
 
-# Database Schema (SQLite v82)
+# Database Schema (SQLite v101)
 
 ## Core Tables
 
 | Table | Key Columns | Purpose | References |
 |-------|------------|---------|-----------|
-| `promotions` | id, name, color, archived | Class cohorts | students, channels, travaux, projects |
+| `promotions` | id, name, color, archived | Class cohorts | students, channels, travaux, projects, pagevive_liaisons |
 | `students` | id, promo_id, email, password (bcrypt), photo_data, onboarding_done, must_change_password | Student accounts | messages, groups, depots, teacher_notes |
-| `teachers` | id, email, password (bcrypt), role (admin/teacher/ta), photo_data, must_change_password | Teacher accounts | messages, rubrics, live_sessions, rex_sessions, teacher_notes |
+| `teachers` | id, email, password (bcrypt), role (admin/teacher/ta), photo_data, must_change_password | Teacher accounts | messages, rubrics, teacher_notes, pagevive_cles |
 | `channels` | id, promo_id, name, type (chat/annonce), is_private, archived, category, group_id | Chat channels | messages, channel_documents, teacher_channels (deprecated) |
 | `groups` | id, promo_id, name | Student groups | group_members, kanban_cards |
 | `group_members` | group_id, student_id | Group membership | (pivot) |
@@ -20,7 +20,7 @@
 | `travaux` | id, promo_id, title, type (livrable/soutenance/cctl/etude_de_cas/memoire/autre), deadline, published, scheduled_publish_at, channel_id, group_id, requires_submission, room, aavs | Assignments + milestones + publication programmee | depots, rubrics, ressources, kanban_cards, project_travaux |
 | `depots` | id, travail_id, student_id, group_id (v77), file_path, file_name, note (grade), feedback, link_url, deploy_url, submitted_at | Student submissions (un depot = toute l'equipe pour devoirs de groupe v77) | rubric_scores |
 | `travail_group_members` | travail_id, student_id, group_id | Assignment group access | (pivot) |
-| `ressources` | id, travail_id, type (file/link), name, path_or_url, category (Moodle/Github/LinkedIn/Site Web/Autre) | Assignment resources | |
+| `ressources` | id, travail_id, type (file/link), name, path_or_url, category (Moodle/Github/LinkedIn/Site Web/Autre, `pagevive` = lien vers Page vive verifie cote serveur) | Assignment resources | |
 | `rubrics` | id, travail_id, title | Grading rubrics | rubric_criteria, rubric_scores |
 | `rubric_criteria` | id, rubric_id, label, max_pts, weight, position | Rubric evaluation items | rubric_scores |
 | `rubric_scores` | id, depot_id, criterion_id, points | Score per criterion | |
@@ -65,23 +65,6 @@
 | `teacher_projects` | teacher_id, project_id, can_grade, assigned_at | Teacher-project assignment | |
 | `teacher_promos` | teacher_id, promo_id | Teacher-promo access | |
 
-## Interactive Sessions Tables
-
-### Live Quiz
-| Table | Key Columns | Purpose |
-|-------|------------|---------|
-| `live_sessions` | id, teacher_id, promo_id, title, join_code (UNIQUE), status (waiting/active/ended), created_at, ended_at | Live quiz sessions |
-| `live_activities` | id, session_id, type (qcm/sondage/nuage), title, options (JSON), multi (flag), max_words, timer_seconds, correct_answers (JSON), position, status (pending/live/closed), started_at, closed_at | Quiz questions |
-| `live_responses` | id, activity_id, student_id, answer, created_at (UNIQUE per activity+student) | Student answers |
-| `live_scores` | id, session_id, activity_id, student_id, student_name, points, answer_time_ms, is_correct (flag) | Scoring + leaderboard |
-
-### REX (Feedback)
-| Table | Key Columns | Purpose |
-|-------|------------|---------|
-| `rex_sessions` | id, teacher_id, promo_id, title, join_code (UNIQUE), status (waiting/active/ended), is_async (flag), open_until, created_at, ended_at | Feedback collection |
-| `rex_activities` | id, session_id, type (sondage_libre/nuage/echelle/question_ouverte), title, max_words, max_rating, position, status (pending/live/closed), started_at, closed_at | Feedback questions |
-| `rex_responses` | id, activity_id, student_id, answer, pinned (flag), created_at (UNIQUE) | Anonymous responses |
-
 ## Digital Signatures
 | Table | Key Columns | Purpose |
 |-------|------------|---------|
@@ -104,24 +87,20 @@ promotions
   ├─→ travaux
   ├─→ groups
   ├─→ projects
-  ├─→ live_sessions
-  └─→ rex_sessions
+  └─→ pagevive_liaisons (0..1)
 
 students
   ├─→ group_members → groups
   ├─→ messages (as dm_student_id)
   ├─→ depots → travaux
-  ├─→ teacher_notes
-  ├─→ live_responses → live_activities
-  └─→ rex_responses → rex_activities
+  └─→ teacher_notes
 
 teachers
   ├─→ messages (author)
   ├─→ teacher_projects → projects
   ├─→ teacher_notes
   ├─→ teacher_reminders
-  ├─→ live_sessions
-  └─→ rex_sessions
+  └─→ pagevive_cles (0..1) → pagevive_liaisons
 
 travaux
   ├─→ depots → rubric_scores
@@ -160,7 +139,7 @@ channels
 | idx_doc_promo_project | channel_documents(promo_id, project) | Project docs |
 | idx_teacher_notes_student | teacher_notes(student_id) | Get notes per student |
 
-## Migrations (v0 → v82)
+## Migrations (v0 → v101)
 
 | Version | Feature Added |
 |---------|---------------|
@@ -207,36 +186,14 @@ channels
 | v80 | Messages programmes user-scope — rebuild `scheduled_messages` : channel_id NULLABLE, author_id, dm_student_id/dm_peer_id (DMs), reply_to_*, attachments_json, failed_at/error (crash-safe). CHECK XOR channel vs DM |
 | v81 | Statuts personnalises utilisateurs — table `user_statuses` (user_id PK signe, user_type, emoji, text, expires_at). Broadcast via socket `presence:update` + `status:change` |
 | v82 | Cache OpenGraph link previews — table `link_previews` (url_hash sha256 PK, title/description/image/site_name, status HTTP, expires_at TTL 24h). Evite de re-fetcher les liens morts |
-
-## Lumen Tables (v56-v57, post-pivot GitHub)
-
-| Table | Key Columns | Purpose | References |
-|-------|------------|---------|-----------|
-| `lumen_github_auth` | (user_type, user_id) PK composite, github_login, access_token (chiffre `enc:...` AES-GCM), scopes | Token PAT GitHub par utilisateur (chiffre via server/utils/crypto, migration lazy des legacy plain) | — |
-| `lumen_repos` | id, promo_id, owner, repo, default_branch, manifest_json, manifest_error, last_commit_sha, last_synced_at, project_id (FK projects ON DELETE SET NULL), UNIQUE(promo_id, owner, repo) | Un repo GitHub par promo, avec manifest cursus.yaml parse | lumen_file_cache, lumen_chapter_notes, lumen_chapter_reads, lumen_chapter_travaux, projects |
-| `lumen_file_cache` | (repo_id, path) PK composite, sha, content, fetched_at | Cache markdown avec images inlinees en data URIs (fetched via octokit). Pruned apres sync + purge > 30j. | (pivot, ON DELETE CASCADE) |
-| `lumen_chapter_notes` | (student_id, repo_id, path) PK composite, content (max 10k chars), updated_at | Notes privees etudiant par chapitre (cle par path, pas par id) | (pivot, ON DELETE CASCADE) |
-| `lumen_chapter_reads` | (student_id, repo_id, path) PK composite, read_at | Tracking de lecture par chapitre | (pivot, ON DELETE CASCADE) |
-| `lumen_chapter_travaux` | (travail_id, repo_id, chapter_path) PK composite, created_at | Liaison N:M devoir <-> chapitre Lumen (ajoute en v57) | (pivot, ON DELETE CASCADE vers travaux + lumen_repos) |
-
-**Promo mapping** : `promotions.github_org TEXT` (ajoute en v56) — 1 promo = 1 organisation GitHub.
-
-## Cahier Tables (v60)
-
-| Table | Key Columns | Purpose | References |
-|-------|------------|---------|-----------|
-| `cahiers` | id, promo_id (FK promotions), group_id (FK groups, nullable), project, title, yjs_state (BLOB), created_by, created_at, updated_at | Cahier collaboratif Yjs CRDT + TipTap (1 cahier = 1 document Y.Doc serialise). Indexes : promo_id, group_id, (promo_id, project) | promotions, groups |
-
-## Live Unifie Tables (v61-v69)
-
-| Table | Key Columns | Purpose |
-|-------|------------|---------|
-| `live_sessions_v2` | id, teacher_id, promo_id, title, join_code (UNIQUE), status (waiting/active/ended), is_async, open_until, self_paced (v68), created_at, ended_at | Session unifiee Spark/Pulse/Code/Board (remplace live_sessions) |
-| `live_activities_v2` | id, session_id, category (spark/pulse/code/board), type, title, options (JSON), multi, max_words, max_rating, timer_seconds, correct_answers (JSON — inclut texte a trous v69), content, language, position, status, started_at, closed_at | Activites typees par categorie |
-| `live_responses_v2` | id, activity_id, student_id, answer, pinned, mode (live/replay, v66), created_at. UNIQUE(activity_id, student_id, mode) | Reponses + replay async |
-| `live_board_cards` | id, activity_id, column_name, content, author_id, author_name, color, votes, hidden (v67, moderation), created_at | Cartes Message Wall |
-| `live_board_votes` | id, card_id, student_id. UNIQUE(card_id, student_id) | Votes Message Wall |
-| `live_confusion_signals` | id, session_id, student_id, active, created_at. UNIQUE(session_id, student_id) | Signal "je suis perdu" temps reel (v67) |
+| v83-v94 | (non detaillees dans ce codemap, voir `server/db/schema.js`) |
+| v95 | **Retrait des cahiers collaboratifs** (Yjs/Hocuspocus) — DROP TABLE `cahiers`. Le contenu pedagogique vit dans Page vive |
+| v96 | **Retrait de Lumen** (liseuse de cours adossee a GitHub) — DROP des 7 tables `lumen_*` (dont la FTS5 `lumen_chapter_fts`), ALTER promotions DROP COLUMN github_org. Les cours vivent dans Page vive, Cursus n'y fait plus que des liens |
+| v97 | **Retrait de Live (v1 et v2) et des tables REX mortes** — DROP de toutes les tables `live_*` (sessions, activites, reponses, scores, board, confusion, v1 et v2) et `rex_*`. Les quiz en classe vivent dans Page vive |
+| v98 | ALTER messages ADD `dm_peer_id` (l'autre participant d'un DM), backfill depuis author_id, index `idx_messages_dm_peer` (dm_student_id, dm_peer_id, id). Une boite DM ne melange plus toutes les conversations de son proprietaire |
+| v99 | Portee des fichiers deja envoyes — ALTER uploads ADD promo_id, backfill de la portee (kind, travail_id, channel_id, promo_id, dm_peer_id) d'apres ce qui reference le fichier (rendu, ressource, document, signature, message de canal). Les PDF signes entrent dans `uploads` avec la portee du DM de l'etudiant |
+| v100 | **Liaison Page vive** — tables `pagevive_cles` (cle de liaison chiffree, 1 par enseignant) + `pagevive_liaisons` (promo Cursus → promo + espace Page vive). Retirer la cle retire ses liaisons (cascade) |
+| v101 | **Mode examen surveille** — ALTER travaux ADD exam_mode + starter_code, ALTER depots ADD code_content, table `exam_events` (exam_start/exam_submit/exam_timeout/focus_loss/paste_blocked/heartbeat/crash_recovered, index (travail_id, student_id, ts)). Ex-v95 de main, renumerotee a la fusion de decembre ; repete le DROP `cahiers` (idempotent) |
 
 ## Booking Tables (v62-v65)
 
@@ -264,15 +221,18 @@ channels
 | `typerace_scores` (v73) | id, user_type, user_id, promo_id (nullable), phrase_id, wpm, accuracy, score, duration_ms, created_at | Leaderboard TypeRace (typing speed FR). Partie re-jouable illimitee, aggregation best par user sur fenetre (jour/semaine/all). Anti-triche : coherence wpm/durationMs verifiee au POST |
 | `game_scores` (v74) | id, game_id, user_type, user_id, promo_id (nullable), score, duration_ms, meta (JSON), created_at | Table generique arcade (Snake, Space Invaders, Pacman...). Schema unifie evite 1 table par jeu |
 
-## Utility Tables (v67+)
+## Page vive Tables (v100)
 
-| Table | Key Columns | Purpose |
-|-------|------------|---------|
-| `lumen_chapter_fts` | repo_id (UNINDEXED), chapter_path (UNINDEXED), title, content | Table virtuelle FTS5 (v59) pour la recherche dans les chapitres Lumen (tokenize unicode61, diacritics strippes) |
+| Table | Key Columns | Purpose | References |
+|-------|------------|---------|-----------|
+| `pagevive_cles` | teacher_id PK (FK teachers ON DELETE CASCADE), cle_chiffree (AES-256-GCM via `server/utils/crypto`), debut (8 premiers caracteres, seuls montres dans les reglages), created_at | Cle de liaison creee dans Page vive et collee par l'enseignant ; ne repart jamais vers le client | teachers, pagevive_liaisons |
+| `pagevive_liaisons` | promo_id PK (FK promotions ON DELETE CASCADE), teacher_id (FK pagevive_cles ON DELETE CASCADE), pagevive_promo_id, pagevive_promo_nom, espace, espace_titre, created_at. Index `idx_pagevive_liaisons_teacher` | Relie une promo Cursus a une promo et un espace Page vive par la cle d'un enseignant (1 liaison max par promo) | promotions, pagevive_cles |
+
+Model : `server/db/models/pagevive.js`. Upsert en `ON CONFLICT DO UPDATE` (pas `INSERT OR REPLACE`, qui supprimerait les liaisons en cascade).
 
 ## Notes
 
-- **`users` VIEW (v70)** : n'est PAS une table physique. C'est une VIEW SQL `SELECT id, name, email, 'teacher' AS role FROM teachers UNION ALL SELECT id, name, email, 'student' AS role FROM students` — utilisee par les JOINs existants dans cahiers.js / bookings.js. Les tables qui pointaient `REFERENCES users(id)` (cahiers, booking_event_types, booking_availability_rules, microsoft_tokens) ont ete recrees en v70 sans cette FK cassee.
+- **`users` VIEW (v70)** : n'est PAS une table physique. C'est une VIEW SQL `SELECT id, name, email, 'teacher' AS role FROM teachers UNION ALL SELECT id, name, email, 'student' AS role FROM students` — utilisee par les JOINs existants dans les models (bookings, calendar, campaigns, games, typerace). Les tables qui pointaient `REFERENCES users(id)` (cahiers, booking_event_types, booking_availability_rules, microsoft_tokens) ont ete recrees en v70 sans cette FK cassee.
 - **user_id signe** (convention) : dans bookmarks, user_statuses, scheduled_messages (author_id), messages (author_id), l'id utilisateur est **signe** : positif = etudiant, negatif = enseignant. Pas de FK (compatibilite double table students/teachers).
 
 ## Encryption Status
@@ -280,6 +240,6 @@ channels
 - **Passwords**: bcrypt SHA-256 (v16+)
 - **Tokens**: JWT signed with APP_JWT_SECRET
 - **DMs**: AES-256-GCM (`server/utils/crypto.js`, prefix `enc:`)
-- **Lumen GitHub tokens**: AES-256-GCM same helpers (v2.42.0+), lazy migration of legacy plain
+- **Page vive link keys (v100)**: AES-256-GCM same helpers on `pagevive_cles.cle_chiffree`, never sent back to the client (only `debut`)
 - **Microsoft Graph tokens (Booking v62+)**: AES-256-GCM sur access_token_enc + refresh_token_enc
 - **Files**: No encryption (access via JWT bearer token)
