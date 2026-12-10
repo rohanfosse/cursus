@@ -261,7 +261,19 @@ function getIdentities() {
 
 // ── Import CSV ────────────────────────────────────────────────────────────────
 
+/**
+ * Importe des etudiants dans une promo. Les lignes sans mot de passe en
+ * recoivent un temporaire, renvoye en clair dans `credentials` : c'est la seule
+ * fois ou il existe hors hash, l'enseignant doit le transmettre a l'etudiant
+ * (sans lui, l'etudiant ne pouvait pas se connecter). Les mots de passe fournis
+ * par l'enseignant ne sont pas renvoyes, il les connait deja.
+ */
 function bulkImportStudents(promoId, rows) {
+  if (!Array.isArray(rows)) {
+    const err = new Error('Liste d\'étudiants manquante.');
+    err.statusCode = 400;
+    throw err;
+  }
   const db  = getDb();
   const ins = db.prepare(`
     INSERT OR IGNORE INTO students (promo_id, name, email, avatar_initials, photo_data, password, must_change_password)
@@ -269,25 +281,31 @@ function bulkImportStudents(promoId, rows) {
   `);
   let imported = 0;
   const errors = [];
+  const credentials = [];
 
   db.transaction(() => {
     for (const row of rows) {
-      const name  = (row.name  || row.nom  || '').trim();
-      const email = (row.email || row.mail || '').trim().toLowerCase();
+      const name  = String(row?.name  || row?.nom  || '').trim();
+      const email = String(row?.email || row?.mail || '').trim().toLowerCase();
       if (!name || !email) continue;
       const initials = name.split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2);
-      const plain    = (row.password || row.mdp || '').trim() || generateTempPassword();
+      const given    = String(row.password || row.mdp || '').trim();
+      const plain    = given || generateTempPassword();
       try {
         const res = ins.run(promoId, name, email, initials, hashPassword(plain));
-        if (res.changes) imported++;
-        else errors.push(`${email} : déjà existant (ignoré)`);
+        if (res.changes) {
+          imported++;
+          if (!given) credentials.push({ name, email, password: plain });
+        } else {
+          errors.push(`${email} : déjà existant (ignoré)`);
+        }
       } catch (e) {
         errors.push(`${email} : ${e.message}`);
       }
     }
   })();
 
-  return { imported, errors };
+  return { imported, errors, credentials };
 }
 
 // ── Stats classe ──────────────────────────────────────────────────────────────

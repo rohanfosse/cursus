@@ -33,6 +33,14 @@ router.get('/me', requireAdmin, (req, res) => {
   })
 })
 
+// ── Lecture des modules : tout utilisateur connecte (authMiddleware sur /api) ─
+// Declaree avant les router.use(requireAdmin, ...) ci-dessous, qui refusent
+// toute requete etudiante qui les traverse. Sans elle, l'appli etudiante ne
+// savait pas qu'un module etait coupe et affichait tout (dont les Jeux, pourtant
+// desactives par defaut).
+const { settingsRead, modulesRead, modulesMetaRead } = require('./settings-read')
+router.get('/modules', modulesRead)
+
 // ── Routes promo (teacher + admin) ───────────────────────────────────────────
 router.use(requireAdmin, require('./monitor'))
 router.use(requireAdmin, require('./stats'))
@@ -44,9 +52,7 @@ router.use(requireAdmin, require('./feedback'))
 router.use(requireAdmin, require('./smtp'))
 
 // ── Config lecture : accessible aux responsables (lecture seule banner) ────────────
-const { settingsRead, modulesRead, modulesMetaRead } = require('./settings-read')
 router.get('/config', requireAdmin, settingsRead)
-router.get('/modules', requireAdmin, modulesRead)
 router.get('/modules/meta', requireAdmin, modulesMetaRead)
 
 // ── Routes systeme (admin uniquement) ────────────────────────────────────────
