@@ -273,6 +273,41 @@ describe('liaison d une promo', () => {
 // ═══════════════════════════════════════════
 //  Laissez-passer (C4) : ouvrir l espace de sa promo
 // ═══════════════════════════════════════════
+describe('espace en prof', () => {
+  const espace = (who, promoId) => request(app).get(`/api/pagevive/espace${promoId ? `?promoId=${promoId}` : ''}`).set(as(who))
+
+  beforeAll(async () => {
+    await request(app).put('/api/pagevive/cle').set(as('prof')).send({ cle: CLE_A })
+    await request(app).put('/api/pagevive/liaisons/1').set(as('prof')).send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+  })
+
+  it('l equipe de la promo recoit l adresse directe, sans laissez-passer', async () => {
+    const res = await espace('prof', 1)
+    expect(res.status).toBe(200)
+    const site = process.env.PAGEVIVE_URL.replace(/\/$/, '')
+    expect(res.body.data).toEqual({ reliee: true, espace: 'cpi-a2', espaceTitre: 'CPI A2', url: `${site}/espace/cpi-a2`, site })
+    expect((await espace('ta', 1)).body.data.reliee).toBe(true)
+    expect(faux.passes).toHaveLength(0)
+  })
+
+  it('reservee a l equipe : etudiant 403', async () => {
+    expect((await espace('student', 1)).status).toBe(403)
+  })
+
+  it('membre de la promo seulement ; promo requise', async () => {
+    expect((await espace('profB', 1)).status).toBe(403)
+    expect((await espace('ta', 2)).status).toBe(403)
+    expect((await espace('prof')).status).toBe(400)
+  })
+
+  it('promo non reliee : reliee false', async () => {
+    getTestDb().prepare('DELETE FROM pagevive_liaisons WHERE promo_id = 1').run()
+    const res = await espace('prof', 1)
+    expect(res.body.data).toEqual({ reliee: false, site: expect.any(String) })
+    await request(app).put('/api/pagevive/liaisons/1').set(as('prof')).send({ pagevivePromoId: 'pvA1', espace: 'cpi-a2' })
+  })
+})
+
 describe('laissez-passer', () => {
   const passe = (who, body = {}) => request(app).post('/api/pagevive/laissez-passer').set(as(who)).send(body)
 

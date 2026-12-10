@@ -4,8 +4,20 @@
  */
 import { describe, it, expect } from 'vitest'
 import {
-  originesPagevive, estSurPagevive, estLienWeb, estLienExterne, PAGEVIVE_ORIGINE,
+  originesPagevive, estSurPagevive, estLienWeb, estLienExterne, aUneSessionPagevive, PAGEVIVE_ORIGINE,
 } from '../../../src/main/pagevive'
+
+describe('aUneSessionPagevive', () => {
+  it('jeton d acces ou de rafraichissement de Page vive : session ouverte', () => {
+    expect(aUneSessionPagevive(['access_token'])).toBe(true)
+    expect(aUneSessionPagevive(['_umami', 'refresh_token'])).toBe(true)
+  })
+
+  it('autres cookies, ou aucun : pas de session', () => {
+    expect(aUneSessionPagevive([])).toBe(false)
+    expect(aUneSessionPagevive(['_umami', 'preferences'])).toBe(false)
+  })
+})
 
 describe('originesPagevive', () => {
   it('application empaquetee : Page vive seul, PAGEVIVE_URL ignoree', () => {

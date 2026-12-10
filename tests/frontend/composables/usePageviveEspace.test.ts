@@ -2,17 +2,28 @@
  * usePageviveEspace : ouverture de l'espace Page vive de la promo (C4).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { usePageviveEspace, SITE_PAR_DEFAUT } from '@/composables/usePageviveEspace'
+import { usePageviveEspace, adresseDeConnexion, SITE_PAR_DEFAUT } from '@/composables/usePageviveEspace'
 
 const openPageviveEspace = vi.fn()
-;(window as unknown as { api: unknown }).api = { openPageviveEspace }
+const getPageviveEspaceProf = vi.fn()
+const pageviveSession = vi.fn()
+;(window as unknown as { api: unknown }).api = { openPageviveEspace, getPageviveEspaceProf, pageviveSession }
 
 const PRET = {
   ok: true,
   data: { reliee: true, site: 'https://pagevive.fr', url: 'https://pagevive.fr/espace/cpi-a2/entree?integre=1#passe=x', expireLe: null, espaceTitre: 'CPI A2' },
 }
 
-beforeEach(() => { openPageviveEspace.mockReset() })
+const PROF = {
+  ok: true,
+  data: { reliee: true, site: 'https://pagevive.fr', url: 'https://pagevive.fr/espace/cpi-a2', espace: 'cpi-a2', espaceTitre: 'CPI A2' },
+}
+
+beforeEach(() => {
+  openPageviveEspace.mockReset()
+  getPageviveEspaceProf.mockReset()
+  pageviveSession.mockReset()
+})
 
 describe('usePageviveEspace', () => {
   it('etudiant : demande sans promo (le serveur prend la sienne), espace pret', async () => {
@@ -63,6 +74,54 @@ describe('usePageviveEspace', () => {
     expect(pv.etat.value).toBe('erreur')
     expect(pv.erreur.value).toBe('Impossible de joindre le serveur.')
     expect(pv.site.value).toBe(SITE_PAR_DEFAUT)
+  })
+
+  it('vue prof, panneau connecte a Page vive : l espace lui-meme, sans laissez-passer', async () => {
+    getPageviveEspaceProf.mockResolvedValue(PROF)
+    pageviveSession.mockResolvedValue({ connecte: true })
+    const pv = usePageviveEspace()
+    await pv.ouvrirEnProf(3)
+    expect(getPageviveEspaceProf).toHaveBeenCalledWith(3)
+    expect(openPageviveEspace).not.toHaveBeenCalled()
+    expect(pv.etat.value).toBe('pret')
+    expect(pv.connecte.value).toBe(true)
+    expect(pv.adresse.value).toBe('https://pagevive.fr/espace/cpi-a2')
+  })
+
+  it('vue prof, sans session : la connexion de Page vive, qui ramene a l espace', async () => {
+    getPageviveEspaceProf.mockResolvedValue(PROF)
+    pageviveSession.mockResolvedValue({ connecte: false })
+    const pv = usePageviveEspace()
+    await pv.ouvrirEnProf(3)
+    expect(pv.connecte.value).toBe(false)
+    expect(pv.adresse.value).toBe('https://pagevive.fr/login?suite=%2Fespace%2Fcpi-a2')
+    expect(new URL(pv.adresse.value!).searchParams.get('suite')).toBe('/espace/cpi-a2')
+  })
+
+  it('vue prof : session illisible = non connecte ; promo non reliee ou absente', async () => {
+    getPageviveEspaceProf.mockResolvedValueOnce(PROF)
+    pageviveSession.mockRejectedValue(new Error('ipc'))
+    const pv = usePageviveEspace()
+    await pv.ouvrirEnProf(3)
+    expect(pv.connecte.value).toBe(false)
+    getPageviveEspaceProf.mockResolvedValueOnce({ ok: true, data: { reliee: false, site: 'https://pagevive.fr' } })
+    await pv.ouvrirEnProf(3)
+    expect(pv.etat.value).toBe('non-reliee')
+    await pv.ouvrirEnProf(null)
+    expect(pv.etat.value).toBe('sans-promo')
+    expect(getPageviveEspaceProf).toHaveBeenCalledTimes(2)
+  })
+
+  it('verifierSession suit la connexion faite dans le panneau', async () => {
+    pageviveSession.mockResolvedValueOnce({ connecte: true })
+    const pv = usePageviveEspace()
+    await pv.verifierSession()
+    expect(pv.connecte.value).toBe(true)
+  })
+
+  it('adresseDeConnexion : la suite reste un chemin de Page vive', () => {
+    expect(adresseDeConnexion('http://localhost:3100', 'fisa-info-26-29'))
+      .toBe('http://localhost:3100/login?suite=%2Fespace%2Ffisa-info-26-29')
   })
 
   it('changement de promo pendant l attente : seule la derniere reponse compte', async () => {

@@ -107,6 +107,8 @@ contextBridge.exposeInMainWorld('api', {
   clearAuth: () => {
     setJwtToken(null)
     fileTokens.clear()
+    // Session Page vive du panneau (vue prof) : le suivant ne l'herite pas.
+    void ipcRenderer.invoke('pagevive:oublier').catch(() => {})
     if (socket) {
       socket.removeAllListeners()
       socket.disconnect()
@@ -205,6 +207,9 @@ contextBridge.exposeInMainWorld('api', {
     put(`/api/pagevive/liaisons/${promoId}`, { pagevivePromoId, espace }),
   deletePageviveLiaison: (promoId: number) => del(`/api/pagevive/liaisons/${promoId}`),
   openPageviveEspace:    (promoId?: number | null) => post('/api/pagevive/laissez-passer', { promoId: promoId ?? null }),
+  getPageviveEspaceProf: (promoId: number) => get(`/api/pagevive/espace?promoId=${promoId}`),
+  pageviveSession:       (): Promise<{ connecte: boolean }> => ipcRenderer.invoke('pagevive:session'),
+  oublierPagevive:       (): Promise<void> => ipcRenderer.invoke('pagevive:oublier'),
   getPagevivePartie:     (promoId?: number | null) => get(promoId ? `/api/pagevive/partie?promoId=${promoId}` : '/api/pagevive/partie'),
   getPageviveSuivi:      (promoId: number) => get(`/api/pagevive/suivi/${promoId}`),
   searchPagevive:        (q: string)       => get(`/api/pagevive/recherche?q=${encodeURIComponent(q)}`),

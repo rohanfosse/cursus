@@ -110,6 +110,12 @@ parallele de P1-P7 ; C3 et suivants attendent l'API de Page vive.
   declare pas dans `frame-ancestors` ; `<iframe>` dans la version web).
   Bouton "Parcours sur pagevive.fr" (navigateur externe). Fait en v2.348.0,
   contre le contrat du brief (route `POST /api/pagevive/laissez-passer`).
+  Vue prof (v2.364.0, choix de Rohan du 10/12/2026) : dans l'application,
+  l'equipe ouvre l'espace lui-meme (`GET /api/pagevive/espace`) et se
+  connecte a Page vive dans le panneau ; la session reste dans la partition
+  du `<webview>` et s'efface a la deconnexion de Cursus. La cle de liaison
+  ne gagne aucun pouvoir. Sur le web (iframe, cookies SameSite=Lax), la
+  version prof s'ouvre dans un nouvel onglet.
 - **C5. Quiz en direct** : le serveur Cursus interroge P3 pour les promos
   reliees et pousse `pagevive:partie` dans la salle socket de la promo ; la
   banniere ouvre `/jouer/<code>?pseudo=<prenom>&integre=1` dans le panneau.

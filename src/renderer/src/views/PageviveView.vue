@@ -11,16 +11,23 @@
   Avec ?partie=<code> (banniere « Quiz en cours », etape C5), le panneau
   affiche la partie (/jouer/<code>?integre=1), pseudo prerempli avec le
   prenom ; aucun laissez-passer n'est alors demande.
+
+  Vue prof : Page vive montre l'espace en prof a son proprietaire connecte,
+  jamais a un laissez-passer. Dans l'application, l'equipe ouvre donc
+  l'espace lui-meme, apres s'etre connectee a Page vive dans le panneau ; la
+  session reste dans la partition du <webview> et Cursus l'efface a sa
+  deconnexion (clearAuth). Sur le web, l'iframe n'a jamais les cookies de
+  Page vive : la version prof s'ouvre dans un nouvel onglet.
 -->
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ExternalLink, RotateCw, Library, Link2Off, AlertCircle, Zap, ArrowLeft } from 'lucide-vue-next'
+import { ExternalLink, RotateCw, Library, Link2Off, AlertCircle, Zap, ArrowLeft, LogOut, KeyRound } from 'lucide-vue-next'
 import UiPageHeader from '@/components/ui/UiPageHeader.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import MobileMenuButton from '@/components/layout/MobileMenuButton.vue'
 import { useAppStore } from '@/stores/app'
-import { usePageviveEspace } from '@/composables/usePageviveEspace'
+import { usePageviveEspace, adresseDeConnexion } from '@/composables/usePageviveEspace'
 import { usePagevivePartie, adresseDeLaPartie, prenomDe } from '@/composables/usePagevivePartie'
 
 const appStore = useAppStore()
@@ -37,6 +44,14 @@ const recharge = ref(0)
 
 const estEtudiant = computed(() => appStore.isStudent)
 const promoId = computed(() => (estEtudiant.value ? null : appStore.activePromoId))
+/** L'equipe, dans l'application : l'espace en prof, avec la session Page vive du panneau. */
+const vueProf = computed(() => !estEtudiant.value && !isWeb)
+/**
+ * L'equipe sans compte Page vive (un intervenant) garde l'espace en eleve,
+ * par laissez-passer, comme avant la vue prof. Seulement sans session : avec
+ * elle, Page vive reconnaitrait le prof meme derriere un laissez-passer.
+ */
+const enEleve = ref(false)
 
 /** Code de la partie demandee par la banniere (?partie=), s'il est bien forme. */
 const codePartie = computed(() => {
@@ -54,7 +69,27 @@ const partieAProposer = computed(() => (estEtudiant.value && !codePartie.value ?
 
 function ouvrir() {
   pageChargee.value = false
-  void pv.ouvrir(promoId.value, estEtudiant.value)
+  if (vueProf.value && !enEleve.value) void pv.ouvrirEnProf(promoId.value)
+  else void pv.ouvrir(promoId.value, estEtudiant.value)
+}
+
+function basculerEnEleve(oui: boolean) {
+  enEleve.value = oui
+  ouvrir()
+}
+
+/** Vue prof : oublie la session Page vive du panneau, qui revient a la connexion. */
+async function deconnecterPagevive() {
+  await window.api.oublierPagevive().catch(() => {})
+  ouvrir()
+}
+
+/** Equipe sur le web : la version prof dans un nouvel onglet, ou Page vive reconnait sa session. */
+async function ouvrirVersionProf() {
+  if (!promoId.value) return
+  const res = await window.api.getPageviveEspaceProf(promoId.value).catch(() => null)
+  if (res?.ok && res.data.reliee) void window.api.openExternal(adresseDeConnexion(res.data.site, res.data.espace))
+  else void window.api.openExternal(pv.site.value)
 }
 
 function recharger() {
@@ -88,6 +123,8 @@ function monterWebview(src: string) {
   el.setAttribute('src', src)
   el.className = 'pv-page'
   el.addEventListener('did-stop-loading', () => { pageChargee.value = true })
+  // Connexion faite (ou session expiree) dans le panneau : le bouton suit.
+  if (vueProf.value) el.addEventListener('did-navigate', () => { void pv.verifierSession() })
   cadre.value?.replaceChildren(el)
 }
 
@@ -100,6 +137,7 @@ watch([adresseAffichee, recharge], async ([src]) => {
 })
 // Un laissez-passer sert une fois : il n'en faut un que pour afficher l'espace.
 watch([promoId, codePartie], () => { if (!codePartie.value) ouvrir() }, { immediate: true })
+watch(promoId, () => { enEleve.value = false })
 
 const sousTitre = computed(() => {
   if (codePartie.value) {
@@ -125,6 +163,22 @@ const sousTitre = computed(() => {
           <ArrowLeft :size="14" /> Revenir à l'espace
         </button>
         <button
+          v-if="vueProf && !codePartie && etat === 'pret' && pv.connecte.value"
+          class="pv-btn"
+          title="Oublier la session Page vive de ce panneau"
+          @click="deconnecterPagevive"
+        >
+          <LogOut :size="14" /> Déconnecter Page vive
+        </button>
+        <button
+          v-if="isWeb && !estEtudiant && !codePartie && etat === 'pret'"
+          class="pv-btn"
+          title="Sur le web, Page vive ne peut pas vous reconnaître dans Cursus : la version prof s'ouvre dans un nouvel onglet."
+          @click="ouvrirVersionProf"
+        >
+          Version prof <ExternalLink :size="14" />
+        </button>
+        <button
           v-if="etat === 'pret'"
           class="pv-btn"
           :title="codePartie ? 'Recharger la partie' : 'Recharger l\'espace'"
@@ -143,6 +197,19 @@ const sousTitre = computed(() => {
       <Zap :size="14" class="pv-partie-icon" aria-hidden="true" />
       <span class="pv-partie-text">Quiz en cours : <strong>{{ partieAProposer.titre }}</strong></span>
       <button class="pv-btn pv-btn--accent" @click="jouer(partieAProposer.code)">Jouer</button>
+    </div>
+
+    <div v-if="vueProf && !codePartie && etat === 'pret' && enEleve" class="pv-prof-bar" role="note">
+      <span class="pv-prof-text">Vous voyez l'espace comme un élève.</span>
+      <button class="pv-btn" @click="basculerEnEleve(false)">Revenir à la vue prof</button>
+    </div>
+    <div v-else-if="vueProf && !codePartie && etat === 'pret' && !pv.connecte.value" class="pv-prof-bar" role="note">
+      <KeyRound :size="14" class="pv-prof-icon" aria-hidden="true" />
+      <span class="pv-prof-text">
+        Connectez-vous à Page vive pour voir l'espace en prof. La session reste dans
+        l'application et s'efface quand vous vous déconnectez de Cursus.
+      </span>
+      <button class="pv-btn" @click="basculerEnEleve(true)">Voir comme un élève</button>
     </div>
 
     <div class="pv-body">
@@ -264,6 +331,18 @@ const sousTitre = computed(() => {
 @media (prefers-reduced-motion: reduce) {
   .pv-partie-dot { animation: none; }
 }
+
+.pv-prof-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.pv-prof-icon { color: var(--text-muted); flex-shrink: 0; }
+.pv-prof-text { flex: 1; min-width: 0; }
 
 .pv-frame {
   position: relative;

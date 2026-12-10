@@ -8,6 +8,7 @@
 //   PUT    /api/pagevive/liaisons/:promoId  { pagevivePromoId, espace }
 //   DELETE /api/pagevive/liaisons/:promoId
 //   POST   /api/pagevive/laissez-passer      { promoId? } : ouvre l'espace de la promo (C4)
+//   GET    /api/pagevive/espace?promoId=     adresse directe de l'espace, pour la vue prof (equipe)
 //   GET    /api/pagevive/partie?promoId=     quiz en cours dans la promo (C5)
 //   GET    /api/pagevive/suivi/:promoId      seances et point de la semaine (C6, equipe)
 //   GET    /api/pagevive/recherche?q=        chapitres et exercices a rattacher a un devoir (C7)
@@ -110,6 +111,23 @@ router.post('/laissez-passer', membreDeLaPromo, route(async (req) => {
   const passe = await demanderLaissezPasser(cle, liaison.espace)
   return { reliee: true, url: passe.url, expireLe: passe.expireLe, espaceTitre: liaison.espaceTitre, site: site() }
 }, { contexte: 'liaison' }))
+
+// ── Espace de la promo en prof (equipe) : adresse directe, sans laissez-passer ─
+// Page vive montre l'espace en prof a son proprietaire connecte (ses cookies),
+// pas a un laissez-passer anonyme. L'application ouvre donc l'espace lui-meme ;
+// la connexion a Page vive se fait dans le panneau (views/PageviveView.vue).
+// Rien ne part vers Page vive : la liaison suffit.
+router.get('/espace', requireRole('ta'), membreDeLaPromo, route((req) => {
+  const liaison = model.getLiaison(req.pagevivePromoId)
+  if (!liaison) return { reliee: false, site: site() }
+  return {
+    reliee: true,
+    espace: liaison.espace,
+    espaceTitre: liaison.espaceTitre,
+    url: `${site()}/espace/${encodeURIComponent(liaison.espace)}`,
+    site: site(),
+  }
+}))
 
 // ── Quiz en cours dans la promo (C5) : etat garde en memoire ───────────────
 router.get('/partie', membreDeLaPromo, route((req) => ({

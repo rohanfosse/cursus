@@ -425,6 +425,11 @@ const apiImpl = {
     put(`/api/pagevive/liaisons/${promoId}`, { pagevivePromoId, espace }),
   deletePageviveLiaison: (promoId: number) => del(`/api/pagevive/liaisons/${promoId}`),
   openPageviveEspace:    (promoId?: number | null) => post('/api/pagevive/laissez-passer', { promoId: promoId ?? null }),
+  getPageviveEspaceProf: (promoId: number) => get(`/api/pagevive/espace?promoId=${promoId}`),
+  // Sur le web, le panneau est une iframe d'un autre site : le navigateur n'y
+  // envoie pas les cookies de Page vive (SameSite=Lax), donc jamais de session.
+  pageviveSession:       () => Promise.resolve({ connecte: false }),
+  oublierPagevive:       () => Promise.resolve(),
   getPagevivePartie:     (promoId?: number | null) => get(promoId ? `/api/pagevive/partie?promoId=${promoId}` : '/api/pagevive/partie'),
   getPageviveSuivi:      (promoId: number) => get(`/api/pagevive/suivi/${promoId}`),
   searchPagevive:        (q: string)       => get(`/api/pagevive/recherche?q=${encodeURIComponent(q)}`),

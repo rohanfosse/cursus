@@ -2,7 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, nativeImage, session, shell, Tray,
 import { join } from 'path'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { initUpdater, stopUpdater, getPendingUpdate, quitAndInstall } from './updater'
-import { originesPagevive, estSurPagevive, estLienWeb, estLienExterne, PAGEVIVE_PARTITION } from './pagevive'
+import { originesPagevive, estSurPagevive, estLienWeb, estLienExterne, aUneSessionPagevive, PAGEVIVE_PARTITION } from './pagevive'
 
 // ── Pref theme persistee pour configurer la BrowserWindow au boot ───────────
 // Le renderer stocke aussi cette pref dans localStorage (cf. usePrefs.ts), mais
@@ -320,6 +320,23 @@ function createWindow(splash: BrowserWindow | null): void {
 // navigation) s'ouvre dans le navigateur du systeme. Les cours se suivent sur
 // pagevive.fr, pas dans le panneau.
 const ORIGINES_PAGEVIVE = originesPagevive(process.env.PAGEVIVE_URL, app.isPackaged)
+
+// Vue prof : le panneau dit s'il a une session Page vive (pour proposer de s'y
+// connecter), et l'oublie a la deconnexion de Cursus, pour qu'un etudiant sur
+// le meme poste n'herite pas de la session de son enseignant.
+ipcMain.handle('pagevive:session', async () => {
+  const cookies = session.fromPartition(PAGEVIVE_PARTITION).cookies
+  for (const origine of ORIGINES_PAGEVIVE) {
+    const presents = await cookies.get({ url: origine }).catch(() => [])
+    if (aUneSessionPagevive(presents.map((c) => c.name))) return { connecte: true }
+  }
+  return { connecte: false }
+})
+ipcMain.handle('pagevive:oublier', async () => {
+  await session.fromPartition(PAGEVIVE_PARTITION).clearStorageData().catch((err) => {
+    log.warn('[Main] session Page vive non effacee :', err)
+  })
+})
 
 app.on('web-contents-created', (_event, contents) => {
   // Pour tout contenu, pas seulement la fenetre principale : webviewTag fait
