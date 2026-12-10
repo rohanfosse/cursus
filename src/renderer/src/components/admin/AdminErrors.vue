@@ -542,14 +542,8 @@ function safeMeta(json: string | null): string {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
-  border-left-width: 3px;
 }
 /* Border-left colore selon source pour scanner rapidement la liste */
-.adm-error-row.src-boot      { border-left-color: var(--color-danger); }
-.adm-error-row.src-uncaught  { border-left-color: var(--color-danger); }
-.adm-error-row.src-rejection { border-left-color: #f59e0b; }
-.adm-error-row.src-server    { border-left-color: #f59e0b; }
-.adm-error-row.src-frontend  { border-left-color: var(--accent); }
 
 .adm-error-summary {
   display: grid;

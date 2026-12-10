@@ -40,6 +40,10 @@
   transition: color var(--t-fast), border-color var(--t-fast);
   -webkit-appearance: none; appearance: none;
 }
+/* Téléphone : cible tactile de 44 px. */
+@media (max-width: 768px) {
+  .db-tab { min-height: 44px; }
+}
 .db-tab:hover:not(:disabled) { color: var(--text-primary); }
 .db-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 .db-tab--coming { opacity: .5; cursor: default; }

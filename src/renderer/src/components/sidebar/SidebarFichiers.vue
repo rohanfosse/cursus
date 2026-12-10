@@ -371,7 +371,6 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
   padding: 6px 8px;
   border-radius: var(--radius-sm);
   border: none;
-  border-left: 2px solid transparent;
   background: transparent;
   cursor: pointer;
   text-align: left;
@@ -380,7 +379,6 @@ const ctxItems = computed<ContextMenuItem[]>(() => {
 .sb-fich-student:hover { background: var(--bg-hover); }
 .sb-fich-student.is-active {
   background: var(--bg-active, rgba(var(--accent-rgb), .16));
-  border-left-color: var(--accent);
 }
 
 .sb-fich-avatar {

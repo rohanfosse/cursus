@@ -17,6 +17,7 @@ import CreateBookingModal from '@/components/booking/CreateBookingModal.vue'
 import BookingDetailModal from '@/components/booking/BookingDetailModal.vue'
 import { bookingHasRealTutor } from '@/utils/bookingHelpers'
 import { type Booking, type BookingHandle } from '@/composables/useBooking'
+import { isPhoneViewport } from '@/utils/viewport'
 
 interface BookingStudent { id: number; name?: string; email?: string; promo_id?: number; promo_name?: string }
 
@@ -26,7 +27,8 @@ const props = defineProps<{
   allStudents?: BookingStudent[]
 }>()
 
-const bookingsView = ref<'list' | 'calendar'>('calendar')
+// Sur téléphone, la semaine en sept colonnes est illisible : liste d'abord.
+const bookingsView = ref<'list' | 'calendar'>(isPhoneViewport() ? 'list' : 'calendar')
 
 // ── Creation directe ──────────────────────────────────────────────────────
 
@@ -234,7 +236,6 @@ function openDetail(bk: Booking) {
   --bk-accent: var(--color-rex);
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--bk-accent);
   border-radius: var(--radius);
   padding: 10px var(--space-md);
   display: grid;

@@ -467,6 +467,16 @@ function selectStat(view: BookingView) {
 }
 .bk-view-tab--active:hover { color: #fff; background: var(--color-rex); }
 
+/* Téléphone : en-tête compact (le sous-titre poussait le titre en « Rendez-... »),
+   pas de raccourci clavier, onglets sur une seule ligne défilante. */
+@media (max-width: 768px) {
+  .tab-booking :deep(.ui-page-header__subtitle) { display: none; }
+  .kbd { display: none; }
+  .bk-view-tabs { flex-wrap: nowrap; margin: 0 calc(-1 * var(--space-md)); padding: 2px var(--space-md) 6px; }
+  .bk-view-tab { min-height: 44px; flex-shrink: 0; }
+  .stat-chip { min-height: 44px; }
+}
+
 /* Pane : contient une seule vue a la fois. */
 .bk-view-pane {
   display: flex;

@@ -481,11 +481,9 @@ const renderedContentWithoutPoll = computed(() => {
 }
 .msg-row.editing { background: rgba(var(--accent-rgb), .04); border-radius: var(--radius-sm); }
 
-/* Message épinglé : bandeau latéral gold au lieu de fond pâle (plus clean) */
+/* Message épinglé : fond pâle, l'épingle dit le reste (pas de liseré) */
 .msg-row.pinned {
   background: color-mix(in srgb, var(--color-warning) 5%, transparent);
-  box-shadow: inset 2px 0 0 var(--color-warning);
-  padding-left: 4px;
 }
 
 /* ════════════════════════════════════════════
@@ -535,14 +533,13 @@ const renderedContentWithoutPoll = computed(() => {
   gap: 5px;
   padding: 3px 8px;
   margin-bottom: 4px;
-  border-left: 3px solid var(--accent);
-  background: rgba(var(--accent-rgb), .06);
-  border-radius: 0 4px 4px 0;
+  background: var(--bg-hover);
+  border-radius: 4px;
   max-width: 100%;
   overflow: hidden;
   cursor: default;
 }
-.msg-quote-icon   { color: var(--accent); flex-shrink: 0; }
+.msg-quote-icon   { color: var(--text-muted); flex-shrink: 0; }
 .msg-quote-author {
   font-size: 11px;
   font-weight: 700;
@@ -567,9 +564,8 @@ const renderedContentWithoutPoll = computed(() => {
 :deep(.msg-text blockquote) {
   margin: 6px 0;
   padding: 6px 12px;
-  border-left: 3px solid var(--accent);
-  background: rgba(var(--accent-rgb), .06);
-  border-radius: 0 6px 6px 0;
+  background: var(--bg-hover);
+  border-radius: 6px;
   color: var(--text-secondary);
   font-style: italic;
 }

@@ -248,7 +248,6 @@ const messagePreview = computed(() => {
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
 }
 .fm-preview-label {
   font-size: 11px;

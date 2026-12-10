@@ -608,14 +608,6 @@ function iconForType(type: string) {
     var(--bg-hover);
 }
 
-/* Barre laterale colorée par type — scan rapide */
-.dc-card--cctl         { border-left: 3px solid var(--color-cctl); }
-.dc-card--soutenance   { border-left: 3px solid var(--color-warning); }
-.dc-card--etude_de_cas { border-left: 3px solid var(--color-success); }
-.dc-card--livrable     { border-left: 3px solid var(--accent); }
-.dc-card--memoire      { border-left: 3px solid var(--color-danger); }
-.dc-card--autre        { border-left: 3px solid var(--color-autre, #95a5a6); }
-
 .dc-card-top { display: flex; align-items: flex-start; gap: 6px; }
 .dc-card-title {
   font-size: 12.5px;

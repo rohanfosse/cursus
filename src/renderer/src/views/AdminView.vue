@@ -219,19 +219,6 @@ function openExternalOps() {
   color: var(--accent);
   border-color: rgba(var(--accent-rgb), 0.28);
 }
-/* Indicateur vertical sur l'onglet actif : barre 3px le long du bord
-   gauche, signe le pattern "section selectionnee" des sidebars admin. */
-.adm-tab--active::before {
-  content: '';
-  position: absolute;
-  left: -1px;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--accent);
-}
-
 /* Onglet Erreurs en mode alerte (boot/uncaught presents en 24h) : bordure
    rouge persistante pour attirer l'oeil meme sans cliquer dessus. */
 .adm-tab--alert {
@@ -242,10 +229,6 @@ function openExternalOps() {
   background: rgba(var(--color-danger-rgb, 220, 38, 38), .08);
   color: var(--color-danger);
 }
-.adm-tab--alert.adm-tab--active::before {
-  background: var(--color-danger);
-}
-
 .adm-tab-badge {
   display: inline-flex;
   align-items: center;
@@ -308,9 +291,6 @@ function openExternalOps() {
     flex-shrink: 0;
     padding: 7px 12px;
     font-size: 13px;
-  }
-  .adm-tab--active::before {
-    display: none;
   }
 }
 </style>

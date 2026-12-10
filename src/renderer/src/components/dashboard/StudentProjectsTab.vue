@@ -151,7 +151,7 @@ function openProjectCtx(ev: MouseEvent, p: StudentProjectCard) {
   display: inline-flex; align-items: center; gap: 3px;
   font-size: 11px; font-weight: 600;
 }
-.spt-card-deadline.deadline-ok       { color: var(--color-success); }
+.spt-card-deadline.deadline-ok       { color: var(--text-secondary); }
 .spt-card-deadline.deadline-warning  { color: #F39C12; }
 .spt-card-deadline.deadline-soon     { color: var(--color-warning); }
 .spt-card-deadline.deadline-critical,

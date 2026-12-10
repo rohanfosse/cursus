@@ -156,7 +156,6 @@ const emit = defineEmits<{
   display: flex; flex-direction: column;
   background: var(--bg-elevated, rgba(255,255,255,.03));
   border: 1px solid var(--border); border-radius: var(--radius);
-  border-left: 3px solid var(--card-accent, var(--border));
   padding: 18px; gap: 12px;
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }

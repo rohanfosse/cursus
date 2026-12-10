@@ -238,8 +238,6 @@ button { font-family: var(--font); }
 
 .msg-row.pinned {
   background: rgba(232,137,26,.04);
-  border-left: 2px solid rgba(232,137,26,.45);
-  padding-left: 18px;
 }
 
 /* Espace pour aligner les messages groupés */
@@ -402,14 +400,7 @@ body.sepia .msg-text .code-block pre.hljs {
 .msg-file-card-size { font-size: 10.5px; color: var(--text-muted); }
 .msg-file-card-thumb { width: 40px; height: 40px; border-radius: var(--radius-sm); object-fit: cover; flex-shrink: 0; }
 
-/* File card color variants */
-.msg-text .msg-file-card.mfc--pdf     { border-left: 3px solid #dc2626; }
-.msg-text .msg-file-card.mfc--doc     { border-left: 3px solid #3b82f6; }
-.msg-text .msg-file-card.mfc--xls     { border-left: 3px solid #059669; }
-.msg-text .msg-file-card.mfc--ppt     { border-left: 3px solid #d97706; }
-.msg-text .msg-file-card.mfc--zip     { border-left: 3px solid #a16207; }
-.msg-text .msg-file-card.mfc--img     { border-left: 3px solid #06b6d4; }
-.msg-text .msg-file-card.mfc--default { border-left: 3px solid var(--text-muted); }
+/* File card color variants : la couleur passe par l'icône, pas par un liseré */
 .msg-file-card-icon.mfc--pdf     { color: #dc2626; }
 .msg-file-card-icon.mfc--doc     { color: #3b82f6; }
 .msg-file-card-icon.mfc--xls     { color: #059669; }
@@ -493,7 +484,6 @@ body.sepia .msg-text .code-block pre.hljs {
 /* ── Message avec lien devoir (rappel prof) ── */
 .msg-text:has(.devoir-ref) {
   background: rgba(var(--color-cctl-rgb),.03);
-  border-left: 2px solid rgba(var(--color-cctl-rgb),.18);
   border-radius: var(--radius-xs);
   padding: 8px 12px;
   margin: 2px 0;
@@ -623,8 +613,11 @@ body.sepia .msg-text .code-block pre.hljs {
   white-space: nowrap;
   border: 1px solid transparent;
 }
-.deadline-ok     { background: var(--deadline-ok-bg);   color: var(--deadline-ok-text);   border-color: rgba(var(--color-success-rgb),.25); }
-.deadline-soon   { background: var(--deadline-soon-bg);  color: var(--deadline-soon-text); border-color: rgba(var(--color-warning-rgb),.3); }
+/* Échéance lointaine : neutre, rien ne presse donc pas de couleur. */
+.deadline-ok,
+.deadline-warning { background: var(--bg-hover); color: var(--text-secondary); border-color: var(--border); }
+.deadline-soon,
+.deadline-critical { background: var(--deadline-soon-bg);  color: var(--deadline-soon-text); border-color: rgba(var(--color-warning-rgb),.3); }
 /* Dates passees : style neutre (pas de rouge alarmant). On reste factuel :
    le contexte fait comprendre le statut sans crier "retard". */
 .deadline-passed { background: var(--bg-hover); color: var(--text-muted); border-color: var(--border-input); }

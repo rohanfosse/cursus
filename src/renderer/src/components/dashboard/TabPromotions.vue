@@ -209,7 +209,6 @@ const emit = defineEmits<{
 .tp-card {
   background: var(--bg-elevated); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 16px; transition: border-color var(--t-fast), box-shadow var(--t-fast);
-  border-left: 3px solid var(--promo-color, var(--border));
 }
 .tp-card--active {
   border-color: var(--accent); background: rgba(var(--accent-rgb),.04);

@@ -420,13 +420,11 @@ const dbRowsList = computed(() => {
   padding: 18px 20px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-left-width: 4px;
   border-radius: var(--radius-lg);
   flex-wrap: wrap;
 }
-.health-banner--ok       { border-left-color: var(--color-success, #10b981); }
-.health-banner--warn     { border-left-color: #f59e0b; background: rgba(245, 158, 11, .06); }
-.health-banner--critical { border-left-color: var(--color-danger); background: rgba(var(--color-danger-rgb, 220, 38, 38), .06); }
+.health-banner--warn     { background: rgba(245, 158, 11, .06); }
+.health-banner--critical { background: rgba(var(--color-danger-rgb, 220, 38, 38), .06); }
 
 .banner-icon { color: var(--text-muted); }
 .health-banner--ok       .banner-icon { color: var(--color-success, #10b981); }

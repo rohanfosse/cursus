@@ -306,7 +306,6 @@ function parseEventTime(s: string): string {
             gridRow: band.rowIndex + 1,
             background: `color-mix(in srgb, ${eventColor(band.ev)} 18%, var(--bg-main))`,
             color: `color-mix(in srgb, ${eventColor(band.ev)} 88%, var(--text-primary))`,
-            borderLeftColor: eventColor(band.ev),
           }"
           :title="band.ev.title"
           :draggable="band.ev.draggable"
@@ -333,7 +332,6 @@ function parseEventTime(s: string): string {
             :style="{
               background: `color-mix(in srgb, ${eventColor(ev)} 18%, var(--bg-main))`,
               color: `color-mix(in srgb, ${eventColor(ev)} 88%, var(--text-primary))`,
-              borderLeftColor: eventColor(ev),
             }"
             :title="`${parseEventTime(ev.start)} ${ev.title}`"
             :draggable="ev.draggable"
@@ -456,7 +454,6 @@ function parseEventTime(s: string): string {
   height: 18px;
   margin: 1px 2px;
   padding: 0 8px;
-  border-left: 3px solid var(--accent);
   border-radius: var(--radius-xs);
   font-size: 11px; font-weight: 600;
   display: flex; align-items: center;
@@ -489,7 +486,6 @@ function parseEventTime(s: string): string {
   display: flex; align-items: center; gap: 5px;
   padding: 2px 6px;
   border-radius: var(--radius-xs);
-  border-left: 3px solid var(--accent);
   font-size: 10.5px; font-weight: 600;
   line-height: 1.25;
   cursor: pointer;

@@ -690,11 +690,10 @@ function onKeydown(e: KeyboardEvent) {
   gap: 8px;
   padding: 6px 12px;
   margin: 0 0 4px;
-  background: rgba(var(--accent-rgb), .07);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 6px 6px 0;
+  background: var(--bg-hover);
+  border-radius: 6px;
 }
-.mi-quote-icon { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+.mi-quote-icon { color: var(--text-muted); flex-shrink: 0; margin-top: 2px; }
 .mi-quote-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .mi-quote-author {
   font-size: 11px;

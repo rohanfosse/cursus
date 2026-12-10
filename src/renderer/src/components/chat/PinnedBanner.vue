@@ -118,7 +118,6 @@
   flex-shrink: 0;
   background: rgba(232,137,26,.05);
   border-bottom: 1px solid rgba(232,137,26,.18);
-  border-left: 3px solid rgba(232,137,26,.5);
 }
 
 /* ── Barre d'aperçu ── */

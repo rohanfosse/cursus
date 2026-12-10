@@ -1104,7 +1104,6 @@ watch(() => route.query, (q) => {
   font-size: 12.5px;
   color: var(--text-secondary);
   background: var(--bg-elevated);
-  border-left: 3px solid var(--border);
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   white-space: pre-wrap;

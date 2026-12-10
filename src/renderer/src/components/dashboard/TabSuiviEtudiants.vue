@@ -449,12 +449,10 @@ function selectStudent(s: typeof studentList.value[number]) {
   width: 100%; padding: 9px 12px;
   border: none; background: transparent; text-align: left;
   cursor: pointer; transition: background .1s;
-  border-left: 2px solid transparent;
 }
 .ts-student-card:hover { background: var(--bg-hover); }
 .ts-student-card.active {
   background: rgba(var(--accent-rgb),.08);
-  border-left-color: var(--accent);
 }
 
 .ts-avatar {

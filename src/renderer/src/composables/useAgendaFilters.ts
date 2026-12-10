@@ -27,7 +27,7 @@ const styleCache = new Map<string, string>()
 function buildEventStyle(color: string): string {
   const cached = styleCache.get(color)
   if (cached) return cached
-  const style = `--ev-color: ${color}; background: color-mix(in srgb, ${color} 18%, var(--bg-main)); color: color-mix(in srgb, ${color} 88%, var(--text-primary)); border-left: 3px solid ${color};`
+  const style = `--ev-color: ${color}; background: color-mix(in srgb, ${color} 18%, var(--bg-main)); color: color-mix(in srgb, ${color} 88%, var(--text-primary));`
   styleCache.set(color, style)
   return style
 }

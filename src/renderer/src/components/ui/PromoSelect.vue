@@ -116,4 +116,8 @@ async function loadSharedPromos(): Promise<void> {
   color: var(--text-muted);
   pointer-events: none;
 }
+/* Téléphone : cible tactile de 44 px. */
+@media (max-width: 768px) {
+  .promo-select { height: 44px; }
+}
 </style>

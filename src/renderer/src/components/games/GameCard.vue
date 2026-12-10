@@ -390,6 +390,10 @@ function play() { router.push(props.game.route) }
   transform: translateY(0);
 }
 
+/* Téléphone : cible tactile de 44 px. */
+@media (max-width: 768px) {
+  .gc-cta { min-height: 44px; padding: 0 20px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .game-card, .gc-bar-fill, .gc-cta { transition: none !important; }
 }
