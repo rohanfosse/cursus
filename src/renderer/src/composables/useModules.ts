@@ -18,8 +18,10 @@ const MODULE_LABELS: Record<ModuleName, string> = {
   games: 'Jeux',
 }
 
+// Memes valeurs par defaut que le serveur (settings-read.js) : les Jeux sont
+// opt-in, donc masques tant que la lecture n'a pas confirme le contraire.
 const state = ref<Record<ModuleName, boolean>>({
-  kanban: true, frise: true, signatures: true, games: true,
+  kanban: true, frise: true, signatures: true, games: false,
 })
 
 let loaded = false

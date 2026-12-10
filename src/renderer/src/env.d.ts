@@ -161,8 +161,8 @@ declare global {
       registerStudent(payload: Record<string, unknown> & { name: string; email: string }): Promise<IpcResponse<{ id: number }>>
       /** Inscription libre ouverte ? (REGISTER_ALLOWED_DOMAINS côté serveur) */
       getRegistrationStatus(): Promise<IpcResponse<{ registrationOpen: boolean }>>
-      importStudents(promoId: number, path?: string): Promise<IpcResponse<{ imported: number; errors: string[] } | null>>
-      bulkImportStudents(promoId: number, rows: Record<string, string>[]): Promise<IpcResponse<{ imported: number; errors: string[] }>>
+      importStudents(promoId: number, path?: string): Promise<IpcResponse<{ imported: number; errors: string[]; credentials?: { name: string; email: string; password: string }[] } | null>>
+      bulkImportStudents(promoId: number, rows: Record<string, string>[]): Promise<IpcResponse<{ imported: number; errors: string[]; credentials?: { name: string; email: string; password: string }[] }>>
 
       // Identité / login
       getIdentities(): Promise<IpcResponse<Student[]>>
