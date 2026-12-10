@@ -311,7 +311,6 @@ function openWith() {
   background: rgba(0,0,0,.5); color: #fff;
   border: 1px solid rgba(255,255,255,.15);
   cursor: pointer; transition: all .2s;
-  backdrop-filter: blur(4px);
 }
 .preview-nav:hover { background: rgba(0,0,0,.7); transform: translateY(-50%) scale(1.08); }
 .preview-nav--prev { left: 12px; }

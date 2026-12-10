@@ -1035,7 +1035,6 @@ const dayInitials = DAY_INITIALS_FR
   align-items: center;
   justify-content: center;
   margin-bottom: 20px;
-  box-shadow: 0 0 0 8px rgba(5, 150, 105, 0.12);
   animation: bfPopIn 480ms var(--bf-ease) both;
 }
 @keyframes bfPopIn {

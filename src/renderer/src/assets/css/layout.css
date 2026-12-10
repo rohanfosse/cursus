@@ -766,17 +766,17 @@ nav[aria-label="Messages directs"] {
    Les classes .welcome-tips / .welcome-tip / .welcome-tip-icon / .welcome-kbd
    restent comme illustrations contextuelles dans le slot par defaut. */
 .welcome-tips {
-  display: flex; flex-direction: column; gap: var(--space-sm);
+  display: flex; flex-direction: column; gap: 10px;
   text-align: left; max-width: 400px;
-  margin-top: var(--space-md);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
 }
 .welcome-tip {
-  display: flex; align-items: flex-start; gap: var(--space-sm);
-  font-size: 13px; color: var(--text-secondary);
-  padding: var(--space-sm) var(--space-md); border-radius: var(--radius);
-  background: var(--bg-elevated);
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; color: var(--text-secondary); line-height: 1.45;
 }
-.welcome-tip-icon { flex-shrink: 0; color: var(--accent); opacity: .7; }
+.welcome-tip-icon { flex-shrink: 0; color: var(--text-muted); margin-top: 1px; }
 .welcome-tip strong { color: var(--text-primary); }
 .welcome-kbd {
   font-size: 10px;

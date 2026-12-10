@@ -7,7 +7,7 @@
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import {
   CheckCircle2, Clock, Lock, AlertTriangle, Calendar, AlertCircle,
-  RefreshCw, ArrowUp, BookOpen, BarChart2, Award, FileText, Mic, FolderOpen,
+  RefreshCw, ArrowUp, BarChart2, Award, FileText, Mic, FolderOpen,
   Search, ArrowUpDown,
 } from 'lucide-vue-next'
 import { useAppStore }     from '@/stores/app'
@@ -22,7 +22,6 @@ import { useSlashFocusSearch } from '@/composables/useSlashFocusSearch'
 import StudentDevoirGroup    from './StudentDevoirGroup.vue'
 import DevoirsProjectCard    from './DevoirsProjectCard.vue'
 import EmptyState            from '@/components/ui/EmptyState.vue'
-import UiPill                from '@/components/ui/UiPill.vue'
 
 const props = defineProps<{
   now: number
@@ -182,48 +181,29 @@ const globalPct = computed(() => {
   <!-- ══ ACCUEIL étudiant (aucun projet sélectionné) - même layout que prof ══ -->
   <div v-else-if="isAccueil" class="dv-page">
 
-    <!-- ── Résumé global avec donut ──────────────────────────────── -->
-    <div class="sdv-summary-row">
-      <div class="sdv-donut-wrap">
-        <svg class="sdv-donut" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bg-active)" stroke-width="3" />
-          <circle
-            cx="18" cy="18" r="15.9" fill="none"
-            stroke="var(--color-success)"
-            stroke-width="3"
-            stroke-dasharray="100"
-            :stroke-dashoffset="100 - globalPct"
-            stroke-linecap="round"
-            transform="rotate(-90 18 18)"
-            class="sdv-donut-fill"
-          />
-        </svg>
-        <span class="sdv-donut-label">{{ globalPct }}%</span>
+    <!-- ── Resume : une phrase et une barre fine (plus d'anneau ni de pastilles
+         colorees, qui disaient la meme chose quatre fois) ─────────────── -->
+    <div class="sdv-summary">
+      <p class="sdv-summary-line">
+        <strong>{{ studentStats.submitted }}</strong> rendu{{ studentStats.submitted > 1 ? 's' : '' }}
+        sur {{ studentStats.total }} devoir{{ studentStats.total > 1 ? 's' : '' }}
+        <template v-if="studentStats.pending > 0">
+          <span class="sdv-summary-sep" aria-hidden="true">·</span>
+          <strong class="sdv-summary-warn">{{ studentStats.pending }}</strong> à rendre
+        </template>
+        <template v-if="studentStats.urgent > 0">
+          <span class="sdv-summary-sep" aria-hidden="true">·</span>
+          <strong class="sdv-summary-danger">{{ studentStats.urgent }}</strong> urgent{{ studentStats.urgent > 1 ? 's' : '' }}
+        </template>
+      </p>
+      <div
+        class="sdv-summary-bar"
+        role="progressbar"
+        :aria-valuenow="globalPct" aria-valuemin="0" aria-valuemax="100"
+        :aria-label="`${globalPct} % des devoirs rendus`"
+      >
+        <span class="sdv-summary-bar-fill" :style="{ width: globalPct + '%' }" />
       </div>
-      <div class="sdv-summary-info">
-        <span class="sdv-summary-title">Progression globale</span>
-        <span class="sdv-summary-desc">{{ studentStats.submitted }} / {{ studentStats.total }} devoir{{ studentStats.total > 1 ? 's' : '' }} rendu{{ studentStats.submitted > 1 ? 's' : '' }}</span>
-      </div>
-    </div>
-
-    <!-- ── Stat pills ──────────────────────────────────────────────── -->
-    <div class="dv-stats-row">
-      <UiPill size="md" tone="neutral">
-        <template #leading><BookOpen :size="14" /></template>
-        <strong>{{ studentStats.total }}</strong>&nbsp;devoirs
-      </UiPill>
-      <UiPill size="md" tone="success">
-        <template #leading><CheckCircle2 :size="14" /></template>
-        <strong>{{ studentStats.submitted }}</strong>&nbsp;rendu{{ studentStats.submitted > 1 ? 's' : '' }}
-      </UiPill>
-      <UiPill v-if="studentStats.pending > 0" size="md" tone="warning">
-        <template #leading><Clock :size="14" /></template>
-        <strong>{{ studentStats.pending }}</strong>&nbsp;à rendre
-      </UiPill>
-      <UiPill v-if="studentStats.urgent > 0" size="md" tone="danger">
-        <template #leading><AlertTriangle :size="14" /></template>
-        <strong>{{ studentStats.urgent }}</strong>&nbsp;urgent{{ studentStats.urgent > 1 ? 's' : '' }}
-      </UiPill>
     </div>
 
     <!-- ── Prochaines échéances ────────────────────────────────────── -->
@@ -464,7 +444,7 @@ const globalPct = computed(() => {
   gap: 8px;
 }
 
-.sticky-stats { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); }
+.sticky-stats { position: sticky; top: 0; z-index: 10; background: var(--bg-main); }
 
 /* ── Toolbar (search + sort) ───────────────────────────────────────────────── */
 .sdv-toolbar {
@@ -497,24 +477,18 @@ const globalPct = computed(() => {
 }
 .sdv-sort-select:focus { border-color: var(--accent); }
 
-/* ── Student summary donut ──────────────────────────────────────────────── */
-.sdv-summary-row {
-  display: flex; align-items: center; gap: 16px;
-  max-width: 780px; margin: 0 auto 8px; padding: 0 4px;
+/* ── Resume etudiant ───────────────────────────────────────────────────── */
+.sdv-summary {
+  margin: 0 0 8px;
+  display: flex; flex-direction: column; gap: 8px;
 }
-.sdv-donut-wrap {
-  position: relative; width: 56px; height: 56px; flex-shrink: 0;
-}
-.sdv-donut { width: 100%; height: 100%; }
-.sdv-donut-fill { transition: stroke-dashoffset .6s ease; }
-.sdv-donut-label {
-  position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 700; color: var(--text-primary);
-}
-.sdv-summary-info { display: flex; flex-direction: column; gap: 2px; }
-.sdv-summary-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
-.sdv-summary-desc { font-size: 12px; color: var(--text-muted); }
+.sdv-summary-line { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+.sdv-summary-line strong { color: var(--text-primary); font-weight: 700; }
+.sdv-summary-line .sdv-summary-warn { color: var(--color-warning); }
+.sdv-summary-line .sdv-summary-danger { color: var(--color-danger); }
+.sdv-summary-sep { margin: 0 6px; color: var(--text-muted); }
+.sdv-summary-bar { height: 4px; border-radius: 2px; background: var(--bg-active); overflow: hidden; max-width: 320px; }
+.sdv-summary-bar-fill { display: block; height: 100%; background: var(--color-success); border-radius: 2px; transition: width .4s ease; }
 
 /* ── Student accueil specifics ───────────────────────────────────────────── */
 .sdv-next-section { margin-bottom: 4px; }

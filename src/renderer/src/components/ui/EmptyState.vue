@@ -32,7 +32,7 @@
     ]"
   >
     <div v-if="icon || $slots.icon" class="es-icon-wrap">
-      <component :is="icon" v-if="icon" :size="size === 'sm' || compact ? 22 : size === 'lg' ? 36 : 28" />
+      <component :is="icon" v-if="icon" :size="size === 'sm' || compact ? 20 : size === 'lg' ? 28 : 24" :stroke-width="1.75" />
       <slot v-else name="icon" />
     </div>
     <h3 v-if="title" class="es-title">{{ title }}</h3>
@@ -55,25 +55,24 @@
 
 .es--sm { padding: var(--space-lg) var(--space-md); gap: var(--space-xs); }
 .es--md { padding: var(--space-xl) var(--space-lg); gap: var(--space-sm); }
-.es--lg { padding: 80px var(--space-xl); gap: var(--space-md); }
+.es--lg { padding: 64px var(--space-xl); gap: var(--space-sm); }
 
 .es-icon-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-lg);
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-xs);
 }
-.es--sm .es-icon-wrap { width: 40px; height: 40px; }
-.es--md .es-icon-wrap { width: 56px; height: 56px; }
-.es--lg .es-icon-wrap { width: 72px; height: 72px; }
 
-/* Tones — fond et couleur d'icone (rgba via tokens, theme-reactif) */
-.es--tone-accent  .es-icon-wrap { background: rgba(var(--accent-rgb), .12);   color: var(--accent); }
-.es--tone-success .es-icon-wrap { background: rgba(46,204,113,.12);            color: var(--color-success); }
-.es--tone-warning .es-icon-wrap { background: rgba(232,137,26,.12);            color: var(--color-warning); }
-.es--tone-danger  .es-icon-wrap { background: rgba(231,76,60,.12);             color: var(--color-danger); }
-.es--tone-muted   .es-icon-wrap { background: var(--bg-hover);                 color: var(--text-muted); }
+/* Tones : couleur de l'icone seule, sans pastille teintee autour (le carre
+   colore derriere l'icone faisait « gabarit »). Accent et muted restent gris :
+   un etat vide n'appelle pas d'action en bleu ; succes, alerte et danger
+   gardent leur couleur, qui porte un sens. */
+.es--tone-accent  .es-icon-wrap,
+.es--tone-muted   .es-icon-wrap { color: var(--text-muted); }
+.es--tone-success .es-icon-wrap { color: var(--color-success); }
+.es--tone-warning .es-icon-wrap { color: var(--color-warning); }
+.es--tone-danger  .es-icon-wrap { color: var(--color-danger); }
 
 .es-title {
   font-size: 15px;

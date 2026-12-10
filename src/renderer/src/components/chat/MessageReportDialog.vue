@@ -59,7 +59,6 @@ const QUICK_REASONS = ['Harcèlement', 'Spam', 'Contenu inapproprié', 'Hors-suj
   inset: 0;
   z-index: 9999;
   background: rgba(0, 0, 0, .85);
-  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;

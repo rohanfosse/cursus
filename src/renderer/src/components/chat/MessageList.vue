@@ -370,7 +370,7 @@ const dateGroups = computed<DateGroup[]>(() => {
    ajoutait un box-shadow spread de 4px couleur bg-main, qui apparaissait
    comme des barres horizontales de chaque côté de la pill lors du scroll
    quand elle chevauchait un message. Pour garder la lisibilité on s'appuie
-   maintenant uniquement sur le backdrop-filter + un fond opaque. */
+   maintenant sur un fond opaque et une bordure (plus de flou). */
 .date-separator {
   display: flex;
   justify-content: center;
@@ -389,12 +389,10 @@ const dateGroups = computed<DateGroup[]>(() => {
   white-space: nowrap;
   padding: 5px 12px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-  backdrop-filter: blur(10px) saturate(1.3);
-  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   letter-spacing: .3px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
   transition: box-shadow var(--motion-fast) var(--ease-out);
 }
 .date-separator span::first-letter { text-transform: uppercase; }
@@ -418,24 +416,8 @@ const dateGroups = computed<DateGroup[]>(() => {
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--color-danger) 25%,
-    var(--color-danger) 75%,
-    transparent
-  );
-  opacity: .55;
-}
-/* L'apres-label fade a droite (miroir) */
-.unread-divider::after {
-  background: linear-gradient(
-    to left,
-    transparent,
-    var(--color-danger) 25%,
-    var(--color-danger) 75%,
-    transparent
-  );
+  background: var(--color-danger);
+  opacity: .45;
 }
 .unread-divider-label {
   font-size: 11px;

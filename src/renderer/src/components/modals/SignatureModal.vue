@@ -293,7 +293,7 @@ async function doReject() {
 <style scoped>
 .sig-overlay {
   position: fixed; inset: 0; z-index: 9999;
-  background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+  background: rgba(0,0,0,.6);
   display: flex; align-items: center; justify-content: center;
 }
 .sig-modal {

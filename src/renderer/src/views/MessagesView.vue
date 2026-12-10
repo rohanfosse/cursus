@@ -448,25 +448,25 @@
         <EmptyState
         size="lg"
         :icon="MessageSquare"
-        :title="`Bienvenue${appStore.currentUser ? ', ' + appStore.currentUser.name.split(' ')[0] : ''} !`"
-        subtitle="Sélectionnez un salon dans la barre latérale pour commencer à échanger."
+        title="Choisissez une conversation"
+        subtitle="Un salon de la promotion ou un message direct, dans la liste à gauche."
       >
         <div v-if="appStore.isStudent" class="welcome-tips">
           <div class="welcome-tip">
             <MessageSquare :size="16" class="welcome-tip-icon" />
-            <span><strong>Salons</strong> - Échangez avec votre promo dans les salons à gauche</span>
+            <span><strong>Salons</strong> : échangez avec votre promo dans les salons à gauche.</span>
           </div>
           <div class="welcome-tip">
             <ClipboardList :size="16" class="welcome-tip-icon" />
-            <span><strong>Devoirs</strong> - Consultez et rendez vos travaux dans l'onglet Devoirs</span>
+            <span><strong>Devoirs</strong> : consultez et rendez vos travaux dans l'onglet Devoirs.</span>
           </div>
           <div class="welcome-tip">
             <Users :size="16" class="welcome-tip-icon" />
-            <span><strong>Messages directs</strong> - Cliquez sur un nom dans le chat pour lui écrire en privé</span>
+            <span><strong>Messages directs</strong> : cliquez sur un nom pour lui écrire en privé.</span>
           </div>
           <div class="welcome-tip">
             <FileText :size="16" class="welcome-tip-icon" />
-            <span><strong>Recherche</strong> - Utilisez <kbd class="welcome-kbd">Ctrl+K</kbd> pour rechercher partout</span>
+            <span><strong>Recherche</strong> : <kbd class="welcome-kbd">Ctrl+K</kbd> pour chercher partout.</span>
           </div>
         </div>
         </EmptyState>
@@ -567,7 +567,6 @@
 .dm-online { display: inline-flex; align-items: center; gap: 5px; color: var(--color-success); }
 .dm-online-dot {
   width: 7px; height: 7px; border-radius: 50%; background: var(--color-success);
-  box-shadow: 0 0 4px color-mix(in srgb, var(--color-success) 40%, transparent);
   display: inline-block;
 }
 .dm-typing { color: var(--accent); font-style: italic; }
@@ -636,7 +635,6 @@
   inset: 0;
   z-index: 50;
   background: rgba(var(--accent-rgb), 0.12);
-  backdrop-filter: blur(2px);
   border: 3px dashed var(--accent);
   border-radius: var(--radius-xs);
   display: flex;

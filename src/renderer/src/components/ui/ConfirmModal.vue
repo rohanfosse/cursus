@@ -47,7 +47,6 @@ useFocusTrap(cfmBoxRef, visible)
   inset: 0;
   z-index: 1100;
   background: rgba(0, 0, 0, .5);
-  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -287,7 +287,6 @@ const {
   inset: 0;
   z-index: var(--z-overlay, 9000);
   background: rgba(0, 0, 0, .65);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;

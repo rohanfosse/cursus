@@ -153,7 +153,6 @@ function handleClose(): void {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, .55);
-  backdrop-filter: blur(2px);
   z-index: var(--z-overlay, 9000);
 }
 

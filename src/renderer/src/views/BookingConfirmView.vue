@@ -157,7 +157,7 @@ onMounted(() => {
 .bcv-card {
   background: #FFFFFF;
   border: 1px solid #DCE7FA;
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   padding: 44px 36px;
   text-align: center;
   box-shadow: 0 2px 8px rgba(29, 95, 209, 0.08), 0 16px 48px rgba(29, 95, 209, 0.12);
@@ -187,15 +187,12 @@ onMounted(() => {
 }
 .bcv-icon--success {
   background: #1D5FD1;
-  box-shadow: 0 0 0 8px rgba(29, 95, 209, 0.12);
 }
 .bcv-icon--warn {
   background: #F59E0B;
-  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.12);
 }
 .bcv-icon--error {
   background: #EF4444;
-  box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.12);
 }
 
 .bcv-title {
