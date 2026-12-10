@@ -4,7 +4,7 @@ import type {
   User, Promotion, Channel, Message, Devoir, Depot,
   AppDocument, Ressource, Group, Student, SendMessagePayload,
   Rubric, RubricScore, UploadScope,
-  PageviveCleInfo, PagevivePromo, PageviveLiaison, PageviveEspace, PagevivePartie, PageviveSuivi, PageviveContenu,
+  PageviveCleInfo, PagevivePromo, PageviveLiaison, PageviveEspace, PageviveEspaceProf, PagevivePartie, PageviveSuivi, PageviveContenu,
 } from './types'
 
 // ─── Typage du pont IPC (window.api exposé par preload.ts) ──────────────────
@@ -137,6 +137,12 @@ declare global {
       deletePageviveLiaison(promoId: number): Promise<IpcResponse<{ liaison: null }>>
       /** Laissez-passer vers l'espace de la promo (la sienne pour un etudiant). */
       openPageviveEspace(promoId?: number | null): Promise<IpcResponse<PageviveEspace>>
+      /** Adresse directe de l'espace de la promo, pour la vue prof (equipe). */
+      getPageviveEspaceProf(promoId: number): Promise<IpcResponse<PageviveEspaceProf>>
+      /** Le panneau (application) a-t-il une session Page vive ? Toujours non sur le web. */
+      pageviveSession(): Promise<{ connecte: boolean }>
+      /** Efface la session Page vive du panneau. */
+      oublierPagevive(): Promise<void>
       /** Quiz en cours dans la promo (la sienne pour un etudiant). */
       getPagevivePartie(promoId?: number | null): Promise<IpcResponse<{ partie: PagevivePartie | null; site: string }>>
       onPagevivePartie(cb: (data: { promoId: number; partie: PagevivePartie | null }) => void): () => void

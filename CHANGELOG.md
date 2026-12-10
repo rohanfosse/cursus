@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.364.0 (2026-12-10)
+
+### Page vive : la version prof dans l'application
+
+- Dans l'application, l'onglet Page vive ouvre l'espace de la promo en prof
+  pour l'équipe : édition, tableau, point de la semaine. Il suffit de se
+  connecter une fois à Page vive dans le panneau ; la session y reste et
+  s'efface quand vous vous déconnectez de Cursus.
+- Sans compte Page vive (un intervenant, par exemple), « Voir comme un
+  élève » montre l'espace tel que le voient les étudiants.
+- Sur le web, le navigateur ne laisse pas Page vive vous reconnaître dans
+  Cursus : le bouton « Version prof » ouvre l'espace dans un nouvel onglet.
+
 ## v2.363.3 (2026-12-10)
 
 ### Site cursus.school : Page vive à la place de Live et des cours

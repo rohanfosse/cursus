@@ -90,6 +90,11 @@ export type PageviveEspace =
   | { reliee: false; site: string }
   | { reliee: true; site: string; url: string; expireLe: string | null; espaceTitre: string }
 
+/** Espace de la promo pour l'equipe : adresse directe, la vue prof demande une session Page vive. */
+export type PageviveEspaceProf =
+  | { reliee: false; site: string }
+  | { reliee: true; site: string; url: string; espace: string; espaceTitre: string }
+
 /** Quiz lance dans Page vive pour la promo (banniere « Quiz en cours »). */
 export interface PagevivePartie { code: string; titre: string; depuis: string | null }
 

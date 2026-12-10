@@ -11,6 +11,18 @@ export const PAGEVIVE_ORIGINE = 'https://pagevive.fr'
 export const PAGEVIVE_PARTITION = 'persist:pagevive'
 
 /**
+ * Cookies de la session Page vive (apps/api/src/auth/utils.ts de Page vive).
+ * Un prof s'y connecte dans le panneau pour voir son espace en prof ; Cursus
+ * efface cette session a sa propre deconnexion.
+ */
+export const COOKIES_DE_SESSION_PAGEVIVE = ['access_token', 'refresh_token'] as const
+
+/** Le panneau a-t-il une session Page vive ? (noms des cookies de son origine) */
+export function aUneSessionPagevive(nomsDeCookies: readonly string[]): boolean {
+  return nomsDeCookies.some((n) => (COOKIES_DE_SESSION_PAGEVIVE as readonly string[]).includes(n))
+}
+
+/**
  * Origines permises : Page vive, plus celle de PAGEVIVE_URL en developpement
  * (application non empaquetee), pour un Page vive local.
  */
