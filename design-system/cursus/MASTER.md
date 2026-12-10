@@ -365,13 +365,30 @@ Source : `src/renderer/src/components/ui/UiRoleBadge.vue`.
 sur un `msg-author`) — cela cree une confusion avec les liens cliquables. Le
 badge porte l'information de role, le nom reste sur `var(--text-primary)`.
 
-### Pinned messages — bandeau lateral
+### Pinned messages — le mot, pas un fond (v2.365)
 
-Pattern : `box-shadow: inset 2px 0 0 var(--color-warning)` + fond 5% mixe.
+Dans le fil, un message epingle porte « Épinglé » dans la ligne de l'auteur
+(epingle 12 px en `--color-warning`, texte en `--text-muted`). Ni fond teinte,
+ni liseré : le bandeau du haut liste deja les messages epingles, et il est
+neutre lui aussi (seule l'epingle est coloree).
 
-Ne PAS utiliser :
-- `background: rgba(243,156,18,.04)` seul (trop pale, illisible)
-- `border-left: 2px solid` (decale la largeur contenu)
+### Messagerie (v2.365)
+
+- **Barre d'actions au survol** : ses styles vivent dans `MessageActionPill.vue`.
+  Un style scope du parent n'atteint que la racine d'un composant enfant, pas
+  ses boutons : c'est ce qui les avait reduits a 18 px.
+- **Reactions** : pastilles plates (`--bg-hover`, sans ombre ni rebond) ; la
+  sienne en `--accent-subtle`. « Ajouter une reaction » n'apparait qu'au
+  survol ou au focus du message (toujours visible sur ecran tactile).
+- **Code** : le code en ligne reste de la couleur du texte, sur un fond leger ;
+  dans un bloc, le code n'a ni fond ni cadre (pas de boite dans la boite).
+- **Zone de saisie** : au repos, « Aa » (mise en forme), « @ », emoji, piece
+  jointe, Envoyer. La mise en forme se deplie a la demande (preference
+  `composerFormatting`) ; le rappel clavier et « Programmer l'envoi »
+  n'apparaissent qu'avec du texte. Au focus, une bordure, pas de halo.
+- **Separateur de date** : l'etiquette seule, sans traits (collee en haut, elle
+  barrait le message qui passait dessous).
+- **Petits avatars** (< 26 px) : une seule lettre (`initialesAffichees`).
 
 ### Icon scale canonique
 

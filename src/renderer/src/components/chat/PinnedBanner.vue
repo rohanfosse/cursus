@@ -76,7 +76,7 @@
         :title="expanded ? 'Réduire' : `Voir les ${store.pinned.length} messages épinglés`"
         @click="expanded = !expanded"
       >
-        {{ store.pinned.length }}
+        {{ store.pinned.length }} épinglés
         <ChevronDown :size="12" class="pinned-chevron" :class="{ rotated: expanded }" />
       </button>
     </div>
@@ -113,24 +113,24 @@
 </template>
 
 <style scoped>
-/* ── Wrapper racine ── */
+/* Bandeau neutre : seule l'epingle porte la couleur d'alerte. */
 .pinned-wrap {
   flex-shrink: 0;
-  background: rgba(232,137,26,.05);
-  border-bottom: 1px solid rgba(232,137,26,.18);
+  background: var(--bg-main);
+  border-bottom: 1px solid var(--border);
 }
 
 /* ── Barre d'aperçu ── */
 .pinned-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 16px 6px 20px;
-  min-height: 34px;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-lg) var(--space-xs) 20px;
+  min-height: 36px;
 }
 
 .pinned-bar-icon {
-  color: rgba(232,137,26,.9);
+  color: var(--color-warning);
   flex-shrink: 0;
 }
 
@@ -138,7 +138,7 @@
 .pinned-bar-preview {
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 6px;
   flex: 1;
   min-width: 0;
   background: transparent;
@@ -146,16 +146,16 @@
   cursor: pointer;
   font-family: var(--font);
   text-align: left;
-  padding: 0;
+  padding: 2px 0;
   border-radius: var(--radius-xs);
-  transition: opacity .12s;
 }
-.pinned-bar-preview:hover { opacity: .8; background: rgba(232,137,26,.06); }
+.pinned-bar-preview:hover .pinned-bar-text { color: var(--text-primary); }
+.pinned-bar-preview:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 .pinned-bar-author {
   font-size: 12px;
-  font-weight: 700;
-  color: rgba(232,137,26,.95);
+  font-weight: 600;
+  color: var(--text-primary);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -172,38 +172,33 @@
   white-space: nowrap;
   flex: 1;
   min-width: 0;
-  /* Supprimer les styles forts du contenu markdown dans la preview */
 }
-.pinned-bar-text :deep(strong) { font-weight: 700; }
+.pinned-bar-text :deep(strong) { font-weight: 600; }
 .pinned-bar-text :deep(code)   { font-size: .9em; }
 .pinned-bar-text :deep(p)      { display: inline; }
 .pinned-bar-text :deep(pre), .pinned-bar-text :deep(blockquote) { display: none; }
 
-/* Bouton compteur + chevron */
+/* Compteur : un lien discret, pas une pastille */
 .pinned-bar-count {
   display: flex;
   align-items: center;
-  gap: 3px;
-  background: rgba(232,137,26,.12);
-  border: 1px solid rgba(232,137,26,.25);
-  border-radius: var(--radius);
-  color: rgba(232,137,26,.9);
+  gap: var(--space-xs);
+  min-height: 28px;
+  padding: 0 var(--space-sm);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
   font-family: var(--font);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 1px 7px 1px 8px;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background .12s, border-color .12s;
 }
-.pinned-bar-count:hover {
-  background: rgba(232,137,26,.2);
-  border-color: rgba(232,137,26,.4);
-}
+.pinned-bar-count:hover { background: var(--bg-hover); color: var(--text-primary); }
+.pinned-bar-count:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
-.pinned-chevron {
-  transition: transform .2s cubic-bezier(.34,1.56,.64,1);
-}
+.pinned-chevron { transition: transform var(--motion-fast) var(--ease-out); }
 .pinned-chevron.rotated { transform: rotate(-180deg); }
 
 /* ── Liste dépliée ── */
@@ -219,8 +214,8 @@
 
 .pinned-list {
   list-style: none;
-  border-top: 1px solid rgba(232,137,26,.12);
-  padding: 4px 0;
+  border-top: 1px solid var(--border);
+  padding: var(--space-xs) 0;
   max-height: 260px;
   overflow-y: auto;
 }
@@ -228,21 +223,21 @@
 .pinned-item-btn {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--space-sm);
   width: 100%;
-  padding: 7px 20px;
+  padding: 6px 20px;
   background: transparent;
   border: none;
   cursor: pointer;
   font-family: var(--font);
   text-align: left;
   border-radius: 0;
-  transition: background .1s;
 }
-.pinned-item-btn:hover { background: rgba(232,137,26,.07); }
+.pinned-item-btn:hover { background: var(--bg-hover); }
+.pinned-item-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 
 .pinned-item-icon {
-  color: rgba(232,137,26,.7);
+  color: var(--color-warning);
   flex-shrink: 0;
   margin-top: 3px;
 }
@@ -257,21 +252,21 @@
 }
 
 .pinned-item-author {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: rgba(232,137,26,.9);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
 .pinned-item-time {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .pinned-item-text {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -281,4 +276,10 @@
 }
 .pinned-item-text :deep(p) { display: inline; }
 .pinned-item-text :deep(pre), .pinned-item-text :deep(blockquote) { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pinned-chevron,
+  .pinned-expand-enter-active,
+  .pinned-expand-leave-active { transition: none; }
+}
 </style>

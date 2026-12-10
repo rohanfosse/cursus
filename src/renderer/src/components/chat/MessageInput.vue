@@ -518,18 +518,11 @@ function onKeydown(e: KeyboardEvent) {
 
       </div>
 
-      <div class="mi-hint-row">
-        <p class="mi-hint">
-          <template v-if="getPref('enterToSend') ?? true">
-            <kbd>Entrée</kbd> envoyer · <kbd>Shift+Entrée</kbd> saut de ligne
-          </template>
-          <template v-else>
-            <kbd>Ctrl+Entrée</kbd> envoyer · <kbd>Entrée</kbd> saut de ligne
-          </template>
-        </p>
-        <button v-if="showSignatureToggle" class="mi-sig-link" :class="{ active: requestSignature }" @click="requestSignature = !requestSignature">
-          <Pen :size="10" />
-          {{ requestSignature ? 'Signature demandée ✓' : 'Demander une signature' }}
+      <!-- Le rappel clavier vit dans la barre d'actions, pendant la frappe -->
+      <div v-if="showSignatureToggle" class="mi-hint-row">
+        <button class="mi-sig-link" :class="{ active: requestSignature }" @click="requestSignature = !requestSignature">
+          <Pen :size="12" />
+          {{ requestSignature ? 'Signature demandée' : 'Demander une signature' }}
         </button>
       </div>
 
@@ -868,32 +861,17 @@ function onKeydown(e: KeyboardEvent) {
   background: rgba(var(--accent-rgb),.04);
   border-top: 1px dashed rgba(var(--accent-rgb),.2);
 }
-/* ── Hint clavier ── */
-.mi-hint-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 0; }
-.mi-hint {
-  font-size: 10.5px;
-  color: var(--text-muted);
-  opacity: .7;
-  user-select: none;
-  margin: 0;
-}
+/* ── Demande de signature (sous la zone de saisie) ── */
+.mi-hint-row { display: flex; align-items: center; justify-content: flex-end; margin: 4px 2px 0; }
 .mi-sig-link {
   display: flex; align-items: center; gap: 4px;
-  font-size: 10.5px; font-weight: 500; color: var(--text-muted);
+  font-size: 11px; font-weight: 500; color: var(--text-muted);
   background: none; border: none; cursor: pointer;
   font-family: inherit; padding: 2px 6px; border-radius: var(--radius-xs);
   transition: color .12s, background .12s;
 }
 .mi-sig-link:hover { color: var(--text-secondary); background: var(--bg-hover); }
 .mi-sig-link.active { color: var(--color-success); font-weight: 600; }
-.mi-hint kbd {
-  font-family: var(--font);
-  font-size: 10.5px;
-  background: var(--bg-hover);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 1px 4px;
-}
 
 /* ── Spinner ── */
 @keyframes mi-spin { to { transform: rotate(360deg); } }

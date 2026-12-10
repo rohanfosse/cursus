@@ -30,6 +30,8 @@ interface Prefs {
   highContrast: boolean
   // Link previews (unfurl) — affiche une carte quand un message contient un lien
   unfurlEnabled: boolean
+  // Boutons de mise en forme ouverts sous la zone de saisie (sinon : bouton « Aa »)
+  composerFormatting: boolean
   // Vue affichee au demarrage (apres restauration de session) :
   //   'last'      : derniere route visitee (default — pattern Discord/Slack)
   //   'dashboard' : toujours le tableau de bord
@@ -69,6 +71,7 @@ const DEFAULTS: Prefs = {
   customAccent: '',
   highContrast: false,
   unfurlEnabled: true,
+  composerFormatting: false,
   startView: 'last',
   themeMigratedLandingV2: false,
 }

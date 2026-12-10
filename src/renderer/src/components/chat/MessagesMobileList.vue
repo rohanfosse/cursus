@@ -198,7 +198,8 @@ function onTapDm(s: Student): void {
             <span class="msg-mobile-row-title">
               <span class="msg-mobile-row-name">{{ s.name }}</span>
             </span>
-            <span class="msg-mobile-row-preview">{{ dmPreviewByName.get(s.name) || (s.id < 0 ? 'Enseignant' : 'Étudiant') }}</span>
+            <!-- Le dernier message, sinon rien : « Étudiant » sur chaque ligne n'apprend rien -->
+            <span v-if="dmPreviewByName.get(s.name) || s.id < 0" class="msg-mobile-row-preview">{{ dmPreviewByName.get(s.name) || 'Enseignant' }}</span>
           </span>
           <span v-if="dmUnread(s.name) > 0" class="msg-mobile-row-badge">
             {{ dmUnread(s.name) > 9 ? '9+' : dmUnread(s.name) }}
@@ -344,9 +345,10 @@ function onTapDm(s: Student): void {
   height: 100%;
   object-fit: cover;
 }
+/* Canal : le # seul, sans pastille colorée (comme dans la barre latérale) */
 .msg-mobile-row-avatar--channel {
-  background: var(--bg-active, var(--bg-elevated));
-  color: var(--accent);
+  background: transparent;
+  color: var(--text-muted);
 }
 
 .msg-mobile-row-online {

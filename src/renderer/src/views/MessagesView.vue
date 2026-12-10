@@ -3,7 +3,9 @@
   import EmptyState from '@/components/ui/EmptyState.vue'
   import MessagesMobileList from '@/components/chat/MessagesMobileList.vue'
   import { computed, watch, ref, nextTick, onMounted, onUnmounted } from 'vue'
-  import { Search, X as XIcon, ClipboardList, BookCheck, FileText, FolderPlus, X as Close, CalendarRange, Users, FolderOpen, ChevronLeft, MessageSquare, Megaphone, Paperclip, Image as ImageIcon, ExternalLink, Clock } from 'lucide-vue-next'
+  import { Search, X as XIcon, ClipboardList, BookCheck, FileText, FolderPlus, X as Close, SlidersHorizontal, Users, FolderOpen, ChevronLeft, MessageSquare, Megaphone, Paperclip, Image as ImageIcon, ExternalLink, Clock } from 'lucide-vue-next'
+  import Avatar from '@/components/ui/Avatar.vue'
+  import { avatarColor, initials } from '@/utils/format'
   import { useAppStore }      from '@/stores/app'
   import { useMessagesStore } from '@/stores/messages'
   import { useTravauxStore }  from '@/stores/travaux'
@@ -185,8 +187,13 @@
           <ChevronLeft :size="24" />
         </button>
 
+        <!-- Conversation privée : la personne, pas une icône générique -->
         <span v-if="appStore.activeDmStudentId" class="dm-header-icon">
-          <MessageSquare :size="20" />
+          <Avatar
+            :initials="initials(appStore.activeChannelName ?? '')"
+            :color="avatarColor(appStore.activeChannelName ?? '')"
+            :size="28"
+          />
         </span>
         <!-- Icône canal classique -->
         <span v-else id="channel-icon" class="channel-icon">#</span>
@@ -232,8 +239,15 @@
           <button id="btn-search" class="btn-icon" aria-label="Lancer la recherche" @click="doSearch">
             <Search :size="16" />
           </button>
-          <button class="btn-icon" :class="{ 'btn-icon--active': hasActiveFilters || searchFilterOpen }" title="Filtres avancés" @click="searchFilterOpen = !searchFilterOpen">
-            <CalendarRange :size="15" />
+          <button
+            class="btn-icon"
+            :class="{ 'btn-icon--active': hasActiveFilters || searchFilterOpen }"
+            title="Filtrer la recherche (dates, fichiers)"
+            aria-label="Filtrer la recherche"
+            :aria-expanded="searchFilterOpen"
+            @click="searchFilterOpen = !searchFilterOpen"
+          >
+            <SlidersHorizontal :size="15" />
           </button>
         </div>
 
@@ -259,16 +273,17 @@
           v-if="appStore.isTeacher && !appStore.activeDmStudentId"
           id="btn-timeline"
           class="btn-icon"
-          title="Échéancier"
+          title="Devoirs du canal"
           :class="{ active: rightPanel === 'travaux' }"
-          aria-label="Travaux du canal"
+          aria-label="Devoirs du canal"
           @click="togglePanel('travaux')"
         >
-          <CalendarRange :size="16" />
+          <ClipboardList :size="16" />
         </button>
 
-        <!-- Messages programmes (user-scope) -->
+        <!-- Messages programmes (user-scope) : seulement s'il y en a -->
         <button
+          v-if="scheduled.pendingCount > 0"
           class="btn-icon header-scheduled-btn"
           :title="scheduled.pendingCount > 0 ? `${scheduled.pendingCount} message${scheduled.pendingCount > 1 ? 's' : ''} programmé${scheduled.pendingCount > 1 ? 's' : ''}` : 'Messages programmés'"
           aria-label="Messages programmés"

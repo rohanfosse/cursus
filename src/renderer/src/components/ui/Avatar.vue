@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, type Component } from 'vue'
   import { useStatusesStore } from '@/stores/statuses'
+  import { initialesAffichees, AVATAR_PETIT } from '@/utils/format'
 
   interface Props {
     initials:  string
@@ -35,6 +36,10 @@
     }
   })
   const radius = computed(() => props.shape === 'square' ? '8px' : '50%')
+  // En petit (listes laterales), deux lettres a 7 px sont illisibles : une
+  // seule lettre, plus grande.
+  const lettres = computed(() => initialesAffichees(props.initials, props.size))
+  const taillePolice = computed(() => Math.round(props.size * (props.size < AVATAR_PETIT ? 0.5 : 0.33)))
 </script>
 
 <template>
@@ -44,7 +49,7 @@
       :style="{
         width:           `${props.size}px`,
         height:          `${props.size}px`,
-        fontSize:        `${Math.round(props.size * 0.33)}px`,
+        fontSize:        `${taillePolice}px`,
         flexShrink:      0,
         borderRadius:    radius,
         overflow:        'hidden',
@@ -68,7 +73,7 @@
         v-else-if="props.icon"
         :size="Math.round(props.size * 0.52)"
       />
-      <span v-else>{{ props.initials }}</span>
+      <span v-else>{{ lettres }}</span>
     </div>
 
     <span

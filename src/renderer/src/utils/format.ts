@@ -48,6 +48,21 @@ export function initials(name: string): string {
     .slice(0, 2)
 }
 
+/** En dessous de cette taille (listes laterales), deux lettres sont illisibles. */
+export const AVATAR_PETIT = 26
+
+/** Initiales a afficher dans un avatar : une seule lettre en petit. */
+export function initialesAffichees(initiales: string, taille: number): string {
+  return taille < AVATAR_PETIT ? initiales.slice(0, 1) : initiales
+}
+
+/** Ce qu'on lit tout en haut d'un historique de messages. */
+export function debutDeConversation(nom: string | null | undefined, enPrive: boolean): string {
+  return enPrive
+    ? `Début de votre conversation avec ${nom || 'cette personne'}`
+    : `Début de #${nom || 'ce canal'}`
+}
+
 // ─── Tailles fichiers ─────────────────────────────────────────────────────────
 
 /**

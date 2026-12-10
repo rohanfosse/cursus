@@ -1,5 +1,44 @@
 # Changelog
 
+## v2.365.0 (2026-12-10)
+
+### Messages : plus clair, moins de décor
+
+- **Au survol d'un message**, la barre d'actions retrouve des boutons de
+  taille normale (ils étaient réduits à 18 px, difficiles à viser).
+- **Réactions :** des pastilles plates, sans ombre ni rebond. Le bouton
+  « ajouter une réaction » n'apparaît plus qu'au survol du message.
+- **Message épinglé :** le mot « Épinglé » à côté de l'heure remplace la
+  ligne teintée. Le bandeau des épinglés devient neutre et annonce
+  « 2 épinglés » au lieu d'une pastille orange.
+- **Code :** le code dans une phrase garde la couleur du texte (il était
+  orange et encadré) ; un bloc de code n'a plus de cadre dans le cadre.
+- **Zone de saisie :**
+  - au repos, il reste « Aa » (mise en forme), « @ », emoji, pièce jointe
+    et Envoyer ; les boutons de mise en forme se déplient avec « Aa » et
+    l'application s'en souvient ;
+  - le rappel « Maj+Entrée pour aller à la ligne » et la programmation
+    d'envoi n'apparaissent que lorsqu'on écrit ;
+  - plus de halo autour du champ quand on écrit.
+- **En-tête du canal :** une icône par action (les filtres de recherche et
+  les devoirs du canal avaient le même calendrier) ; « Messages
+  programmés » n'apparaît que s'il y en a. En conversation privée, l'avatar
+  de la personne remplace l'icône générique.
+- **Fil :**
+  - le haut de l'historique dit « Début de #canal » ou « Début de votre
+    conversation avec … » au lieu d'un simple trait ;
+  - la date collée en haut ne barre plus le message qui passe dessous ;
+  - les messages ne rejouent plus d'animation à chaque ouverture de canal.
+- **Vos propres messages** montrent vos initiales, comme les autres les
+  voient, et non le logo.
+- **Listes :**
+  - dans la barre latérale, les petits avatars affichent une lettre
+    lisible au lieu de deux illisibles ;
+  - sur téléphone, les canaux perdent leur pastille colorée, et
+    « Étudiant » ne s'affiche plus sous chaque nom.
+- **Étudiants :** le bouton « ? » ne recouvre plus « Envoyer » ; il est
+  masqué dans une conversation ouverte et reste disponible ailleurs.
+
 ## v2.364.0 (2026-12-10)
 
 ### Page vive : la version prof dans l'application

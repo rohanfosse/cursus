@@ -7,10 +7,17 @@ import MessageBubble from './MessageBubble.vue'
 import SkeletonLoader from '@/components/ui/SkeletonLoader.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { formatDateSeparator } from '@/utils/date'
+import { debutDeConversation } from '@/utils/format'
 import type { Message } from '@/types'
 
 const store    = useMessagesStore()
 const appStore = useAppStore()
+
+// Haut de l'historique : on dit ce que c'est, plutot qu'un simple trait.
+const debutConversation = computed(() =>
+  debutDeConversation(appStore.activeChannelName, !!appStore.activeDmStudentId),
+)
+
 const listEl = ref<HTMLElement | null>(null)
 
 // ── Initialisation des réactions ──────────────────────────────────────────
@@ -208,9 +215,9 @@ const dateGroups = computed<DateGroup[]>(() => {
               <span /><span /><span />
             </span>
           </div>
-          <div v-else-if="!store.hasMore && store.messages.length > 0" class="conversation-start">
-            <div class="conversation-start-line" />
-          </div>
+          <p v-else-if="!store.hasMore && store.messages.length > 0 && !store.searchTerm" class="conversation-start">
+            {{ debutConversation }}
+          </p>
         </div>
 
         <!-- Messages groupés par date.
@@ -336,11 +343,10 @@ const dateGroups = computed<DateGroup[]>(() => {
 
 /* ── Début de conversation ── */
 .conversation-start {
-  display: flex; align-items: center; padding: 16px 20px 8px; user-select: none;
-}
-.conversation-start-line {
-  flex: 1; height: 1px;
-  background: var(--border, var(--border));
+  margin: 0;
+  padding: var(--space-xl) 20px var(--space-sm);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 /* ── Indicateur chargement anciens messages ── */
@@ -381,24 +387,22 @@ const dateGroups = computed<DateGroup[]>(() => {
   pointer-events: none; /* laisse le clic traverser vers les messages */
   isolation: isolate;
 }
+/* Pas de trait de part et d'autre (regle globale) : colle en haut, il barrait
+   le message qui passait dessous. L'etiquette suffit. */
+.date-separator::before,
+.date-separator::after { display: none; }
 .date-separator span {
   pointer-events: auto; /* mais la pill reste selectionnable / inspectable */
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-secondary);
   white-space: nowrap;
-  padding: 5px 12px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: var(--bg-elevated);
+  background: var(--bg-main);
   border: 1px solid var(--border);
-  letter-spacing: .3px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
-  transition: box-shadow var(--motion-fast) var(--ease-out);
 }
 .date-separator span::first-letter { text-transform: uppercase; }
-@media (prefers-reduced-motion: reduce) {
-  .date-separator span { transition: none; }
-}
 
 /* ── Separateur non-lus (v2.240) ──
    La ligne rouge pleine largeur etait justifiee ici (elle signale un boundary
@@ -421,13 +425,9 @@ const dateGroups = computed<DateGroup[]>(() => {
 }
 .unread-divider-label {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-danger);
   white-space: nowrap;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-main) 85%, transparent);
-  border: 1px solid rgba(var(--color-danger-rgb), .3);
   flex-shrink: 0;
 }
 
@@ -480,8 +480,8 @@ const dateGroups = computed<DateGroup[]>(() => {
   background: var(--bg-modal);
   color: var(--text-secondary);
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0,0,0,.35);
-  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+  box-shadow: var(--elevation-2);
+  transition: background var(--t-fast), color var(--t-fast);
   z-index: 20;
   margin: 0 auto;
 }

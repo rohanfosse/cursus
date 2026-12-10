@@ -822,10 +822,8 @@ nav[aria-label="Messages directs"] {
 }
 
 .message-input-wrapper:focus-within {
+  /* Une bordure suffit à dire où l'on écrit : pas de halo ni d'ombre. */
   border-color: rgba(var(--accent-rgb),.55);
-  background: var(--bg-hover);
-  /* v2.273 : glow .15 (alignement .demo-input-field:focus-within landing). */
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.15), 0 2px 12px rgba(0,0,0,.2);
 }
 
 .message-input {
@@ -1108,7 +1106,6 @@ nav[aria-label="Messages directs"] {
   .msg-row {
     padding: 7px 12px;
   }
-  .msg-row.pinned { padding-left: 10px; }
   .date-separator { margin: 16px 12px 6px; }
   .message-input-area {
     padding: 8px 12px 14px;
