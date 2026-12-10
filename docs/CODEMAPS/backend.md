@@ -1,4 +1,4 @@
-<!-- Generated: 2026-04-24 | Cursus v2.241.0 | Token estimate: ~560 -->
+<!-- Generated: 2026-12-10 | Cursus v2.363.2 | Token estimate: ~560 -->
 
 # Backend Routes & Middleware
 
@@ -18,12 +18,11 @@
 13. **Protected route handlers**
 14. Global error handler
 
-## Route Files (36 files + 2 sub-route folders)
+## Route Files (34 files + 3 sub-route folders: admin, bookings, demo)
 
 | Route | Handlers | Purpose |
 |-------|----------|---------|
 | `/api/auth` | login, logout, register, changePassword, init | Auth + password resets |
-| `/api/lumen` | repos (GitHub-backed), chapters, notes, reads, FTS5 search, chapter<->travaux links, visibility | Lumen v2 post-pivot GitHub : 1 promo = 1 org, manifest auto-genere, cache markdown + images |
 | `/api/promotions` | list, create, update, delete, archive | Promo management |
 | `/api/students` | list, get, update, delete, bulk | Student profiles + avatar |
 | `/api/teachers` | list, get, update, delete, setRole | Teacher profiles + roles (admin/ta) |
@@ -37,15 +36,13 @@
 | `/api/rubrics` | get, create, update, delete, scoreSubmission | Grading rubrics |
 | `/api/files` | upload (multipart), download (auth via JWT header) | File upload/download |
 | `/api/admin/*` | sub-folder : audit, deploy, feedback, import, maintenance, moderation, monitor, scheduled, security, sessions, settings, settings-read, stats, users | Console admin eclatee en sous-modules (15 fichiers) |
-| `/api/live` | createSession, joinSession, leaveSession, getActivity, submitAnswer, closeActivity | Live quiz legacy (conserve pour compat) |
-| `/api/live-v2` | sessions + activities (spark/pulse/code/board), clone, confusion signals, replay async, self-paced | Live unifie (v61) — fusion Spark + Pulse + Code + Board dans un seul moteur |
 | `/api/kanban` | getCards, createCard, updateCard, deleteCard | Task tracking |
 | `/api/teacher-notes` | list, create, update, delete (per student) | Private teacher notes |
 | `/api/engagement` | getUserMetrics, getClassMetrics | Engagement analytics |
 | `/api/signatures` | list, createRequest, downloadFile, submitSignature, rejectSignature | Digital signatures |
 | `/api/projects` | list, create, update, delete, setTeachers | Project (v42+) management |
 | `/api/bookmarks` | toggle, list, import (bulk), note | Signets de messages (stockes DB, cf v79) |
-| `/api/cahiers` | list, create, rename, delete, fetch Yjs state, save Yjs state (rate-limited) | Cahiers collaboratifs Yjs + TipTap (v60) |
+| `/api/pagevive` | cle (GET/PUT/DELETE), promos, liaisons/:promoId (GET/PUT/DELETE), laissez-passer (POST), partie, suivi/:promoId, recherche | Pont vers Page vive (`routes/pagevive.js`). Cle, promos, liaisons et recherche : enseignants (une liaison se gere par un responsable de la promo, `requirePromoAdmin`). Laissez-passer et partie en cours : tout membre de la promo. Suivi (agregats seulement) : equipe de la promo (`requireRole('ta')` + `requirePromoMember`). Client HTTP : `services/pagevive.js` ; quiz en cours : `services/pagevivePartie.js` |
 | `/api/calendar` | /feed.ics (auth), tokens CRUD, Outlook sync (Microsoft Graph) | Feed iCal abonnement + integrations calendrier |
 | `/api/games/:gameId` | scores (POST), leaderboard, me | Scores mini-jeux arcade generiques (Snake, SpaceInvaders) avec anti-triche score/sec |
 | `/api/typerace` | phrases/random, scores, leaderboard, me | Mini-jeu typing FR dedie (phrases JSON, metriques wpm/accuracy) |
@@ -85,6 +82,16 @@ app.use('/api', (req, _res, next) => {
 })
 ```
 
+## Page vive Bridge
+
+Pedagogical content (courses, exercises, quizzes) lives in Page vive (pagevive.fr); Cursus displays it and links to it.
+
+- `services/pagevive.js` — HTTP client, server to server only (the key never reaches the browser). Base `<PAGEVIVE_URL>/api/cursus/v1` (env `PAGEVIVE_URL`, default `https://pagevive.fr`), teacher's link key as `Authorization: Bearer`, 8 s timeout. Errors become `PageviveError` codes, translated by the route to 400/409/404/429/502. Aggregates are copied field by field, so no pseudo or student text gets through. Content search uses Page vive's public `/api/content/search` (no key), cached 1 min.
+- `services/pagevivePartie.js` — started in `server/index.js`. Every 15 s, one `GET /parties` per teacher key that links a promo; when a promo's quiz starts, ends or changes, emits `pagevive:partie` `{ promoId, partie: { code, titre, depuis } | null }` to room `promo:<id>`. Current state kept in memory for `GET /api/pagevive/partie`.
+- `db/models/pagevive.js` — `pagevive_cles` + `pagevive_liaisons` (see data.md).
+- CSP `frame-src` allows the Page vive origin (web iframe of `PageviveView`).
+- `routes/resources.js` — category `pagevive` accepted only for a link on the Page vive origin; the same link is attached only once per devoir.
+
 ## Authorization Middleware
 
 | Function | Checks | Returns |
@@ -102,8 +109,6 @@ app.use('/api', (req, _res, next) => {
 **Messages**: sendMessageSchema, editMessageSchema, reactionSchema
 **Assignments**: createAssignmentSchema, updateAssignmentSchema
 **Documents**: createDocumentSchema, updateDocumentSchema
-**Live**: createSessionSchema, submitAnswerSchema
-**REX**: createSessionSchema, submitResponseSchema
 **Rubrics**: createRubricSchema, scoreSchema
 **Signatures**: createSignatureSchema, submitSignatureSchema
 

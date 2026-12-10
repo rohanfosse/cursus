@@ -1,4 +1,4 @@
-<!-- Generated: 2026-04-24 | Cursus v2.241.0 | Token estimate: ~160 -->
+<!-- Generated: 2026-12-10 | Cursus v2.363.2 | Token estimate: ~160 -->
 
 # Cursus Codemaps Index
 
@@ -11,13 +11,15 @@ Quick navigation to architecture documentation for Cursus — Electron + Express
 - Entry points: Electron, Server, Vue app
 - Key architectural decisions & security perimeter
 - Middleware chain overview
+- Page vive bridge (pedagogical content lives in pagevive.fr) + privacy rule
 - Deployment strategies
 
 **When to read**: Understanding project structure, deployment decisions, tech stack rationale.
 
 ### 2. **[backend.md](./backend.md)** — Routes & Server
-- 36 route files + 2 sub-route folders (admin, bookings), ~500 endpoints total
+- 34 route files + 3 sub-route folders (admin, bookings, demo), ~400 endpoints total
 - Middleware stack (CORS, auth, rate limiting, logging)
+- Page vive bridge: `/api/pagevive` + services `pagevive.js`, `pagevivePartie.js`
 - Authorization helpers: requirePromo, requireTeacher, etc.
 - Validation schemas (Zod)
 - Rate limiting & error handling
@@ -25,19 +27,19 @@ Quick navigation to architecture documentation for Cursus — Electron + Express
 **When to read**: Adding/modifying API endpoints, understanding request flow, auth logic.
 
 ### 3. **[frontend.md](./frontend.md)** — Views, Stores & Composables
-- 16 Vue views (Dashboard, Messages, Assignments, Agenda, Lumen, Live, Admin, Bookmarks, Games, Snake, SpaceInvaders, TypeRace, Files, Booking x2...)
-- 14 Pinia stores (app, messages, travaux, documents, bookmarks, cahier, fichiers, scheduled, statuses, agenda, live, lumen, kanban, modals)
-- 140 composable hooks organized by feature
+- 24 Vue views (Dashboard, Messages, Assignments, Exam x2, Agenda, Page vive, Admin, Bookmarks, Games, Snake, SpaceInvaders, Tetris, TypeRace, Files, Booking x7...)
+- 12 Pinia stores (app, messages, travaux, documents, bookmarks, fichiers, scheduled, statuses, agenda, kanban, modals, ui)
+- 119 composable hooks organized by feature
 - Socket.io client events
 - State management architecture
 
 **When to read**: Working with Vue components, managing state, building new features.
 
 ### 4. **[data.md](./data.md)** — Database Schema
-- 60+ tables (core, messaging, assignments, analytics, live sessions, projects, cahiers, bookings, lumen, games, bookmarks, statuses, link previews)
+- 56 tables (core, messaging, assignments, analytics, projects, bookings, games, bookmarks, statuses, link previews, Page vive bridge)
 - Foreign key relationships & ER diagram
 - 25+ performance indexes
-- Migration history (v0 → v82)
+- Migration history (v0 → v101, incl. retirements of cahiers, Lumen, Live in v95-v97)
 - Encryption status
 
 **When to read**: Querying database, understanding data relationships, planning schema changes.
@@ -70,11 +72,11 @@ Quick navigation to architecture documentation for Cursus — Electron + Express
 ## Key Statistics
 
 - **Lines of code**: ~15k frontend (Vue), ~8k backend (Express)
-- **API endpoints**: ~500 across 36 route files
-- **Database tables**: 60+ normalized tables (+ `users` VIEW)
-- **Composables**: 140+ reusable hooks
-- **Stores**: 14 Pinia modules
-- **Schema version**: v82 (latest)
+- **API endpoints**: ~400 across 34 route files + sub-folders
+- **Database tables**: 56 normalized tables (+ `users` VIEW)
+- **Composables**: 119 reusable hooks
+- **Stores**: 12 Pinia modules
+- **Schema version**: v101 (latest)
 - **Test coverage**: 80%+ (unit + integration + e2e)
 
 ## Key Technologies
@@ -89,15 +91,15 @@ Quick navigation to architecture documentation for Cursus — Electron + Express
 | Validation | Zod 4 |
 | Testing | Vitest, Playwright, Supertest |
 | Styling | Lucide icons, CSS custom properties |
-| Collab editor | Yjs CRDT + TipTap (cahiers) |
+| Pedagogical content | Page vive (pagevive.fr), embedded via `<webview>` (Electron) / `<iframe>` (web) |
 
 ## Important Notes
 
 1. **Monolithic but modular**: Single codebase, separable Electron (desktop) and web deployments
 2. **Async tracking**: Session/visit tracking is non-blocking (doesn't delay responses)
-3. **Realtime features**: Socket.io for presence, typing, live quizzes, REX feedback, cahier collab, user statuses
+3. **Realtime features**: Socket.io for presence, typing, user statuses, "quiz en cours" banner (`pagevive:partie`)
 4. **French-first UI**: All user-facing strings in French, codebase comments mix French/English
-5. **No external services**: SQLite for DB, no external API, error reporting is internal (Microsoft Graph opt-in for Booking)
+5. **External services**: SQLite for DB, error reporting is internal; external APIs are Microsoft Graph (opt-in, Booking) and Page vive (pedagogical content, aggregates only, no individual student data)
 6. **Security-conscious**: Rate limiting, JWT validation, password hashing (bcrypt), content security policy
 
 ## File Locations
@@ -112,7 +114,7 @@ docs/CODEMAPS/
 ```
 
 ## Last Updated
-**2026-04-24** | Cursus v2.241.0 | Generated from actual source code
+**2026-12-10** | Cursus v2.363.2 | Generated from actual source code
 
 ---
 

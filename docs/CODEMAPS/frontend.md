@@ -1,19 +1,20 @@
-<!-- Generated: 2026-04-24 | Cursus v2.241.0 | Token estimate: ~700 -->
+<!-- Generated: 2026-12-10 | Cursus v2.363.2 | Token estimate: ~700 -->
 
 # Frontend Views, Stores & Composables
 
-## Views (16 main routes)
+## Views (24 files in `src/renderer/src/views/`, routes in `src/renderer/src/router/index.ts`)
 
 | View File | Route | Purpose | Role |
 |-----------|-------|---------|------|
 | `DashboardView.vue` | `/dashboard` (+ `/` redirect) | Home + quick stats + widgets | both |
 | `MessagesView.vue` | `/messages` | Channel chat + DM inbox | both |
 | `DevoirsView.vue` | `/devoirs` (+ `/travaux` redirect) | Travaux (homework/projects) list + details | both |
+| `ExamSessionView.vue` | `/exam/:travailId` (`exam-session`) | Passage d'un examen surveille plein ecran : enonce, editeur CodeMirror, timer, auto-save local | student |
+| `ExamReviewView.vue` | `/exam-review/:travailId` (`exam-review`) | Debrief prof d'un examen : code soumis, timeline des evenements suspects, notation | teacher |
 | `DocumentsView.vue` | `/documents` | Project-scoped document library | both |
 | `FilesView.vue` | `/fichiers` | Fichiers partages par les etudiants (teacher only) | teacher |
 | `AgendaView.vue` | `/agenda` | Calendar + schedule view | both |
-| `LiveView.vue` | `/live` | Live unifie (Spark/Pulse/Code/Board) — module opt-in | both |
-| `LumenView.vue` | `/lumen` | Liseuse cours adossee a GitHub : repos, chapitres, notes privees, FTS5 search | both |
+| `PageviveView.vue` | `/pagevive` (`pagevive`) | Espace Page vive de la promo affiche dans Cursus : `<webview>` dans Electron, `<iframe>` en web, ouvert par un laissez-passer a usage unique. Avec `?partie=<code>`, la partie de quiz en cours (pseudo prerempli avec le prenom) | both |
 | `AdminView.vue` | `/admin` | Console d'administration (users, audit, stats, moderation, maintenance) | admin |
 | `BookmarksView.vue` | `/signets` | Vue dediee signets de messages (recherche + filtres + note) | both |
 | `GamesView.vue` | `/jeux` | Hub des mini-jeux (module opt-in) | both |
@@ -23,7 +24,9 @@
 | `BookingPublicView.vue` | `/book/:token` | Page publique de reservation RDV (Calendly-like), pas d'auth | public |
 | `BookingCancelView.vue` | `/book/cancel/:token` | Page publique d'annulation/reschedule RDV, pas d'auth | public |
 
-## Stores (14 total, Pinia)
+Not detailed above: `BookingView.vue`, `BookingCampaignView.vue`, `BookingConfirmView.vue`, `BookingPublicEventView.vue`, `BookingTeacherView.vue`, `DemoLandingView.vue`, `TetrisView.vue`.
+
+## Stores (12 total, Pinia)
 
 | Store | Key State | Key Actions | Purpose |
 |-------|-----------|-------------|---------|
@@ -32,17 +35,17 @@
 | `travaux.ts` | assignments, filters, view | fetchAssignments, createAssignment, updateAssignment, getGantt | Assignment management |
 | `documents.ts` | docs, activeProject, filter | fetchDocuments, uploadFile, deleteFile, filterByProject | Document library |
 | `agenda.ts` | events, selectedDate, view | fetchEvents, createEvent, updateEvent, syncCalendar | Calendar + scheduling |
-| `live.ts` | sessions, activities, responses, scores | joinSession, submitAnswer, closeActivity, getLeaderboard | Live unifie (Spark/Pulse/Code/Board) |
 | `kanban.ts` | cards, columns, filter | fetchCards, createCard, updateCard, moveCard | Kanban task board |
 | `modals.ts` | open, type, data, callback | openModal, closeModal, confirmAction | Modal manager (global) |
-| `lumen.ts` | repos, activeRepo, manifestCache, chapterCache, notesCache, readsCache, searchIndex | fetchReposForPromo, syncRepo, fetchChapter, saveNote, markRead, search (FTS5) | Lumen v2 GitHub-backed : repos par promo, cache markdown, notes et lectures par chapitre |
 | `bookmarks.ts` | ids (Set), list | initIds, toggle, fetchList, setNote, importBulk | Signets de messages : Set charge une fois au login pour O(1) has() cote bulle |
-| `cahier.ts` | cahiers[], loading, activeCahierId | fetchCahiers, createCahier, renameCahier, deleteCahier | Liste des cahiers collaboratifs (Yjs state charge a part dans l'editeur) |
 | `fichiers.ts` | files[], loading, selectedStudentId, filterType | fetchFiles, selectStudent, setFilterType | Vue teacher des fichiers DM recus des etudiants (images / docs) |
 | `scheduled.ts` | items[], loading | fetchMine, schedule (create), cancel, editContent | Messages programmes de l'utilisateur (envoi differe par cron serveur) |
 | `statuses.ts` | byUserId Map<number, UserStatus>, mine, loaded | init, set, clear, applyRealtime (presence + status:change) | Statuts emoji + texte utilisateurs : load initial + mises a jour Socket.io |
+| `ui.ts` | sidebarOpen, sidebarCollapsed (localStorage) | toggleSidebar, openSidebar, closeSidebar, toggleSidebarCollapsed | Etat UI global de la sidebar (drawer mobile, repli desktop) |
 
-## Composables (140 total, organized by feature)
+Page vive state is not in a store: `usePageviveCle` and `usePagevivePartie` keep shared module-level state.
+
+## Composables (119 total, organized by feature)
 
 ### Core/API
 - `useApi.ts` — HTTP client wrapper + auto retry + error handling
@@ -115,16 +118,14 @@
 - `useWidgetGrid.ts` — Widget grid management
 - `useWidgetPresets.ts` — Preset dashboard layouts
 
-### Live & REX
-- `useClockTimer.ts` — Countdown timer for activities
+### Clocks
+- `useClockTimer.ts` — Shared reactive clock + auto-refresh with cleanup
 - `useRealtimeClock.ts` — Real-time clock display
 
-### Lumen / Cours (v56+ GitHub-backed)
-- `useChapterEdit.ts`, `useChapterAccueil.ts`, `useChapterCompanion.ts`, `useChapterKind.ts`, `useChapterLinkedTravaux.ts`, `useChapterOutline.ts`, `useChapterSearch.ts`, `useChapterStaleStatus.ts` — Lecture / edition chapitres GitHub + FTS5 + liaison devoirs
-
-### Cahier collaboratif (v60)
-- `useCahierCollab.ts` — Socket Yjs provider + awareness (presence curseurs)
-- `useCahierEditor.ts` — Wiring TipTap + binding Y.Doc + autosave debounce 5s
+### Page vive
+- `usePageviveCle.ts` — Cle de liaison de l'enseignant (Reglages > Integrations, cartes de promo) : le client n'en voit que le debut
+- `usePageviveEspace.ts` — Ouvre l'espace de la promo : demande un laissez-passer neuf (usage unique, 2 min) a chaque ouverture
+- `usePagevivePartie.ts` — Quiz en cours dans la promo : relit `/api/pagevive/partie` au demarrage et a la reconnexion, ecoute `pagevive:partie`, construit l'adresse `/jouer/<code>?integre=1#pseudo=<prenom>`
 
 ### Booking (v62-v65)
 - `useBooking.ts` — Flow public reservation (fetch slots, book, cancel, reschedule)
@@ -164,13 +165,10 @@
 | `message-deleted` | { messageId } | on |
 | `typing` | { userId, channelId, isTyping } | emit/on |
 | `reaction-added` | { messageId, emoji, userId } | on |
-| `live-activity-update` | { sessionId, activityId, status } | on |
 | `kanban-update` | { cardId, status, position } | emit/on |
 | `status:change` | { userId, emoji, text, expiresAt } | on |
 | `presence:update` | { userId, online, status? } | on |
-| `cahier:yjs-update` | { cahierId, update (binary) } | emit/on |
-| `live-v2:activity-update` | { sessionId, activityId, status } | on |
-| `live-v2:confusion` | { sessionId, count } | on |
+| `pagevive:partie` | { promoId, partie: { code, titre, depuis } \| null } — room `promo:<id>`, wired in `src/preload/socketEvents.ts` and `src/web/api-shim.ts` | on |
 
 ## Data Flow Patterns
 
@@ -215,21 +213,17 @@ Component re-render (reactivity)
 - Touch targets >= 44px (mobile-friendly)
 - Contrast ratios meet WCAG AA (per memory: Phase 8)
 
-## Lumen Components (`components/lumen/`)
+## Page vive Bridge (front)
 
-Composants dedies au module Lumen (cours markdown avec code examples et notes).
+Le contenu pedagogique (cours, exercices, quiz) vit dans Page vive ; Cursus l'affiche et y renvoie, sans rien en garder. Entree "Page vive" dans la nav (`useNavItems.ts`, masquee en demo).
 
-| Composant | Role | Notes |
-|-----------|------|-------|
-| `LumenEditor.vue` | Editeur CodeMirror 6 pour le contenu markdown | Drop images et .md supporte |
-| `LumenToolbar.vue` | Toolbar markdown (h1/h2/bold/italic/code/list) | Emet events au parent |
-| `LumenPreview.vue` | Preview scrollable du rendu markdown live | Sync scroll avec l'editeur |
-| `LumenOutline.vue` | Plan du cours extrait des headings h1-h6 | Click → scrollToLine |
-| `LumenStatusBar.vue` | Barre d'etat bas : stats + raccourcis | Teacher uniquement |
-| `LumenCommandPalette.vue` | Palette Ctrl+K pour actions rapides | Teacher uniquement |
-| `LumenReader.vue` | Vue lecture etudiant : TOC sticky, progress bar, prev/next, restauration scroll | Alt+arrows nav, scroll persiste dans localStorage |
-| `LumenProjectPanel.vue` | Container projet d'exemple (tree + viewer + download) | Auto-select README.md, prop initialFile pour deep link |
-| `LumenProjectTree.vue` | Arborescence expandable avec fuzzy search Ctrl+P | Navigation clavier complete, expand/collapse all |
-| `LumenProjectFileViewer.vue` | Viewer single-file avec hljs, rendu md auto, Ctrl+F search | Breadcrumb + line count + copy + markdown toggle |
-| `LumenNotePanel.vue` | Panneau notes privees etudiant (details repliable) | Autosave debounce 1.5s, max 10 000 chars |
-| `LumenKeyboardHelp.vue` | Overlay aide clavier (ouvert via ?) | Groupes filtres selon mode actif |
+| Fichier | Role | Notes |
+|---------|------|-------|
+| `views/PageviveView.vue` | Espace Page vive de la promo (route `/pagevive`) | `<webview>` dans Electron, `<iframe>` en web ; `?partie=<code>` affiche le quiz en cours |
+| `components/dashboard/TabPagevive.vue` | Onglet "Page vive" du tableau de bord enseignant (`DashboardTeacher.vue`) | Seances de quiz et dernier point de la semaine, agregats seulement (aucun pseudo) ; calculs dans `utils/pageviveSuivi.ts` |
+| `components/dashboard/PromoPageviveLink.vue` | Liaison d'une promo Cursus avec une promo + espace Page vive, sur la carte de promo | Cache si l'enseignant ne gere pas la promo |
+| `components/layout/PagevivePartieBanner.vue` | Banniere "Quiz en cours" pour l'etudiant | Jouer ouvre la partie dans `PageviveView` |
+| `components/modals/settings/SettingsIntegrations.vue` | Saisie / retrait de la cle de liaison | Via `usePageviveCle` |
+| `components/modals/RessourcesModal.vue` | Ressource de devoir de categorie `pagevive` (recherche `/api/pagevive/recherche`) | Lien verifie par `estSurPagevive` |
+| `utils/pagevive.ts` | `PAGEVIVE_URL` (env `VITE_PAGEVIVE_URL`, defaut `https://pagevive.fr`), `pagevivePath`, `openPagevive`, `estSurPagevive` | Aussi utilise par `LinkPreviewCard.vue` |
+| `src/main/pagevive.ts` | Process principal : origines permises pour le seul `<webview>` (Page vive, + `PAGEVIVE_URL` en dev non empaquete), partition `persist:pagevive` | Toute navigation hors Page vive part dans le navigateur systeme |
