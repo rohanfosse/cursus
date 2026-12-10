@@ -133,6 +133,13 @@ function blockStyle(bk: Booking): Record<string, string> {
   }
 }
 
+/** Sous 45 min, le bloc est trop bas pour deux lignes : heure et nom sur une seule. */
+function isShort(bk: Booking): boolean {
+  const [sh, sm] = (bk.start_time || '09:00').split(':').map(Number)
+  const [eh, em] = (bk.end_time || '10:00').split(':').map(Number)
+  return (eh * 60 + em) - (sh * 60 + sm) < 45
+}
+
 // Current time indicator position
 const nowPosition = computed(() => {
   if (!isThisWeek.value) return null
@@ -194,6 +201,7 @@ const todayIso = localIsoDate()
             v-for="bk in bookingsByDay[d.iso] || []"
             :key="bk.id"
             class="bcv-block"
+            :class="{ 'bcv-block--short': isShort(bk) }"
             role="button"
             tabindex="0"
             :style="blockStyle(bk)"
@@ -292,6 +300,8 @@ const todayIso = localIsoDate()
   text-align: left;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
 }
+.bcv-block--short { flex-direction: row; align-items: center; gap: 5px; padding: 0 7px; }
+.bcv-block--short .bcv-block-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bcv-block:hover {
   filter: brightness(1.08);
   z-index: 2;

@@ -18,7 +18,7 @@ POST /end                -> index.js
 GET  /messages/...       -> real.js  (read + recent DMs + notif feed)
 POST /bookmarks          -> interactive.js (etat per-tenant)
 POST /messages/reactions -> interactive.js (DB write)
-GET  /booking/...        -> mocks.js
+GET  /bookings/...       -> mocks.js
 GET  /<inconnu>          -> mocks.js wildcard ({ ok: true, data: [] })
 POST /<inconnu>          -> mocks.js wildcard (403 + message)
 ```
@@ -41,9 +41,9 @@ Le state est purge dans `index.js > POST /end`, en plus des Hawkes/typing/sims d
 
 ## Ajouter un mock
 
-1. Identifier l'URL prod (ex: `/api/booking/event-types`)
+1. Identifier l'URL prod (ex: `/api/bookings/event-types`)
 2. Identifier le shape attendu cote frontend (Devtools + types)
-3. Ajouter `router.get('/booking/event-types', (_, res) => res.json({...}))` dans la section thematique de `mocks.js`
+3. Ajouter `router.get('/bookings/event-types', (_, res) => res.json({...}))` dans la section thematique de `mocks.js`
 4. Si le shape doit ressembler a la realite, regarder `server/db/models/<feature>.js` pour les colonnes effectives
 
 Pour qu'un endpoint **modifie** le tenant (ex: nouveau message), passer par `real.js` avec une requete SQL parametree par `req.tenantId`.
