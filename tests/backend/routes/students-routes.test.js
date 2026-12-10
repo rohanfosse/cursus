@@ -183,6 +183,48 @@ describe('POST /api/students/bulk-import', () => {
     expect(res.status).toBe(200)
     expect(res.body.ok).toBe(true)
   })
+
+  it('renvoie le mot de passe temporaire genere, et il permet de se connecter', async () => {
+    const bcrypt = require('bcryptjs')
+    const res = await request(app)
+      .post('/api/students/bulk-import')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ promoId: 1, rows: [
+        { name: 'Sans Motdepasse', email: 'Sans.Mdp@Test.fr' },
+        { name: 'Avec Motdepasse', email: 'avec.mdp@test.fr', password: 'Choisi-par-le-prof-1' },
+      ] })
+    expect(res.status).toBe(200)
+    expect(res.body.data.imported).toBe(2)
+    // Seul le mot de passe genere revient : celui du prof, il le connait deja.
+    expect(res.body.data.credentials).toHaveLength(1)
+    const cred = res.body.data.credentials[0]
+    expect(cred).toMatchObject({ name: 'Sans Motdepasse', email: 'sans.mdp@test.fr' })
+    expect(cred.password).toMatch(/^.{12}$/)
+
+    const row = getTestDb().prepare('SELECT password, must_change_password FROM students WHERE email = ?').get('sans.mdp@test.fr')
+    expect(bcrypt.compareSync(cred.password, row.password)).toBe(true)
+    expect(row.must_change_password).toBe(1)
+  })
+
+  it('ne renvoie aucun identifiant pour un doublon ignore', async () => {
+    const res = await request(app)
+      .post('/api/students/bulk-import')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ promoId: 1, rows: [{ name: 'Sans Motdepasse', email: 'sans.mdp@test.fr' }] })
+    expect(res.status).toBe(200)
+    expect(res.body.data.imported).toBe(0)
+    expect(res.body.data.credentials).toEqual([])
+    expect(res.body.data.errors[0]).toMatch(/déjà existant/)
+  })
+
+  it('400 si la liste rows manque (ancien client qui envoyait students)', async () => {
+    const res = await request(app)
+      .post('/api/students/bulk-import')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ promoId: 1, students: [{ nom: 'X', email: 'x@test.fr' }] })
+    expect(res.status).toBe(400)
+    expect(res.body.ok).toBe(false)
+  })
 })
 
 // ═══════════════════════════════════════════

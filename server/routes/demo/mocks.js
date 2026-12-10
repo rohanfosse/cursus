@@ -15,9 +15,9 @@
  * ──────────────────────────────────────────────────────────────────────
  *  Comment ajouter un nouveau mock ?
  * ──────────────────────────────────────────────────────────────────────
- *  1. Identifier l'URL prod (ex: /api/booking/event-types)
+ *  1. Identifier l'URL prod (ex: /api/bookings/event-types)
  *  2. Identifier le shape attendu cote frontend (Devtools + types)
- *  3. Ajouter `router.get('/booking/event-types', (_, res) => res.json({...}))`
+ *  3. Ajouter `router.get('/bookings/event-types', (_, res) => res.json({...}))`
  *     dans la section thematique correspondante
  *  4. Si le shape doit ressembler a la realite, regarder
  *     server/db/models/<feature>.js pour les colonnes effectives
@@ -32,54 +32,147 @@ const router = require('express').Router()
 const { getDemoDb } = require('../../db/demo-connection')
 
 // ── Booking ──────────────────────────────────────────────────────────
-// Cote prof, l'onglet Rendez-vous etait totalement vide en demo (3 listes
-// renvoyaient []). On peuple avec des donnees realistes pour montrer la
-// feature : 3 types de RDV (suivi, soutenance, rattrapage), une grille de
-// disponibilites generee pour la semaine courante, 4 bookings deja places.
+// Les routes et les champs suivent ceux du vrai serveur (routes/bookings/*,
+// models/bookings.js, models/campaigns.js) : le front appelle
+// /api/bookings/..., que l'api-shim reecrit en /api/demo/bookings/...
+// Tout est recalcule a chaque requete : la semaine courante et la suivante
+// sont remplies quel que soit le jour de la visite (jours ouvres seulement).
+const BOOKING_TEACHER = 'Prof. Lemaire'
+const isoAgo = (days) => new Date(Date.now() - days * 86400_000).toISOString()
+
+/** Jour `dow` (1 = lundi ... 5 = vendredi) de la semaine courante + weekOffset. */
+function weekDay(weekOffset, dow, hh = 0, mm = 0) {
+  const d = new Date()
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + weekOffset * 7 + (dow - 1))
+  d.setHours(hh, mm, 0, 0)
+  return d
+}
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
 const BOOKING_EVENT_TYPES = [
-  { id: 1, slug: 'suivi-individuel',  name: 'Suivi individuel',  duration_minutes: 30, color: '#0EA5E9', description: 'Point hebdomadaire projet · 30 min en visio',           is_active: 1, location: 'Teams',     created_at: new Date(Date.now() - 30 * 86400_000).toISOString() },
-  { id: 2, slug: 'soutenance',        name: 'Soutenance',        duration_minutes: 60, color: '#0F7B4F', description: 'Présentation 20 min + jury (3 personnes)',              is_active: 1, location: 'Salle B204', created_at: new Date(Date.now() - 25 * 86400_000).toISOString() },
-  { id: 3, slug: 'rattrapage-cctl',   name: 'Rattrapage CCTL',   duration_minutes: 45, color: '#F59E0B', description: 'Session de rattrapage pour étudiant absent',           is_active: 1, location: 'Teams',     created_at: new Date(Date.now() - 20 * 86400_000).toISOString() },
+  { id: 1, teacher_id: -1, title: 'Suivi de projet',  slug: 'suivi-de-projet',  description: 'Point d’avancement sur le projet en cours.',            duration_minutes: 30, buffer_minutes: 5,  color: '#1D5FD1', fallback_visio_url: null, is_active: 1, is_public: 0, use_jitsi: 0, timezone: 'Europe/Paris', created_at: isoAgo(40) },
+  { id: 2, teacher_id: -1, title: 'Soutenance',       slug: 'soutenance',       description: 'Présentation de 20 min suivie des questions du jury.', duration_minutes: 45, buffer_minutes: 15, color: '#0F7B4F', fallback_visio_url: null, is_active: 1, is_public: 0, use_jitsi: 0, timezone: 'Europe/Paris', created_at: isoAgo(30) },
+  { id: 3, teacher_id: -1, title: 'Rattrapage CCTL',  slug: 'rattrapage-cctl',  description: 'Pour les étudiants absents au contrôle.',              duration_minutes: 60, buffer_minutes: 0,  color: '#5F6673', fallback_visio_url: null, is_active: 1, is_public: 0, use_jitsi: 0, timezone: 'Europe/Paris', created_at: isoAgo(20) },
 ]
-function genBookingAvailabilities() {
-  // Genere ~12 creneaux pour les 5 prochains jours ouvres (matin + apres-midi)
-  // avec un mix des 3 types. Stable au sein d'une session demo.
-  const slots = []
-  const days = [1, 2, 3, 4, 5]  // demain a +5 jours
-  const hours = [['09:00', 30], ['10:00', 30], ['11:00', 60], ['14:00', 30], ['15:30', 45]]
-  let id = 100
-  for (const dOff of days) {
-    const date = new Date(Date.now() + dOff * 86400_000)
-    date.setHours(0, 0, 0, 0)
-    for (const [hhmm, dur] of hours) {
-      const [h, m] = hhmm.split(':').map(Number)
-      const start = new Date(date); start.setHours(h, m, 0, 0)
-      const end   = new Date(start); end.setMinutes(end.getMinutes() + dur)
-      const eventTypeId = dur === 60 ? 2 : (dur === 45 ? 3 : 1)
-      slots.push({
-        id: id++,
-        event_type_id: eventTypeId,
-        start_datetime: start.toISOString(),
-        end_datetime:   end.toISOString(),
-        is_booked: 0,
-      })
+
+// Plages hebdomadaires (1 = lundi ... 5 = vendredi), comme booking_availability_rules.
+const BOOKING_AVAILABILITY = [
+  { id: 11, teacher_id: -1, day_of_week: 1, start_time: '14:00', end_time: '17:00', is_active: 1 },
+  { id: 12, teacher_id: -1, day_of_week: 2, start_time: '09:00', end_time: '12:00', is_active: 1 },
+  { id: 13, teacher_id: -1, day_of_week: 4, start_time: '09:00', end_time: '12:00', is_active: 1 },
+  { id: 14, teacher_id: -1, day_of_week: 4, start_time: '14:00', end_time: '16:00', is_active: 1 },
+]
+
+/** Meme transformation que GET /my-bookings du vrai serveur. */
+function toMyBooking(bk) {
+  const start = new Date(bk.start_datetime)
+  const end   = new Date(bk.end_datetime)
+  const pad = (n) => String(n).padStart(2, '0')
+  const time = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:00`
+  return {
+    ...bk,
+    date: ymd(start),
+    start_time: time(start),
+    end_time: time(end),
+    event_type_title: bk.event_title,
+    visio_url: bk.teams_join_url || null,
+    teacher_name: bk.teacher_name || null,
+    room: bk.room || null,
+  }
+}
+
+function demoBookingRows() {
+  const et = (id) => BOOKING_EVENT_TYPES.find(e => e.id === id)
+  const row = (id, typeId, student, email, start, room, campaignId = null) => {
+    const t = et(typeId)
+    const end = new Date(start.getTime() + t.duration_minutes * 60_000)
+    return {
+      id, event_type_id: typeId, student_id: null, teacher_id: -1,
+      tutor_name: null, tutor_email: null,
+      start_datetime: start.toISOString(), end_datetime: end.toISOString(),
+      teams_join_url: null, status: 'confirmed', created_at: isoAgo(3),
+      campaign_id: campaignId, room,
+      event_title: t.title, event_type_color: t.color,
+      student_name: student, student_email: email,
     }
   }
-  return slots
+  return [
+    row(5005, 1, 'Camille Robert',  'camille.robert@demo.cursus',  weekDay(0, 1, 10, 0),  'Bureau 2.14'),
+    row(5002, 1, 'Jean Durand',     'jean.durand@demo.cursus',     weekDay(0, 2, 14, 0),  'Bureau 2.14'),
+    row(5004, 3, 'Hugo Petit',      'hugo.petit@demo.cursus',      weekDay(0, 4, 14, 0),  'Salle B112'),
+    row(5003, 1, 'Lucas Bernard',   'lucas.bernard@demo.cursus',   weekDay(0, 5, 9, 30),  'Bureau 2.14'),
+    row(5006, 2, 'Sara Bouhassoun', 'sara.bouhassoun@demo.cursus', weekDay(1, 1, 9, 0),   'Salle B204', 91),
+    row(5007, 2, 'Mehdi Chaouki',   'mehdi.chaouki@demo.cursus',   weekDay(1, 1, 10, 0),  'Salle B204', 91),
+    row(5001, 1, 'Emma Lefevre',    'emma.lefevre@demo.cursus',    weekDay(1, 2, 9, 30),  'Bureau 2.14'),
+    row(5008, 2, 'Alice Martin',    'alice.martin@demo.cursus',    weekDay(1, 4, 9, 0),   'Salle B204', 91),
+  ].sort((x, y) => x.start_datetime.localeCompare(y.start_datetime))
 }
-const BOOKING_BOOKINGS = [
-  { id: 5001, event_type_id: 1, event_type_name: 'Suivi individuel',  event_type_color: '#0EA5E9', student_id: 1, student_name: 'Emma Lefevre',   student_email: 'emma.lefevre@demo.cursus',   start_datetime: new Date(Date.now() + 1 * 86400_000 + 9  * 3600_000).toISOString(), end_datetime: new Date(Date.now() + 1 * 86400_000 + 9  * 3600_000 + 30 * 60_000).toISOString(), topic: 'Avancement Projet Web E4 — review architecture',     teams_url: 'https://teams.microsoft.com/l/meetup-join/demo-emma',  ics_url: null, status: 'confirmed', created_at: new Date(Date.now() - 3 * 86400_000).toISOString() },
-  { id: 5002, event_type_id: 1, event_type_name: 'Suivi individuel',  event_type_color: '#0EA5E9', student_id: 2, student_name: 'Jean Dupont',    student_email: 'jean.dupont@demo.cursus',    start_datetime: new Date(Date.now() + 1 * 86400_000 + 14 * 3600_000).toISOString(), end_datetime: new Date(Date.now() + 1 * 86400_000 + 14 * 3600_000 + 30 * 60_000).toISOString(), topic: 'Question sur les rotations AVL (TP Algo)',           teams_url: 'https://teams.microsoft.com/l/meetup-join/demo-jean',  ics_url: null, status: 'confirmed', created_at: new Date(Date.now() - 2 * 86400_000).toISOString() },
-  { id: 5003, event_type_id: 2, event_type_name: 'Soutenance',        event_type_color: '#0F7B4F', student_id: 3, student_name: 'Sara Bouhassoun', student_email: 'sara.bouhassoun@demo.cursus', start_datetime: new Date(Date.now() + 4 * 86400_000 + 10 * 3600_000 + 30 * 60_000).toISOString(), end_datetime: new Date(Date.now() + 4 * 86400_000 + 11 * 3600_000 + 30 * 60_000).toISOString(), topic: 'Soutenance mémoire de stage',                        teams_url: null, ics_url: null, status: 'confirmed', created_at: new Date(Date.now() - 1 * 86400_000).toISOString() },
-  { id: 5004, event_type_id: 3, event_type_name: 'Rattrapage CCTL',   event_type_color: '#F59E0B', student_id: 4, student_name: 'Thomas Martin',   student_email: 'thomas.martin@demo.cursus',   start_datetime: new Date(Date.now() + 5 * 86400_000 + 14 * 3600_000).toISOString(), end_datetime: new Date(Date.now() + 5 * 86400_000 + 14 * 3600_000 + 45 * 60_000).toISOString(), topic: 'Rattrapage CCTL Algo — chapitre arbres équilibrés', teams_url: 'https://teams.microsoft.com/l/meetup-join/demo-thomas', ics_url: null, status: 'confirmed', created_at: new Date().toISOString() },
-]
-const BOOKING_CAMPAIGNS = [
-  { id: 91, title: 'Soutenances Projet Web E4 - Janvier', token: 'demo-camp-1', event_type_id: 2, event_type_name: 'Soutenance', target: 'promo', target_id: 1, opens_at: new Date(Date.now() - 2 * 86400_000).toISOString(), closes_at: new Date(Date.now() + 7 * 86400_000).toISOString(), bookings_count: 3, slots_count: 12, status: 'open', created_at: new Date(Date.now() - 5 * 86400_000).toISOString() },
-]
-router.get('/booking/event-types',    (_req, res) => res.json({ ok: true, data: BOOKING_EVENT_TYPES }))
-router.get('/booking/availabilities', (_req, res) => res.json({ ok: true, data: genBookingAvailabilities() }))
-router.get('/booking/bookings',       (_req, res) => res.json({ ok: true, data: BOOKING_BOOKINGS }))
-router.get('/booking/campaigns',      (_req, res) => res.json({ ok: true, data: BOOKING_CAMPAIGNS }))
+
+const CAMPAIGN_LICENCE = ['Alice Martin', 'Antoine Roux', 'Camille Robert', 'Clara Vincent', 'Emma Lefevre', 'Hugo Petit', 'Ibrahim Diallo', 'Ines Moreau', 'Jean Durand', 'Lea Rousseau', 'Mehdi Chaouki', 'Sara Bouhassoun']
+const CAMPAIGN_MASTER = ['Adrien Lambert', 'Chloe Marchand', 'Romain Carpentier']
+
+function demoCampaigns() {
+  const booked = new Map(demoBookingRows().filter(b => b.campaign_id === 91).map(b => [b.student_name, b]))
+  const email = (n) => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(' ', '.') + '@demo.cursus'
+  const invite = (campaignId, name, i, sent) => {
+    const b = booked.get(name)
+    return {
+      id: campaignId * 100 + i, token: `demo-${campaignId}-${i}`,
+      invited_at: sent ? isoAgo(2) : null, last_reminded_at: null,
+      booking_id: b ? b.id : null, created_at: isoAgo(3),
+      student_id: 1000 + i, student_name: name, student_email: email(name),
+      start_datetime: b ? b.start_datetime : null, end_datetime: b ? b.end_datetime : null,
+      tutor_name: null, tutor_email: null, booking_status: b ? 'confirmed' : null,
+      teams_join_url: null, cancel_token: null,
+    }
+  }
+  const soutenances = CAMPAIGN_LICENCE.map((n, i) => invite(91, n, i, true))
+  const miStage = CAMPAIGN_MASTER.map((n, i) => invite(92, n, i, false))
+  return [
+    {
+      id: 92, teacher_id: -1, event_type_id: null, title: 'Points de mi-stage (Master)',
+      description: 'Un point de 30 min avec chaque étudiant en stage.', duration_minutes: 30, buffer_minutes: 5,
+      color: '#1D5FD1', start_date: ymd(weekDay(2, 1)), end_date: ymd(weekDay(3, 5)),
+      hebdo_rules: [{ dayOfWeek: 2, startTime: '14:00', endTime: '17:00' }], excluded_dates: [],
+      promo_id: 2, with_tutor: 1, notify_email: 1, use_jitsi: 0, fallback_visio_url: null,
+      timezone: 'Europe/Paris', status: 'draft', launched_at: null, created_at: isoAgo(1),
+      location: 'Teams', agenda: null, documents: null,
+      invite_count: miStage.length, booked_count: 0, invites: miStage,
+    },
+    {
+      id: 91, teacher_id: -1, event_type_id: 2, title: 'Soutenances Projet Web E4',
+      description: 'Choisissez votre créneau de soutenance.', duration_minutes: 45, buffer_minutes: 15,
+      color: '#0F7B4F', start_date: ymd(weekDay(1, 1)), end_date: ymd(weekDay(1, 5)),
+      hebdo_rules: [{ dayOfWeek: 1, startTime: '09:00', endTime: '12:00' }, { dayOfWeek: 4, startTime: '09:00', endTime: '12:00' }],
+      excluded_dates: [], promo_id: 1, with_tutor: 0, notify_email: 1, use_jitsi: 0, fallback_visio_url: null,
+      timezone: 'Europe/Paris', status: 'active', launched_at: isoAgo(2), created_at: isoAgo(4),
+      location: 'Salle B204', agenda: null, documents: null,
+      invite_count: soutenances.length, booked_count: soutenances.filter(i => i.booking_id).length, invites: soutenances,
+    },
+  ]
+}
+
+router.get('/bookings/event-types',  (_req, res) => res.json({ ok: true, data: BOOKING_EVENT_TYPES }))
+router.get('/bookings/availability', (_req, res) => res.json({ ok: true, data: BOOKING_AVAILABILITY }))
+router.get('/bookings/campaigns',    (_req, res) => res.json({ ok: true, data: demoCampaigns() }))
+// Pas de page publique en demo : on n'affiche pas « Copier mon lien ».
+router.get('/bookings/me/public-link', (_req, res) => res.json({ ok: true, data: { slug: null, publicUrl: null } }))
+router.get('/bookings/my-bookings', (req, res) => {
+  const u = req.demoUser
+  let rows = demoBookingRows()
+  if (u && u.type === 'student') {
+    // Cote etudiant : ses propres RDV, avec le nom du prof (titre du bloc agenda).
+    rows = rows.filter(b => b.student_name === u.name)
+    if (!rows.length) rows = demoBookingRows().filter(b => b.id === 5001)
+    rows = rows.map(b => ({ ...b, student_id: u.id, student_name: u.name, teacher_name: BOOKING_TEACHER }))
+  }
+  const from = req.query.from && !isNaN(Date.parse(req.query.from)) ? req.query.from : null
+  const to   = req.query.to   && !isNaN(Date.parse(req.query.to))   ? req.query.to   : null
+  if (from) rows = rows.filter(b => b.end_datetime > from)
+  if (to)   rows = rows.filter(b => b.start_datetime < to)
+  res.json({ ok: true, data: rows.map(toMyBooking) })
+})
 
 // ── Documents ────────────────────────────────────────────────────────
 // Le visiteur qui ouvre le panneau Documents d'un canal doit voir un mini

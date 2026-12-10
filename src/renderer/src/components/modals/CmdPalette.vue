@@ -42,6 +42,11 @@
     const teachers    = tRes?.ok ? tRes.data : []
     allStudents.value = [...teachers, ...students]
 
+    // Un etudiant ne peut lire que les salons de sa promo : demander les
+    // autres ne renvoie que des 403.
+    if (appStore.isStudent && appStore.currentUser?.promo_id) {
+      allPromos.value = allPromos.value.filter((p) => p.id === appStore.currentUser?.promo_id)
+    }
     const chArrays = await Promise.all(
       allPromos.value.map((p) => window.api.getChannels(p.id)),
     )

@@ -4,6 +4,7 @@
 
 import { io, Socket } from 'socket.io-client'
 import { createFileTokenCache, makeIsServerUpload, appendUploadScope, type UploadScope } from '../preload/fileToken'
+import { parseStudentCsv } from '../preload/studentCsv'
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 const SERVER_URL: string = import.meta.env.VITE_SERVER_URL
@@ -275,20 +276,9 @@ async function importStudentsBrowser(promoId: number): Promise<unknown> {
   if (!file) return { ok: true, data: null }
   if (file.size > 10 * 1024 * 1024) return { ok: false, error: 'Fichier trop volumineux (max 10 Mo).' }
 
-  const raw  = (await file.text()).replace(/^\uFEFF/, '')
-  const sep  = raw.includes(';') ? ';' : ','
-  const lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(Boolean)
-  if (lines.length < 2) return { ok: false, error: 'Fichier CSV vide ou sans données.' }
-
-  const headers = lines[0].split(sep).map(h => h.trim().toLowerCase().replace(/^"|"$/g, ''))
-  const rows: Record<string, string>[] = []
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''))
-    const row: Record<string, string> = {}
-    headers.forEach((h, j) => { row[h] = cols[j] ?? '' })
-    rows.push(row)
-  }
-  return post('/api/students/bulk-import', { promoId, rows })
+  const parsed = parseStudentCsv(await file.text())
+  if (!parsed.ok) return parsed
+  return post('/api/students/bulk-import', { promoId, rows: parsed.rows })
 }
 
 // ─── Exposition de window.api ─────────────────────────────────────────────────

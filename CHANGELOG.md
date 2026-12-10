@@ -26,6 +26,45 @@
   - une seule couleur d'actif dans le rail ;
   - les fenêtres et grands panneaux s'arrondissent à 12 px.
 
+## v2.362.1 (2026-12-10)
+
+### Démo
+
+- La page Rendez-vous de la démo n'est plus vide : types de rendez-vous,
+  disponibilités, rendez-vous de la semaine et campagne de soutenances.
+- Messages s'ouvre directement sur #general au lieu d'un écran vide.
+
+### Rendez-vous
+
+- Dans le calendrier, le nom de l'étudiant reste lisible sur un rendez-vous
+  de 30 minutes.
+
+## v2.362.0 (2026-12-10)
+
+### Import d'étudiants : les mots de passe temporaires s'affichent
+
+- Un étudiant importé sans mot de passe recevait un mot de passe temporaire
+  que personne ne voyait : il ne pouvait pas se connecter. Après l'import,
+  la fenêtre affiche maintenant ces mots de passe une seule fois, avec
+  « Copier » et « Télécharger (.csv) ».
+- Fermer la fenêtre ou relancer un import sans les avoir copiés ni
+  téléchargés demande confirmation.
+- Le pied de la fenêtre (Fermer, Ajouter) reste visible quand la liste
+  s'allonge.
+
+### Import par fichier sur l'appli de bureau
+
+- L'import d'un fichier CSV échouait sur l'appli de bureau. Il lit
+  désormais le même format que dans le navigateur (`name;email;password`)
+  et signale un en-tête manquant.
+
+### Côté étudiant
+
+- L'appli étudiante connaît enfin les modules coupés par l'administration :
+  les Jeux, désactivés par défaut, n'apparaissent plus.
+- La palette de commandes ne cherche plus dans les autres promotions, ce qui
+  produisait des erreurs d'accès.
+
 ## v2.361.0 (2026-12-09)
 
 ### Plus de liseré coloré

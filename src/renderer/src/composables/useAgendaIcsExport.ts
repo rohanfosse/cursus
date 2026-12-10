@@ -11,6 +11,7 @@
  */
 import { useToast } from '@/composables/useToast'
 import { localIsoDate } from '@/utils/date'
+import { triggerDownload } from '@/utils/download'
 import type { CalendarEvent } from '@/types'
 
 // ─── Format RFC 5545 ─────────────────────────────────────────────────────────
@@ -99,23 +100,6 @@ function eventTypeLabel(t: string): string {
 function sanitizeCategory(c: string | null | undefined): string {
   if (!c) return ''
   return c.replace(/[,;\\]/g, ' ').trim()
-}
-
-function triggerDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.style.display = 'none'
-  // Append au DOM : Firefox exige que l'ancre soit dans le document pour que .click() déclenche.
-  document.body.appendChild(a)
-  try {
-    a.click()
-  } finally {
-    document.body.removeChild(a)
-    // Revoke différé : certains navigateurs annulent le download si revoke sync.
-    setTimeout(() => URL.revokeObjectURL(url), 0)
-  }
 }
 
 // ─── Détection all-day ───────────────────────────────────────────────────────
