@@ -1,5 +1,31 @@
 # Changelog
 
+## v2.363.0 (2026-12-10)
+
+### Moins de décor, plus de lisibilité
+
+- **Connexion :** une page claire avec le formulaire au centre. Le panneau
+  sombre, ses cercles décoratifs et la liste d'arguments disparaissent.
+- **Première connexion :**
+  - la présentation passe de 5 à 3 étapes (bienvenue, photo, salons) ; la
+    visite des fonctions et l'écran « C'est parti ! » sont retirés ;
+  - sur téléphone, la fenêtre de confidentialité s'ouvre en plein écran et
+    ses rubriques ne sont plus écrasées.
+- **Devoirs (étudiant) :** l'anneau de progression et les quatre pastilles
+  colorées laissent place à une phrase (« 4 rendus sur 8 devoirs · 2 à
+  rendre ») et une barre fine.
+- **Documents :** le type de fichier (« Fichier », « Lien », « Tableur »)
+  s'affiche en entier, au lieu de « F… ».
+- **Messages :** sans conversation ouverte, « Choisissez une conversation »
+  remplace « Bienvenue ! », et les astuces perdent leurs encadrés.
+- **États vides :** l'icône n'est plus posée dans un carré coloré.
+- **Partout :**
+  - plus de halo autour de l'icône active du rail ni autour des grandes
+    icônes des pages de rendez-vous ;
+  - plus de flou derrière les fenêtres, ni de dégradé sur les séparateurs ;
+  - une seule couleur d'actif dans le rail ;
+  - les fenêtres et grands panneaux s'arrondissent à 12 px.
+
 ## v2.362.1 (2026-12-10)
 
 ### Démo

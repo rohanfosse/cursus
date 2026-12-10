@@ -878,29 +878,15 @@ function openAvatarContextMenu(ev: MouseEvent) {
 
 
 
-/* ── Couleurs sectorielles (alignement landing) ──────────────────────────
-   Chaque feature porte une teinte propre quand l'onglet est actif ou survole,
-   en cohérence avec la landing (cf. src/landing/style.css §color-chat etc.).
-   Variables --color-* heritées de :root et redefinies par les themes. */
-.nav-btn[data-tour="messages"].active  :deep(svg) { color: var(--color-chat); }
-.nav-btn[data-tour="devoirs"].active   :deep(svg) { color: var(--color-devoirs); }
-.nav-btn[data-tour="documents"].active :deep(svg) { color: var(--color-docs); }
-.nav-btn[data-tour="dashboard"].active :deep(svg) { color: var(--color-dashboard); }
-
-.nav-btn[data-tour="messages"].active  :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-chat) 45%, transparent)); }
-.nav-btn[data-tour="devoirs"].active   :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-devoirs) 45%, transparent)); }
-.nav-btn[data-tour="documents"].active :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-docs) 45%, transparent)); }
-.nav-btn[data-tour="dashboard"].active :deep(svg) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-dashboard) 45%, transparent)); }
+/* Une seule couleur d'actif pour toutes les destinations (direction B) :
+   plus de teinte par module ni de halo autour de l'icone active. */
 
 /* ── Séparateur de groupes (main nav / utilitaires) ──────────────────── */
 .nav-group-divider {
   width: 28px;
   height: 1px;
   margin: var(--space-xs) 0;
-  background: linear-gradient(90deg,
-    transparent,
-    color-mix(in srgb, var(--text-muted) 35%, transparent),
-    transparent);
+  background: var(--border);
   align-self: center;
   flex-shrink: 0;
 }

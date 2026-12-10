@@ -237,7 +237,6 @@ function tryClose() {
   inset: 0;
   z-index: 1000;
   background: rgba(0, 0, 0, .55);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -266,11 +265,8 @@ function tryClose() {
 }
 
 .cpw-header-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius);
-  background: rgba(var(--accent-rgb),.15);
-  color: var(--accent);
+  color: var(--text-muted);
+  margin-top: 2px;
   display: flex;
   align-items: center;
   justify-content: center;

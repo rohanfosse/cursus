@@ -663,7 +663,7 @@ const offHoursPmTop = computed(() => Math.max(0, ((18 * 60 - props.timeFrom) / p
   content: ''; position: absolute; right: 5px; top: 5px;
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--color-danger);
-  box-shadow: 0 0 0 2px var(--bg-main), 0 0 8px rgba(239,68,68,0.55);
+  box-shadow: 0 0 0 2px var(--bg-main);
 }
 @keyframes tg-pulse-late {
   0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.35); }
@@ -682,7 +682,6 @@ const offHoursPmTop = computed(() => Math.max(0, ((18 * 60 - props.timeFrom) / p
   content: ''; position: absolute; left: -6px; top: -6px;
   width: 10px; height: 10px; border-radius: 50%;
   background: var(--color-danger);
-  box-shadow: 0 0 0 3px rgba(239,68,68,0.2);
 }
 .tg-now-label {
   position: absolute; left: 8px; top: -10px;

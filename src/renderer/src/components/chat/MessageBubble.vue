@@ -615,14 +615,12 @@ const renderedContentWithoutPoll = computed(() => {
 :deep(.code-lang) {
   display: inline-block;
   padding: 2px 9px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .5px;
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), .15);
-  border: 1px solid rgba(var(--accent-rgb), .3);
-  border-radius: var(--radius);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 :deep(.code-lines) {

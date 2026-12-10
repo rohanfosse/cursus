@@ -509,7 +509,6 @@ function toggleCollapse(studentId: number) {
   display: flex; align-items: center; justify-content: center;
   color: var(--text-secondary); cursor: pointer;
   transition: color .12s, background .12s, border-color .12s;
-  backdrop-filter: blur(4px);
 }
 .fv-card-btn:hover {
   color: var(--accent); background: var(--bg-hover);
@@ -598,7 +597,6 @@ function toggleCollapse(studentId: number) {
 .fv-lightbox {
   position: fixed; inset: 0; background: rgba(0,0,0,.85);
   display: flex; align-items: center; justify-content: center; z-index: 9999;
-  backdrop-filter: blur(8px);
 }
 .fv-lightbox-img {
   max-width: 88vw; max-height: 84vh; border-radius: var(--radius);
@@ -608,7 +606,7 @@ function toggleCollapse(studentId: number) {
   position: absolute; top: 18px; right: 18px;
   background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12);
   border-radius: var(--radius); color: #fff; cursor: pointer; padding: 8px;
-  display: flex; align-items: center; backdrop-filter: blur(8px);
+  display: flex; align-items: center;
   transition: background .15s;
 }
 .fv-lightbox-close:hover { background: rgba(255,255,255,.2); }

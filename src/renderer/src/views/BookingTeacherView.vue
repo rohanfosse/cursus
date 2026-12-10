@@ -167,7 +167,7 @@ onMounted(async () => {
 .btv-card {
   background: #FFFFFF;
   border: 1px solid #DCE7FA;
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   padding: 44px 36px;
   text-align: center;
   box-shadow: 0 2px 8px rgba(29, 95, 209, 0.08), 0 16px 48px rgba(29, 95, 209, 0.12);
@@ -197,7 +197,6 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 8px rgba(29, 95, 209, 0.10);
   animation: btvAvatarIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes btvAvatarIn {
@@ -324,11 +323,9 @@ onMounted(async () => {
 }
 .btv-icon--warn {
   background: #F59E0B;
-  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.12);
 }
 .btv-icon--error {
   background: #EF4444;
-  box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.12);
 }
 
 .btv-loading {

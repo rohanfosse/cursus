@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import {
-  MessageCircle,
-  FileText,
-  FolderOpen,
-  LayoutDashboard,
-  Rocket,
   Camera,
   Hash,
   Megaphone,
@@ -37,7 +32,10 @@ const emit = defineEmits<{
 
 // ── State ───────────────────────────────────────────────────────────────────
 const step = ref(1)
-const totalSteps = 5
+// Trois etapes : bienvenue, photo, salons. La visite des fonctions et l'ecran
+// « C'est parti » ont ete retires : apres la confidentialite et le mot de
+// passe, chaque clic de plus retardait l'arrivee dans l'appli.
+const totalSteps = 3
 const pendingPhoto = ref<string | null>(props.user.photo_data)
 const savingPhoto = ref(false)
 const direction = ref<'forward' | 'backward'>('forward')
@@ -55,28 +53,6 @@ const annonceChannels = computed(() =>
   props.channels.filter((c) => c.type === 'annonce'),
 )
 
-const features = [
-  {
-    icon: MessageCircle,
-    title: 'Chat',
-    description: 'Discutez avec votre promo en temps réel',
-  },
-  {
-    icon: FileText,
-    title: 'Devoirs',
-    description: 'Retrouvez vos devoirs et rendez-les en un clic',
-  },
-  {
-    icon: FolderOpen,
-    title: 'Ressources',
-    description: 'Tous vos supports de cours au même endroit',
-  },
-  {
-    icon: LayoutDashboard,
-    title: 'Tableau de bord',
-    description: 'Votre tableau de bord pour savoir où vous en êtes',
-  },
-] as const
 
 // ── Navigation ──────────────────────────────────────────────────────────────
 function goNext() {
@@ -142,11 +118,8 @@ async function savePhoto() {
 
             <!-- Step 1: Bienvenue -->
             <div v-if="step === 1" key="step1" class="ob-step">
-              <div class="ob-icon-large">
-                <MessageCircle :size="48" />
-              </div>
               <h2 class="ob-heading">Bienvenue sur Cursus</h2>
-              <p class="ob-tagline">Tout votre cursus. Une seule app.</p>
+              <p class="ob-tagline">Deux réglages rapides : votre photo, puis vos salons.</p>
               <p v-if="user.promo_name" class="ob-promo-badge">
                 {{ user.promo_name }}
               </p>
@@ -244,59 +217,13 @@ async function savePhoto() {
                   <ChevronLeft :size="16" />
                   <span>Retour</span>
                 </button>
-                <button class="ob-btn-primary" @click="goNext">
-                  <span>Suivant</span>
+                <button class="ob-btn-primary ob-btn-finish" @click="finish">
+                  <span>Entrer dans Cursus</span>
                   <ChevronRight :size="16" />
                 </button>
               </div>
             </div>
 
-            <!-- Step 4: Les essentiels -->
-            <div v-else-if="step === 4" key="step4" class="ob-step">
-              <h2 class="ob-heading">Les essentiels</h2>
-              <p class="ob-description">
-                Tout ce dont vous avez besoin, au même endroit.
-              </p>
-
-              <div class="ob-features-grid">
-                <div
-                  v-for="feat in features"
-                  :key="feat.title"
-                  class="ob-feature-card"
-                >
-                  <div class="ob-feature-icon">
-                    <component :is="feat.icon" :size="22" />
-                  </div>
-                  <h3 class="ob-feature-title">{{ feat.title }}</h3>
-                  <p class="ob-feature-desc">{{ feat.description }}</p>
-                </div>
-              </div>
-
-              <div class="ob-nav-row">
-                <button class="ob-btn-ghost" @click="goBack">
-                  <ChevronLeft :size="16" />
-                  <span>Retour</span>
-                </button>
-                <button class="ob-btn-primary" @click="goNext">
-                  <span>Suivant</span>
-                  <ChevronRight :size="16" />
-                </button>
-              </div>
-            </div>
-
-            <!-- Step 5: C'est parti ! -->
-            <div v-else-if="step === 5" key="step5" class="ob-step">
-              <div class="ob-icon-large ob-icon-success">
-                <Rocket :size="48" />
-              </div>
-              <h2 class="ob-heading">C'est parti !</h2>
-              <p class="ob-tagline">Votre espace est prêt. Bonne rentrée !</p>
-
-              <button class="ob-btn-primary ob-btn-finish" @click="finish">
-                <span>Entrer dans Cursus</span>
-                <ChevronRight :size="16" />
-              </button>
-            </div>
 
           </Transition>
         </div>
@@ -312,7 +239,6 @@ async function savePhoto() {
   inset: 0;
   z-index: 1100;
   background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -409,29 +335,12 @@ async function savePhoto() {
   display: inline-block;
   font-size: 12px;
   font-weight: 600;
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.12);
-  padding: 4px 12px;
-  border-radius: 20px;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
   margin: 0 0 20px;
-}
-
-/* ── Icon large ──────────────────────────────────────────────────────────── */
-.ob-icon-large {
-  width: 80px;
-  height: 80px;
-  border-radius: 20px;
-  background: rgba(var(--accent-rgb), 0.12);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 12px;
-}
-
-.ob-icon-success {
-  background: rgba(var(--color-success-rgb), 0.12);
-  color: var(--color-success);
 }
 
 /* ── Avatar (Step 2) ─────────────────────────────────────────────────────── */
@@ -518,58 +427,6 @@ async function savePhoto() {
 .ob-empty {
   font-size: 13px;
   color: var(--text-muted);
-}
-
-/* ── Features grid (Step 4) ──────────────────────────────────────────────── */
-.ob-features-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-  max-width: 440px;
-  margin-bottom: 8px;
-}
-
-.ob-feature-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 6px;
-  padding: 16px 12px;
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border);
-  transition: border-color var(--motion-fast) var(--ease-out);
-}
-
-.ob-feature-card:hover {
-  border-color: var(--accent);
-}
-
-.ob-feature-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius);
-  background: rgba(var(--accent-rgb), 0.12);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ob-feature-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.ob-feature-desc {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  margin: 0;
-  line-height: 1.4;
 }
 
 /* ── Buttons ─────────────────────────────────────────────────────────────── */
@@ -707,10 +564,6 @@ async function savePhoto() {
 
   .ob-content {
     padding: 20px 20px 24px;
-  }
-
-  .ob-features-grid {
-    grid-template-columns: 1fr;
   }
 }
 </style>

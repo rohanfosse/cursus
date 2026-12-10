@@ -80,23 +80,14 @@
 
 <template>
   <div class="auth-shell">
-    <!-- Panneau gauche - branding -->
-    <div class="auth-brand">
-      <div class="auth-brand-inner">
-        <img :src="logoUrl" class="auth-brand-logo" alt="Cursus" />
-        <h1 class="auth-brand-name">Cursus</h1>
-        <p class="auth-brand-tagline">Suivez votre parcours<br>de formation</p>
+    <!-- Bandeau : logo et nom, sans argumentaire (les comptes sont crees par
+         l'ecole, la personne qui arrive ici sait deja ce qu'est Cursus). -->
+    <header class="auth-brand">
+      <img :src="logoUrl" class="auth-brand-logo" alt="" />
+      <h1 class="auth-brand-name">Cursus</h1>
+    </header>
 
-        <ul class="auth-feature-list">
-          <li><span class="auth-feature-dot" />Messagerie par promotion &amp; canal</li>
-          <li><span class="auth-feature-dot" />Suivi des devoirs et rendus</li>
-          <li><span class="auth-feature-dot" />Ressources centralisées par projet</li>
-          <li><span class="auth-feature-dot" />Notifications en temps réel</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Panneau droit - formulaire -->
+    <!-- Formulaire -->
     <div class="auth-form-panel">
       <Transition name="auth-slide" mode="out-in">
 
@@ -324,137 +315,67 @@
 </template>
 
 <style scoped>
-/* ── Shell deux colonnes ── */
+/* ── Page : bandeau en haut, formulaire centre ── */
 .auth-shell {
   position: fixed;
   inset: 0;
   z-index: 9000;
   display: flex;
+  flex-direction: column;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
+  background: var(--bg-main);
 }
 
-/* ── Panneau gauche (branding) ── */
+/* ── Bandeau (logo + nom) ── */
 .auth-brand {
-  flex: 0 0 42%;
-  background: #14161A;
-  background-size: 300% 300%;
-  animation: auth-gradient-shift 12s ease infinite;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-  position: relative;
-  overflow: hidden;
-}
-
-@keyframes auth-gradient-shift {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Cercles décoratifs */
-.auth-brand::before,
-.auth-brand::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  opacity: .06;
-  background: var(--accent);
-}
-.auth-brand::before {
-  width: 340px; height: 340px;
-  top: -80px; left: -80px;
-}
-.auth-brand::after {
-  width: 260px; height: 260px;
-  bottom: -60px; right: -60px;
-}
-
-.auth-brand-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-  max-width: 300px;
-}
-
-.auth-brand-logo {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,.4));
-  margin-bottom: 16px;
-}
-
-.auth-brand-name {
-  /* v2.278 : letter-spacing -0.03em + line-height 1.15 (alignement
-     .hero-headline landing). */
-  font-size: 32px;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  margin: 0 0 6px;
-}
-
-.auth-brand-tagline {
-  font-size: 14px;
-  color: rgba(255,255,255,.55);
-  line-height: 1.55;
-  margin: 0 0 32px;
-}
-
-.auth-feature-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-
-.auth-feature-list li {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
-  color: rgba(255,255,255,.65);
+  padding: 20px 28px;
 }
 
-.auth-feature-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
-  opacity: .9;
+.auth-brand-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
 }
 
-/* ── Panneau droit (formulaire) ── */
+.auth-brand-name {
+  font-family: var(--font-display, var(--font));
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+/* ── Zone du formulaire ── */
 .auth-form-panel {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 32px;
-  background: var(--bg-main);
+  padding: 24px 24px 64px;
   overflow-y: auto;
+  min-height: 0;
 }
 
 /* ── Carte de formulaire ── */
 .auth-card {
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
 }
 
 .auth-card-wide {
-  max-width: 460px;
+  max-width: 480px;
 }
 
 .auth-card-title {
@@ -507,8 +428,7 @@
 .auth-input:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 .auth-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3.5px rgba(var(--accent-rgb),.12);
-  background: rgba(var(--accent-rgb),.04);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.12);
 }
 .auth-input::placeholder { color: var(--text-muted); opacity: .6; }
 
@@ -858,36 +778,9 @@
     height: 100dvh;  /* dvh prend en compte la barre URL mobile */
   }
 
-  /* Brand : bandeau compact en haut au lieu de panneau lateral 42% */
+  /* Bandeau compact, la carte devient la page */
   .auth-brand {
-    flex: 0 0 auto;
-    padding: calc(20px + env(safe-area-inset-top, 0)) 20px 16px;
-  }
-  .auth-brand-inner {
-    flex-direction: row;
-    align-items: center;
-    max-width: none;
-    width: 100%;
-    gap: 14px;
-  }
-  .auth-brand-logo {
-    width: 40px;
-    height: 40px;
-    margin-bottom: 0;
-  }
-  .auth-brand-name {
-    font-size: 20px;
-    margin: 0;
-  }
-  .auth-brand-tagline {
-    display: none;  /* place precieuse sur mobile */
-  }
-  .auth-feature-list {
-    display: none;  /* idem — on les revoit dans le dashboard apres login */
-  }
-  .auth-brand::before,
-  .auth-brand::after {
-    display: none;  /* cercles decoratifs supprimes */
+    padding: calc(16px + env(safe-area-inset-top, 0)) 20px 4px;
   }
 
   /* Formulaire : pleine largeur, padding mobile-friendly */
@@ -900,6 +793,10 @@
   .auth-card,
   .auth-card-wide {
     max-width: 100%;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
   }
   .auth-card-title {
     font-size: 20px;
@@ -985,17 +882,14 @@
   /* Sur les mobiles tres petits (≤ 380px) : encore plus compact */
   @media (max-width: 380px) {
     .auth-brand {
-      padding: calc(14px + env(safe-area-inset-top, 0)) 16px 12px;
+      padding: calc(12px + env(safe-area-inset-top, 0)) 16px 4px;
     }
     .auth-form-panel {
       padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0));
     }
-    .auth-brand-name {
-      font-size: 18px;
-    }
     .auth-brand-logo {
-      width: 36px;
-      height: 36px;
+      width: 26px;
+      height: 26px;
     }
   }
 }

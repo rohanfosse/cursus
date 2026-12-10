@@ -327,7 +327,6 @@ const charCount = computed(() => code.value.length)
 .modal-overlay {
   position: fixed; inset: 0;
   background: rgba(0, 0, 0, .45);
-  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;

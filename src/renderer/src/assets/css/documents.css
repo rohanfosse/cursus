@@ -320,6 +320,15 @@
   border-color: var(--border-hover);
 }
 
+/* Mode grille : neutralise l'ancienne regle .doc-card de components.css
+   (align-items: center + padding) qui centrait la vignette sur ~70 px et
+   tronquait le type (« F… », « L… »). Dense et liste gardent leurs regles. */
+.doc-card:not(.doc-card--dense):not(.doc-card--list) {
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
 .doc-card--selected {
   border-color: rgba(var(--accent-rgb), .5);
   box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .25);
@@ -346,9 +355,7 @@
   gap: 6px;
   position: relative;
   padding: 14px 12px 10px;
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--fc) 8%, var(--bg-elevated)),
-    var(--bg-elevated));
+  background: var(--bg-elevated);
 }
 .doc-card-icon-ring {
   display: flex;
@@ -359,16 +366,9 @@
 }
 .doc-card-ext-badge {
   display: inline-block;
-  font-family: var(--font-display);
-  font-size: 9px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: #fff;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--fc);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--fc) 35%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
   max-width: calc(100% - 24px);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -420,7 +420,6 @@
   width: 26px; height: 26px; border-radius: 50%;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg-elevated) 75%, transparent);
-  backdrop-filter: blur(4px);
   color: var(--text-muted); cursor: pointer;
   opacity: .55; transition: all .15s;
 }
@@ -506,7 +505,6 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg-elevated) 75%, transparent);
-  backdrop-filter: blur(4px);
   color: var(--text-muted);
   cursor: pointer;
   opacity: .55;
@@ -943,7 +941,6 @@
 .doc-card--dense .doc-card-menu-btn {
   background: transparent;
   border: none;
-  backdrop-filter: none;
 }
 
 .doc-card--list .doc-card-icon {

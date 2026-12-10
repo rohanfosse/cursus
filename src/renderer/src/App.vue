@@ -869,8 +869,7 @@
     position: fixed;
     inset: 0;
     z-index: var(--z-overlay);
-    background: rgba(0, 0, 0, .7);
-    backdrop-filter: blur(8px);
+    background: rgba(16, 20, 26, .55);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -880,14 +879,15 @@
   .privacy-box {
     background: var(--bg-modal);
     border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     padding: 0;
     max-width: 520px;
     width: 100%;
     max-height: 85vh;
+    max-height: 85dvh;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 32px 80px rgba(0, 0, 0, .7);
+    box-shadow: var(--elevation-3);
     overflow: hidden;
   }
 
@@ -899,10 +899,8 @@
   }
 
   .privacy-header-icon {
-    width: 40px; height: 40px; border-radius: var(--radius);
-    background: color-mix(in srgb, var(--accent) 15%, transparent);
     display: flex; align-items: center; justify-content: center;
-    color: var(--accent); flex-shrink: 0;
+    color: var(--text-muted); flex-shrink: 0;
   }
 
   .privacy-title {
@@ -925,10 +923,9 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
-  }
-
-  .privacy-section-open {
-    border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+    /* Dans le corps qui defile, une rubrique ne se tasse jamais : sans cela,
+       sur telephone, les rubriques repliees etaient ecrasees a quelques px. */
+    flex-shrink: 0;
   }
 
   .privacy-section-toggle {
@@ -939,7 +936,7 @@
     border: none; cursor: pointer;
     transition: background var(--motion-fast) var(--ease-out);
   }
-  .privacy-section-toggle:hover { background: color-mix(in srgb, var(--accent) 5%, var(--bg-elevated)); }
+  .privacy-section-toggle:hover { background: var(--bg-hover); }
   .privacy-section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
   .privacy-section-title {
@@ -986,8 +983,8 @@
   }
 
   .privacy-badge {
-    font-size: 9px; font-weight: 800; background: var(--accent); color: #fff;
-    padding: 2px 7px; border-radius: var(--radius-xs); letter-spacing: .5px;
+    font-size: 10px; font-weight: 600; color: var(--text-muted);
+    border: 1px solid var(--border); padding: 1px 6px; border-radius: var(--radius-xs);
   }
 
   .privacy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -998,7 +995,7 @@
     border: 1px solid var(--border); border-radius: var(--radius);
   }
 
-  .privacy-item-icon { flex-shrink: 0; color: var(--accent); margin-top: 1px; }
+  .privacy-item-icon { flex-shrink: 0; color: var(--text-muted); margin-top: 1px; }
   .privacy-right-icon { flex-shrink: 0; color: var(--text-muted); }
   .privacy-item div { display: flex; flex-direction: column; gap: 1px; }
   .privacy-item strong { font-size: 12px; font-weight: 600; color: var(--text-primary); }
@@ -1019,7 +1016,7 @@
   }
 
   .privacy-path {
-    font-size: 10px; color: var(--accent); font-weight: 600; margin-left: auto; opacity: .8;
+    font-size: 11px; color: var(--text-muted); margin-left: auto; white-space: nowrap;
   }
 
   .privacy-accept {
@@ -1030,6 +1027,18 @@
 
   .privacy-fade-enter-active, .privacy-fade-leave-active { transition: opacity var(--t-base) ease; }
   .privacy-fade-enter-from, .privacy-fade-leave-to       { opacity: 0; }
+
+  /* Telephone : fenetre plein ecran, une colonne, marges reduites. */
+  @media (max-width: 520px) {
+    .privacy-overlay { padding: 0; align-items: stretch; }
+    .privacy-box { max-width: none; max-height: none; height: 100%; border-radius: 0; border: none; padding: 0; }
+    .privacy-header { padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 14px; }
+    .privacy-body { padding: 12px 18px 16px; gap: 6px; }
+    .privacy-grid { grid-template-columns: 1fr; }
+    .privacy-right { flex-wrap: wrap; row-gap: 2px; }
+    .privacy-path { margin-left: 0; flex-basis: 100%; padding-left: 22px; }
+    .privacy-accept { margin: 0 18px calc(16px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 36px); min-height: 48px; }
+  }
 
   /* ── Route transition ── */
   .route-fade-enter-active { transition: opacity var(--t-base) ease; }

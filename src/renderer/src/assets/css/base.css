@@ -234,8 +234,10 @@ body.theme-transitioning *::after {
   /* --radius:       12px (déjà défini) */
   /* --radius-lg:    20px (déjà défini, alignement --r-md landing) */
   /* --radius-bento: 24px (déjà défini, matche .bento-card landing) */
-  --radius-xl:   16px;
-  --radius-2xl:  20px;
+  /* Direction B : rayons 6 · 8 · 12. Les deux crans du dessus s'alignent sur
+     12 px (modales, grands panneaux) au lieu de 16 et 20. */
+  --radius-xl:   12px;
+  --radius-2xl:  12px;
   --radius-full: 50%;
 
   /* Types de devoirs : livrable bleu, examen orange, soutenance vert */
