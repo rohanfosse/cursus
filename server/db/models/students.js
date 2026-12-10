@@ -269,12 +269,17 @@ function getIdentities() {
  * par l'enseignant ne sont pas renvoyes, il les connait deja.
  */
 function bulkImportStudents(promoId, rows) {
-  if (!Array.isArray(rows)) {
-    const err = new Error('Liste d\'étudiants manquante.');
+  const badRequest = (message) => {
+    const err = new Error(message);
     err.statusCode = 400;
-    throw err;
-  }
+    return err;
+  };
+  if (!Array.isArray(rows)) throw badRequest('Liste d\'étudiants manquante.');
   const db  = getDb();
+  const pid = Number(promoId);
+  if (!pid || !db.prepare('SELECT 1 FROM promotions WHERE id = ?').get(pid)) {
+    throw badRequest('Promotion introuvable.');
+  }
   const ins = db.prepare(`
     INSERT OR IGNORE INTO students (promo_id, name, email, avatar_initials, photo_data, password, must_change_password)
     VALUES (?, ?, ?, ?, NULL, ?, 1)
@@ -292,7 +297,7 @@ function bulkImportStudents(promoId, rows) {
       const given    = String(row.password || row.mdp || '').trim();
       const plain    = given || generateTempPassword();
       try {
-        const res = ins.run(promoId, name, email, initials, hashPassword(plain));
+        const res = ins.run(pid, name, email, initials, hashPassword(plain));
         if (res.changes) {
           imported++;
           if (!given) credentials.push({ name, email, password: plain });

@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.363.1 (2026-12-10)
+
+### Import d'étudiants : seulement dans vos promotions
+
+- Un enseignant ne peut plus importer d'étudiants que dans une promotion
+  dont il est responsable. L'administration peut toujours importer partout.
+- Un import sans promotion, ou vers une promotion qui n'existe pas, est
+  refusé au lieu de créer des comptes rattachés à rien.
+
 ## v2.363.0 (2026-12-10)
 
 ### Moins de décor, plus de lisibilité

@@ -225,6 +225,41 @@ describe('POST /api/students/bulk-import', () => {
     expect(res.status).toBe(400)
     expect(res.body.ok).toBe(false)
   })
+
+  it('teacher CANNOT import into a promo he is not responsible for (403)', async () => {
+    const res = await request(app)
+      .post('/api/students/bulk-import')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ promoId: 2, rows: [{ name: 'Intrus Promo', email: 'intrus@test.fr' }] })
+    expect(res.status).toBe(403)
+    const row = getTestDb().prepare('SELECT 1 FROM students WHERE email = ?').get('intrus@test.fr')
+    expect(row).toBeUndefined()
+  })
+
+  it('admin CAN import into any promo', async () => {
+    const adminToken = jwt.sign({ id: -9, name: 'Admin', type: 'admin', promo_id: null }, JWT_SECRET)
+    const res = await request(app)
+      .post('/api/students/bulk-import')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ promoId: 2, rows: [{ name: 'Admin Import', email: 'admin.import@test.fr' }] })
+    expect(res.status).toBe(200)
+    expect(res.body.data.imported).toBe(1)
+    const row = getTestDb().prepare('SELECT promo_id FROM students WHERE email = ?').get('admin.import@test.fr')
+    expect(row.promo_id).toBe(2)
+  })
+
+  it('400 si la promo manque ou n\'existe pas', async () => {
+    const adminToken = jwt.sign({ id: -9, name: 'Admin', type: 'admin', promo_id: null }, JWT_SECRET)
+    for (const promoId of [undefined, 999]) {
+      const res = await request(app)
+        .post('/api/students/bulk-import')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ promoId, rows: [{ name: 'Sans Promo', email: 'sans.promo@test.fr' }] })
+      expect(res.status).toBe(400)
+    }
+    const row = getTestDb().prepare('SELECT 1 FROM students WHERE email = ?').get('sans.promo@test.fr')
+    expect(row).toBeUndefined()
+  })
 })
 
 // ═══════════════════════════════════════════

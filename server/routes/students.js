@@ -2,7 +2,7 @@
 const router  = require('express').Router()
 const queries = require('../db/index')
 const wrap    = require('../utils/wrap')
-const { requireRole } = require('../middleware/authorize')
+const { requireRole, requirePromoAdmin, promoFromBody } = require('../middleware/authorize')
 
 // Liste étudiants : profs voient tout, étudiants uniquement leur promo
 router.get('/', wrap((req) => {
@@ -39,7 +39,6 @@ router.get('/:id/assignments', (req, res, next) => {
 // ne peut modifier que celles des etudiants de SES promos (admin bypass).
 // Avant : un teacher pouvait ecraser la photo de tout etudiant cross-promo
 // avec n'importe quoi (XSS-reflechi via SVG dataURI possible).
-const { requirePromoAdmin } = require('../middleware/authorize')
 const { getDb } = require('../db/connection')
 const studentPromoFromBody = (req) => {
   const id = Number(req.body?.studentId)
@@ -56,7 +55,12 @@ router.post('/photo', (req, res, next) => {
   }
   return requirePromoAdmin(studentPromoFromBody)(req, res, next)
 }, wrap((req) => queries.updateStudentPhoto(req.body.studentId, req.body.photoData)))
-router.post('/bulk-import',        requireRole('teacher'), wrap((req) => queries.bulkImportStudents(req.body.promoId, req.body.rows)))
+// Import en masse : un enseignant n'importe que dans une promo dont il est
+// responsable (teacher_promos). L'admin passe partout.
+router.post('/bulk-import',
+  requireRole('teacher'),
+  requirePromoAdmin(promoFromBody),
+  wrap((req) => queries.bulkImportStudents(req.body.promoId, req.body.rows)))
 
 // ── Onboarding wizard ────────────────────────────────────────────────────────
 router.get('/onboarding-status', wrap((req) => {
