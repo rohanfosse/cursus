@@ -136,6 +136,10 @@ parallele de P1-P7 ; C3 et suivants attendent l'API de Page vive.
   proportions ; le proxy d'images accepte le jeton de fichier (?ft=).
 - **C9. Nettoyage** : dependances devenues inutiles, CSP (Pyodide, jsdelivr ;
   ajout de `pagevive.fr` en `frame-src`), docs, landing.
+  Fait en v2.363.2 et v2.363.3 : aucune dependance a retirer (CodeMirror sert
+  au mode examen) ; script-src revient a 'self' ; restes de Live dans les
+  notifications et les reglages ; README, permissions, charte et codemaps
+  decrivent Page vive ; la landing presente les quiz et l'espace Page vive.
 
 ## Prerequis
 

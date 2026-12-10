@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.363.3 (2026-12-10)
+
+### Site cursus.school : Page vive à la place de Live et des cours
+
+- La page d'accueil ne présente plus Live ni la liseuse de cours, retirés de
+  Cursus. Elle présente les quiz en direct lancés dans Page vive et joués dans
+  Cursus, l'espace de la promo et le suivi de promo (des chiffres de promo,
+  rien d'individuel).
+- Les cas d'usage, le comparatif, la FAQ et la feuille de route suivent ; une
+  question « C'est quoi Page vive ? » explique le partage entre les deux.
+- Sur téléphone, la démo du quiz ne dépasse plus de l'écran.
+
 ## v2.363.2 (2026-12-10)
 
 ### Ménage après le passage à Page vive
