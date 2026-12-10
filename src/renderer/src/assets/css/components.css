@@ -236,9 +236,6 @@ button { font-family: var(--font); }
 }
 
 
-.msg-row.pinned {
-  background: rgba(232,137,26,.04);
-}
 
 /* Espace pour aligner les messages groupés */
 .msg-avatar-placeholder {

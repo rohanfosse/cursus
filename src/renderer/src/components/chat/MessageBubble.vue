@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  Check, Reply, AlertTriangle, Flame, Pin, SmilePlus, Plus,
+  Check, Reply, AlertTriangle, Pin, SmilePlus,
 } from 'lucide-vue-next'
 import UiRoleBadge from '@/components/ui/UiRoleBadge.vue'
 import { computed, ref, watch } from 'vue'
@@ -239,7 +239,6 @@ const renderedContentWithoutPoll = computed(() => {
           :initials="msg.author_initials || msg.author_name.slice(0, 2).toUpperCase()"
           :color="color"
           :photo-data="msg.author_photo"
-          :icon="isMine && (appStore.currentUser?.type === 'admin' || appStore.currentUser?.type === 'teacher') && !msg.author_photo ? Flame : null"
         />
         <span v-if="appStore.isUserOnline(msg.author_name)" class="presence-dot presence-online"></span>
       </div>
@@ -261,11 +260,11 @@ const renderedContentWithoutPoll = computed(() => {
             @click="openDmWithAuthor"
             @keydown.enter="openDmWithAuthor"
           >{{ msg.author_name }}</span>
-          <UiRoleBadge v-if="msg.author_type === 'teacher'" role="teacher" size="xs" />
+          <UiRoleBadge v-if="msg.author_type === 'teacher'" role="teacher" size="xs" :icon="false" />
           <span class="msg-time" :title="new Date(msg.created_at).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })">{{ formatTime(msg.created_at) }}</span>
           <span v-if="isEdited" class="msg-edited-tag">(modifié)</span>
-          <span v-if="isPinned" class="msg-pin-badge" title="Message épinglé" aria-label="Message épinglé">
-            <Pin :size="10" aria-hidden="true" />
+          <span v-if="isPinned" class="msg-pin-tag">
+            <Pin :size="12" aria-hidden="true" />Épinglé
           </span>
         </div>
       </template>
@@ -370,7 +369,6 @@ const renderedContentWithoutPoll = computed(() => {
             @click="toggleInlineEmojiPicker"
           >
             <SmilePlus :size="14" aria-hidden="true" />
-            <Plus :size="9" class="msg-reaction-add-plus" aria-hidden="true" />
           </button>
           <div v-if="showInlineEmojiPicker" class="msg-reaction-add-picker" @click.stop>
             <EmojiPicker @pick="onInlineEmojiPick" />
@@ -481,10 +479,6 @@ const renderedContentWithoutPoll = computed(() => {
 }
 .msg-row.editing { background: rgba(var(--accent-rgb), .04); border-radius: var(--radius-sm); }
 
-/* Message épinglé : fond pâle, l'épingle dit le reste (pas de liseré) */
-.msg-row.pinned {
-  background: color-mix(in srgb, var(--color-warning) 5%, transparent);
-}
 
 /* ════════════════════════════════════════════
    TYPOGRAPHIE & MÉTA
@@ -507,13 +501,15 @@ const renderedContentWithoutPoll = computed(() => {
 .msg-author.clickable { cursor: pointer; }
 .msg-author.clickable:hover { color: var(--accent); text-decoration: underline; }
 
-/* Pin badge (remplace l'emoji 📌) */
-.msg-pin-badge {
+/* Message épinglé : le mot, dans la ligne de l'auteur (pas de fond teinté) */
+.msg-pin-tag {
   display: inline-flex;
   align-items: center;
-  color: var(--color-warning);
-  opacity: .85;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
 }
+.msg-pin-tag svg { color: var(--color-warning); }
 
 /* Heure - plus discrète */
 .msg-time {
@@ -572,13 +568,22 @@ const renderedContentWithoutPoll = computed(() => {
 
 /* Code inline */
 :deep(.msg-text code) {
-  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  font-size: .85em;
-  background: var(--bg-hover);
-  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: .88em;
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  border: none;
   border-radius: var(--radius-xs);
-  padding: 1px 5px;
-  color: var(--color-warning);
+  padding: 1px 4px;
+  color: inherit;
+}
+/* Dans un bloc de code, le code n'a ni fond ni cadre (pas de boite dans la boite) */
+:deep(.msg-text pre code),
+:deep(.msg-text pre code.hljs) {
+  display: block;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: inherit;
 }
 
 /* ════════════════════════════════════════════
@@ -599,7 +604,6 @@ const renderedContentWithoutPoll = computed(() => {
   /* var(--code-bg) en light = #F8F9FB (off-white propre, distinct de la bubble
      blanche). En dark on retombe sur --bg-elevated qui contraste deja. */
   background: var(--code-bg, var(--bg-elevated));
-  box-shadow: var(--elevation-1);
 }
 
 /* Header : langue a gauche + meta + bouton Copier a droite */
@@ -613,15 +617,14 @@ const renderedContentWithoutPoll = computed(() => {
   min-height: 28px;
 }
 :deep(.code-lang) {
-  display: inline-block;
-  padding: 2px 9px;
   font-size: 11px;
   font-weight: 600;
-  color: var(--text-muted);
-  background: var(--bg-hover);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  text-transform: none;
+  letter-spacing: 0;
+  background: none;
+  padding: 0;
 }
 :deep(.code-lines) {
   font-size: 10.5px;
@@ -900,315 +903,73 @@ const renderedContentWithoutPoll = computed(() => {
 .msg-img-preview img:hover { opacity: .88; }
 
 /* ════════════════════════════════════════════
-   PILL D'ACTIONS - style Slack
-════════════════════════════════════════════ */
-/* ══════════════════════════════════════════════════════════════
-   PILL D'ACTIONS — style Slack-like : aere, sobre, sans transform
-   ══════════════════════════════════════════════════════════════ */
-.msg-action-pill {
-  position: absolute;
-  top: -18px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity   var(--motion-fast) var(--ease-out),
-              transform var(--motion-fast) var(--ease-out);
-  transform: translateY(2px);
-  background: var(--bg-modal);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--elevation-2);
-  padding: 4px;
-  z-index: 30;
-  isolation: isolate;
-}
-
-/* Pill visible au survol OU au focus (a11y clavier). */
-.msg-row:hover .msg-action-pill,
-.msg-row:focus-within .msg-action-pill {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-}
-
-/* Boutons icone : 32x32 pour respirer (Slack-like, vs 28x28 Discord-like).
-   Pas de scale au hover : Slack reste sobre, juste un changement de fond. */
-.pill-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  border-radius: 7px;
-  cursor: pointer;
-  font-size: 14px;
-  line-height: 1;
-  transition: background var(--motion-fast) var(--ease-out),
-              color      var(--motion-fast) var(--ease-out);
-  padding: 0;
-}
-.pill-btn:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-.pill-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  color: var(--text-primary);
-}
-.pill-btn:disabled { opacity: .35; cursor: default; }
-
-/* Chips emoji favoris : meme format carre que les icones pour uniformite,
-   avec etat "reacted" accent distinctif (scan rapide de ses reactions). */
-.pill-emoji-btn {
-  width: 32px;
-  height: 32px;
-  font-size: 17px;
-  border-radius: 7px;
-}
-.pill-emoji-btn:hover:not(:disabled) {
-  background: var(--bg-hover);
-}
-.pill-emoji-btn--reacted {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
-}
-.pill-emoji-btn--reacted:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
-}
-
-/* Separateur vertical : conserve pour compat, mais plus utilise par defaut
-   depuis la refonte Slack (le flux d'icones est volontairement continu). */
-.pill-sep {
-  display: block;
-  width: 1px;
-  height: 16px;
-  background: var(--border);
-  margin: 0 2px;
-  flex-shrink: 0;
-  opacity: .7;
-}
-
-/* Picker complet */
-.pill-picker-wrap { position: relative; }
-.full-picker-pos {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  right: 0;
-  z-index: 40;
-}
-
-/* ════════════════════════════════════════════
-   MENU ··· (popover) — design Discord/Slack-like
-═══════════════════════════════════════════════ */
-.pill-menu-wrap { position: relative; }
-
-.msg-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  z-index: 60;
-  min-width: 240px;
-  background: var(--bg-modal);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow:
-    var(--elevation-3),
-    0 0 0 1px rgba(255, 255, 255, .02) inset;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  animation: msg-menu-in .14s var(--ease-out);
-  transform-origin: top right;
-}
-@keyframes msg-menu-in {
-  from { opacity: 0; transform: translateY(-4px) scale(.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.msg-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
-  line-height: 1.2;
-  transition:
-    background var(--motion-fast) var(--ease-out),
-    color      var(--motion-fast) var(--ease-out);
-}
-/* Icone uniforme 14px, couleur attenuee — prend vie au hover */
-.msg-menu-item > svg {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  color: var(--text-muted);
-  transition: color var(--motion-fast) var(--ease-out);
-}
-.msg-menu-item:hover,
-.msg-menu-item:focus-visible {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-  outline: none;
-}
-.msg-menu-item:hover > svg,
-.msg-menu-item:focus-visible > svg {
-  color: var(--text-primary);
-}
-
-/* Etat "coche" (ex. bookmark actif) */
-.msg-menu-item--active {
-  color: var(--accent);
-}
-.msg-menu-item--active > svg { color: var(--accent); }
-.msg-menu-item--active:hover,
-.msg-menu-item--active:focus-visible {
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--accent);
-}
-.msg-menu-item--active:hover > svg { color: var(--accent); }
-
-/* Action dangereuse (Supprimer) : isolee visuellement */
-.msg-menu-danger { color: var(--color-danger); }
-.msg-menu-danger > svg { color: var(--color-danger); }
-.msg-menu-danger:hover,
-.msg-menu-danger:focus-visible {
-  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
-  color: var(--color-danger);
-}
-.msg-menu-danger:hover > svg,
-.msg-menu-danger:focus-visible > svg { color: var(--color-danger); }
-
-/* Separateur inline */
-.msg-menu-sep {
-  height: 1px;
-  background: var(--border);
-  margin: 4px 6px;
-  opacity: .7;
-}
-
-/* ════════════════════════════════════════════
-   RÉACTIONS - design "juicy"
+   RÉACTIONS : plates, sans ombre ni rebond
 ════════════════════════════════════════════ */
 .msg-reactions-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  margin-top: 5px;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
 }
 
 .msg-reaction-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-width: 48px;
+  gap: 6px;
   min-height: 32px;
-  padding: 2px 10px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--bg-hover);
   color: var(--text-secondary);
-  font-size: 12px;
-  cursor: pointer;
-  /* transition douce sur plusieurs propriétés */
-  transition:
-    background var(--motion-fast) var(--ease-out),
-    border-color var(--motion-fast) var(--ease-out),
-    transform .15s cubic-bezier(.34, 1.56, .64, 1),
-    box-shadow var(--motion-fast) var(--ease-out);
+  font-family: var(--font);
   line-height: 1;
-  box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
-
-/* Survol rebondissant */
-.msg-reaction-pill:hover {
-  background: var(--bg-elevated);
-}
-
-/* Réaction de l'utilisateur courant - visuel accentué (opacités scale cohérent 12/28/45) */
+.msg-reaction-pill:hover { border-color: var(--border-input); }
+.msg-reaction-pill:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Sa propre reaction : teinte d'accent, sans graisse ni halo */
 .msg-reaction-pill.mine {
-  background: rgba(var(--accent-rgb), .18);
-  border-color: rgba(var(--accent-rgb), .45);
-  color: var(--accent-light);
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(var(--accent-rgb), .12);
-}
-.msg-reaction-pill.mine:hover {
-  background: rgba(var(--accent-rgb), .28);
-  border-color: rgba(var(--accent-rgb), .65);
-  box-shadow: 0 4px 14px rgba(var(--accent-rgb), .18);
+  background: var(--accent-subtle);
+  border-color: rgba(var(--accent-rgb), .35);
+  color: var(--accent);
 }
 
-.reaction-emoji { font-size: 16px; line-height: 1; }
-.reaction-count { font-size: 12.5px; font-weight: 700; }
+.reaction-emoji { font-size: 15px; line-height: 1; }
+.reaction-count { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* ── Bouton "+ emoji" inline (ajout rapide, style Slack) ─────────────────
-   Apparait a la suite des reactions deja posees. Quasi-invisible au repos
-   (bordure pointillee, fond transparent) pour ne pas voler l'attention ;
-   se revele au hover. */
+/* Ajouter une reaction : n'apparait qu'au survol ou au focus du message
+   (toujours visible sur ecran tactile, sans survol). */
 .msg-reaction-add-wrap { position: relative; display: inline-flex; }
 .msg-reaction-add {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  min-height: 32px;
-  padding: 2px 9px 2px 8px;
-  border-radius: var(--radius-lg);
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
   background: transparent;
-  border: 1px dashed var(--border);
   color: var(--text-muted);
   cursor: pointer;
-  line-height: 1;
-  opacity: .55;
-  transition:
-    background var(--motion-fast) var(--ease-out),
-    border-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out),
-    opacity var(--motion-fast) var(--ease-out),
-    transform .15s cubic-bezier(.34, 1.56, .64, 1);
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-out),
+              background var(--motion-fast) var(--ease-out);
 }
-.msg-row:hover .msg-reaction-add { opacity: 1; }
-.msg-reaction-add:hover,
+.msg-row:hover .msg-reaction-add,
 .msg-reaction-add:focus-visible,
+.msg-reaction-add.is-open { opacity: 1; }
+.msg-reaction-add:hover,
 .msg-reaction-add.is-open {
-  opacity: 1;
-  background: var(--bg-elevated);
-  border-style: solid;
-  border-color: rgba(var(--accent-rgb), .45);
-  color: var(--accent);
-  outline: none;
-}
-.msg-reaction-add-plus {
-  /* Petit "+" dans une pastille, comme dans Slack */
   background: var(--bg-hover);
-  border-radius: 50%;
-  padding: 1px;
-  color: var(--text-muted);
-  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+  color: var(--text-primary);
 }
-.msg-reaction-add:hover .msg-reaction-add-plus,
-.msg-reaction-add:focus-visible .msg-reaction-add-plus,
-.msg-reaction-add.is-open .msg-reaction-add-plus {
-  background: var(--accent);
-  color: #fff;
+.msg-reaction-add:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (hover: none) {
+  .msg-reaction-add { opacity: 1; }
 }
 
 /* Picker positionne au-dessus du bouton — evite le chevauchement du texte
@@ -1303,43 +1064,11 @@ const renderedContentWithoutPoll = computed(() => {
 .del-confirm-fade-leave-active { transition: opacity .10s ease, transform .10s ease; }
 .del-confirm-fade-enter-from, .del-confirm-fade-leave-to { opacity: 0; transform: translateY(-4px); }
 
-/* ════════════════════════════════════════════
-   BOOKMARK ACTIF
-════════════════════════════════════════════ */
-.pill-bookmarked {
-  color: var(--color-warning) !important;
-}
-.pill-bookmarked:hover {
-  background: color-mix(in srgb, var(--color-warning) 12%, transparent) !important;
-}
-
-/* ══════════════ Motion polish ══════════════ */
-
-/* Entrée : un nouveau message apparait en slide-up doux. On cible les rows
-   qui arrivent via Vue reactivity (clé data-msg-id nouvelle) — effet natif
-   grâce à `@starting-style` non supporté partout, on fallback via CSS keyframe
-   déclenché par animation-name (stable cross-browser). */
-@keyframes msg-enter {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.msg-row {
-  animation: msg-enter .18s cubic-bezier(0.4, 0, 0.2, 1);
-}
-/* Les messages groupés (même auteur) ont une animation plus discrète */
-.msg-row.grouped {
-  animation-duration: .14s;
-}
-
-/* Reduced motion : on respecte la préférence utilisateur. */
+/* Pas d'animation d'entree ici : MessageList anime deja les nouveaux
+   messages (TransitionGroup). L'animer ici la rejouait sur chaque ligne a
+   chaque ouverture de canal. */
 @media (prefers-reduced-motion: reduce) {
-  .msg-row,
-  .msg-row.grouped { animation: none !important; }
-  .msg-action-pill { transition: none !important; }
-  .msg-reaction-pill:hover { transform: none !important; }
-  .msg-reaction-add:hover,
-  .msg-reaction-add:focus-visible,
-  .msg-reaction-add.is-open { transform: none !important; }
+  .msg-reaction-add { transition: none !important; }
 }
 
 /* Les styles du lightbox et de la modale de signalement ont ete deplaces

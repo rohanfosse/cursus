@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { avatarColor, formatBytes, formatGrade, gradeClass, initials } from '@/utils/format'
+import {
+  avatarColor, formatBytes, formatGrade, gradeClass, initials,
+  initialesAffichees, debutDeConversation,
+} from '@/utils/format'
 
 describe('initials', () => {
   it('extracts first letters of each word', () => {
@@ -119,5 +122,32 @@ describe('formatBytes', () => {
 
   it('gere les valeurs negatives en retournant vide', () => {
     expect(formatBytes(-1)).toBe('')
+  })
+})
+
+describe('initialesAffichees', () => {
+  it('garde les deux lettres a taille normale', () => {
+    expect(initialesAffichees('AM', 34)).toBe('AM')
+    expect(initialesAffichees('AM', 26)).toBe('AM')
+  })
+  it('ne garde qu\'une lettre dans les petits avatars', () => {
+    expect(initialesAffichees('AM', 20)).toBe('A')
+    expect(initialesAffichees('AM', 25)).toBe('A')
+  })
+  it('supporte des initiales vides', () => {
+    expect(initialesAffichees('', 20)).toBe('')
+  })
+})
+
+describe('debutDeConversation', () => {
+  it('nomme le canal', () => {
+    expect(debutDeConversation('algorithmique', false)).toBe('Début de #algorithmique')
+  })
+  it('nomme la personne en conversation privee', () => {
+    expect(debutDeConversation('Alice Martin', true)).toBe('Début de votre conversation avec Alice Martin')
+  })
+  it('reste lisible sans nom', () => {
+    expect(debutDeConversation(null, false)).toBe('Début de #ce canal')
+    expect(debutDeConversation('', true)).toBe('Début de votre conversation avec cette personne')
   })
 })

@@ -252,6 +252,13 @@
   // ── Titre dynamique de l'onglet navigateur ────────────────────────────────
   const route = useRoute()
 
+  // Le bouton « ? » est fixe en bas a droite : dans une conversation ouverte, il
+  // recouvrait « Envoyer ». On le masque la, il reste partout ailleurs.
+  const showFeedbackFab = computed(() =>
+    appStore.isStudent
+    && !(route.name === 'messages' && (appStore.activeChannelId || appStore.activeDmStudentId)),
+  )
+
   const ROUTE_LABELS: Record<string, string> = {
     dashboard: 'Accueil',
     messages: 'Messages',
@@ -522,7 +529,7 @@
 
     <!-- Bouton flottant feedback (étudiants uniquement) -->
     <button
-      v-if="appStore.isStudent"
+      v-if="showFeedbackFab"
       class="fab-feedback"
       title="Signaler un bug ou faire une suggestion"
       aria-label="Feedback"

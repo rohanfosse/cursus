@@ -262,3 +262,134 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Les styles de la barre vivaient dans MessageBubble.vue : scopes au parent,
+   ils n'atteignaient pas les boutons de ce composant (18 px au lieu de 32). */
+
+/* ── Barre flottante, visible au survol ou au focus du message ── */
+.msg-action-pill {
+  position: absolute;
+  top: -16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-modal);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elevation-2);
+  z-index: 30;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+.msg-row:hover .msg-action-pill,
+.msg-row:focus-within .msg-action-pill {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pill-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--ease-out),
+              color var(--motion-fast) var(--ease-out);
+}
+.pill-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.pill-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  color: var(--text-primary);
+}
+
+/* Reactions rapides : l'emoji seul, la reaction deja posee est marquee */
+.pill-emoji-btn { font-size: 16px; }
+.pill-emoji-btn--reacted { background: var(--accent-subtle); }
+
+.pill-bookmarked { color: var(--color-warning); }
+
+/* ── Selecteur d'emoji complet ── */
+.pill-picker-wrap,
+.pill-menu-wrap { position: relative; }
+.full-picker-pos {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+}
+
+/* ── Menu ··· ── */
+.msg-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 220px;
+  padding: var(--space-xs);
+  background: var(--bg-modal);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elevation-3);
+}
+.msg-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.msg-menu-item > svg { flex-shrink: 0; width: 14px; height: 14px; color: var(--text-muted); }
+.msg-menu-item:hover,
+.msg-menu-item:focus-visible {
+  outline: none;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.msg-menu-item--active,
+.msg-menu-item--active > svg { color: var(--accent); }
+.msg-menu-danger,
+.msg-menu-danger > svg { color: var(--color-danger); }
+.msg-menu-danger:hover,
+.msg-menu-danger:focus-visible {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  color: var(--color-danger);
+}
+.msg-menu-sep {
+  height: 1px;
+  margin: var(--space-xs) 6px;
+  background: var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg-action-pill,
+  .pill-btn { transition: none; }
+}
+</style>
