@@ -12,6 +12,7 @@ import type {
 } from './socketTypes'
 import * as sockEv from './socketEvents'
 import { createFileTokenCache, makeIsServerUpload, appendUploadScope, type UploadScope } from './fileToken'
+import { parseStudentCsv } from './studentCsv'
 
 let socket: Socket | null = null
 
@@ -180,13 +181,9 @@ contextBridge.exposeInMainWorld('api', {
     if (!b64Res?.ok || !b64Res.data?.b64) return { ok: false, error: 'Lecture échouée' }
     const text = safeAtob(b64Res.data.b64)
     if (!text) return { ok: false, error: 'Fichier CSV invalide (décodage échoué)' }
-    const lines = text.split('\n').filter((l: string) => l.trim())
-    if (lines.length < 2) return { ok: false, error: 'Fichier vide' }
-    const students = lines.slice(1).map((line: string) => {
-      const cols = line.split(',').map((v: string) => v.trim().replace(/^"|"$/g, ''))
-      return { nom: cols[0], prenom: cols[1], email: cols[2] }
-    }).filter((s: { email?: string }) => s.email)
-    return post('/api/students/bulk-import', { promoId, students })
+    const parsed = parseStudentCsv(text)
+    if (!parsed.ok) return parsed
+    return post('/api/students/bulk-import', { promoId, rows: parsed.rows })
   },
 
   bulkImportStudents: (promoId: number, rows: Record<string, string>[]) =>

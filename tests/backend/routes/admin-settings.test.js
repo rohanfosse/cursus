@@ -57,6 +57,40 @@ describe('GET /api/admin/config', () => {
 })
 
 // ═══════════════════════════════════════════
+//  GET /api/admin/modules (lecture ouverte a tout utilisateur connecte)
+// ═══════════════════════════════════════════
+describe('GET /api/admin/modules', () => {
+  it('un etudiant peut lire l\'etat des modules (sinon il voit les Jeux coupes)', async () => {
+    const res = await request(app)
+      .get('/api/admin/modules')
+      .set('Authorization', `Bearer ${studentToken}`)
+    expect(res.status).toBe(200)
+    expect(res.body.ok).toBe(true)
+    expect(res.body.data.games).toBe(false)
+    expect(res.body.data.kanban).toBe(true)
+  })
+
+  it('refuse sans jeton (401)', async () => {
+    const res = await request(app).get('/api/admin/modules')
+    expect(res.status).toBe(401)
+  })
+
+  it('les metadonnees restent reservees aux enseignants', async () => {
+    const res = await request(app)
+      .get('/api/admin/modules/meta')
+      .set('Authorization', `Bearer ${studentToken}`)
+    expect(res.status).toBe(403)
+  })
+
+  it('les autres routes admin restent fermees aux etudiants', async () => {
+    const res = await request(app)
+      .get('/api/admin/me')
+      .set('Authorization', `Bearer ${studentToken}`)
+    expect(res.status).toBe(403)
+  })
+})
+
+// ═══════════════════════════════════════════
 //  POST /api/admin/config (settings write - admin only)
 // ═══════════════════════════════════════════
 describe('POST /api/admin/config', () => {
