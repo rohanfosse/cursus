@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.362.1 (2026-12-10)
+
+### Démo
+
+- La page Rendez-vous de la démo n'est plus vide : types de rendez-vous,
+  disponibilités, rendez-vous de la semaine et campagne de soutenances.
+- Messages s'ouvre directement sur #general au lieu d'un écran vide.
+
+### Rendez-vous
+
+- Dans le calendrier, le nom de l'étudiant reste lisible sur un rendez-vous
+  de 30 minutes.
+
 ## v2.362.0 (2026-12-10)
 
 ### Import d'étudiants : les mots de passe temporaires s'affichent

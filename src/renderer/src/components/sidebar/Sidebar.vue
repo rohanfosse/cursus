@@ -25,6 +25,7 @@
   import { useSidebarCategoryDrag } from '@/composables/useSidebarCategoryDrag'
   import { useSidebarDocsHelpers } from '@/composables/useSidebarDocsHelpers'
   import { useSidebarKeyboardNav } from '@/composables/useSidebarKeyboardNav'
+  import { isPhoneViewport } from '@/utils/viewport'
 
   const emit = defineEmits<{ navigate: [] }>()
   const channelFilter = ref('')
@@ -123,6 +124,25 @@
   watch(() => modals.createChannel, (open) => { if (!open) { load(); loadArchivedChannels() } })
   watch(() => appStore.currentUser?.id, () => load())
   watch(() => appStore.activePromoId, () => { if (route.name === 'devoirs') loadDbProjects() })
+
+  // Démo : au premier passage sur Messages, on ouvre #general plutôt que
+  // l'écran vide « Sélectionnez un salon ». Sur téléphone, la liste des
+  // salons reste le point d'entrée. Une seule fois par session.
+  let demoChannelOpened = false
+  watch(
+    () => [channels.value.length, route.name] as const,
+    () => {
+      if (demoChannelOpened || appStore.currentUser?.demo !== true) return
+      if (route.name !== 'messages' || appStore.activeChannelId || appStore.activeDmStudentId) return
+      if (isPhoneViewport()) return
+      const chats = channels.value.filter((ch) => ch.type !== 'annonce')
+      const target = chats.find((ch) => ch.name === 'general') ?? chats[0]
+      if (!target) return
+      demoChannelOpened = true
+      selectChannel(target)
+    },
+    { immediate: true },
+  )
 </script>
 
 <template>

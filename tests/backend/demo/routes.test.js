@@ -264,19 +264,6 @@ describe('Wildcard fallback (mocks.js)', () => {
     expect(res.body._demoFallback).toBe(true)
   })
 
-  it('GET /booking/event-types retourne 3 types fictifs (suivi/soutenance/rattrapage)', async () => {
-    const res = await request(app)
-      .get('/api/demo/booking/event-types')
-      .set('Authorization', `Bearer ${token}`)
-    expect(res.status).toBe(200)
-    expect(Array.isArray(res.body.data)).toBe(true)
-    expect(res.body.data).toHaveLength(3)
-    const slugs = res.body.data.map((t) => t.slug)
-    expect(slugs).toContain('suivi-individuel')
-    expect(slugs).toContain('soutenance')
-    expect(slugs).toContain('rattrapage-cctl')
-  })
-
   it('GET /documents/channel/:id retourne >= 5 documents fictifs', async () => {
     const res = await request(app)
       .get('/api/demo/documents/channel/1')
@@ -352,5 +339,83 @@ describe('POST /api/demo/end', () => {
       .get('/api/demo/status')
       .set('Authorization', `Bearer ${token}`)
     expect(after.status).toBe(401)
+  })
+})
+
+// Les routes de reservation doivent suivre celles du vrai serveur : le front
+// appelle /api/bookings/... (au pluriel). Avant, les mocks etaient servis sous
+// /booking/... et la page Rendez-vous de la demo restait vide.
+describe('Rendez-vous (mocks.js, memes routes que routes/bookings)', () => {
+  const app = buildApp()
+  let teacherToken, studentToken, studentName
+
+  beforeAll(async () => {
+    const t = await request(app).post('/api/demo/start').send({ role: 'teacher' })
+    teacherToken = t.body.data.token
+    const s = await request(app).post('/api/demo/start').send({ role: 'student' })
+    studentToken = s.body.data.token
+    studentName = s.body.data.currentUser.name
+  })
+  const get = (url, token) => request(app).get(url).set('Authorization', `Bearer ${token}`)
+  const isWeekday = (ymd) => { const d = new Date(`${ymd}T12:00:00`).getDay(); return d !== 0 && d !== 6 }
+
+  it('GET /bookings/event-types renvoie des types avec les champs de la table', async () => {
+    const res = await get('/api/demo/bookings/event-types', teacherToken)
+    expect(res.status).toBe(200)
+    expect(res.body.data).toHaveLength(3)
+    for (const t of res.body.data) {
+      expect(t).toMatchObject({ title: expect.any(String), slug: expect.any(String), duration_minutes: expect.any(Number), is_active: 1 })
+    }
+  })
+
+  it('GET /bookings/availability renvoie des plages hebdomadaires en semaine', async () => {
+    const res = await get('/api/demo/bookings/availability', teacherToken)
+    expect(res.body.data.length).toBeGreaterThan(0)
+    for (const r of res.body.data) {
+      expect(r.day_of_week).toBeGreaterThanOrEqual(1)
+      expect(r.day_of_week).toBeLessThanOrEqual(5)
+      expect(r.start_time < r.end_time).toBe(true)
+    }
+  })
+
+  it('GET /bookings/my-bookings (enseignant) remplit la semaine courante et la suivante, jours ouvres seulement', async () => {
+    const res = await get('/api/demo/bookings/my-bookings', teacherToken)
+    const rows = res.body.data
+    expect(rows.length).toBeGreaterThanOrEqual(4)
+    // La semaine affichee (lundi -> dimanche) n'est jamais vide, quel que soit le jour.
+    const monday = new Date(); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
+    const nextMonday = new Date(monday); nextMonday.setDate(monday.getDate() + 7)
+    const thisWeek = rows.filter(b => { const t = new Date(b.start_datetime); return t >= monday && t < nextMonday })
+    expect(thisWeek.length).toBeGreaterThanOrEqual(3)
+    for (const b of rows) {
+      expect(b).toMatchObject({ date: expect.any(String), start_time: expect.any(String), end_time: expect.any(String), event_type_title: expect.any(String), student_name: expect.any(String), status: 'confirmed' })
+      expect(isWeekday(b.date)).toBe(true)
+    }
+  })
+
+  it('GET /bookings/my-bookings (etudiant) ne renvoie que ses RDV, avec le nom du prof', async () => {
+    const res = await get('/api/demo/bookings/my-bookings', studentToken)
+    const rows = res.body.data
+    expect(rows.length).toBeGreaterThan(0)
+    for (const b of rows) {
+      expect(b.student_name).toBe(studentName)
+      expect(b.teacher_name).toBe('Prof. Lemaire')
+    }
+  })
+
+  it('GET /bookings/campaigns : une campagne active dont les inscrits correspondent aux RDV', async () => {
+    const res = await get('/api/demo/bookings/campaigns', teacherToken)
+    const active = res.body.data.filter(c => c.status === 'active')
+    expect(active).toHaveLength(1)
+    const c = active[0]
+    expect(c.invite_count).toBe(c.invites.length)
+    expect(c.booked_count).toBe(c.invites.filter(i => i.booking_id).length)
+    expect(c.booked_count).toBeGreaterThan(0)
+    expect(Array.isArray(c.hebdo_rules)).toBe(true)
+  })
+
+  it('GET /bookings/me/public-link ne propose pas de lien public en demo', async () => {
+    const res = await get('/api/demo/bookings/me/public-link', teacherToken)
+    expect(res.body.data.publicUrl).toBeNull()
   })
 })
